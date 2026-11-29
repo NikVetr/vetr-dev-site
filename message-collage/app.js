@@ -3,6 +3,7 @@
 // the same submit() and the exports to scripts and agents running in the page.
 
 import { createHistory, bindHistoryShortcuts, bindFormHistory, captureForm, restoreForm } from '../shared/history.js';
+import { createRunGuard } from '../shared/run-guard.js';
 import { FAMILIES, fontUrl } from './core/catalogue.js';
 import { CollageError, DEFAULTS, parseMessages, STYLE_NAMES } from './core/request.js';
 
@@ -263,6 +264,8 @@ function stop() {
 }
 
 let running = false;
+/** Worker runs: a newer run or Undo supersedes the one in flight, which then leaves the status and busy state alone. */
+const runs = createRunGuard();
 /** @param {boolean} on */
 function setRunning(on) {
   running = on;
@@ -279,7 +282,7 @@ function setRunning(on) {
  * @returns {Promise<{ result: Result, svg: string }>}
  */
 async function run(request) {
-  const epoch = stateEpoch;
+  const job = runs.start();
   if (running) stop();
   const started = performance.now();
   setRunning(true);
@@ -293,14 +296,14 @@ async function run(request) {
       el.progress.value = p.run;
       el.status.textContent = `Layout ${p.run} of ${p.runs}; best so far ${percent(p.best_empty_fraction)} empty`;
     });
-    if (epoch !== stateEpoch) throw new Error('stopped');
+    if (!job.current) throw new Error('stopped');
     el.status.textContent = `Done in ${((performance.now() - started) / 1000).toFixed(1)} s`;
     return data;
   } catch (error) {
-    if (epoch === stateEpoch) el.status.textContent = error instanceof CollageError ? 'Not laid out' : 'Stopped';
+    if (job.current) el.status.textContent = error instanceof CollageError ? 'Not laid out' : 'Stopped';
     throw error;
   } finally {
-    if (epoch === stateEpoch) setRunning(false);
+    if (job.current) setRunning(false);
   }
 }
 
@@ -628,7 +631,7 @@ function captureWorkspace() {
 }
 /** @param {ReturnType<typeof captureWorkspace>} saved */
 function restoreWorkspace(saved) {
-  stateEpoch++; stop(); setRunning(false);
+  stateEpoch++; runs.cancel(); stop(); setRunning(false);
   restoreForm(historyRoot, saved.form);
   exampleText = saved.exampleText;
   matchSizePreset(); showSwatches(); matchScheme(); countMessages(); markFields([]);
