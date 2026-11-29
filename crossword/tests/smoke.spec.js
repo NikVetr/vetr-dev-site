@@ -62,6 +62,32 @@ test('loads the saved example immediately and exposes the API', async ({ page })
   expect(errors).toEqual([]);
 });
 
+test('the page API keeps structured clues editable and loads the picture threshold the run used', async ({ page }) => {
+  await open(page);
+  const entries = [{ answer: 'Rain' }, { clue: 'Ratio 3:4, or a time: 3:04', answer: 'Snow' }, { clue: 'Moving\nair', answer: 'Wind' }, { clue: '"Tempest" — 嵐', answer: 'Storm' }, { clue: 'Light fog', answer: 'Mist' }];
+  const text = ' : Rain\nRatio 3:4, or a time: 3:04 : Snow\nMoving air : Wind\n"Tempest" — 嵐 : Storm\nLight fog : Mist\n';
+  // black, mid grey (R + G + B = 1.5), white, white: the grey is filled at the default threshold, 2.75, but not at 1
+  const rgba = { width: 4, height: 1, data: btoa(String.fromCharCode(0, 0, 0, 255, 128, 128, 128, 255, 255, 255, 255, 255, 255, 255, 255, 255)) };
+  const search = { seed: 4, nIter: 5, nXwords: 1, maxAttemptsXword: 50 };
+  const loaded = await page.evaluate(async ({ entries, rgba, search }) => {
+    const app = /** @type {any} */ (window).Crossword;
+    await app.submit({ entries, target: { rgba, darkThreshold: 1 }, search });
+    const strict = { request: app.getRequest(), status: document.querySelector('#target-status')?.textContent };
+    await app.submit({ entries, target: { rgba }, search });
+    const loose = { request: app.getRequest(), status: document.querySelector('#target-status')?.textContent };
+    await app.submit(loose.request); // regenerating from the page's own request
+    return { strict, loose };
+  }, { entries, rgba, search });
+  expect(loaded.strict.request.entriesText).toBe(text);
+  expect(loaded.strict.request.target.darkThreshold).toBe(1);
+  expect(loaded.strict.status).toContain('1 to fill');
+  expect(loaded.loose.request.target.darkThreshold).toBe(2.75);
+  expect(loaded.loose.status).toContain('2 to fill');
+  await expect(page.locator('#dark-threshold')).toHaveValue('2.75');
+  await expect(page.locator('#entry-issues')).toBeHidden();
+  await expect(page.locator('#stale')).toBeHidden();
+});
+
 test('shows the layout while it refines, and stops', async ({ page }) => {
   await open(page);
   await page.locator('#entries').fill(smallExample);

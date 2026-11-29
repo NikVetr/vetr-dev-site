@@ -115,10 +115,11 @@ function showStale() {
 function loadRequest(request) {
   el.entries.value = typeof request.entriesText === 'string' ? request.entriesText : formatEntries(request.entries);
   const t = request.target;
+  // Before the picture, which is drawn with it; an omitted threshold is the default the run used.
+  el.darkThreshold.value = String(t?.darkThreshold ?? DEFAULTS.darkThreshold);
   if (!t) setTarget(null);
   else if (t.mask) setTarget({ label: 'mask from the request', request: { mask: t.mask } });
   else setTarget(rgbaTarget('pixels from the request', t.rgba));
-  if (t?.darkThreshold !== undefined) el.darkThreshold.value = String(t.darkThreshold);
   const objective = { ...DEFAULTS, ...request.objective };
   for (const term of TERMS) weightInputs[term].value = String({ ...DEFAULTS.weights, ...objective.weights }[term]);
   el.desiredAreaRatio.value = String(objective.desiredAreaRatio);
