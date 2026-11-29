@@ -284,3 +284,16 @@ test('Undo records a palette edit still waiting for its debounce, and text field
   await page.keyboard.press('Control+z');
   await expect(palette).toHaveValue('#FF0000');
 });
+
+test('a run whose inputs change while it searches finishes marked out of date', async ({ page }) => {
+  await page.fill('#palette-input', '#4477AA, #CC6677');
+  await configureRun(page, 3, 120, 50);
+  await page.click('#run-btn');
+  await page.waitForFunction(() => window.__colorTest.state.bestScores.length >= 1);
+  await page.fill('#colors-to-add', '2');
+  await expect(page.locator('#run-btn')).toHaveText('RUN', { timeout: 60000 });
+  await expect(page.locator('#status-state')).toHaveText('Inputs changed');
+  await expect(page.locator('#status-block')).toHaveClass(/status-stale/);
+  await expect(page.locator('#status-text')).toContainText('earlier inputs');
+  expect(await page.evaluate(() => window.__colorTest.state.newColors.length)).toBe(3);
+});

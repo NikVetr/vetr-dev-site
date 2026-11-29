@@ -26,6 +26,7 @@ import {
 } from "./ui/imageInput.js";
 import { createHistoryManager } from "./ui/history.js";
 import { bindHistoryShortcuts } from "../shared/history.js";
+import { createRunGuard } from "../shared/run-guard.js";
 import { paletteGroups } from "./palettes.js";
 
 const state = createInitialState();
@@ -66,7 +67,7 @@ const LIGHTNESS_WIDTH_DEFAULTS = {
 };
 const DISC_STATES = ["none", "deutan", "protan", "tritan"];
 const DEFAULT_TWEAK_CONSTRAINT_WIDTH = 0.85;
-let optimizationRunToken = 0;
+const optimizationRuns = createRunGuard();
 let optimizationCancelRef = null;
 
 function setRunButtonState(mode = "idle") {
@@ -86,7 +87,7 @@ function requestStopOptimization() {
 }
 
 function cancelCurrentOptimization() {
-  optimizationRunToken += 1;
+  optimizationRuns.cancel();
   if (optimizationCancelRef) optimizationCancelRef.cancelled = true;
   optimizationCancelRef = null;
   state.running = false;
@@ -1915,14 +1916,8 @@ function updateBoundsAndRefresh() {
   drawStatusMini(state, ui, currentVizOpts());
 }
 
-async function runOptimization() {
-  if (state.running) return;
-  const runToken = optimizationRunToken + 1;
-  optimizationRunToken = runToken;
-  const cancelRef = { cancelled: false };
-  optimizationCancelRef = cancelRef;
-  const isSameRun = () => optimizationRunToken === runToken;
-  const shouldContinueRun = () => isSameRun() && !cancelRef.cancelled;
+// The optimizer's inputs as the page currently states them.
+function readOptimizationRequest() {
   const palette = parsePalette(ui.paletteInput.value);
   const paletteForOpt = [...palette];
   if (ui.bgEnabled?.checked) {
@@ -1932,11 +1927,28 @@ async function runOptimization() {
       paletteForOpt.push(fixed);
     }
   }
-  showError("", ui);
   const config = readConfig(ui, state);
   config.trajectorySteps = clampPathSteps();
   // Constraints should be based on the user's input palette only (not the optional background).
   config.boundsPalette = palette;
+  return { palette, paletteForOpt, config };
+}
+
+// Compares requests, ignoring display-only settings (wheel space, drawn path samples).
+function optimizationRequestKey(paletteForOpt, { colorwheelSpace, trajectorySteps, ...config }) {
+  return JSON.stringify([paletteForOpt, config]);
+}
+
+async function runOptimization() {
+  if (state.running) return;
+  const run = optimizationRuns.start();
+  const cancelRef = { cancelled: false };
+  optimizationCancelRef = cancelRef;
+  const isSameRun = () => run.current;
+  const shouldContinueRun = () => isSameRun() && !cancelRef.cancelled;
+  const { palette, paletteForOpt, config } = readOptimizationRequest();
+  const request = optimizationRequestKey(paletteForOpt, config);
+  showError("", ui);
   state.rawSpace = config.colorSpace;
   state.newRawSpace = config.colorSpace;
   state.running = true;
@@ -2078,6 +2090,10 @@ async function runOptimization() {
     });
     if (!isSameRun()) return;
     const stopped = Boolean(best.cancelled || cancelRef.cancelled);
+    // Edits made while the search ran leave its result marked out of date instead of Finished.
+    const latest = readOptimizationRequest();
+    const inputsChanged = optimizationRequestKey(latest.paletteForOpt, latest.config) !== request;
+    const statusLabel = inputsChanged ? "Inputs changed" : stopped ? "Stopped" : "Finished";
     const hasCompletedBest = Number.isFinite(best.value) && Array.isArray(best.newHex) && best.newHex.length;
     if (stopped && !hasCompletedBest && !state.runResults.length) {
       setStatus("stopped before any restart finished.", Math.round(((state.bestScores?.length || 0) / Math.max(1, config.nOptimRuns || 1)) * 100), ui, state);
@@ -2087,7 +2103,7 @@ async function runOptimization() {
     state.runRankingAll = computeUniquenessForRanking(rankRunResults(state.runResults));
     applyUniquenessFilter();
     if (state.runRanking.length) {
-      applySelectedResult({ skipNavUpdate: true, statusLabel: stopped ? "Stopped" : "Finished" });
+      applySelectedResult({ skipNavUpdate: true, statusLabel, stale: inputsChanged });
     } else {
       state.newColors = best.newHex || [];
       state.bestColors = state.newColors;
@@ -2103,8 +2119,9 @@ async function runOptimization() {
       ? Math.round(((state.bestScores?.length || 0) / Math.max(1, config.nOptimRuns || 1)) * 100)
       : 100;
     const scoreText = Number.isFinite(best.value) ? (-best.value).toFixed(3) : "n/a";
-    setStatus(`${stopped ? "stopped" : "done"}. best score = ${scoreText} (${convergence})`, pctDone, ui, state);
-    setStatusState(ui, stopped ? "Stopped" : "Finished");
+    const staleNote = inputsChanged ? "; the inputs changed during the run, so this result is for the earlier inputs" : "";
+    setStatus(`${stopped ? "stopped" : "done"}. best score = ${scoreText} (${convergence})${staleNote}`, pctDone, ui, state);
+    setStatusState(ui, statusLabel, { stale: inputsChanged });
   } catch (err) {
     if (!isSameRun()) return;
     showError(err.message || "Optimization failed.", ui);
@@ -2121,7 +2138,8 @@ async function runOptimization() {
       refreshSwatches(ui, state, plotOrder, ui.colorwheelSpace.value, ui.colorSpace.value, ui.gamutMode?.value, currentVizOpts());
       drawStatusMini(state, ui, currentVizOpts());
     } else if (state.runRanking?.length) {
-      applySelectedResult({ skipNavUpdate: true, statusLabel: ui.statusState?.textContent || "Finished" });
+      applySelectedResult({ skipNavUpdate: true, statusLabel: ui.statusState?.textContent || "Finished",
+        stale: ui.statusBlock?.classList.contains("status-stale") });
     }
     updateResultNavigator();
   }
@@ -2725,7 +2743,7 @@ function changeResultSelection(stepOrRank, absolute = false) {
 }
 
 function applySelectedResult(options = {}) {
-  const { skipNavUpdate, statusLabel = "Finished" } = options;
+  const { skipNavUpdate, statusLabel = "Finished", stale = false } = options;
   const ranking = state.runRanking || [];
   if (!ranking.length) {
     updateResultNavigator();
@@ -2748,7 +2766,7 @@ function applySelectedResult(options = {}) {
   refreshSwatches(ui, state, plotOrder, ui.colorwheelSpace.value, ui.colorSpace.value, ui.gamutMode?.value, currentVizOpts());
   drawStatusMini(state, ui, currentVizOpts());
   drawStatusGraph(state, ui);
-  setStatusState(ui, statusLabel);
+  setStatusState(ui, statusLabel, { stale });
   if (!skipNavUpdate) updateResultNavigator();
 }
 
