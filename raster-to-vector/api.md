@@ -85,7 +85,7 @@ Unknown fields are rejected at every level. Every section and field except `imag
 | `smooth.wavelet.thresholdMultiplier` | number ≥ 0 | `3` | Soft threshold = multiplier × noise. |
 | `smooth.wavelet.noise` | `"sd"`, `"mad"` | `"sd"` | Noise from the level-1 details: their standard deviation (original), or median(\|d1\|) / 0.6745. |
 | `smooth.fourier.threshold` | `"original"`, `"universal"` | `"original"` | σ·sqrt(2 log(n)² / log 2), as the original, or σ·sqrt(2 log n). |
-| `order.threshold` | number, 0 < x ≤ 1 | `0.95` | Share of a shape's area inside another above which it counts as contained. |
+| `order.threshold` | number, 0 < x < 1 | `0.95` | Share of a shape's area inside another above which it counts as contained. No share exceeds 1, so 1 would leave nothing contained (holes filled, the frame not painted first) and is refused. |
 | `output.holes` | `"transparent"`, `"all"`, `"none"` | `"transparent"` | Cut holes only where the region filling them is transparent (the rest stack on top), every hole, or none. |
 | `output.transparentAlpha` | number 0–1 | `0.2` | Colours below this alpha are not painted. |
 | `output.digits` | integer 0–10 | `2` | Decimals in the SVG path data. |

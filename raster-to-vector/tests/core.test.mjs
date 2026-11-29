@@ -160,6 +160,10 @@ test('an invalid request lists every problem, with unported R options named', ()
     'UNKNOWN_FIELD smooth.wavelet.filtr', 'INVALID_FIELD clean.passes', 'UNKNOWN_FIELD colour',
   ]);
   assert.deepEqual(issues({ image: 'examples/logo_holes.png' }), ['INVALID_IMAGE image']);
+  // no overlap share exceeds 1, so a threshold of 1 would make nothing contained
+  const image = labelImage(grid(20, 20, [[8, 10, 8, 10, 2]]), [[255, 255, 255, 255], [0, 0, 0, 255]]);
+  assert.deepEqual(issues({ image, order: { threshold: 1 } }), ['INVALID_FIELD order.threshold']);
+  assert.doesNotThrow(() => submit({ image, quantize: { k: 2 }, order: { threshold: 0.99 } }));
 });
 
 test('stages that cannot proceed fail with a typed error', () => {

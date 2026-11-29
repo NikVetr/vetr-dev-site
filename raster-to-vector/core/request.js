@@ -82,7 +82,9 @@ const RULES = {
   'smooth.wavelet.thresholdMultiplier': [(v) => num(v) && v >= 0, 'a number of at least 0'],
   'smooth.wavelet.noise': [(v) => v === 'sd' || v === 'mad', 'one of: sd, mad'],
   'smooth.fourier.threshold': [(v) => v === 'original' || v === 'universal', 'one of: original, universal'],
-  'order.threshold': [(v) => num(v) && v > 0 && v <= 1, 'a number greater than 0 and at most 1'],
+  // containment is a share above the threshold, and no share exceeds 1 (not even the frame's, which
+  // is set to 1), so at 1 no shape would contain another: holes filled, the frame not painted first
+  'order.threshold': [(v) => num(v) && v > 0 && v < 1, 'a number greater than 0 and less than 1'],
   'output.holes': [(v) => ['transparent', 'all', 'none'].includes(v), 'one of: transparent, all, none'],
   'output.transparentAlpha': [(v) => num(v) && v >= 0 && v <= 1, 'a number from 0 to 1'],
   'output.digits': [(v) => int(v) && v >= 0 && v <= 10, 'an integer from 0 to 10'],
