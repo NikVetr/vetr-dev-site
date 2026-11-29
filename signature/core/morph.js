@@ -25,6 +25,8 @@
 import { imodwt, modwt, waveletNoise } from '../../shared/wavelet.js';
 import { cumulativeLength, resampleStroke } from './resample.js';
 import { fourierSmoothSeries, strokeLevels } from './smooth.js';
+import { LIMITS, pointCount, tooManyPoints } from './request.js';
+import { extent } from '../../shared/rstats.js';
 
 /**
  * @typedef {import('./resample.js').RawPoint} RawPoint
@@ -42,10 +44,10 @@ export function inkLength(sig) {
 
 /** A signature moved so its bounding box is centred on the origin, and scaled by k. @param {RawPoint[][]} sig @param {number} k */
 function centreAndScale(sig, k) {
-  const xs = sig.flat().map((p) => p.x);
-  const ys = sig.flat().map((p) => p.y);
-  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-  const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const [x0, x1] = extent(sig.flat().map((p) => p.x));
+  const [y0, y1] = extent(sig.flat().map((p) => p.y));
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
   return sig.map((s) => s.map((p) => ({ ...p, x: (p.x - cx) * k, y: (p.y - cy) * k })));
 }
 
@@ -189,8 +191,13 @@ export function morphFrames(rawA, rawB, m, pipeline) {
   };
   /** @param {Side} side @param {RawPoint[][]} sig */
   const count = (side, sig) => ('stroke' in side ? (m.strokes === 'first' ? sig[side.stroke].length : Math.round(len(sig[side.stroke]) / step) + 1) : 0);
-  const sides = pairs.map((pair) => {
-    const n = Math.max(2, count(pair.a, a), count(pair.b, b));
+  const sizes = pairs.map((pair) => Math.max(2, count(pair.a, a), count(pair.b, b)));
+  const perFrame = sizes.reduce((x, y) => x + y, 0);
+  if (!(m.props.length * perFrame <= LIMITS.morphPoints)) {
+    throw tooManyPoints('morph.props', `${pointCount(m.props.length)} frames of ${pointCount(perFrame)} points each make ${pointCount(m.props.length * perFrame)} points, more than ${pointCount(LIMITS.morphPoints)}; ask for fewer frames, or set a larger resample.step`);
+  }
+  const sides = pairs.map((pair, i) => {
+    const n = sizes[i];
     const one = (/** @type {Side} */ side, /** @type {RawPoint[][]} */ sig) => {
       if (!('stroke' in side)) {
         return { x: new Float64Array(n).fill(side.anchor[0]), y: new Float64Array(n).fill(side.anchor[1]), s: new Float64Array(n), raw: null, count: 1 };

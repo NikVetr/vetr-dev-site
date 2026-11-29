@@ -59,7 +59,7 @@ Input without `t` has no speed to measure, so its widths come from curvature (se
 | --- | --- | --- | --- |
 | `input.penUpGap` | number > 0 | `50` | CSV only: a pause of more than this many milliseconds between samples lifts the pen (the R script's rule). |
 | `input.yAxis` | `"down"`, `"up"` | `"down"` | `"up"` flips y, for coordinates from R plots or other y-up sources. Output is always y down, as in SVG. |
-| `resample.step` | `"auto"` or number > 0 | `"auto"` | Each stroke is resampled at equal steps along its length; `"auto"` is a hundredth of the height, in input units. A stroke shorter than half a step is a dot. |
+| `resample.step` | `"auto"` or number > 0 | `"auto"` | Each stroke is resampled at equal steps along its length; `"auto"` is a hundredth of the height, in input units. A stroke shorter than half a step is a dot. The strokes together may be resampled to at most 50,000 points (a drawn signature has one or two thousand); a smaller step, or `"auto"` on a long, nearly flat signature, is refused with a step that fits. |
 | `smooth.fourier.strength` | number ≥ 0 | `1` | Fourier smoothing over each whole stroke, mirrored at its end: frequencies weaker than strength × the R script's threshold are dropped. That threshold is σ·sqrt(2 log(N)² / log 2), with σ the median magnitude of the upper half of the frequencies / 0.6745. `0` is off and `1` is the script's own threshold; the effect grows up to about 10. |
 | `smooth.wavelet.filter` | `"haar"`, `"d4"`, `"mb4"`, `"d6"`, `"la8"` | `"mb4"` | MODWT filter (`shared/wavelet.js`, waveslim's filters). |
 | `smooth.wavelet.levels` | `"auto"` or integer 1–12 | `"auto"` | `"auto"` is the script's floor(log2(2n) / 2) for a stroke of n points mirrored to 2n. More levels smooth over longer stretches. |
@@ -91,7 +91,7 @@ Input without `t` has no speed to measure, so its widths come from curvature (se
 | `morph.target` | object | (required) | The second signature: `{ strokes }`, `{ csv }`, `{ matrix }` or `{ svg }`. |
 | `morph.method` | `"wavelet"`, `"linear"`, `"corrected"` | `"wavelet"` | `"wavelet"`: the script's `wavelet_smooth_interpolate`, which interpolates the two strokes' MODWT coefficients after soft-thresholding each at `noiseMultiplier` / (its share of the larger raw sample count) × sd(d1). `"linear"`: the script's comparison, interpolating the two strokes smoothed by its Fourier threshold. `"corrected"`: interpolates the two strokes as this request's smoothing settings correct them. |
 | `morph.strokes` | `"all"`, `"first"` | `"all"` | `"first"` morphs the first strokes only, each resampled to the larger raw sample count, as the script did. `"all"` pairs every stroke (see below). |
-| `morph.props` | array of 1–2000 numbers 0–1 | `[0, 0.25, 0.5, 0.75, 1]` | The frames' positions. The script's first try was 0:4/4, and its animation was 1:150/150 at 60 frames a second. |
+| `morph.props` | array of 1–2000 numbers 0–1 | `[0, 0.25, 0.5, 0.75, 1]` | The frames' positions. The script's first try was 0:4/4, and its animation was 1:150/150 at 60 frames a second. The frames hold at most 2,000,000 points in all (the page's 121 frames of a drawn signature are about 250,000); more is refused before any is made. |
 | `morph.noiseMultiplier` | number ≥ 0 | `50` | `"wavelet"` only: the script's base threshold multiplier. |
 | `morph.loop` | number 0–10 | `0` | `"wavelet"` only: the detail coefficients are scaled by 1 + loop · 4p(1 − p), a "loopier" middle as the script's notes suggest. At `0` the inverse transform is linear, so the wavelet morph is exactly the interpolation of the two smoothed signatures. |
 
@@ -127,7 +127,7 @@ An invalid request throws a `SignatureError` (from the CLI, `{"error": {...}}` o
 | `TIME_BACKWARDS` | `t` decreases within a stroke. |
 | `MISSING_TIME`, `MISSING_PRESSURE` | `width.source` is `"speed"` or `"pressure"` but the signature lacks it. |
 
-A signature whose points all coincide throws a `SignatureError` with code `DEGENERATE_INPUT` and no issues.
+A signature whose points all coincide throws a `SignatureError` with code `DEGENERATE_INPUT` and no issues. Work beyond the limits above throws one with code `TOO_MANY_POINTS` and one issue of that code, on `resample.step` (the correction) or `morph.props` (the morph); `LIMITS` exports both.
 
 ## Differences from the R script
 

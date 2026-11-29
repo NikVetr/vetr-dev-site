@@ -55,6 +55,21 @@ export const DEFAULTS = Object.freeze({
  * @typedef {MorphOptions & { target: RawPoint[][] }} MorphSettings
  */
 
+/**
+ * Work limits, checked before resampling: the points a correction resamples its strokes to
+ * (a drawn signature has one or two thousand), and a morph's frames × points in each frame
+ * (the page's 121 frames of two thousand are about 250,000).
+ */
+export const LIMITS = Object.freeze({ points: 50_000, morphPoints: 2_000_000 });
+
+/**
+ * The error for work beyond a limit, on the field that controls it.
+ * @param {string} path @param {string} message
+ */
+export const tooManyPoints = (path, message) => new SignatureError('TOO_MANY_POINTS', message, [{ code: 'TOO_MANY_POINTS', path, message }]);
+/** A count of points for those messages, in full below a billion. @param {number} n */
+export const pointCount = (n) => (n < 1e9 ? n.toLocaleString('en-US') : `about ${n.toPrecision(2)}`);
+
 /** The morph's settings, apart from its target signature. */
 export const MORPH_DEFAULTS = Object.freeze({
   method: /** @type {'wavelet' | 'linear' | 'corrected'} */ ('wavelet'), strokes: /** @type {'all' | 'first'} */ ('all'),

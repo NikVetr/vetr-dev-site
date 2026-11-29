@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { submit, SignatureError } from '../core/index.js';
+import { LIMITS, submit, SignatureError } from '../core/index.js';
 import { pairStrokes, normalizePair, segmentIntersection, waveletInterpolate } from '../core/morph.js';
 import { ribbon, signedArea, unionRings } from '../core/outline.js';
 import { breakInteger, resampleBudget, resampleStroke } from '../core/resample.js';
@@ -208,6 +208,29 @@ test('SVG path data follows the path grammar and never stalls the import', () =>
   assert.deepEqual(afterZ, { lines: [], issues: ['BAD_SVG'] });
   assert.equal(arc.lines[0].length, 17, 'compact arc flags are read as two flags');
   assert.ok(Math.abs(arc.lines[0][16][0] - 10) < 1e-9);
+});
+
+test('resampling and morphs stay within their work limits, refused before anything is resampled', () => {
+  const flat = (/** @type {number} */ y) => ({ strokes: [{ points: [{ x: 0, y: 0 }, { x: 100, y }] }] });
+  const refusal = (/** @type {unknown} */ request) => {
+    try { submit(request); } catch (e) { assert.ok(e instanceof SignatureError && e.code === 'TOO_MANY_POINTS', String(e)); return e; }
+    throw new Error('the request was accepted');
+  };
+  assert.equal(submit(flat(0)).strokes[0].points.length, 101); // flat: the step follows the width
+  // Nearly flat: "auto" (a hundredth of the height) would ask for a trillion points.
+  const started = performance.now();
+  const auto = refusal(flat(1e-8));
+  assert.ok(performance.now() - started < 200);
+  assert.deepEqual(auto.issues.map((i) => i.path), ['resample.step']);
+  assert.match(auto.message, /about 1\.0e\+12 points, more than 50,000/);
+  // The step it suggests fits the limit.
+  const least = Number(/at least ([\d.e+-]+)/.exec(refusal(flat(1e-2)).message)?.[1]);
+  assert.ok(Math.round(Math.hypot(100, 1e-2) / least) + 1 <= LIMITS.points);
+  assert.match(refusal({ ...flat(50), resample: { step: 1e-6 } }).message, /a step of 0\.000001 would resample the strokes to 111,803,400 points/);
+  // A morph counts every frame: into a nearly flat signature, or a typical one in too many frames.
+  const csv = readFileSync(new URL('../examples/avery-quill.csv', import.meta.url), 'utf8');
+  assert.deepEqual(refusal({ csv, morph: { target: flat(1e-3) } }).issues.map((i) => i.path), ['morph.props']);
+  assert.match(refusal({ csv, morph: { target: { csv }, props: Array.from({ length: 2000 }, (_, i) => i / 1999) } }).message, /2,000 frames of 1,492 points each/);
 });
 
 test('invalid requests are rejected with every problem listed', () => {

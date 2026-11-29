@@ -10,13 +10,14 @@ import { editGeometry, editWidths, timeline } from './effects.js';
 export { timeline, influence, suggestEffects } from './effects.js';
 import { morphFrames } from './morph.js';
 import { pathData, polygonBounds, ribbon, unionRings } from './outline.js';
-import { normalizeRequest, SignatureError } from './request.js';
+import { LIMITS, normalizeRequest, pointCount, SignatureError, tooManyPoints } from './request.js';
+import { extent } from '../../shared/rstats.js';
 import { cumulativeLength, resampleStroke } from './resample.js';
 import { smoothPoints } from './smooth.js';
 export { smoothPoints } from './smooth.js';
 import { strokeWidths } from './width.js';
 
-export { DEFAULTS, MORPH_DEFAULTS, SignatureError } from './request.js';
+export { DEFAULTS, LIMITS, MORPH_DEFAULTS, SignatureError } from './request.js';
 
 /**
  * @typedef {import('./resample.js').RawPoint} RawPoint
@@ -32,15 +33,35 @@ export { DEFAULTS, MORPH_DEFAULTS, SignatureError } from './request.js';
 
 /** The signature's height, the unit of the relative settings (its width when it is flat). @param {RawPoint[][]} sig */
 export function signatureHeight(sig) {
-  const xs = sig.flat().map((p) => p.x);
-  const ys = sig.flat().map((p) => p.y);
-  const h = Math.max(...ys) - Math.min(...ys);
-  return h > 0 ? h : Math.max(...xs) - Math.min(...xs);
+  const [y0, y1] = extent(sig.flat().map((p) => p.y));
+  if (y1 - y0 > 0) return y1 - y0;
+  const [x0, x1] = extent(sig.flat().map((p) => p.x));
+  return x1 - x0;
 }
 
 /** Resampling step for a signature. @param {RawPoint[][]} sig @param {Settings} s */
 const stepFor = (sig, s) => (s.resample.step === 'auto' ? signatureHeight(sig) / 100 : s.resample.step);
 
+/** A step, rounded up to two significant figures. @param {number} x */
+const roundUp = (x) => {
+  const unit = 10 ** (Math.floor(Math.log10(x)) - 1);
+  return Number((Math.ceil(x / unit) * unit).toPrecision(2));
+};
+
+/**
+ * Throws when resampling strokes of these lengths at `step` would make more points than the
+ * limit, suggesting a step that fits.
+ * @param {number[]} counts points per stroke @param {number[]} lengths @param {number} step @param {boolean} auto
+ */
+function checkResample(counts, lengths, step, auto) {
+  const n = counts.reduce((a, b) => a + b, 0);
+  if (n <= LIMITS.points) return;
+  const room = LIMITS.points - 2 * lengths.length;
+  const fix = room > 0 ? `set resample.step to at least ${roundUp(lengths.reduce((a, b) => a + b, 0) / room)}` : 'use fewer strokes';
+  const what = auto ? `"auto" (a hundredth of the height, here ${Number(step.toPrecision(3))}) would resample these strokes, long for so flat a signature,`
+    : `a step of ${step} would resample the strokes`;
+  throw tooManyPoints('resample.step', `${what} to ${pointCount(n)} points, more than ${pointCount(LIMITS.points)}; ${fix}`);
+}
 /**
  * The strength profile of local regions along one stroke: at each point, the
  * strength of the last region covering its share of the stroke's length, else 1.
@@ -72,18 +93,22 @@ export function correct(sig, s, local) {
   const height = signatureHeight(sig);
   if (!(height > 0)) throw new SignatureError('DEGENERATE_INPUT', 'every point of the signature is in the same place', []);
   const step = stepFor(sig, s);
-  const strokes = sig.map((raw, i) => {
+  const measured = sig.map((raw) => {
     const rx = raw.map((p) => p.x);
     const ry = raw.map((p) => p.y);
     const rawS = cumulativeLength(rx, ry);
-    const len = rawS[rawS.length - 1];
+    return { raw, rx, ry, rawS, len: rawS[rawS.length - 1] };
+  });
+  const counts = measured.map(({ len }) => (len < step / 2 ? 1 : Math.max(2, Math.round(len / step) + 1)));
+  checkResample(counts, measured.map(({ len }) => len), step, s.resample.step === 'auto');
+  const strokes = measured.map(({ raw, rx, ry, rawS, len }, i) => {
     if (len < step / 2) {
       // a dot: one point where the pen rested
       const mx = rx.reduce((a, b) => a + b, 0) / rx.length;
       const my = ry.reduce((a, b) => a + b, 0) / ry.length;
       return { x: Float64Array.of(mx), y: Float64Array.of(my), s: Float64Array.of(0), raw, rawS, dot: true };
     }
-    const r = resampleStroke(rx, ry, Math.max(2, Math.round(len / step) + 1));
+    const r = resampleStroke(rx, ry, counts[i]);
     const sm = smoothPoints(r.x, r.y, s.smooth, localProfile(local, i, r.s));
     return { x: sm.x, y: sm.y, s: r.s, raw, rawS, dot: false };
   });
