@@ -4,7 +4,7 @@
 // unless use_file_colors), strokes dropped; a PNG or JPEG logo is embedded as
 // an image. Logos arrive as data: URLs.
 
-import { bounds, union } from '../../shared/polygon.js';
+import { bounds, intersection, union } from '../../shared/polygon.js';
 import { NameTagsError } from './request.js';
 import { pathSegments } from '../../shared/svg-path.js';
 
@@ -13,6 +13,8 @@ import { pathSegments } from '../../shared/svg-path.js';
  * @typedef {{ type: 'svg', polygons: Polygon[], fills: string[], dim: number[] } | { type: 'png' | 'jpeg', href: string, dim: number[] }} Logo
  * @typedef {{ name: string, attrs: Record<string, string>, children: XmlNode[] }} XmlNode
  * @typedef {{ x: number[], y: number[], idx: number[] }} ShapePoints
+ * @typedef {{ x: number[], y: number[], idx: number[], fill: string | null, tag: string, rule: 'nonzero' | 'evenodd', clips: number[][][] }} SvgShape
+ *   `rule` is the shape's fill-rule; each of `clips` is a clip-path's region (rings, in the shape's coordinates) that the shape is cut to
  */
 
 // ---------- data URLs ----------
@@ -116,8 +118,23 @@ function styleProps(node) {
     const k = decl.indexOf(':');
     if (k > 0) props[decl.slice(0, k).trim()] = decl.slice(k + 1).trim();
   }
-  for (const a of ['fill', 'stroke', 'display', 'visibility']) if (node.attrs[a] !== undefined && props[a] === undefined) props[a] = node.attrs[a];
+  for (const a of ['fill', 'stroke', 'display', 'visibility', 'fill-rule', 'clip-rule', 'clip-path', 'mask']) if (node.attrs[a] !== undefined && props[a] === undefined) props[a] = node.attrs[a];
   return props;
+}
+
+/** A fill-rule or clip-rule as the polygon union reads it: SVG's default is nonzero. @param {string | undefined} v */
+const fillRule = (v) => (v?.trim() === 'evenodd' ? 'evenodd' : 'nonzero');
+
+/**
+ * Closed rings, one per subpath of at least three distinct points.
+ * @param {number[]} xs @param {number[]} ys @param {number[]} idx
+ */
+function ringsOf(xs, ys, idx) {
+  /** @type {Map<number, number[]>} */
+  const subs = new Map();
+  idx.forEach((id, k) => { if (!subs.has(id)) subs.set(id, []); /** @type {number[]} */ (subs.get(id)).push(xs[k], ys[k]); });
+  return [...subs.values()].filter((r) => new Set(r.flatMap((_, k) => (k % 2 ? [] : [`${r[k]},${r[k + 1]}`]))).size >= 3)
+    .map((r) => (r[0] === r[r.length - 2] && r[1] === r[r.length - 1] ? r : [...r, r[0], r[1]]));
 }
 
 /** @typedef {number[]} Matrix [a, b, c, d, e, f] as SVG's matrix() */
@@ -233,7 +250,21 @@ function shapePoints(node, curveN) {
     case 'path': return parsePath(node.attrs.d ?? '', curveN);
     case 'rect': {
       const x = num('x'); const y = num('y'); const w = num('width'); const h = num('height');
-      return { x: [x, x + w, x + w, x], y: [y, y, y + h, y + h], idx: [1, 1, 1, 1] };
+      // rx and ry round the corners; either stands for both when the other is absent or "auto",
+      // and each is at most half its side (SVG 2, 10.2)
+      const radius = (/** @type {string} */ a) => (node.attrs[a] === undefined || node.attrs[a].trim() === 'auto' || num(a) < 0 ? null : num(a));
+      const rx = Math.min(radius('rx') ?? radius('ry') ?? 0, w / 2);
+      const ry = Math.min(radius('ry') ?? radius('rx') ?? 0, h / 2);
+      if (!(rx > 0 && ry > 0)) return { x: [x, x + w, x + w, x], y: [y, y, y + h, y + h], idx: [1, 1, 1, 1] };
+      /** @type {number[][]} */
+      const pts = [];
+      for (const [cx, cy, a0] of [[x + w - rx, y + ry, -0.5], [x + w - rx, y + h - ry, 0], [x + rx, y + h - ry, 0.5], [x + rx, y + ry, 1]]) {
+        for (let k = 0; k <= curveN; k++) {
+          const t = Math.PI * (a0 + k / (2 * curveN));
+          pts.push([cx + rx * Math.cos(t), cy + ry * Math.sin(t)]);
+        }
+      }
+      return { x: pts.map((p) => p[0]), y: pts.map((p) => p[1]), idx: pts.map(() => 1) };
     }
     case 'circle': return ellipse(num('cx'), num('cy'), num('r'), num('r'));
     case 'ellipse': return ellipse(num('cx'), num('cy'), num('rx'), num('ry'));
@@ -250,38 +281,82 @@ const SKIP = ['defs', 'clipPath', 'mask', 'symbol', 'pattern', 'marker', 'metada
 
 /**
  * read_svg_shapes: every drawable shape with all ancestor transforms applied,
- * curves flattened to `curveN` points per segment.
+ * curves flattened to `curveN` points per segment, with its fill rule and the
+ * clip-path regions it is cut to. A mask, or a clip-path this reader cannot
+ * follow, throws rather than being dropped, since either changes what is filled.
  * @param {string} text @param {number} [curveN]
- * @returns {{ x: number[], y: number[], idx: number[], fill: string | null, tag: string }[]}
+ * @returns {SvgShape[]}
  */
 export function readSvgShapes(text, curveN = 16) {
   const svg = parseXml(text);
-  /** @type {{ x: number[], y: number[], idx: number[], fill: string | null, tag: string }[]} */
-  const shapes = [];
-  /** @param {XmlNode} node @param {Matrix} m @param {Record<string, string>} inherited */
-  const walk = (node, m, inherited) => {
-    if (SKIP.includes(node.name)) return;
-    const props = { ...inherited, ...styleProps(node) };
-    if (props.display === 'none' || props.visibility === 'hidden') return;
-    const mm = mul(m, parseTransform(node.attrs.transform));
+  /** @type {Map<string, XmlNode>} */
+  const ids = new Map();
+  const index = (/** @type {XmlNode} */ node) => { if (node.attrs.id) ids.set(node.attrs.id, node); node.children.forEach(index); };
+  index(svg);
+  /** @param {ShapePoints} pts @param {Matrix} mm */
+  const place = (pts, mm) => ({
+    x: pts.x.map((x, k) => mm[0] * x + mm[2] * pts.y[k] + mm[4]),
+    y: pts.x.map((x, k) => mm[1] * x + mm[3] * pts.y[k] + mm[5]),
+    idx: pts.idx,
+  });
+  /** @param {XmlNode} node */
+  const unsupported = (node) => {
     if (['text', 'use', 'image'].includes(node.name)) {
       throw new Error(`SVG <${node.name}> elements are not supported; convert them to paths (Inkscape: Path > Object to Path) first`);
     }
+  };
+  /**
+   * The region a clip-path keeps, in the coordinates of the element that names it (`mm`).
+   * @param {string} value @param {Matrix} mm @returns {number[][]}
+   */
+  const clipRegion = (value, mm) => {
+    const ref = /^url\(\s*['"]?#([^'")\s]+)['"]?\s*\)$/.exec(value.trim());
+    const clip = ref ? ids.get(ref[1]) : undefined;
+    if (!clip || clip.name !== 'clipPath') throw new Error(`clip-path "${value}" names no <clipPath> in the file; apply or release the clip in an editor first`);
+    if (clip.attrs.clipPathUnits?.trim() === 'objectBoundingBox' || styleProps(clip)['clip-path']) {
+      throw new Error('clip paths in objectBoundingBox units or clipped again are not supported; apply the clip in an editor (Inkscape: Path > Intersection) first');
+    }
+    const cm = mul(mm, parseTransform(clip.attrs.transform));
+    const clipProps = styleProps(clip);
+    return clip.children.flatMap((child) => {
+      const props = { ...clipProps, ...styleProps(child) };
+      if (props.display === 'none' || props.visibility === 'hidden' || !SHAPES.includes(child.name)) {
+        unsupported(child);
+        return [];
+      }
+      if (props['clip-path'] && props['clip-path'] !== clipProps['clip-path']) throw new Error('a clip path whose shapes are clipped again is not supported; apply the clip in an editor first');
+      const pts = place(shapePoints(child, curveN), mul(cm, parseTransform(child.attrs.transform)));
+      return union(ringsOf(pts.x, pts.y, pts.idx), fillRule(props['clip-rule'])).flat();
+    });
+  };
+  /** @type {SvgShape[]} */
+  const shapes = [];
+  /** @param {XmlNode} node @param {Matrix} m @param {Record<string, string>} inherited @param {number[][][]} clips */
+  const walk = (node, m, inherited, clips) => {
+    if (SKIP.includes(node.name)) return;
+    const own = styleProps(node);
+    // clip-path and mask apply to the element and what it holds, and are not inherited
+    const { 'clip-path': _clip, mask: _mask, ...props } = { ...inherited, ...own };
+    if (props.display === 'none' || props.visibility === 'hidden') return;
+    const mm = mul(m, parseTransform(node.attrs.transform));
+    unsupported(node);
+    if (own.mask && own.mask.trim() !== 'none') throw new Error('SVG masks are not supported; apply or remove the mask in an editor first');
+    const here = own['clip-path'] && own['clip-path'].trim() !== 'none' ? [...clips, clipRegion(own['clip-path'], mm)] : clips;
     if (SHAPES.includes(node.name)) {
       const pts = shapePoints(node, curveN);
       if (pts.x.length) {
         shapes.push({
-          x: pts.x.map((x, k) => mm[0] * x + mm[2] * pts.y[k] + mm[4]),
-          y: pts.x.map((x, k) => mm[1] * x + mm[3] * pts.y[k] + mm[5]),
-          idx: pts.idx,
+          ...place(pts, mm),
           fill: node.name === 'line' || node.name === 'polyline' ? null : parseColor(props.fill ?? '#000000'),
           tag: node.name,
+          rule: fillRule(props['fill-rule']),
+          clips: here,
         });
       }
     }
-    for (const child of node.children) walk(child, mm, props);
+    for (const child of node.children) walk(child, mm, props, here);
   };
-  walk(svg, [1, 0, 0, 1, 0, 0], {});
+  walk(svg, [1, 0, 0, 1, 0, 0], {}, []);
   if (!shapes.length) throw new Error('no drawable shapes in the SVG');
   return shapes;
 }
@@ -301,7 +376,11 @@ function loadLogo(url, box) {
   }
   const shapes = readSvgShapes(new TextDecoder().decode(bytes)).filter((sh) => sh.fill !== null); // filled shapes only
   if (!shapes.length) throw new Error('the logo SVG has no filled shapes');
-  const all = shapes.flatMap((sh) => sh.x.flatMap((x, k) => [x, sh.y[k]]));
+  /** @param {number[][]} rings @param {number[][][]} clips */
+  const cut = (rings, clips) => clips.reduce((kept, region) => intersection(kept.flat(), 'nonzero', region, 'nonzero'), [rings]);
+  // a clipped shape spans only what its clips keep
+  const all = shapes.flatMap((sh) => (sh.clips.length ? cut(union(ringsOf(sh.x, sh.y, sh.idx), sh.rule).flat(), sh.clips).flat(2) : sh.x.flatMap((x, k) => [x, sh.y[k]])));
+  if (!all.length) throw new Error('the logo SVG\'s clip paths leave nothing filled');
   const [x0, y0, x1, y1] = bounds([all]);
   const s = Math.min(box[0] / (x1 - x0), box[1] / (y1 - y0));
   const ymax = (y1 - y0) * s;
@@ -313,13 +392,12 @@ function loadLogo(url, box) {
     const xs = sh.x.map((x) => (x - x0) * s);
     const ys = sh.y.map((y) => ymax - (y - y0) * s); // y up
     if (new Set(xs.map((x, k) => `${x},${ys[k]}`)).size === 1) continue; // a lone point
-    /** @type {Map<number, number[]>} */
-    const subs = new Map();
-    sh.idx.forEach((id, k) => { if (!subs.has(id)) subs.set(id, []); /** @type {number[]} */ (subs.get(id)).push(xs[k], ys[k]); });
-    const rings = [...subs.values()].filter((r) => new Set(r.flatMap((_, k) => (k % 2 ? [] : [`${r[k]},${r[k + 1]}`]))).size >= 3)
-      .map((r) => (r[0] === r[r.length - 2] && r[1] === r[r.length - 1] ? r : [...r, r[0], r[1]]));
+    const rings = ringsOf(xs, ys, sh.idx);
     if (!rings.length) continue;
-    const valid = union(rings, 'evenodd'); // st_make_valid of the shape's rings
+    // filled as the SVG fills it: by its fill-rule, then cut to its clip paths
+    const fit = (/** @type {number[]} */ r) => r.map((v, k) => (k % 2 ? ymax - (v - y0) * s : (v - x0) * s));
+    const filled = union(rings, sh.rule);
+    const valid = sh.clips.length ? cut(filled.flat(), sh.clips.map((region) => region.map(fit))) : filled;
     if (!valid.length) continue;
     polygons.push(valid.flat());
     fills.push(/** @type {string} */ (sh.fill));

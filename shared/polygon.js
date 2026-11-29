@@ -84,7 +84,7 @@ const FILL = /** @type {const} */ ({ evenodd: 'pftEvenOdd', nonzero: 'pftNonZero
 
 /**
  * Runs one Clipper operation and returns the result as polygons (shell, then holes).
- * @param {'union' | 'difference'} op
+ * @param {'union' | 'difference' | 'intersection'} op
  * @param {Ring[]} subject @param {keyof typeof FILL} subjectFill
  * @param {Ring[]} clip @param {keyof typeof FILL} clipFill @param {Grid} [grid]
  * @returns {Polygon[]}
@@ -96,7 +96,8 @@ function clip(op, subject, subjectFill, clip = [], clipFill = 'nonzero', grid = 
   for (const r of subject) c.AddPath(toPath(r, s), ClipperLib.PolyType.ptSubject, true);
   for (const r of clip) c.AddPath(toPath(r, s), ClipperLib.PolyType.ptClip, true);
   const tree = new ClipperLib.PolyTree();
-  c.Execute(op === 'union' ? ClipperLib.ClipType.ctUnion : ClipperLib.ClipType.ctDifference, tree,
+  const type = { union: ClipperLib.ClipType.ctUnion, difference: ClipperLib.ClipType.ctDifference, intersection: ClipperLib.ClipType.ctIntersection }[op];
+  c.Execute(type, tree,
     ClipperLib.PolyFillType[FILL[subjectFill]], ClipperLib.PolyFillType[FILL[clipFill]]);
   return treePolygons(tree, s);
 }
@@ -117,6 +118,14 @@ export function union(rings, fill, grid) {
  */
 export function difference(subject, subjectFill, clipRings, clipFill) {
   return clip('difference', subject, subjectFill, clipRings, clipFill);
+}
+
+/**
+ * Where the subject rings and the clip rings overlap, each read under its fill rule.
+ * @param {Ring[]} subject @param {keyof typeof FILL} subjectFill @param {Ring[]} clipRings @param {keyof typeof FILL} clipFill
+ */
+export function intersection(subject, subjectFill, clipRings, clipFill) {
+  return clip('intersection', subject, subjectFill, clipRings, clipFill);
 }
 
 /**

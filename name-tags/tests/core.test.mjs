@@ -12,7 +12,7 @@ import { hersheyStrokes } from '../core/hershey.js';
 import { findGaps } from '../core/helix.js';
 import { NameTagsError, parseNamesCsv, parseNamesText, submit, TRAY_PRESETS } from '../core/index.js';
 import { lineMetrics, measureDevice } from '../core/layout.js';
-import { readSvgShapes } from '../core/logo.js';
+import { readLogo, readSvgShapes } from '../core/logo.js';
 import { applyCapsRule, splitNameLines, toUpper } from '../core/names.js';
 import { bfgs, brentMin } from '../core/optim.js';
 import { dnorm, pnorm, rmod } from '../core/rmath.js';
@@ -174,6 +174,35 @@ test('logo path data reads exponents and the rest of the SVG path grammar', () =
   assert.deepEqual(square[0].x, [0.001, 10, 10, 0.001]);
   assert.equal(readSvgShapes(svg('M0 0 a5 5 0 0010 0 Z'))[0].x.length, 18, 'compact arc flags');
   assert.throws(() => readSvgShapes(svg('M0 0Z1 2')), /number after Z/);
+});
+
+test('an SVG logo is filled as the SVG fills it, or refused', () => {
+  const svg = (/** @type {string} */ body) => `<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const url = (/** @type {string} */ body) => `data:image/svg+xml;base64,${Buffer.from(svg(body)).toString('base64')}`;
+  /** The logo's filled share of its box, and its width over its height. @param {string} body */
+  const filled = (body) => {
+    const logo = /** @type {any} */ (readLogo(url(body), [2, 1], { margin_div: 7, center_adj_prop: [0, 0], use_file_colors: false }, 'logo.file'));
+    const area = logo.polygons.reduce((/** @type {number} */ a, /** @type {any} */ p) => a + polygonArea(p), 0);
+    return [Number((area / logo.dim[0] / logo.dim[1]).toFixed(4)), logo.dim[0] / logo.dim[1]];
+  };
+  // nested subpaths drawn the same way round: a hole only under fill-rule evenodd (nonzero is SVG's default)
+  const nested = 'd="M0 0H10V10H0Z M2 2H8V8H2Z"';
+  assert.deepEqual(filled(`<path ${nested}/>`), [1, 1]);
+  assert.deepEqual(filled(`<path fill-rule="evenodd" ${nested}/>`), [0.64, 1]);
+  assert.deepEqual(filled(`<g style="fill-rule:evenodd"><path ${nested}/></g>`), [0.64, 1]);
+  // a clip path keeps the left half; a clip around everything changes nothing
+  assert.deepEqual(filled('<defs><clipPath id="half"><rect width="5" height="10"/></clipPath></defs><rect width="10" height="10" clip-path="url(#half)"/>'), [1, 0.5]);
+  assert.deepEqual(filled('<g clip-path="url(#all)"><rect width="10" height="10"/></g><defs><clipPath id="all"><rect x="-5" y="-5" width="30" height="30"/></clipPath></defs>'), [1, 1]);
+  // rounded corners: rx alone rounds both ways, at most half the side
+  assert.ok(Math.abs(filled('<rect width="10" height="10" rx="5"/>')[0] - Math.PI / 4) < 0.002);
+  assert.ok(Math.abs(filled('<rect width="10" height="10" ry="50"/>')[0] - Math.PI / 4) < 0.002);
+  assert.deepEqual(readSvgShapes(svg('<rect width="10" height="10" rx="0"/>'))[0].x, [0, 10, 10, 0]);
+  for (const [body, problem] of [
+    ['<rect width="10" height="10" mask="url(#m)"/>', /masks are not supported/],
+    ['<rect width="10" height="10" style="clip-path: inset(2px)"/>', /names no <clipPath>/],
+    ['<rect width="10" height="10" clip-path="url(#missing)"/>', /names no <clipPath>/],
+    ['<clipPath id="c" clipPathUnits="objectBoundingBox"><rect width="0.5" height="1"/></clipPath><rect width="10" height="10" clip-path="url(#c)"/>', /objectBoundingBox/],
+  ]) assert.throws(() => readSvgShapes(svg(body)), problem, body);
 });
 
 test('names beyond a tray-full continue on further sheets', () => {
