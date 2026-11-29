@@ -313,10 +313,18 @@ function queuesBody(sim, m, snap) {
   const projects = [...new Set(queues.map((x) => x.project))];
   const counts = sim.queueCounts().projects;
   const share = (p) => (counts[p] ? counts[p].done / counts[p].total : 0);
-  projects.sort(m.order.queueOrder === 'name' ? (a, b) => a.localeCompare(b) : (a, b) => share(b) - share(a) || a.localeCompare(b));
   const t = snap.now;
+  // Recent activity and Name as extension.js queueGroups(): a queue's activity is when it finished,
+  // or now while it runs; by name, running queues come first, the latest started first
+  const order = m.order.queueOrder;
+  const activity = (/** @type {any} */ x) => x.finishedAt || t;
+  const latest = (/** @type {string} */ p) => Math.max(...queues.filter((x) => x.project === p).map(activity));
+  const byQueue = order === 'completion' ? (/** @type {any} */ a, /** @type {any} */ b) => b.done / b.total - a.done / a.total
+    : order === 'activity' ? (/** @type {any} */ a, /** @type {any} */ b) => activity(b) - activity(a)
+      : (/** @type {any} */ a, /** @type {any} */ b) => Number(!!a.finishedAt) - Number(!!b.finishedAt) || b.started - a.started;
+  projects.sort((a, b) => (order === 'completion' ? share(b) - share(a) : order === 'activity' ? latest(b) - latest(a) : 0) || a.localeCompare(b));
   let html = projects.map((project) => {
-    const list = queues.filter((x) => x.project === project).sort((a, b) => b.done / b.total - a.done / a.total);
+    const list = queues.filter((x) => x.project === project).sort(byQueue);
     const c = counts[project] || { done: 0, total: 0 };
     const finished = c.done > 0;
     const controls = `${finished ? `<button type="button" class="tracker-filter tracker-control-toggle" data-act="clear-queues" data-project="${esc(project)}" data-fid="clear-${esc(project)}">Clear</button>` : ''}${windowControlsFor(snap, project)}`;

@@ -91,6 +91,22 @@ test('repo:name narrows the Chats list for every provider, Copilot and Antigravi
   assert.deepEqual(shown('repo:grant-budget'), ['grant-budget']); // an Antigravity chat
 });
 
+test('Queues sorted by Recent activity put the latest finished project first', () => {
+  const { sim, run } = world();
+  run(400); // every queue finishes: rnaseq-pipeline's first, sampler-study's second queue last
+  const m = menuState();
+  m.view = 'queues';
+  m.queueFilter = 'all';
+  const projects = (/** @type {string} */ order) => {
+    m.order.queueOrder = order;
+    return [...bodyHtml(sim, m).matchAll(/tracker-project-name">([^<]+)</g)].map((x) => x[1]).filter((p) => p !== 'Pool and hosts');
+  };
+  assert.deepEqual(projects('completion'), ['rnaseq-pipeline', 'sampler-study']); // both fully finished: by name
+  assert.deepEqual(projects('activity'), ['sampler-study', 'rnaseq-pipeline']);
+  const labels = new Set([...bodyHtml(sim, m).matchAll(/sensitivity-grid|benchmark-models/g)].map((x) => x[0]));
+  assert.deepEqual([...labels], ['sensitivity-grid', 'benchmark-models'], 'the queue that finished last first');
+});
+
 test('queues finish, count in Q, and bring their project up for review', () => {
   const { sim, run, key } = world();
   run(90);
