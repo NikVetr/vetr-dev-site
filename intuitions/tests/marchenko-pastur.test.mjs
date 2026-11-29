@@ -95,6 +95,25 @@ test('spikes: strong spikes leave the bulk where BBP says, weak ones stay at its
   assert.equal(mp({ view: 'spikes', spikes: [], replicates: 3 }).spikes.length, 0);
 });
 
+test('spikes: each needs a sample eigenvalue that can be nonzero, so p = 2 holds two (MP-01)', () => {
+  assert.deepEqual(issues({ view: 'spikes', p: 2, replicates: 1 }), ['out_of_range params.p']);
+  assert.deepEqual(issues({ view: 'spikes', n: 3, p: 100, replicates: 1 }), ['out_of_range params.n']);
+  assert.equal(mp({ view: 'spikes', p: 2, spikes: [4, 1], replicates: 2 }).spikes.length, 2);
+  assert.equal(mp({ view: 'spikes', n: 3, p: 100, spikes: [4, 1], replicates: 2 }).spikes.length, 2);
+});
+
+test('spikes: equal strengths are compared through the span of their eigenvectors, which meets the limit (MP-02)', () => {
+  const tied = mp({ view: 'spikes', n: 200, p: 20, spikes: [10, 10], replicates: 200 });
+  // Each eigenvector alone turns freely in the shared plane (about half aligned); the
+  // projection onto the plane is what BBP's limit 0.989 describes.
+  for (const s of tied.spikes) close(s.sample.overlap, s.overlap, 0.01);
+  const three = mp({ view: 'spikes', n: 200, p: 20, spikes: [10, 2, 10], replicates: 200 });
+  for (const s of three.spikes) close(s.sample.overlap, s.overlap, 0.02);
+  // A distinct spike's group is its own eigenvector: unchanged from one at a time.
+  const alone = mp({ view: 'spikes', n: 200, p: 20, spikes: [10], replicates: 200 });
+  close(alone.spikes[0].sample.overlap, alone.spikes[0].overlap, 0.01);
+});
+
 test('pcs: the batch is PC1 before it is regressed out, and every axis is balanced after', () => {
   const r = mp({ view: 'pcs' });
   assert.ok(Math.abs(r.uncorrected.batchDifference[0]) > 1.5);

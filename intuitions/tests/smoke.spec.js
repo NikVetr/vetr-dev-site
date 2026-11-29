@@ -349,6 +349,18 @@ test('Marchenko–Pastur: noise against the law, spikes past the threshold, the 
   expect(errors).toEqual([]);
 });
 
+test('Marchenko–Pastur: more spikes than p allows is an issue on p, not a stuck panel (MP-01)', async ({ page }) => {
+  const errors = await open(page, 'marchenko-pastur/');
+  await expect(page.locator('[id$="-figures"][data-stale]')).toHaveCount(0, { timeout: 20_000 });
+  await page.locator('#spikes-p-number').fill('2');
+  await expect(page.locator('#spikes-issues')).toContainText('leaves room for 2 spikes, not 3');
+  await expect(page.locator('#spikes-p-number')).toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#spikes-s2-number').fill('0');
+  await expect(page.locator('#spikes-issues')).toBeHidden();
+  await expect(page.locator('#spikes-status')).toContainText('100 samples', { timeout: 20_000 });
+  expect(errors).toEqual([]);
+});
+
 test('a worker that fails shows its error in the panel rather than "Simulating…"', async ({ page }) => {
   await page.route('**/intuitions/lib/worker.js', (route) => route.fulfill({ contentType: 'text/javascript', body: "throw new Error('worker unavailable');" }));
   const errors = await open(page, 'marchenko-pastur/');

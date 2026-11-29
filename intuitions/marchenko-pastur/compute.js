@@ -85,6 +85,12 @@ export function resolveParams(params = {}) {
     }
   }
   const p = /** @type {Params} */ (out);
+  if (!issues.length && p.view === 'spikes') {
+    // Each spike needs a sample eigenvalue of its own, and a sample of n observations
+    // of p variables has min(p, n − 1) that are not forced to 0.
+    const room = Math.min(p.p, p.n - 1);
+    if (p.spikes.length > room) issues.push({ code: 'out_of_range', path: p.p <= p.n - 1 ? 'params.p' : 'params.n', message: `leaves room for ${room} spikes, not ${p.spikes.length}: each needs one of the min(p, n − 1) sample eigenvalues that can be nonzero; raise it or give fewer spikes` });
+  }
   if (!issues.length) {
     const work = workOf(p);
     if (work > MAX_WORK) {
@@ -349,6 +355,7 @@ function spikes({ n, p, spikes: strengths, replicates, seed }) {
   const order = strengths.map((theta, i) => ({ theta, i })).sort((a, b) => b.theta - a.theta);
   const sorted = order.map((s) => s.theta);
   const r = sorted.length;
+  const ties = sorted.map((theta) => [sorted.indexOf(theta), sorted.lastIndexOf(theta)]);
   const rng = mulberry32(seed);
   const scales = sorted.map((theta) => Math.sqrt(1 + theta));
   const tracked = Math.min(p, r + 1);
@@ -380,7 +387,15 @@ function spikes({ n, p, spikes: strengths, replicates, seed }) {
     }
     if (rep === 0) first = eig.values.slice(0, p);
     for (let k = 0; k < tracked; k++) values[k][rep] = eig.values[k];
-    for (let k = 0; k < r && k < Math.min(p, n - 1); k++) overlaps[k][rep] = eig.along(k, k) ** 2;
+    for (let k = 0; k < r; k++) {
+      // Spikes of equal strength have no directions of their own, only a shared space,
+      // in which the sample eigenvectors turn freely. Each true direction is compared with
+      // the span of its tie group's eigenvectors, the quantity the limit describes; a
+      // distinct spike's group is its own eigenvector.
+      let overlap = 0;
+      for (let j = ties[k][0]; j <= ties[k][1]; j++) overlap += eig.along(j, k) ** 2;
+      overlaps[k][rep] = overlap;
+    }
   }
   const thetaMax = Math.max(4 * Math.sqrt(law.gamma), 1.15 * (sorted[0] ?? 0), 1);
   const grid = Array.from({ length: 161 }, (_, i) => (thetaMax * i) / 160);

@@ -459,11 +459,11 @@ Result: `scriptEdges`, the edges at γ = *p*/*n*, as marchenko–pastur_intuitio
 | --- | --- | --- | --- |
 | `n` | integer 3–1,000 | `200` | Observations. |
 | `p` | integer 2–500 | `100` | Variables. |
-| `spikes` | array of 0–5 numbers, each 0–100 | `[4, 1, 0.5]` | Spike strengths θ: population eigenvalues 1 + θ, along the first coordinate axes, over noise with variance 1. |
+| `spikes` | array of 0–5 numbers, each 0–100, at most min(`p`, `n` − 1) of them | `[4, 1, 0.5]` | Spike strengths θ: population eigenvalues 1 + θ, along the first coordinate axes, over noise with variance 1. |
 | `replicates` | integer 1–2,000 | `100` | Samples drawn. |
 | `seed` | | `1` | |
 
-As *n* and *p* grow, a spike with θ > √γ (the Baik–Ben Arous–Péché threshold) gives a sample eigenvalue beyond the bulk at (1 + θ)(1 + γ/θ), and its sample eigenvector has squared cosine (1 − γ/θ²)/(1 + γ/θ) with the true direction; below the threshold the eigenvalue sits at the upper edge and the cosine is 0. Result: `threshold`, √γ; `curve`, the law's density; `theory`, `{strength, eigenvalue, overlap}`, those limits on 161 strengths from 0; `spikes`, largest first, each `{strength, population, detectable, eigenvalue, overlap, sample}` with the limits and, across samples, the `mean`, `lo`, `median` and `hi` of the matching sample eigenvalue (the largest for the strongest spike, and so on) and the mean squared cosine `overlap`; `nextLargest`, the same summary for the first eigenvalue after the spikes' (`null` if there is none); and `sample`, `{replicates, seed, first}`.
+As *n* and *p* grow, a spike with θ > √γ (the Baik–Ben Arous–Péché threshold) gives a sample eigenvalue beyond the bulk at (1 + θ)(1 + γ/θ), and its sample eigenvector has squared cosine (1 − γ/θ²)/(1 + γ/θ) with the true direction; below the threshold the eigenvalue sits at the upper edge and the cosine is 0. Result: `threshold`, √γ; `curve`, the law's density; `theory`, `{strength, eigenvalue, overlap}`, those limits on 161 strengths from 0; `spikes`, largest first, each `{strength, population, detectable, eigenvalue, overlap, sample}` with the limits and, across samples, the `mean`, `lo`, `median` and `hi` of the matching sample eigenvalue (the largest for the strongest spike, and so on) and the mean squared cosine `overlap`. Equal strengths share a space of directions in which their sample eigenvectors turn freely, so for them `overlap` is the squared length of the true direction's projection onto the span of the group's sample eigenvectors, which has the same limit; for a distinct strength that span is its own eigenvector. `nextLargest`, the same summary for the first eigenvalue after the spikes' (`null` if there is none); and `sample`, `{replicates, seed, first}`.
 
 ### view "pcs"
 

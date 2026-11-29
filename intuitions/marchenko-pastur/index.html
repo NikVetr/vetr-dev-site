@@ -97,7 +97,7 @@
           <div id="spikes-eigenvalue" class="plot-box stale-dim"></div>
           <div class="figure-head"><h3>How well its eigenvector points along the truth</h3></div>
           <div id="spikes-overlap" class="plot-box stale-dim"></div>
-          <figcaption class="caption">Ink: the limits as <var>n</var> and <var>p</var> grow with <var>p</var>/<var>n</var> fixed. Triangles: the simulated spikes, the median and 5–95% range of their eigenvalue, and the mean squared cosine of their eigenvector with the true direction. Dashed: the threshold √γ and, above, the upper edge and the population eigenvalue 1 + θ.</figcaption>
+          <figcaption class="caption">Ink: the limits as <var>n</var> and <var>p</var> grow with <var>p</var>/<var>n</var> fixed. Triangles: the simulated spikes, the median and 5–95% range of their eigenvalue, and the mean squared cosine of their eigenvector with the true direction. Equal spikes share a space of directions, in which their eigenvectors turn freely, so for them each direction is compared with the span of their eigenvectors. Dashed: the threshold √γ and, above, the upper edge and the population eigenvalue 1 + θ.</figcaption>
           <p class="sim-status" id="spikes-status" aria-live="polite"></p>
         </figure>
         <div class="panel-side">
@@ -226,7 +226,7 @@
         <h3>Computing</h3>
         <p>Each sample is drawn with a seed, so a seed gives the same eigenvalues for the same settings. The covariance's eigenvalues come from whichever of <var>X</var>ᵀ<var>X</var> and <var>X</var><var>X</var>ᵀ is smaller, reduced to tridiagonal form by Householder reflections and solved by the implicit QL method, in a background worker so the page stays responsive. A spike lies along a coordinate axis; since the noise looks the same in every direction, that changes no eigenvalue. The <a href="../api.md">API</a> provides the same computations.</p>
         <h3>Spikes</h3>
-        <p>The threshold and the two limits are those of Baik, Ben Arous and Péché (2005) and Paul (2007). They hold as <var>n</var> and <var>p</var> grow; at finite sizes a spike just past the threshold is lower than its limit and its eigenvector less aligned, and one just below it still lifts the largest eigenvalue a little.</p>
+        <p>The threshold and the two limits are those of Baik, Ben Arous and Péché (2005) and Paul (2007). They hold as <var>n</var> and <var>p</var> grow; at finite sizes a spike just past the threshold is lower than its limit and its eigenvector less aligned, and one just below it still lifts the largest eigenvalue a little. Two unequal spikes whose sample eigenvalues overlap are not yet told apart: their eigenvectors mix, and each lines up with its own direction less well than its limit says until <var>n</var> is large enough to separate them. Equal spikes are never told apart, and the limit then describes the span of their eigenvectors (Paul 2007), which is what the figure shows for them.</p>
       </div>
     </section>
   </main>

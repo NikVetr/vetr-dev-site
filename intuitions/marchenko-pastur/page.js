@@ -77,10 +77,28 @@ const RENDER = {
     drawInto('spikes-eigenvalue', (w) => transitionFigure(r, 'eigenvalue', { width: w, height: w < 520 ? 240 : 270 }));
     drawInto('spikes-overlap', (w) => transitionFigure(r, 'overlap', { width: w, height: w < 520 ? 200 : 220 }));
     const parts = [`γ = ${formatNumber(r.gamma, 3)}, so a spike must exceed √γ = ${formatNumber(r.threshold, 3)} to leave the bulk, whose upper edge is ${formatNumber(r.edges.upper, 3)}.`];
-    for (const s of r.spikes) {
-      parts.push(s.detectable
-        ? `θ = ${s.strength} (population ${formatNumber(s.population, 2)}) comes out at ${formatNumber(s.sample.median, 2)}, near its limit ${formatNumber(s.eigenvalue, 2)}, with its eigenvector at a squared cosine of ${formatNumber(s.sample.overlap, 2)} to the truth.`
-        : `θ = ${s.strength} stays in the bulk (median ${formatNumber(s.sample.median, 2)}), and its eigenvector's squared cosine to the truth is only ${formatNumber(s.sample.overlap, 2)}.`);
+    r.spikes.forEach((/** @type {any} */ s, /** @type {number} */ k) => {
+      const tied = r.spikes.filter((/** @type {any} */ t) => t.strength === s.strength).length;
+      if (r.spikes[k - 1]?.strength === s.strength) return;
+      const cosine = formatNumber(s.sample.overlap, 2);
+      if (tied > 1) {
+        // Equal spikes share a space of directions, in which their sample eigenvectors turn freely.
+        const medians = r.spikes.slice(k, k + tied).map((/** @type {any} */ t) => formatNumber(t.sample.median, 2));
+        const at = `${medians.slice(0, -1).join(', ')} and ${medians.at(-1)}`;
+        parts.push(`θ = ${s.strength}, ${tied} times, ${s.detectable ? `comes out at ${at}, near its limit ${formatNumber(s.eigenvalue, 2)}` : `stays in the bulk (medians ${at})`}. Its ${tied} sample eigenvectors can turn freely within the ${tied === 2 ? 'plane' : 'space'} of the ${tied} true directions, so each direction is compared with the span of ${tied === 2 ? 'both' : `all ${tied}`}: a squared cosine of ${cosine}.`);
+      } else {
+        parts.push(s.detectable
+          ? `θ = ${s.strength} (population ${formatNumber(s.population, 2)}) comes out at ${formatNumber(s.sample.median, 2)}, near its limit ${formatNumber(s.eigenvalue, 2)}, with its eigenvector at a squared cosine of ${cosine} to the truth.`
+          : `θ = ${s.strength} stays in the bulk (median ${formatNumber(s.sample.median, 2)}), and its eigenvector's squared cosine to the truth is only ${cosine}.`);
+      }
+    });
+    // Unequal spikes whose sample eigenvalues overlap are not yet told apart at this n: their
+    // eigenvectors mix, so each lines up with its own direction less than its limit says.
+    for (let k = 1; k < r.spikes.length; k++) {
+      const [a, b] = [r.spikes[k - 1], r.spikes[k]];
+      if (a.detectable && b.detectable && a.strength !== b.strength && b.sample.hi >= a.sample.lo) {
+        parts.push(`θ = ${a.strength} and ${b.strength} are too close to tell apart at these n and p (their 5–95% eigenvalue ranges overlap), so their eigenvectors mix and each points along its own direction less well than its limit says.`);
+      }
     }
     if (!r.spikes.length) parts.push('With no spikes, every eigenvalue is noise.');
     $('spikes-readout').innerHTML = parts.join(' ');
