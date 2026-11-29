@@ -10,7 +10,8 @@ import {
     reorderStagedItems
 } from './state.js';
 import { applyItemColorStyles } from './colors.js';
-import { escapeHtml, setGlobalDragCursor } from './utils.js';
+import { escapeHtml } from '../../shared/dom.js';
+import { setGlobalDragCursor } from './utils.js';
 
 let container = null;
 let draggedElement = null;

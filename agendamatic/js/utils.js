@@ -2,6 +2,8 @@
  * utils.js - Utility functions for time formatting and calculations
  */
 
+import { escapeHtml } from '../../shared/dom.js';
+
 /**
  * Parse a duration string (e.g., "5m", "1h", "1h30m", "90") into minutes
  * @param {string} durationStr - Duration string
@@ -158,16 +160,6 @@ export function getMinutesDiff(start, end) {
  */
 export function clamp(value, min, max) {
     return Math.min(Math.max(value, min), max);
-}
-
-/** Escape text before inserting it into generated HTML. */
-export function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
 }
 
 /** Focus a dialog control once its opening transition makes it visible. */

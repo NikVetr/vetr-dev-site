@@ -2,6 +2,7 @@
  * layout-resize.js - Drag handles for resizing panel splits
  */
 
+import { localStore } from '../../shared/storage.js';
 import { clamp } from './utils.js';
 
 const STORAGE_KEY = 'autochair_layout_splits_v6';
@@ -311,11 +312,7 @@ function persistValues() {
             payload[def.cssVar] = value;
         }
     });
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch (err) {
-        console.error('Failed to save layout split sizes:', err);
-    }
+    localStore.set(STORAGE_KEY, JSON.stringify(payload));
 }
 
 function endDrag() {
@@ -351,7 +348,7 @@ function startDrag(event, def, handle, container) {
 function loadPersistedValues() {
     let parsed = null;
     try {
-        parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        parsed = JSON.parse(localStore.get(STORAGE_KEY) || '{}');
     } catch (err) {
         console.error('Failed to read saved layout split sizes:', err);
         parsed = {};

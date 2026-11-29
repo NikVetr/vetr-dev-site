@@ -27,27 +27,28 @@ A real-time meeting agenda tracker with visual timeline, state persistence, and 
 
 ## Running Locally
 
+The app imports the site's shared modules from `../shared/`, so serve the vetr-dev-site root rather than this folder.
+
 ### Option 1: Python HTTP Server
 
 ```bash
-cd agendamatic
-python3 -m http.server 8000
+python3 -m http.server 8000   # from the vetr-dev-site root
 ```
 
-Then open http://localhost:8000 in your browser.
+Then open http://localhost:8000/agendamatic/ in your browser.
 
 ### Option 2: Node.js HTTP Server
 
 ```bash
-npx http-server agendamatic -p 8000
+npx http-server . -p 8000   # from the vetr-dev-site root
 ```
 
-Then open http://localhost:8000 in your browser.
+Then open http://localhost:8000/agendamatic/ in your browser.
 
 ### Option 3: VS Code Live Server
 
-1. Install the "Live Server" extension in VS Code
-2. Right-click on `index.html`
+1. Open the vetr-dev-site root as the workspace and install the "Live Server" extension
+2. Right-click on `agendamatic/index.html`
 3. Select "Open with Live Server"
 
 ### Option 4: Direct File Access
@@ -131,7 +132,7 @@ agendamatic/
 autoCHAIR preserves or transfers your agenda in three ways:
 
 1. **URL Parameters**: Portable configuration is compressed and encoded in the URL query string
-2. **Browser Storage**: Ordinary work is saved in localStorage; explicit share links and unmarked legacy payloads that differ from the remembered local URL use isolated sessionStorage so they cannot replace that browser's local workspace
+2. **Browser Storage**: Ordinary work is saved in localStorage; explicit share links and unmarked legacy payloads that differ from the remembered local URL use isolated sessionStorage so they cannot replace that browser's local workspace; when the browser blocks storage, the page says the agenda is not saved there and keeps working from the URL
 3. **JSON Export**: Manual backup/restore via JSON files
 
 The URL is automatically updated as you edit. Share links omit live tracker anchors and local layout preferences; the recipient can edit and reload the shared agenda in its tab without overwriting the browser's ordinary working copy.

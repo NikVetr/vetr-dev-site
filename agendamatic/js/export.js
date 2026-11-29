@@ -10,7 +10,8 @@ import {
     calculateAdjustedIntervals,
     getExpectedVsActualData
 } from './state.js';
-import { escapeHtml, formatTime, formatInterval, formatDuration, parseDuration } from './utils.js';
+import { escapeHtml } from '../../shared/dom.js';
+import { formatTime, formatInterval, formatDuration, parseDuration } from './utils.js';
 
 function escapeMarkdownHtml(value) {
     return String(value ?? '')
@@ -694,8 +695,9 @@ export async function copyShareLink() {
  * Show a notification message
  * @param {string} message - Message to show
  * @param {string} type - Notification type ('success', 'warning', 'info')
+ * @param {number} duration - Milliseconds it stays visible
  */
-export function showNotification(message, type = 'info') {
+export function showNotification(message, type = 'info', duration = 3000) {
     // Check if notification element exists
     let notification = document.querySelector('.notification');
 
@@ -713,10 +715,9 @@ export function showNotification(message, type = 'info') {
         notification.classList.add('visible');
     }, 10);
 
-    // Hide after 3 seconds
     setTimeout(() => {
         notification.classList.remove('visible');
-    }, 3000);
+    }, duration);
 }
 
 /**

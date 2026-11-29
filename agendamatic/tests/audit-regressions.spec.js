@@ -138,3 +138,37 @@ test('staged items can be dragged to the bottom', async ({ page }) => {
     });
     await expect(page.locator('.staging-item-name')).toHaveText(['b', 'c', 'a']);
 });
+
+test('names, leads and notes written as markup show as text on the page and in the HTML export', async ({ page }) => {
+    const hostile = `<img src=x onerror="window.__xss = 1">`;
+    await page.goto('/agendamatic/');
+    const exported = await page.evaluate(async (text) => {
+        (await import('/agendamatic/js/state.js')).importFromJSON(JSON.stringify({
+            items: [{ id: 'a', name: text, lead: text, duration: '5m', notes: text }],
+            stagedItems: [{ id: 'b', name: text, lead: text, duration: '5m' }]
+        }));
+        return (await import('/agendamatic/js/export.js')).generateDocx();
+    }, hostile);
+    await expect(page.locator('.staging-item-name')).toHaveText(hostile);
+    await expect(page.locator('#notes-preview')).toHaveText(hostile);
+    expect(await page.locator('img[src="x"]').count()).toBe(0);
+    expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+    expect(exported).not.toContain('<img');
+    expect(exported).toContain('&lt;img src=x onerror=&quot;window.__xss = 1&quot;&gt;');
+});
+
+test('with browser storage blocked the agenda still loads and says it is not being saved', async ({ page }) => {
+    await page.addInitScript(() => {
+        for (const name of ['localStorage', 'sessionStorage']) {
+            Object.defineProperty(window, name, { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } });
+        }
+    });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/agendamatic/');
+    await expect(page.locator('.agenda-row').first()).toBeVisible();
+    await expect(page.locator('.notification')).toContainText('not saved here');
+    await page.locator('#btn-add-item').click();
+    await expect(page).toHaveURL(/[?&]s=/);
+    expect(errors).toEqual([]);
+});

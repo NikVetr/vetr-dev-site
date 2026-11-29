@@ -2,6 +2,8 @@
  * panel-swap.js - Drag panel headers to exchange layout slots
  */
 
+import { localStore } from '../../shared/storage.js';
+
 const STORAGE_KEY = 'autochair_panel_order_v1';
 const PANEL_DEFS = [
     { id: 'input', selector: '.input-box', label: 'Input' },
@@ -40,11 +42,7 @@ function getPanelHeader(panel) {
 }
 
 function saveOrder() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(slots.map(slot => slot.panel.dataset.panelId)));
-    } catch (error) {
-        console.error('Failed to save panel order:', error);
-    }
+    localStore.set(STORAGE_KEY, JSON.stringify(slots.map(slot => slot.panel.dataset.panelId)));
 }
 
 function insertPanel(slot, panel) {
@@ -104,7 +102,7 @@ function swapPanels(source, target) {
 function applySavedOrder() {
     let order;
     try {
-        order = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        order = JSON.parse(localStore.get(STORAGE_KEY));
     } catch (error) {
         console.error('Failed to read saved panel order:', error);
         return;

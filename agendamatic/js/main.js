@@ -6,6 +6,7 @@
 import { submit } from './api.js';
 import {
     initializeState,
+    isSavedInBrowser,
     getState,
     subscribe,
     updateSettings,
@@ -211,6 +212,9 @@ function setupLogoAnimations(elements) {
 function init() {
     // Initialize state first
     initializeState();
+    if (!isSavedInBrowser()) {
+        showNotification('This browser is blocking site storage, so the agenda is not saved here. Copy the link or export JSON to keep it.', 'warning', 12000);
+    }
 
     // Initialize tooltip system
     initTooltips();

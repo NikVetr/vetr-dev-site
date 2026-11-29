@@ -17,6 +17,7 @@ import {
     LEGACY_PALETTE,
     normalizeHexColor
 } from './colors.js';
+import { localStore, sessionStore } from '../../shared/storage.js';
 
 // LZ-String compression library (inline minimal implementation)
 const LZString = {
@@ -388,6 +389,7 @@ let historyTransaction = null;
 let lastHistoryGroup = null;
 let lastHistoryTime = 0;
 let useSessionPersistence = false;
+let savedInBrowser = true;
 
 function validDate(value) {
     if (!value) return null;
@@ -1948,12 +1950,7 @@ export function updateURL() {
     const url = new URL(window.location.href);
     url.searchParams.set('s', encoded);
     window.history.replaceState({}, '', url.toString());
-    try {
-        const storage = useSessionPersistence ? sessionStorage : localStorage;
-        storage.setItem(STORAGE_URL_KEY, encoded);
-    } catch (e) {
-        console.error('Failed to remember URL state:', e);
-    }
+    activeStore().set(STORAGE_URL_KEY, encoded);
 }
 
 /**
@@ -1969,16 +1966,21 @@ export function loadFromURL() {
     return null;
 }
 
+/** This tab's storage for an opened share link, else this browser's. */
+function activeStore() {
+    return useSessionPersistence ? sessionStore : localStore;
+}
+
+/** Whether the last save reached browser storage; false when storage is blocked or full. */
+export function isSavedInBrowser() {
+    return savedInBrowser;
+}
+
 /**
  * Save state to the active tab/origin persistence scope.
  */
 function persistState() {
-    try {
-        const storage = useSessionPersistence ? sessionStorage : localStorage;
-        storage.setItem(STORAGE_KEY, JSON.stringify(currentState));
-    } catch (e) {
-        console.error('Failed to persist state to localStorage:', e);
-    }
+    savedInBrowser = activeStore().set(STORAGE_KEY, JSON.stringify(currentState));
     try {
         updateURL();
     } catch (e) {
@@ -1988,19 +1990,18 @@ function persistState() {
 
 /**
  * Load state from a browser persistence scope.
- * @param {Storage} storage - Storage scope to read, defaulting to the active scope
+ * @param {typeof localStore} store - Storage scope to read, defaulting to the active scope
  * @returns {Object|null} Persisted state or null
  */
-function loadFromPersistenceStorage(storage = useSessionPersistence ? sessionStorage : localStorage) {
+function loadFromPersistenceStorage(store = activeStore()) {
+    const stored = store.get(STORAGE_KEY);
+    if (!stored) return null;
     try {
-        const stored = storage.getItem(STORAGE_KEY);
-        if (stored) {
-            return JSON.parse(stored);
-        }
+        return JSON.parse(stored);
     } catch (e) {
         console.error('Failed to load persisted state:', e);
+        return null;
     }
-    return null;
 }
 
 /**
@@ -2013,53 +2014,36 @@ export function initializeState() {
     const url = new URL(window.location.href);
     const encodedURLState = url.searchParams.get('s');
     const isExplicitShare = url.searchParams.get('share') === '1';
-    let lastLocalURLState = null;
-    try {
-        lastLocalURLState = localStorage.getItem(STORAGE_URL_KEY);
-    } catch (e) {
-        console.error('Failed to read remembered local URL state:', e);
-    }
+    const lastLocalURLState = localStore.get(STORAGE_URL_KEY);
     const isUnmarkedExternalShare = !!encodedURLState &&
         !isExplicitShare &&
         encodedURLState !== lastLocalURLState;
-    let rememberedShareSession = false;
-    let startedIsolatedSession = false;
-    try {
-        rememberedShareSession = sessionStorage.getItem(SESSION_ISOLATION_KEY) === '1';
-        startedIsolatedSession = (isExplicitShare || isUnmarkedExternalShare) &&
-            !rememberedShareSession;
-        if (isExplicitShare || isUnmarkedExternalShare) {
-            sessionStorage.setItem(SESSION_ISOLATION_KEY, '1');
-            rememberedShareSession = sessionStorage.getItem(SESSION_ISOLATION_KEY) === '1';
-        }
-        if (!isExplicitShare && !encodedURLState && rememberedShareSession) {
-            sessionStorage.removeItem(SESSION_ISOLATION_KEY);
-            sessionStorage.removeItem(STORAGE_KEY);
-            sessionStorage.removeItem(STORAGE_URL_KEY);
-            rememberedShareSession = false;
-        }
-    } catch (e) {
-        console.error('Failed to isolate shared agenda state:', e);
+    let rememberedShareSession = sessionStore.get(SESSION_ISOLATION_KEY) === '1';
+    const startedIsolatedSession = (isExplicitShare || isUnmarkedExternalShare) &&
+        !rememberedShareSession;
+    if (isExplicitShare || isUnmarkedExternalShare) {
+        sessionStore.set(SESSION_ISOLATION_KEY, '1');
+        rememberedShareSession = sessionStore.get(SESSION_ISOLATION_KEY) === '1';
+    }
+    if (!isExplicitShare && !encodedURLState && rememberedShareSession) {
+        sessionStore.remove(SESSION_ISOLATION_KEY);
+        sessionStore.remove(STORAGE_KEY);
+        sessionStore.remove(STORAGE_URL_KEY);
+        rememberedShareSession = false;
     }
     useSessionPersistence = isExplicitShare || isUnmarkedExternalShare || rememberedShareSession;
     if (isExplicitShare && rememberedShareSession) {
         url.searchParams.delete('share');
         window.history.replaceState(window.history.state, '', url.toString());
     }
-    let lastPersistedURLState = null;
-    try {
-        const storage = useSessionPersistence ? sessionStorage : localStorage;
-        lastPersistedURLState = storage.getItem(STORAGE_URL_KEY);
-    } catch (e) {
-        console.error('Failed to read remembered URL state:', e);
-    }
+    const lastPersistedURLState = activeStore().get(STORAGE_URL_KEY);
 
     const hasExternalURLState = !!encodedURLState &&
         (isExplicitShare || startedIsolatedSession || encodedURLState !== lastPersistedURLState);
     let state = hasExternalURLState ? loadFromURL() : loadFromPersistenceStorage();
     if (!state && encodedURLState && !hasExternalURLState) state = loadFromURL();
     if (!state && hasExternalURLState) state = loadFromPersistenceStorage();
-    if (!state && isUnmarkedExternalShare) state = loadFromPersistenceStorage(localStorage);
+    if (!state && isUnmarkedExternalShare) state = loadFromPersistenceStorage(localStore);
 
     if (!state) {
         state = {
