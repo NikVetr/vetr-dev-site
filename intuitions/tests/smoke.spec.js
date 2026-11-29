@@ -133,6 +133,12 @@ test('correlation geometry: panels respond to controls, rotation, cell choice an
 
   await page.locator('#cos-ab-number').fill('0.3');
   await expect(page.locator('#cosine-forced')).toContainText('Either sign');
+  // Two negative correlations: α + β passes 180°, and the farthest angle folds back (correlation-geometry-01).
+  await page.locator('#cos-ab-number').fill('-0.8');
+  await page.locator('#cos-bc-number').fill('-0.7');
+  await expect(page.locator('#cosine-forced')).toContainText('Forced positive');
+  await expect(page.locator('#cosine-forced')).toContainText('360° − (α + β) = 82.4° from A, is within 90°');
+  await page.locator('#cos-ab-number').fill('0.3');
 
   await page.locator('#equi-k-number').fill('4');
   await page.getByRole('button', { name: /Go to the limit/ }).click();

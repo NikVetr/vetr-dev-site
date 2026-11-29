@@ -299,7 +299,9 @@ function renderCosine(note) {
   const [alpha, beta] = [out.angles.AB, out.angles.BC];
   const forced = out.forcedSign;
   let text;
-  if (forced === 'positive') text = `<strong>Forced positive.</strong> ${rSub('AB')}² + ${rSub('BC')}² = ${sumSquares} is more than 1 and the two have the same sign, so even C's farthest position, <var>α</var> + <var>β</var> = ${deg(alpha + beta)} from A, is within 90°.`;
+  // Two arrows are never more than 180° apart, so past 180° the sum folds back.
+  const farthest = alpha + beta <= 180 ? `<var>α</var> + <var>β</var> = ${deg(alpha + beta)}` : `360° − (<var>α</var> + <var>β</var>) = ${deg(360 - alpha - beta)}`;
+  if (forced === 'positive') text = `<strong>Forced positive.</strong> ${rSub('AB')}² + ${rSub('BC')}² = ${sumSquares} is more than 1 and the two have the same sign, so even C's farthest position, ${farthest} from A, is within 90°.`;
   else if (forced === 'negative') text = `<strong>Forced negative.</strong> ${rSub('AB')}² + ${rSub('BC')}² = ${sumSquares} is more than 1 and the two have opposite signs, so even C's nearest position, |<var>α</var> − <var>β</var>| = ${deg(Math.abs(alpha - beta))} from A, is beyond 90°.`;
   else text = `<strong>Either sign.</strong> ${rSub('AB')}² + ${rSub('BC')}² = ${sumSquares} is at most 1, so C can be at right angles to A. Above 1, ${rSub('AC')} would be forced to the sign of ${rSub('AB')}${rSub('BC')}.`;
   $('cosine-forced').innerHTML = note ? `${note} ${text}` : text;
