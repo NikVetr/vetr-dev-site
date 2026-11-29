@@ -458,6 +458,31 @@ test('traits on a tree: models, playback, reduced motion, 3-D, the bridge and th
   expect(errors).toEqual([]);
 });
 
+test('traits on a tree: pasted labels stay text, and tree controls still work after Reset (TRAIT-01, TRAIT-02)', async ({ page }) => {
+  const errors = await open(page, 'trait-evolution/');
+  await expect(page.locator('#tree-phenogram svg')).toBeVisible();
+  // A label that looks like markup is shown as typed, in the readout and the clade choices.
+  await page.locator('input[name="tree-source"][value="newick"]').check();
+  await page.locator('#tree-newick').fill('((\'<img src=x onerror="window.__xss=1">\':1,B|C:1):1,D:2);');
+  await page.locator('#tree-apply').click();
+  await expect(page.locator('#tree-readout')).toContainText('Sisters <img src=x onerror="window.__xss=1"> and B|C shared');
+  await page.selectOption('#tree-model', 'shift');
+  await expect(page.locator('#tree-clade option').first()).toHaveText('<img src=x onerror="window.__xss=1"> and B|C (2 tips)');
+  await page.selectOption('#tree-clade', '0');
+  await expect(page.locator('#tree-readout')).toContainText('The clade <img src=x onerror="window.__xss=1"> and B|C evolves');
+  await expect(page.locator('#tree-readout img')).toHaveCount(0);
+  expect(await page.evaluate(() => /** @type {any} */ (window).__xss)).toBeUndefined();
+  // Reset replaces each panel's state; the tree controls must change the new one.
+  await page.locator('#tree-reset').click();
+  await page.locator('#tree-tips-number').fill('9');
+  await expect(page.locator('#tree-stats')).toContainText('Tips9');
+  await page.locator('#bivariate-reset').click();
+  await page.locator('input[name="bivariate-source"][value="yule"]').check();
+  await page.locator('#bivariate-tips-number').fill('5');
+  await expect(page.locator('#bivariate-stats')).toContainText('Tips5');
+  expect(errors).toEqual([]);
+});
+
 test('traits on a tree: with reduced motion asked for, playback moves in steps', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = await open(page, 'trait-evolution/');

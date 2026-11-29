@@ -8,6 +8,7 @@ import { bindPair, installApi, integerField, onWidth, playback, setInvalid, work
 import { IntuitionsError } from '../lib/params.js';
 import { swatch } from '../lib/plot.js';
 import { parseNewick, tipsBelow } from '../lib/tree.js';
+import { el, escapeHtml } from '../../shared/dom.js';
 import { compute, ENTRY, MODEL_FIELDS, PLOTS_TREE, resolveParams } from './compute.js';
 import { bivariateScene, bridgeFigure, phenogramFigure, phenogramFront, rateFigure, treeFigure } from './figure.js';
 
@@ -73,7 +74,7 @@ function showIssues(v, issues) {
     const id = { 'tree.newick': `${v}-newick`, 'tree.tips': `${v}-tips-number`, 'tree.seed': `${v}-tree-seed`, 'start[0]': 'bridge-start-x', 'start[1]': 'bridge-start-y', 'end[0]': 'bridge-end-x', 'end[1]': 'bridge-end-y', start: 'bridge-start-x', end: 'bridge-end-x' }[path] ?? `${v}-${path}-number`;
     const target = document.getElementById(id) ?? document.getElementById(`${v}-${path}`);
     if (target) setInvalid(target, true);
-    return `<p>${issue.message.replace(/-(?=\d)/g, '−')}.</p>`;
+    return `<p>${escapeHtml(issue.message.replace(/-(?=\d)/g, '−'))}.</p>`;
   }).join('');
 }
 
@@ -207,7 +208,7 @@ function describeTree() {
   let sister = '';
   if (best) {
     const [a, b] = best.kids.map((/** @type {number} */ k) => r.tips.find((/** @type {any} */ t) => t.node === k));
-    sister = ` Sisters ${a.label} and ${b.label} shared ${formatNumber((tree.height[best.node] / H) * 100, 0)}% ${unit} and differ by ${num(Math.abs(a.value - b.value))}.`;
+    sister = ` Sisters ${escapeHtml(a.label)} and ${escapeHtml(b.label)} shared ${formatNumber((tree.height[best.node] / H) * 100, 0)}% ${unit} and differ by ${num(Math.abs(a.value - b.value))}.`;
   }
   const texts = {
     bm: () => `Under Brownian motion a lineage's variance grows in step with time: after ${num(H)} it has spread with SD ${num(sd)} around the root's ${num(p.root)}.`,
@@ -217,7 +218,7 @@ function describeTree() {
       : p.change > 0 ? `The rate rises from σ² = ${num(p.sigma2)} at the root to ${num(r.envelope.rate[r.envelope.rate.length - 1])} by the tips: a late burst, in which young sister species differ about as much as distant ones.`
         : 'With a rate change of 0 this is Brownian motion.'),
     burst: () => `At ${num(p.burstAt * H)} the rate jumps from σ² = ${num(p.sigma2)} to σ²(1 + δ²) = ${num(p.sigma2 * (1 + p.delta2))} and decays back with half-life ln 2/λ = ${num(Math.LN2 / p.lambda, 3)}; lineages alive then spread out quickly.`,
-    shift: () => `The clade ${r.clade ? r.clade.tips.length > 2 ? `${r.clade.tips[0]}–${r.clade.tips[r.clade.tips.length - 1]}` : r.clade.tips.join(' and ') : ''} evolves toward θ₂ = ${num(p.theta2)} from the start of its stem, at ${num(r.clade?.from ?? 0)}, and the rest of the tree toward θ₁ = ${num(p.theta)}.`,
+    shift: () => `The clade ${r.clade ? escapeHtml(r.clade.tips.length > 2 ? `${r.clade.tips[0]}–${r.clade.tips[r.clade.tips.length - 1]}` : r.clade.tips.join(' and ')) : ''} evolves toward θ₂ = ${num(p.theta2)} from the start of its stem, at ${num(r.clade?.from ?? 0)}, and the rest of the tree toward θ₁ = ${num(p.theta)}.`,
   };
   $('tree-readout').innerHTML = `${texts[/** @type {Model} */ (p.model)]()}${p.model === 'ou' || p.model === 'shift' ? '' : sister}`;
   $('tree-stats').innerHTML = [
@@ -250,9 +251,9 @@ function describeBivariate() {
   const s = state.bivariate;
   const few = r.tips.length <= 3;
   $('bivariate-legend').innerHTML = few
-    ? r.tips.map((/** @type {any} */ t, /** @type {number} */ i) => `<li>${swatch({ line: ['a-line', 'b-line', 'c-line'][i], shape: /** @type {any} */ (['circle', 'triangle', 'square'][i]), mark: ['a-mark', 'b-mark', 'c-mark'][i] })} ${t.label}</li>`).join('') + `<li>${swatch({ line: 'ink-line' })} shared ancestors</li><li>${swatch({ line: 'shadow-line' })} shadows</li>`
+    ? r.tips.map((/** @type {any} */ t, /** @type {number} */ i) => `<li>${swatch({ line: ['a-line', 'b-line', 'c-line'][i], shape: /** @type {any} */ (['circle', 'triangle', 'square'][i]), mark: ['a-mark', 'b-mark', 'c-mark'][i] })} ${escapeHtml(t.label)}</li>`).join('') + `<li>${swatch({ line: 'ink-line' })} shared ancestors</li><li>${swatch({ line: 'shadow-line' })} shadows</li>`
     : `<li>${swatch({ line: 'ink-line' })} a lineage</li><li>${swatch({ line: 'shadow-line' })} shadows</li>`;
-  const last = r.tips.map((/** @type {any} */ t) => `${t.label} (${num(t.value[0])}, ${num(t.value[1])})`);
+  const last = r.tips.map((/** @type {any} */ t) => `${escapeHtml(t.label)} (${num(t.value[0])}, ${num(t.value[1])})`);
   $('bivariate-readout').innerHTML = `Within each lineage the two traits change with correlation ρ = ${num(r.correlation)}: ${r.correlation > 0.05 ? 'a lineage that grows in trait 1 tends to grow in trait 2 as well' : r.correlation < -0.05 ? 'a lineage that grows in trait 1 tends to shrink in trait 2' : 'the two change independently'}. The tips end at ${last.slice(0, 4).join(', ')}${last.length > 4 ? ', …' : ''}.`;
   $('bivariate-stats').innerHTML = [stat('Tips', String(r.tips.length)), stat('Tree height', num(r.treeHeight)), stat('σ₁², σ₂²', `${num(s.v1)}, ${num(s.v2)}`), stat('ρ', num(r.correlation))].join('');
 }
@@ -360,19 +361,19 @@ function treeControls(v) {
     ${v === 'tree' ? `<fieldset class="choice-list bare"><legend>Draw the tree</legend><div class="segmented">
       <label><input type="radio" name="tree-layout" value="rectangular"> Across</label>
       <label><input type="radio" name="tree-layout" value="fan"> As a fan</label></div></fieldset>` : ''}`;
-  const s = state[v];
-  const tips = bindPair({ range: input(`${v}-tips-range`), number: input(`${v}-tips-number`), decimals: 0, integer: true, onInput: (value) => { s.tips = value; s.source = 'yule'; if (v === 'tree') state.tree.clade = null; update(v); } });
-  integerField(input(`${v}-tree-seed`), (value) => { s.treeSeed = value; if (v === 'tree') state.tree.clade = null; update(v); });
+  // Reset replaces state[v], so every handler looks it up when it runs.
+  const tips = bindPair({ range: input(`${v}-tips-range`), number: input(`${v}-tips-number`), decimals: 0, integer: true, onInput: (value) => { state[v].tips = value; state[v].source = 'yule'; if (v === 'tree') state.tree.clade = null; update(v); } });
+  integerField(input(`${v}-tree-seed`), (value) => { state[v].treeSeed = value; if (v === 'tree') state.tree.clade = null; update(v); });
   $(`${v}-new-tree`).addEventListener('click', () => {
-    s.treeSeed = (s.treeSeed + 1) % 4294967296;
-    input(`${v}-tree-seed`).value = String(s.treeSeed);
+    state[v].treeSeed = (state[v].treeSeed + 1) % 4294967296;
+    input(`${v}-tree-seed`).value = String(state[v].treeSeed);
     if (v === 'tree') state.tree.clade = null;
     update(v);
     if (v === 'tree') modelControls();
   });
   for (const radio of /** @type {NodeListOf<HTMLInputElement>} */ (box.querySelectorAll(`input[name="${v}-source"]`))) {
     radio.addEventListener('change', () => {
-      s.source = radio.value;
+      state[v].source = radio.value;
       showTreeSource(v);
       if (v === 'tree') state.tree.clade = null;
       update(v);
@@ -380,8 +381,8 @@ function treeControls(v) {
     });
   }
   $(`${v}-apply`).addEventListener('click', () => {
-    s.newick = /** @type {HTMLTextAreaElement} */ ($(`${v}-newick`)).value.trim();
-    s.source = 'newick';
+    state[v].newick = /** @type {HTMLTextAreaElement} */ ($(`${v}-newick`)).value.trim();
+    state[v].source = 'newick';
     if (v === 'tree') state.tree.clade = null;
     update(v);
     if (v === 'tree') modelControls();
@@ -443,6 +444,8 @@ function modelControls() {
   }
   if (fields.includes('clade')) {
     const select = /** @type {HTMLSelectElement} */ ($('tree-clade'));
+    /** @type {[string, string][]} */
+    const clades = [];
     let tree;
     try {
       tree = s.source === 'yule' ? null : parseNewick(s.newick);
@@ -453,18 +456,18 @@ function modelControls() {
     const t = r ? r.tree : tree;
     if (t) {
       const below = tipsBelow(t);
-      const options = [];
+      // Each clade by its first and last tip; labels are the user's text, so options are built as nodes.
       for (let node = 1; node < t.parent.length; node++) {
         if (!t.children[node].length) continue;
         const tips = below[node].map((/** @type {number} */ n) => t.label[n]);
-        options.push(`<option value="${tips[0]}|${tips[tips.length - 1]}">${tips.length > 2 ? `${tips[0]} to ${tips[tips.length - 1]}` : tips.join(' and ')} (${tips.length} tips)</option>`);
+        clades.push([tips[0], tips[tips.length - 1]]);
+        select.append(el('option', { value: clades.length - 1 }, [`${tips.length > 2 ? `${tips[0]} to ${tips[tips.length - 1]}` : tips.join(' and ')} (${tips.length} tips)`]));
       }
-      select.innerHTML = options.join('');
       const current = (s.clade ?? r?.clade?.tips ?? []);
-      const value = current.length ? `${current[0]}|${current[current.length - 1]}` : '';
-      if ([...select.options].some((o) => o.value === value)) select.value = value;
+      const index = clades.findIndex(([first, last]) => first === current[0] && last === current[current.length - 1]);
+      if (current.length && index >= 0) select.value = String(index);
     }
-    select.addEventListener('change', () => { s.clade = select.value.split('|'); update('tree'); });
+    select.addEventListener('change', () => { s.clade = [...clades[Number(select.value)]]; update('tree'); });
   }
 }
 
