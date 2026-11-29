@@ -1866,7 +1866,10 @@ input('rating-file').onchange = async () => {
 };
 el('save-ratings').onclick = () => {
   if (!state) return;
-  const trackSources = Object.values(catalog.models).some((model) => model.titleChoice);
+  // Sources feed the film model's title choice and every catalog's Match my picks ordering.
+  const trackSources =
+    Object.values(catalog.models).some((model) => model.titleChoice) ||
+    Object.keys(state.draft).some((id) => (state.draftSources[id] ?? 'unknown') !== 'unknown');
   saveCSV(
     active + '-ratings.csv',
     ratingsCSV(catalog, state.draft, trackSources ? state.draftSources : null, state.draftDates),

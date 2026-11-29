@@ -1044,6 +1044,37 @@ test('Steam review context moves shared-audience games up without changing the d
   } finally { await app.close(); }
 });
 
+test('exported Steam ratings keep the sources that order Match my picks', async () => {
+  const app = await openPage('rating-prediction/?catalog=games');
+  const {page} = app;
+  const catalog = JSON.parse(readFileSync(new URL('games.json', import.meta.url), 'utf8'));
+  const ids = ['400', '620', '220'];
+  const board = page.locator('.review-context');
+  const top = () => board.locator('.rank').evaluateAll(rows => rows.slice(0, 5).map(row => row.dataset.id));
+  try {
+    await page.locator('#auto').uncheck();
+    await page.getByRole('heading', {name:'Chance of thumbs up'}).waitFor();
+    for (const id of ids) {
+      await page.locator('#search').fill(catalog.items.find(i => i.itemId === id).title);
+      await page.locator('#library .entry[data-id="' + id + '"]').getByRole('radio', {name:'Thumbs up', exact:true}).check();
+    }
+    await page.locator('#apply').click();
+    await board.getByRole('heading', {name:'Recommended for you'}).waitFor();
+    const ordered = await top();
+    await page.locator('#exchange summary').click();
+    const file = await exportedRatings(page);
+    assert.deepEqual(ids.map(id => importRatingEntries(file, catalog).sources[id]), ['volunteered', 'volunteered', 'volunteered']);
+    await page.locator('#clear-all').click();
+    await page.locator('#apply').click();
+    await board.getByRole('heading', {name:'Chance of thumbs up'}).waitFor();
+    await page.locator('#rating-file').setInputFiles({ name: 'ratings.csv', mimeType: 'text/csv', buffer: Buffer.from(file) });
+    await page.locator('#apply').click();
+    await board.getByRole('heading', {name:'Recommended for you'}).waitFor();
+    assert.deepEqual(await top(), ordered);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
 test('a legacy catalog address redirects and Back restores the ratings entered there', async () => {
   const app = await openPage('media-ratings/?catalog=metacritic&from=test#top');
   const page = app.page;
