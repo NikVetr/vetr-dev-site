@@ -399,6 +399,7 @@ $('export-request').addEventListener('click', () => {
 /** Both modes' defaults in the controls, then one mode drawn. @param {'helix' | 'braid'} m */
 function reset(m) {
   history?.commit();
+  setControls({ mode: 'helix', helix: HELIX_DEFAULTS, output: { ...OUTPUT_DEFAULTS } });
   setControls({ mode: 'braid', braid: { ...BRAID_DEFAULTS, colors: [...BRAID_DEFAULTS.colors] }, output: { ...OUTPUT_DEFAULTS } });
   load({ mode: m }, false);
   history?.commit();

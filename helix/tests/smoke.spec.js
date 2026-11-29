@@ -128,3 +128,15 @@ test('phone and landscape can return from settings to the complete drawing by ke
     expect(await overflow(page)).toBe(0);
   }
 });
+
+test('Reset everything in braid mode resets the helix settings too', async ({ page }) => {
+  await open(page);
+  await page.locator('input[type="number"][data-path="helix.turns"]').fill('4');
+  await expect(page.locator('#summary')).toContainText('Helix, 4 turns');
+  await page.locator('label:has(input[name="mode"][value="braid"])').click();
+  await page.locator('input[type="number"][data-path="braid.width"]').fill('20');
+  await page.locator('#reset').click();
+  await expect(page.locator('input[type="number"][data-path="braid.width"]')).toHaveValue('10');
+  await page.locator('label:has(input[name="mode"][value="helix"])').click();
+  await expect(page.locator('#summary')).toHaveText('Helix, 2.5 turns, 26 base pairs, 13.73 × 101 mm.');
+});
