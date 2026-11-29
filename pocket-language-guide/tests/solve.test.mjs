@@ -1094,11 +1094,13 @@ test("the reader's respelling key prints from the footer as from the header", as
     const y = edge === 'top' ? Math.min(...runs.map((r) => r.y)) : Math.max(...runs.map((r) => r.y));
     return runs.filter((r) => Math.abs(r.y - y) < 0.5);
   };
-  for (const [bands, edge] of /** @type {const} */ ([
+  /** @type {[Partial<import('../core/types.js').SheetSpec>, 'top'|'bottom'][]} */
+  const cases = [
     [{ foot: { span: 'full', center: ['legend'] } }, 'bottom'],
     [{ head: { span: 'full', center: ['legend'] } }, 'top'],
     [{ head: { span: 'full', right: ['page'] }, foot: { span: 'full', center: ['legend'] } }, 'bottom'],
-  ])) {
+  ];
+  for (const [bands, edge] of cases) {
     const runs = await edgeRuns(bands, edge);
     assert.match(runs.map((r) => r.text).join(''), /ǎ à = 1 2 3 4/, `${JSON.stringify(bands)}: romanisation key`);
     assert.ok(runs.some((r) => /देवनागरी/.test(r.text)), `${JSON.stringify(bands)}: the reader's own key`);
