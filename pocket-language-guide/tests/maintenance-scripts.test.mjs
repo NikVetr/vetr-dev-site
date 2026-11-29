@@ -119,3 +119,23 @@ test('updating one region keeps every other region\'s citation', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('the transliterator\'s check writes nothing, even for a missing column', () => {
+  // A file without its romanisation column was given one by `--check`.
+  const pack = 'concept_id,text,text_alt,ipa,literal,note,confidence,provenance\r\n'
+    + 'greet.hello,nuqneH,,,,,2,reviewed\r\n';
+  const root = scratch('transliterate_native.py', { 'data/lang/tlh/social.csv': pack });
+  try {
+    const out = run(root, ['-c', [
+      'import importlib.util, sys',
+      "spec = importlib.util.spec_from_file_location('t', 'scripts/transliterate_native.py')",
+      'm = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)',
+      "stale, written = m.build('tlh', True)",
+      'print(len(stale), written, stale[0].strip())',
+    ].join('\n')]);
+    assert.equal(out.trim(), '1 0 data/lang/tlh/social.csv: no romanization_okrand column');
+    assert.equal(readFileSync(join(root, 'data/lang/tlh/social.csv'), 'utf8'), pack);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

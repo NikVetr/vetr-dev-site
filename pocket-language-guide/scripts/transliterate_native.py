@@ -425,6 +425,11 @@ def build(code, check):
         header_line, rows = load_rows(path)
         header = next(csv.reader([header_line]))
         changed = column not in header
+        # A missing column is stale like any cell, and `--check` writes nothing: it
+        # used to add the column to the file it was only meant to look at.
+        if changed and check:
+            stale.append(f"  {path.relative_to(ROOT)}: no {column} column")
+            continue
         if changed:
             at = header.index("text_alt") + 1
             header.insert(at, column)
