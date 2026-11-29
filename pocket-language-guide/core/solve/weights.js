@@ -153,17 +153,21 @@ function proposeAdditions(input) {
   // an item's value is multiplied by a keep-factor below 1 for every substitute
   // already in, so taking one item changes what its substitutes are worth, and
   // opening a section changes what everything in that section *costs*. (A product
-  // of factors in (0, 1] over a growing set is non-increasing, which is exactly the
-  // diminishing-returns property the bound needs; the old flat
-  // `0.55 ** clusterCount` was the special case where every factor was equal.)
+  // of factors in (0, 1] over a growing set is non-increasing, which is the
+  // diminishing-returns property; the old flat `0.55 ** clusterCount` was the
+  // special case where every factor was equal.)
   //
   // Sorting once and re-pricing while walking the fixed order got the skipping
   // right and the ordering wrong -- a sibling whose value had just been cut kept its
   // original rank, so it could still be taken ahead of an equally cheap item nothing
   // substitutes for, which is the redundancy this scorer exists to avoid. Re-selecting
-  // the best each round is the textbook greedy for a monotone submodular objective
-  // under a knapsack constraint, and it is what earns the (1 - 1/e) guarantee that
-  // makes searching the subsets unnecessary.
+  // the best value per point each round fixes the ordering. **It is a heuristic, not
+  // an approximation with a bound**: plain value-per-cost greedy has no constant-factor
+  // guarantee under a knapsack even with independent values -- one tall row worth a
+  // lot loses to a short row worth slightly more per point that leaves no room for it
+  // -- and the (1 - 1/e) result needs partial enumeration or a best-single-item
+  // comparison this does not make. That is acceptable here because the output is a
+  // proposal the reader reviews, not a claim of the best subset.
   //
   // O(n) per round over a few dozen rounds, which is nothing next to one measure
   // pass -- the costs are already in hand before this starts.
