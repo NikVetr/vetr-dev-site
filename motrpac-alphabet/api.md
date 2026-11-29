@@ -18,10 +18,16 @@ const result = await window.MotRPACAlphabet.exportFont({
 
 The returned bytes are the same font that the UI downloads. Lowercase code points
 map to the matching uppercase design; space has a fixed 600-unit advance. Other
-characters use the missing-glyph box. Each nonempty glyph gets 90-unit side
-bearings. All letters use the same scale, with the tallest letter 1,600 units high
-in a 2,048-unit em; each letter’s bottom aligns to the baseline. Translation and
-rotation of individual pieces remain part of its design.
+characters use the missing-glyph box. Each nonempty glyph gets 120-unit side
+bearings. In a 2,048-unit em the editor's cap height, the M's height of 1,474
+editor units, becomes 1,434 units, and every letter uses that one scale. Capitals
+stand on one baseline: a letter more than 5% taller than the cap height descends
+below it (Q's tail), and a round letter slightly taller overshoots equally above
+and below. Ascender 1,638, descender −410 and line gap 410 are written alike to
+the hhea and OS/2 typographic metrics (a 1.2 em line); the Windows metrics also
+cover every glyph. The x-height equals the cap height because lowercase maps to
+the capitals. Translation and rotation of individual pieces remain part of its
+design.
 
 Native SVG path geometry is sampled adaptively, then rounded to integer font
 units. Font export preserves filled contours and logo colours, omitting the
@@ -53,7 +59,11 @@ Supply unique A–Z letters, each with one or more solid closed contour layers i
 painting order. Points use SVG coordinates (Y increases downwards); repeating
 the starting point at the end is optional. Each layer represents one solid
 editor shape; holes and SVG strokes are outside this API. Fill is `#rrggbb`.
-Coordinates must be finite. Family names must contain 1–80 printable characters.
+Coordinates must be finite. Optional `capHeight` (in contour units) sets the
+height that becomes the font's 1,434-unit cap height; without it the tallest
+letter does. An optional per-letter `baseline` (a contour y) is where that letter
+stands; by default it is the letter's lowest point, so anything drawn below a
+given baseline descends. Family names must contain 1–80 printable characters.
 Invalid contours, duplicate letters, degenerate outlines and excessive font
 dimensions throw `FontExportError` with a readable `message`.
 

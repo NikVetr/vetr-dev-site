@@ -4,11 +4,16 @@
 
 /** @typedef {{x:number, y:number}} Point */
 /** @typedef {{points:Point[], fill:string}} Layer */
-/** @typedef {{letter:string, layers:Layer[]}} Letter */
+/** @typedef {{letter:string, layers:Layer[], baseline?:number}} Letter */
 
 const EM = 2048;
-const CAP_HEIGHT = 1600;
-const BEARING = 90;
+// Capitals take 0.7 em. The typo, hhea and win metrics give a 1.2 em line with room below the
+// baseline for descenders such as Q's tail; every glyph has the same sidebearings.
+const CAP_HEIGHT = 1434;
+const ASCENDER = 1638;
+const DESCENDER = -410;
+const LINE_GAP = 410;
+const BEARING = 120;
 
 export class FontExportError extends Error {
   /** @param {string} message */
@@ -149,21 +154,25 @@ function sfnt(tables) {
 
 /**
  * Build a TrueType font from filled, already transformed SVG contours.
- * One common scale preserves head/stem sizes across letters. Each glyph is
- * cropped horizontally and translated onto the baseline (no per-letter stretch).
- * @param {{letters:Letter[], family?:string, color?:boolean}} request
+ * One common scale preserves head/stem sizes across letters: `capHeight` (in
+ * contour units) becomes the font's cap height, or else the tallest letter does.
+ * Each glyph is cropped horizontally and stands on its `baseline` (a contour y;
+ * by default its lowest point), so anything below it descends. No per-letter stretch.
+ * @param {{letters:Letter[], family?:string, color?:boolean, capHeight?:number}} request
  * @returns {{bytes:Uint8Array, family:string, letters:string[], missing:string[], format:string}}
  */
-export function buildFont({ letters, family = 'MotRPAC Alphabet', color = true }) {
+export function buildFont({ letters, family = 'MotRPAC Alphabet', color = true, capHeight }) {
   if (!Array.isArray(letters) || !letters.length) throw new FontExportError('The alphabet has no letters to export.');
   if (typeof family !== 'string' || !family.trim() || family.length > 80 || /[\x00-\x1f]/.test(family)) throw new FontExportError('Use a font family name of 1–80 printable characters.');
   if (typeof color !== 'boolean') throw new FontExportError('color must be true or false.');
+  if (capHeight !== undefined && !(Number.isFinite(capHeight) && capHeight > 0)) throw new FontExportError('capHeight must be a positive number.');
   family = family.trim();
   const seen = new Set();
   for (const letter of letters) {
     if (!/^[A-Z]$/.test(letter.letter) || seen.has(letter.letter)) throw new FontExportError('Letters must be unique A–Z characters.');
     seen.add(letter.letter);
     if (!Array.isArray(letter.layers) || !letter.layers.length) throw new FontExportError(`${letter.letter} has no filled shapes.`);
+    if (letter.baseline !== undefined && !Number.isFinite(letter.baseline)) throw new FontExportError(`${letter.letter} has an invalid baseline.`);
     for (const layer of letter.layers) {
       if (!/^#[0-9a-f]{6}$/i.test(layer.fill) || !Array.isArray(layer.points) || layer.points.length < 3 || layer.points.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y))) throw new FontExportError(`${letter.letter} has an invalid contour or colour.`);
     }
@@ -171,10 +180,10 @@ export function buildFont({ letters, family = 'MotRPAC Alphabet', color = true }
   const boxes = letters.map(l => extent(l.layers.map(s => s.points)));
   const maxHeight = Math.max(...boxes.map(b => b[3] - b[1]));
   if (!(maxHeight > 0)) throw new FontExportError('The alphabet has no height.');
-  const scale = CAP_HEIGHT / maxHeight;
+  const scale = CAP_HEIGHT / (capHeight ?? maxHeight);
   /** @type {{contours:Point[][], advance:number}[]} */
   const glyphs = [
-    { contours: [[{x:90,y:0},{x:90,y:1200},{x:710,y:1200},{x:710,y:0}], [{x:180,y:90},{x:620,y:90},{x:620,y:1110},{x:180,y:1110}]], advance: 800 },
+    { contours: [[{x:BEARING,y:0},{x:BEARING,y:CAP_HEIGHT},{x:800-BEARING,y:CAP_HEIGHT},{x:800-BEARING,y:0}], [{x:BEARING+90,y:90},{x:710-BEARING,y:90},{x:710-BEARING,y:CAP_HEIGHT-90},{x:BEARING+90,y:CAP_HEIGHT-90}]], advance: 800 },
     { contours: [], advance: 600 }
   ];
   const mapping = new Map([[32, 1]]);
@@ -183,7 +192,8 @@ export function buildFont({ letters, family = 'MotRPAC Alphabet', color = true }
   const palette = /** @type {string[]} */ ([]);
   letters.forEach((letter, i) => {
     const box = boxes[i];
-    const contours = letter.layers.map(layer => contour(layer.points.map(p => ({ x: BEARING + (p.x - box[0]) * scale, y: (box[3] - p.y) * scale }))));
+    const baseline = letter.baseline ?? box[3];
+    const contours = letter.layers.map(layer => contour(layer.points.map(p => ({ x: BEARING + (p.x - box[0]) * scale, y: (baseline - p.y) * scale }))));
     const advance = Math.round((box[2] - box[0]) * scale) + BEARING * 2;
     if (advance > 32767) throw new FontExportError(`${letter.letter} is too wide relative to the alphabet height.`);
     const gid = glyphs.length;
@@ -220,14 +230,16 @@ export function buildFont({ letters, family = 'MotRPAC Alphabet', color = true }
   const maxp = new Bytes().u32(0x10000).u16(glyphs.length)
     .u16(Math.max(...glyphs.map(g => g.contours.reduce((s, c) => s + c.length, 0))))
     .u16(Math.max(...glyphs.map(g => g.contours.length))).u16(0).u16(0).u16(2).zeros(16);
-  const hhea = new Bytes().u32(0x10000).u16(1800).u16(-248).u16(0)
+  const hhea = new Bytes().u32(0x10000).u16(ASCENDER).u16(DESCENDER).u16(LINE_GAP)
     .u16(Math.max(...glyphs.map(g => g.advance))).u16(Math.min(...allBounds.map(b => b[0])))
     .u16(Math.min(...glyphs.map((g, i) => g.advance - allBounds[i][2])))
     .u16(Math.max(...allBounds.map(b => b[2]))).u16(1).u16(0).u16(0).zeros(8).u16(0).u16(glyphs.length);
   const os2 = new Bytes().u16(4).u16(Math.round(glyphs.reduce((s, g) => s + g.advance, 0) / glyphs.length))
     .u16(400).u16(5).u16(0).u16(1331).u16(1434).u16(0).u16(287).u16(1331).u16(1434).u16(0).u16(977)
-    .u16(102).u16(530).u16(0).zeros(10).u32(1).zeros(12).tag('VETR').u16(192).u16(32).u16(122)
-    .u16(1800).u16(-248).u16(0).u16(1800).u16(248).u32(1).u32(0).u16(CAP_HEIGHT).u16(CAP_HEIGHT).u16(0).u16(32).u16(1);
+    .u16(100).u16(Math.round(CAP_HEIGHT / 2)).u16(0).zeros(10).u32(1).zeros(12).tag('VETR').u16(192).u16(32).u16(122)
+    .u16(ASCENDER).u16(DESCENDER).u16(LINE_GAP).u16(Math.max(ASCENDER, bb[3])).u16(Math.max(-DESCENDER, -bb[1]))
+    // Lowercase letters are the capitals, so the x-height is the cap height.
+    .u32(1).u32(0).u16(CAP_HEIGHT).u16(CAP_HEIGHT).u16(0).u16(32).u16(1);
   /** @type {Record<string,Uint8Array>} */
   const tables = { head: head.finish(), hhea: hhea.finish(), maxp: maxp.finish(), 'OS/2': os2.finish(),
     hmtx: hmtx.finish(), loca: loca.finish(), glyf: glyf.finish(), cmap: cmap(mapping), name: nameTable(family),
