@@ -466,7 +466,8 @@ export function resourcesEnv(world, q) {
   ];
 }
 
-const hostPrioritiesText = (q) => Object.entries(q.hostPriority).map(([h, v]) => `${h}=${v}`).join(',');
+/** A queue's per-host priority overrides as the control file's host_priorities ("worker=off,storage=20"). */
+export const hostPrioritiesText = (q) => Object.entries(q.hostPriority).map(([h, v]) => `${h}=${v}`).join(',');
 
 export function controlEnv(world, q) {
   const hp = hostPrioritiesText(q);

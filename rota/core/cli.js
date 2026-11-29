@@ -5,7 +5,7 @@
 import { ROOT, STATE_ROOT, hex } from './scenario.js';
 import { control, resetFailures, registered, charged, allocationEta, meanRuntime } from './sim.js';
 import {
-  epochNow, submit, findBatch, poolEnv, coordinatorReady, resourcesEnv, controlEnv, statusEnv, etas, stamp,
+  epochNow, submit, findBatch, poolEnv, coordinatorReady, resourcesEnv, controlEnv, statusEnv, etas, stamp, hostPrioritiesText,
 } from './world.js';
 
 export const ROTA_USAGE = `Usage: rota <command> [arguments...]
@@ -405,7 +405,7 @@ function controlCommand(c, action, args) {
   }
   q.controlEpoch = epochNow(world);
   world.forecastAt = -1;
-  const hp = Object.entries(q.hostPriority).map(([h, v]) => `${h}=${v}`).join(',');
+  const hp = hostPrioritiesText(q);
   c.out([`queue_id=${q.id}`, `generation=${q.generation}`, `admission=${q.admission}`, `schedule_priority=${q.priority}`,
     ...(hp ? [`host_priorities=${hp}`] : []), `max_workers=${q.maxWorkers}`].join('\n'));
   c.effects.push({ type: 'control', action, queue: q.id });
@@ -565,9 +565,12 @@ function reconcile(c, args) {
   if (!terminal) { c.err('Error: adaptive retry requires exact terminal zero-admission status.'); throw new Exit(1); }
   if (!q.retired) { c.err('Error: adaptive retry is blocked while the source queue remains registered.'); throw new Exit(1); }
   c.out('Launching adaptive retry batch for missing jobs...');
+  // As reconcile_queue_batch.sh: the SPEC is schedule_priority plus the stored host_priorities, and a
+  // source closed for a hard stop (or paused) submits its retry paused.
+  const spec = [String(q.priority), hostPrioritiesText(q)].filter(Boolean).join(',');
   const argv = ['--model_dir', modelDir, '--queue', retryPath, '--cpu_units_per_job', String(q.cpu), '--memory_mib_per_job', String(q.mem),
-    '--max_workers', String(q.maxWorkers), '--run_name', q.runName, '--schedule_priority', String(q.priority),
-    ...(q.project ? ['--project', q.project] : []), ...(q.admission === 'paused' ? ['--paused'] : [])];
+    '--max_workers', String(q.maxWorkers), '--run_name', q.runName, '--schedule_priority', spec,
+    ...(q.project ? ['--project', q.project] : []), ...(q.admission === 'paused' || q.admission === 'closed' ? ['--paused'] : [])];
   try {
     submitQueue(c, argv, { lines: retryLines, of: q.id });
   } catch (error) {

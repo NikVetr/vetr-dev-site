@@ -195,3 +195,22 @@ test('completion knows subcommands, options and batch directories', () => {
   run(submit('a.txt', 'A', 1024));
   assert.match(complete(sh, 'rota pause --batch_dir /srv/cluster/projects/my-analysis/logs/b').replacement, /batch_00001_\d{4}-\d\d-\d\d $/);
 });
+
+test('a reconciled retry keeps the source\'s host priorities, and a hard-stopped source retries paused', () => {
+  // reconcile_queue_batch.sh submits schedule_priority plus the stored host_priorities, and
+  // turns a closed admission into --paused
+  const { world, run, q } = pool();
+  run(submit('a.txt', 'A', 1024, ' --max_workers 1 --schedule_priority 90,worker=off'));
+  step(world, 10);
+  run(`rota close-for-hard-stop --batch_dir ${q('A').batchDir}`);
+  step(world, 500);
+  run(`rota reconcile --model_dir ${ANALYSIS} --queue a.txt --rerun_missing`);
+  const retry = world.sim.queues[1];
+  assert.deepEqual(retry.hostPriority, { worker: 'off' });
+  assert.equal(retry.priority, 90);
+  assert.equal(retry.admission, 'paused');
+  run(`rota resume --batch_dir ${retry.batchDir}`);
+  step(world, 600);
+  const hosts = new Set(retry.jobs.filter((j) => j.host).map((j) => j.host));
+  assert.deepEqual([...hosts], ['storage'], 'nothing of the retry starts on the worker');
+});
