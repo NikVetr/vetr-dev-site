@@ -1947,8 +1947,10 @@ function updateCurrentItemPanel() {
         leadEl.textContent = `{ ${currentItem.lead || 'TBD'} }`;
 
         if (notesEl) {
-            // Only update if not focused (to not interrupt typing)
-            if (document.activeElement !== notesEl) {
+            // Leave the text alone while someone types this item's notes, but show the new
+            // item's notes when another window or control changes the item, or typing would
+            // save one item's notes into the other (each keystroke is already saved).
+            if (document.activeElement !== notesEl || notesEl.dataset.itemId !== currentItem.id) {
                 notesEl.value = currentItem.notes || '';
             }
             notesEl.dataset.itemId = currentItem.id;

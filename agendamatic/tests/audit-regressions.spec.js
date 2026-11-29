@@ -42,6 +42,28 @@ test('recorded intervals survive pauses, reload, completion, and rewind', async 
     expect(result.minutes).toContain('9:05-9:20 (5m)');
 });
 
+test('notes being typed stay with their item when another window moves to the next one', async ({ page }) => {
+    await page.goto('/agendamatic/');
+    await page.evaluate(async () => {
+        const state = await import('/agendamatic/js/state.js');
+        state.importFromJSON(JSON.stringify({ items: ['a', 'b'].map(id => ({ id, name: `Item ${id}`, duration: '5m' })) }));
+        (await import('/agendamatic/js/timer.js')).startTimer();
+    });
+    const panel = page.locator('#current-item-panel');
+    await expect(panel.locator('.current-item-name')).toHaveText('Item a');
+    const notes = page.locator('#notes-area');
+    await notes.click();
+    await page.keyboard.type('first notes');
+    // The tracker pop-out moves on without taking focus from this window.
+    await page.evaluate(async () => (await import('/agendamatic/js/state.js')).advanceToNextItem());
+    await expect(panel.locator('.current-item-name')).toHaveText('Item b');
+    await expect(notes).toBeFocused();
+    await expect(notes).toHaveValue('');
+    await page.keyboard.type('second');
+    const saved = await page.evaluate(async () => (await import('/agendamatic/js/state.js')).getState().items.map(item => item.notes));
+    expect(saved).toEqual(['first notes', 'second']);
+});
+
 test('short items retain actual durations and exact completion boundaries', async ({ page }) => {
     await page.goto('/agendamatic/');
     const result = await page.evaluate(async () => {
