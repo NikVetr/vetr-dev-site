@@ -1265,6 +1265,25 @@ test('both halves of the row alternation are painted, once the card is not white
   assert.equal(off.light, 0, 'and so is the white behind it, or the card shows through one row in two');
 });
 
+test('a wash is painted over coloured paper, not under it', async () => {
+  // The paper rect went on the front of the list after the wash, so on any paper
+  // that is not white an opaque page covered the tint or gradient the reader chose.
+  const base = await referenceSpec('zh-Hans', 'en');
+  for (const themeId of ['dark', 'parchment']) {
+    for (const background of [{ mode: 'tint', color: '#334455' }, { mode: 'sections', strength: 0.06 }]) {
+      const { plan, theme } = await buildSheet(ctx, { ...base, themeId, background: /** @type {any} */ (background) });
+      const rects = plan.faces[0].rects;
+      const page = (/** @type {any} */ r) => r.x === 0 && r.y === 0 && r.w === plan.geometry.pageW && r.h === plan.geometry.pageH;
+      assert.equal(rects[0].fill, theme.colors.paper, `${themeId} ${background.mode}: the paper is first`);
+      assert.ok(page(rects[0]));
+      const washed = background.mode === 'tint'
+        ? rects.findIndex((r, i) => i > 0 && page(r) && r.fill.toUpperCase() === '#334455')
+        : rects.findIndex((r, i) => i > 0 && r.fill !== theme.colors.paper);
+      assert.ok(washed > 0, `${themeId} ${background.mode}: the wash is drawn after the paper`);
+    }
+  }
+});
+
 test('a header and a footer are two bands, and a band may be a tab', async () => {
   const base = await referenceSpec('zh-Hans', 'en');
   /**

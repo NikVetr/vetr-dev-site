@@ -1287,18 +1287,23 @@ export function layout(input) {
     // itself, before the wash and the shading, or light ink prints on whatever is
     // behind the face. White paper still draws nothing, so nothing already rendered
     // changes by a byte.
-    if (theme.colors.paper.toUpperCase() !== '#FFFFFF') {
-      face.rects.unshift({ x: 0, y: 0, w: spec.geometry.pageW, h: spec.geometry.pageH, fill: theme.colors.paper });
-    }
-    face.rects.unshift(...backgroundRects({
-      spec,
-      theme,
-      pageW: spec.geometry.pageW,
-      pageH: spec.geometry.pageH,
-      placed,
-      regions: corpus.regions,
-      languageRegions: (corpus.languages[spec.target]?.regions ?? '').split(';').filter(Boolean),
-    }));
+    //
+    // Paper, then the wash, then everything already on the face, in one call: put on
+    // the front one after the other, the paper went in front of the wash and an
+    // opaque page hid a tint or a gradient on every paper that is not white.
+    face.rects.unshift(
+      ...(theme.colors.paper.toUpperCase() !== '#FFFFFF'
+        ? [{ x: 0, y: 0, w: spec.geometry.pageW, h: spec.geometry.pageH, fill: theme.colors.paper }] : []),
+      ...backgroundRects({
+        spec,
+        theme,
+        pageW: spec.geometry.pageW,
+        pageH: spec.geometry.pageH,
+        placed,
+        regions: corpus.regions,
+        languageRegions: (corpus.languages[spec.target]?.regions ?? '').split(';').filter(Boolean),
+      }),
+    );
     faceList.push(face);
   }
 
