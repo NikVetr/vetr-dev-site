@@ -4,7 +4,7 @@
 // variable-width line. name-tags draws its tags' helices with it and the helix
 // generator (helix/) its helices; R plots the pieces, these return them.
 
-import { cumsum, seqBy, seqLength } from './rstats.js';
+import { cumsum, extent, seqBy, seqLength } from './rstats.js';
 
 /**
  * @typedef {{ x: number[], y: number[], lwd: number[] }} Piece
@@ -18,11 +18,9 @@ import { cumsum, seqBy, seqLength } from './rstats.js';
  * }} DnaOptions
  */
 
-const range = (/** @type {number[]} */ v) => [Math.min(...v), Math.max(...v)];
-
 /** rescale01: (x - min) / range, or zeros for constant input. @param {number[]} x */
 function rescale01(x) {
-  const [lo, hi] = range(x);
+  const [lo, hi] = extent(x);
   const r = hi - lo;
   return r === 0 ? x.map(() => 0) : x.map((v) => (v - lo) / r);
 }
@@ -80,7 +78,7 @@ export function ribbon(xs, ys, widths, xyr) {
   const nudge = (/** @type {number[]} */ v) => {
     const d = v.slice(1).map((vi, i) => vi - v[i]).map((di) => (di === 0 ? eps : di));
     const nz = d.map(Math.abs).filter((a) => a !== 0);
-    const f = Math.min(...nz) / 1e3;
+    const f = extent(nz)[0] / 1e3;
     return cumsum([v[0], ...d.map((di) => di + f)]);
   };
   const x = nudge(x0);
@@ -94,7 +92,7 @@ export function ribbon(xs, ys, widths, xyr) {
     const dx = (x[i] + lwd[i] / 2) - (x[i] - lwd[i] / 2);
     return Math.sqrt(dy * dy * (xyr * xyr) + dx * dx);
   });
-  const smallest = Math.min(...lens.filter((l) => l > 0));
+  const smallest = extent(lens.filter((l) => l > 0))[0];
   const lwds = lwd.map((w, i) => w * w / (lens[i] + smallest / 1e3));
   const sign = (/** @type {number[]} */ v) => {
     const s = v.slice(1).map((vi, i) => Math.sign(vi - v[i]));
@@ -155,8 +153,8 @@ export function dnaShape(o) {
   const ns = ext === 'n' ? 0 : straightY.length;
   const last = nStrand - 1;
   const taper = o.extensionTaper ?? true;
-  const z1s = taper ? seqLength(z1[last], Math.min(...z1), ns) : new Array(ns).fill(z1[last]);
-  const z2s = taper ? seqLength(z2[last], Math.min(...z2), ns) : new Array(ns).fill(z2[last]);
+  const z1s = taper ? seqLength(z1[last], extent(z1)[0], ns) : new Array(ns).fill(z1[last]);
+  const z2s = taper ? seqLength(z2[last], extent(z2)[0], ns) : new Array(ns).fill(z2[last]);
   for (let i = 0; i < ns; i++) {
     y1.push(ext === 2 ? y1[last] : straightY[i]);
     y2.push(ext === 1 ? y2[last] : straightY[i]);
@@ -167,7 +165,7 @@ export function dnaShape(o) {
   }
   const N = y1.length;
   const strind = Array.from({ length: ns }, (_, i) => nStrand + i);
-  const bounds = range([...y1, ...y2]);
+  const bounds = extent(y1, y2);
 
   // distort away from a perfect sine wave
   const square = (/** @type {number} */ v) => Math.abs(v) ** (1 - psw) * Math.sign(v) * psw + (1 - psw) * v;
@@ -190,8 +188,7 @@ export function dnaShape(o) {
   // alternateSides every second one is moved wsStrand (or half that) towards strand 2
   const along = ext === 'b' || ext === 'n' ? y1 : t;
   const bpIdx = seqBy(bounds[0], bounds[1], bpInterval).map((pos) => whichMin(along.map((ti) => Math.abs(ti - pos))));
-  const xlo = Math.min(...x1, ...x2);
-  const xhi = Math.max(...x1, ...x2);
+  const [xlo, xhi] = extent(x1, x2);
   const shift = (o.partialDisplacement ?? true) ? 2 : 1;
   let bp = bpIdx.map((k, j) => {
     const w = Math.max(Math.abs(x2[k] - x1[k]) - wsStrand, 0);
@@ -217,7 +214,7 @@ export function dnaShape(o) {
   const r = (o.rot ?? 0) / 360 * 2 * Math.PI;
   const cr = Math.cos(r);
   const sr = Math.sin(r);
-  const cx = (Math.min(...x1, ...x2) + Math.max(...x1, ...x2)) / 2;
+  const cx = (xlo + xhi) / 2;
   const cy = (bounds[0] + bounds[1]) / 2;
   const rot = (/** @type {number} */ x, /** @type {number} */ y) => [(x - cx) * cr + (y - cy) * sr, -(x - cx) * sr + (y - cy) * cr];
   for (let i = 0; i < N; i++) {
@@ -232,8 +229,8 @@ export function dnaShape(o) {
 
   // shift to the origin, scale into the box (keeping or forcing the aspect ratio),
   // centre the helix without its extension on the origin, or place its top-left corner
-  const mx = Math.min(...x1, ...x2);
-  const my = Math.min(...y1, ...y2);
+  const mx = extent(x1, x2)[0];
+  const my = extent(y1, y2)[0];
   /** @param {(x: number) => number} fx @param {(y: number) => number} fy */
   const apply = (fx, fy) => {
     for (let i = 0; i < N; i++) {
@@ -244,8 +241,8 @@ export function dnaShape(o) {
   };
   apply((x) => x - mx, (y) => y - my);
   const rows = o.boxDNA ? nStrand : N;
-  const maxX = Math.max(...x1.slice(0, rows), ...x2.slice(0, rows));
-  const maxY = Math.max(...y1.slice(0, rows), ...y2.slice(0, rows));
+  const maxX = extent(x1.slice(0, rows), x2.slice(0, rows))[1];
+  const maxY = extent(y1.slice(0, rows), y2.slice(0, rows))[1];
   if (o.boxDim) {
     const f = Math.min(o.boxDim[0] / maxX, o.boxDim[1] / maxY);
     apply((x) => x * f, (y) => y * f);
@@ -255,13 +252,15 @@ export function dnaShape(o) {
     const fy = o.forcedBox[1] / maxY;
     apply((x) => x * fx, (y) => y * fy);
   }
-  const ccx = (Math.min(...x1.slice(0, nStrand), ...x2.slice(0, nStrand)) + Math.max(...x1.slice(0, nStrand), ...x2.slice(0, nStrand))) / 2;
-  const ccy = (Math.min(...y1.slice(0, nStrand), ...y2.slice(0, nStrand)) + Math.max(...y1.slice(0, nStrand), ...y2.slice(0, nStrand))) / 2;
+  const [hx0, hx1] = extent(x1.slice(0, nStrand), x2.slice(0, nStrand));
+  const [hy0, hy1] = extent(y1.slice(0, nStrand), y2.slice(0, nStrand));
+  const ccx = (hx0 + hx1) / 2;
+  const ccy = (hy0 + hy1) / 2;
   apply((x) => x - ccx, (y) => y - ccy);
   if (o.topleft) {
     const [tx, ty] = o.topleft;
-    const tlx = Math.min(...x1, ...x2);
-    const tly = Math.max(...y1, ...y2);
+    const tlx = extent(x1, x2)[0];
+    const tly = extent(y1, y2)[1];
     apply((x) => x - tlx + tx, (y) => y - tly + ty);
   }
 
@@ -308,7 +307,7 @@ export function dnaShape(o) {
   const nbp = nStrand / bp.length;
   const bpPieces = bp.map((b) => {
     const lw = seqLength(b.lwd0, b.lwd1 - (b.lwd1 - b.lwd0) * o.propDist, nbp);
-    const [lo, hi] = range(lw);
+    const [lo, hi] = extent(lw);
     return { x: seqLength(b.x0, b.x1, nbp), y: seqLength(b.y0, b.y1, nbp), lwd: rescale01(lw).map((v) => (v * v * (hi - lo) + lo) * bpThickness) };
   });
 

@@ -41,6 +41,9 @@ export class HelixError extends Error {
   }
 }
 
+/** Points on each strand, its straight extension's included: enough for points at their limit and a short extension. */
+export const STRAND_POINTS = 25000;
+
 /** draw_DNA()'s defaults, with the box and strand thickness ten times R's (100 and 1 for 10 and 0.1). */
 export const HELIX_DEFAULTS = Object.freeze({
   turns: 2.5,
@@ -180,6 +183,12 @@ function readHelix(f, issues) {
   };
   if (h.turns * h.basePairsPerTurn > 20000) {
     issues.push({ code: 'out_of_range', path: 'helix.basePairsPerTurn', message: 'turns × basePairsPerTurn must be at most 20000' });
+  }
+  // The straight extension is sampled as densely as the helix, so a long extension of a
+  // short helix multiplies the work: points × length ÷ turns more points on each strand.
+  const strandPoints = h.points + (h.extension.strands === 'none' ? 0 : Math.floor(h.points * h.extension.length / h.turns) + 1);
+  if (strandPoints > STRAND_POINTS) {
+    issues.push({ code: 'out_of_range', path: 'helix.extension.length', message: `would give each strand ${strandPoints.toLocaleString('en-US')} points (the extension adds points × length ÷ turns), more than ${STRAND_POINTS.toLocaleString('en-US')}; shorten the extension, lower points or raise turns` });
   }
   return h;
 }

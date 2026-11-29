@@ -66,7 +66,7 @@ It also exports `HELIX_DEFAULTS`, `BRAID_DEFAULTS`, `OUTPUT_DEFAULTS` and `Helix
 | `edgeWidth` | `0` | An edge of the shape's own colour around every piece, as R's polygon borders (`par(lwd)`) bolden the drawing. | border `lwd` |
 | `rotation` | `0` | Clockwise turn; at 0 the axis is vertical. | `rot` |
 | `extension.strands` | `"none"` | Run straight on past the helix's end: `"strand1"`, `"strand2"`, `"both"` (a ladder of base pairs) or `"none"`. | `extend_straight` (`"1"`, `"2"`, `"b"`, `"n"`) |
-| `extension.length` | `1` | Its length in turns of the helix. | `extend_straight_by` (`× 2π / frequency`) |
+| `extension.length` | `1` | Its length in turns of the helix. It is sampled as densely as the helix, so it adds points × length ÷ turns points to each strand, and the total must be at most 25,000: a longer extension of a short helix is rejected here rather than drawn. | `extend_straight_by` (`× 2π / frequency`) |
 | `extension.taper` | `false` | Narrow the extension to the strand's thinnest width (the later polylines version), instead of keeping the width it ends the helix with (draw_DNA.R). | |
 | `box.width`, `box.height` | `100`, `100` | The box the strands' centrelines are fitted to. | `box_dim`, `forced_box` |
 | `box.fit` | `"contain"` | `"contain"` scales the helix to fit the box, keeping its shape; `"stretch"` scales width and height separately to fill it. | `box_dim` or `forced_box` |

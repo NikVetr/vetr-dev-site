@@ -273,6 +273,18 @@ test('no base pairs, an extension, and a single strand braid', () => {
   assert.equal(one.strandWidth, 10);
 });
 
+test('a long extension of a short helix is refused before it is drawn, and one within the limit draws', () => {
+  // 0.01 turns run on for 100: ten million points a strand, once 3.7 s and 1.6 GB before a stack overflow.
+  const started = performance.now();
+  const e = rejects({ helix: { turns: 0.01, extension: { strands: 'both', length: 100 } } });
+  assert.ok(performance.now() - started < 100);
+  assert.deepEqual(e.issues.map((i) => `${i.code} ${i.path}`), ['out_of_range helix.extension.length']);
+  assert.match(e.issues[0].message, /10,001,001 points/);
+  assert.equal(rejects({ helix: { points: 20000, extension: { strands: 'strand1', length: 1 } } }).issues[0].path, 'helix.extension.length');
+  const near = /** @type {any} */ (submit({ helix: { turns: 0.25, extension: { strands: 'both', length: 5 } } }).geometry);
+  assert.ok(near.strands[0].pieces.length > 0);
+});
+
 test('invalid requests list every problem with its path', () => {
   const e = /** @type {HelixError} */ (rejects({
     mode: 'helix', colour: 'red', braid: {},
