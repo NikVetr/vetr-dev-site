@@ -4167,3 +4167,39 @@ test("non-CEO robustness omits unsupported source and automatic-weight alternati
   await expect(rows.filter({ hasText: /^Pay source|^Ad range/ })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("a scenario change that browser storage refuses is reported as lasting only until the page closes", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.addInitScript(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (String(key).includes("scenarios")) throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+      return setItem.call(this, key, value);
+    };
+  });
+  await page.goto("/ceo-salary-benchmark/?profile=RP");
+  await page.getByRole("tab", { name: /Compare/ }).click();
+  const status = page.locator("#scenario-status");
+  const unsaved = "Browser storage is unavailable, so this change lasts only until this page closes.";
+
+  await page.locator("#scenario-name").fill("Unsaved");
+  await page.getByRole("button", { name: "Save current" }).click();
+  await expect(status).toHaveText("Unsaved saved. " + unsaved);
+  await expect(page.locator("#scenario-count")).toHaveText("1 / 4 saved");
+
+  const name = page.locator(".scenario-name-input");
+  await name.fill("Renamed");
+  await name.press("Tab");
+  await expect(status).toHaveText("Scenario renamed to Renamed. " + unsaved);
+
+  await page.locator('input[name="distribution"][value="lognormal"]').check();
+  await page.getByRole("tab", { name: /Compare/ }).click();
+  await page.locator('[data-scenario-action="update"]').click();
+  await expect(status).toHaveText("Renamed updated. " + unsaved);
+
+  await page.locator('[data-scenario-action="remove"]').click();
+  await expect(status).toHaveText("Renamed removed. " + unsaved);
+  expect(errors).toEqual([]);
+});

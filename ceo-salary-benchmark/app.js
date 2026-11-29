@@ -5963,14 +5963,15 @@
     }
   }
 
-  function persistSavedScenarios() {
+  // Writes the scenarios and reports a change as done only once browser storage has taken it;
+  // otherwise the status says the change lasts only until the page closes.
+  function persistSavedScenarios(done) {
     try {
       localStorage.setItem(SCENARIO_STORAGE_KEY, JSON.stringify({ version: 1, scenarios: savedScenarios }));
-      return true;
+      refs.scenarioStatus.textContent = done;
     } catch (error) {
-      refs.scenarioStatus.textContent = "Browser storage is unavailable; scenarios will last only until this page closes.";
+      refs.scenarioStatus.textContent = done + " Browser storage is unavailable, so this change lasts only until this page closes.";
       console.warn("Unable to save benchmark scenarios", error);
-      return false;
     }
   }
 
@@ -6002,9 +6003,8 @@
     };
     savedScenarios.push(scenario);
     activeScenarioId = scenario.id;
-    persistSavedScenarios();
     refs.scenarioName.value = "";
-    refs.scenarioStatus.textContent = name + " saved.";
+    persistSavedScenarios(name + " saved.");
     renderScenarioComparison();
   }
 
@@ -6018,8 +6018,7 @@
     scenario.dataGeneratedAt = DATA.generatedAt || DATA.generated || "";
     scenario.summary = scenarioSummary();
     activeScenarioId = scenario.id;
-    persistSavedScenarios();
-    refs.scenarioStatus.textContent = scenario.name + " updated.";
+    persistSavedScenarios(scenario.name + " updated.");
     renderScenarioComparison();
   }
 
@@ -6028,8 +6027,7 @@
     if (!scenario) return;
     scenario.name = String(name || "").trim().slice(0, 40) || "Untitled scenario";
     scenario.updatedAt = new Date().toISOString();
-    persistSavedScenarios();
-    refs.scenarioStatus.textContent = "Scenario renamed to " + scenario.name + ".";
+    persistSavedScenarios("Scenario renamed to " + scenario.name + ".");
     renderScenarioComparison();
   }
 
@@ -6039,8 +6037,7 @@
     if (!window.confirm("Remove the saved scenario “" + scenario.name + "”?")) return;
     savedScenarios = savedScenarios.filter((candidate) => candidate.id !== id);
     if (activeScenarioId === id) activeScenarioId = "";
-    persistSavedScenarios();
-    refs.scenarioStatus.textContent = scenario.name + " removed.";
+    persistSavedScenarios(scenario.name + " removed.");
     renderScenarioComparison();
   }
 
@@ -6305,9 +6302,8 @@
       scenario.dataGeneratedAt = DATA.generatedAt || DATA.generated || "";
       scenario.updatedAt = new Date().toISOString();
       activeScenarioId = scenario.id;
-      persistSavedScenarios();
+      persistSavedScenarios(scenario.name + " applied.");
       renderScenarioComparison();
-      refs.scenarioStatus.textContent = scenario.name + " applied.";
     } else {
       refs.scenarioStatus.textContent = scenario.name + " could not be applied; the prior analysis was restored.";
       console.warn("Unable to apply saved benchmark scenario", applied.error);
