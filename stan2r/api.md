@@ -24,7 +24,7 @@ The `/stan2r/` route remains stable. `window.StanStudio`, `window.StanTheExplore
 | `draws` | Optional object mapping CmdStan parameter-column names to equal-length, nonempty numeric arrays. Required in posterior modes. For example `{"theta[1]": [0.3,0.4]}`. |
 | `sampleIndex` | One-based index of the parameter draw; defaults to 1. |
 
-Unknown fields are rejected. Posterior draws must contain every model parameter needed by the selected mode. Stan2R checks data requirements; the caller remains responsible for supplying data appropriate to the model.
+Unknown fields are rejected. Posterior draws must contain every model parameter needed by the selected mode, with one column per element of its declared shape. A missing, repeated or extra element is an error: during conversion when the declared size is a literal, or as a `check_draw_shape(...)` line that stops the generated script when the size comes from data. Stan2R checks data requirements; the caller remains responsible for supplying data appropriate to the model.
 
 ## Result
 
@@ -36,7 +36,7 @@ Unknown fields are rejected. Posterior draws must contain every model parameter 
   compiler: "stanc 2.38.0",
   syntax: {compiler: "stanc 2.38.0", detected: "undetermined", migrated: false,
            description: "No version-specific syntax identified. Exact authoring version is unknown."},
-  translator: "Stan2R 473b82f"
+  translator: "Stan2R f2a3b17"
 }
 ```
 

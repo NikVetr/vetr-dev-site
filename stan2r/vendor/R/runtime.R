@@ -12,6 +12,18 @@ stan_range <- function(a, b) if (b >= a) a:b else integer(0)'),
 # Stan (C++) integer modulus: the result takes the sign of the dividend
 stan_modulus <- function(a, b) a - b * trunc(a / b)'),
 
+  check_draw_shape = list(code = '
+# stop when a posterior draw lacks indexed columns of its declared size, or has extra ones
+check_draw_shape <- function(name, value, declared) {
+  supplied <- if (is.null(dim(value))) length(value) else dim(value)
+  if (all(supplied == declared)) return(invisible(NULL))
+  cell <- function(i) paste0(name, "[", paste(i, collapse = ","), "]")
+  problems <- c(if (any(supplied < declared)) paste("missing", cell(ifelse(supplied < declared, supplied + 1, 1))),
+                if (any(supplied > declared)) paste("extra", cell(ifelse(supplied > declared, declared + 1, 1))))
+  stop("Stan2R: draws for \'", name, "\' have size ", paste(supplied, collapse = " x "), ", but its declaration has size ",
+       paste(declared, collapse = " x "), ": ", paste(problems, collapse = ", "), call. = FALSE)
+}'),
+
   stan_round = list(code = '
 # Stan rounds halves away from zero (R rounds them to even)
 stan_round <- function(x) sign(x) * floor(abs(x) + 0.5)'),
@@ -263,6 +275,21 @@ rlkj_corr_cholesky <- function(like, eta) {
   t(R)
 }'),
 
+  runif_corr_cholesky = list(code = '
+# uniform in the below-diagonal entries of a Cholesky correlation factor, Stan\'s model when the
+# factor has no prior (not LKJ(1) for K > 2): row k\'s off-diagonal entries are uniform in the unit ball
+runif_corr_cholesky <- function(like) {
+  K <- nrow(like)
+  L <- diag(K)
+  for (k in seq_len(K)[-1]) {
+    z <- rnorm(k - 1)
+    x <- z / sqrt(sum(z^2)) * runif(1)^(1 / (k - 1))
+    L[k, seq_len(k - 1)] <- x
+    L[k, k] <- sqrt(1 - sum(x^2))
+  }
+  L
+}'),
+
   rlkj_corr = list(code = '
 rlkj_corr <- function(like, eta) tcrossprod(rlkj_corr_cholesky(like, eta))', needs = "rlkj_corr_cholesky"),
 
@@ -382,6 +409,13 @@ matrix_power <- function(m, k) {
   out
 }')
 )
+
+# a runtime helper as an R function, for a check the translator can make itself
+runtime_helper_function <- function(name) {
+  env <- new.env(parent = baseenv())
+  eval(parse(text = runtime_helpers[[name]]$code), envir = env)
+  env[[name]]
+}
 
 # resolve helper dependencies and return their source in a stable order
 helper_source <- function(names) {

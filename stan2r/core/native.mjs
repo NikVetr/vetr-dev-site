@@ -37,6 +37,6 @@ writeLines(result$error_code, 'error-code.txt')
     }
     const [code, extra, error, errorCode] = await Promise.all(['result.R', 'warnings.txt', 'error.txt', 'error-code.txt'].map(name => readFile(join(dir, name), 'utf8')));
     if (error.trim()) throw new Stan2RError(errorCode.trim(), error.trim(), 'source');
-    return { code, mode: input.mode, warnings: [...warnings, ...(extra.trim() ? [extra.trim()] : [])], compiler: syntax.compiler, syntax, translator: 'Stan2R 473b82f' };
+    return { code, mode: input.mode, warnings: [...warnings, ...(extra.trim() ? [extra.trim()] : [])], compiler: syntax.compiler, syntax, translator: 'Stan2R f2a3b17' };
   } finally { await rm(dir, { recursive: true, force: true }); }
 }

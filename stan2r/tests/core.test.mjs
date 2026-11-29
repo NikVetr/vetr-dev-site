@@ -45,3 +45,20 @@ test('inherited prior approximations remain visible warnings', async () => {
   assert.equal(result.warnings.length,1);
   assert.match(result.warnings[0],/draws differ from Stan's joint prior/);
 });
+
+test('posterior draws must name every element of the declared shape', async () => {
+  const source = 'data {int N; vector[N] y;} parameters {vector[N] theta; vector[2] b;} model {theta ~ normal(0,1); b ~ normal(0,1); y ~ normal(theta + b[1],1);}';
+  const base = {source, mode:'posterior_predictive', data:{N:3, y:[0,0,0]}};
+  const b = {'b[1]':[0], 'b[2]':[0]};
+  await assert.rejects(submit({...base, draws:{'theta[1]':[0.1], 'theta[3]':[0.3], ...b}}), {code:'CONVERSION_ERROR', message:/missing 1 column\(s\): theta\[2\]/});
+  await assert.rejects(submit({...base, draws:{'theta[1]':[0.1], 'theta[2]':[0.2], 'theta[3]':[0.3], 'b[1]':[0]}}), {code:'CONVERSION_ERROR', message:/missing b\[2\]/});
+  // a size from data is checked by the generated script
+  const result = await submit({...base, draws:{'theta[1]':[0.1], ...b}});
+  assert.match(result.code, /theta <- c\(0\.1\)\ncheck_draw_shape\("theta", theta, N\)/);
+});
+
+test('a Cholesky correlation factor with no prior keeps Stan\'s uniform measure on its free entries', async () => {
+  const result = await submit({source:'parameters {cholesky_factor_corr[3] L;} model {}'});
+  assert.match(result.code, /L <- runif_corr_cholesky\(L\)/);
+  assert.doesNotMatch(result.code, /rlkj_corr_cholesky/);
+});
