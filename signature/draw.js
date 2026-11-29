@@ -82,11 +82,11 @@ export function strokePolylines(ctx, strokes, v, color, lineWidth) {
   ctx.restore();
 }
 
-const PER_INCH = { in: 1, mm: 1 / 25.4 };
+const PER_INCH = { in: 1, mm: 1 / 25.4, pt: 1 / 72 };
 
 /**
  * Pixel size of the PNG for a height in a unit at a resolution.
- * @param {number[]} viewBox @param {number} height @param {'mm' | 'in' | 'px'} unit @param {number} dpi
+ * @param {number[]} viewBox @param {number} height @param {'mm' | 'in' | 'pt' | 'px'} unit @param {number} dpi
  */
 export function pngSize(viewBox, height, unit, dpi) {
   const h = Math.max(1, Math.round(unit === 'px' ? height : height * PER_INCH[unit] * dpi));
@@ -97,7 +97,7 @@ export function pngSize(viewBox, height, unit, dpi) {
  * A transparent PNG of the outline, with its resolution in a pHYs chunk so
  * that documents place it at the chosen size.
  * @param {string} d SVG path data @param {number[]} viewBox
- * @param {{ height: number, unit: 'mm' | 'in' | 'px', dpi: number, color: string }} o
+ * @param {{ height: number, unit: 'mm' | 'in' | 'pt' | 'px', dpi: number, color: string }} o
  * @returns {Promise<Blob>}
  */
 export async function pngBlob(d, viewBox, o) {

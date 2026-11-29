@@ -370,3 +370,37 @@ test('colour and imported morph settings restore and branch correctly',async({pa
  await page.locator('#result-heading').click();await page.keyboard.press('Meta+z');
  await expect(page.locator('#morph-info')).toHaveText('No second signature yet.');await expect(page.locator('#morph-method')).toHaveValue('wavelet');
 });
+
+test('load puts every output setting into the fields, so the page draws and asks for what was loaded', async ({ page }) => {
+  await page.goto('./');
+  await page.waitForFunction(() => window.Signature?.getResult());
+  const loaded = await page.evaluate(async () => {
+    const S = window.Signature;
+    const strokes = [{ points: [{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }] }];
+    const size = (/** @type {string} */ svg) => /** @type {RegExpExecArray} */ (/width="([^"]*)" height="([^"]*)"/.exec(svg)).slice(1).join(' × ');
+    // each starts from the one before: 40 pt navy, then a short hex with automatic height, then no output at all
+    const cases = [{ height: 40, unit: 'pt', color: 'navy' }, { color: '#abc' }, null].map((output) => {
+      const request = output ? { strokes, output } : { strokes };
+      const direct = size(S.submit(request).svg);
+      S.load(request);
+      const { color, height, unit } = S.getRequest().output;
+      return { direct, shown: size(S.exportSvgText()), request: { color, height, unit }, ink: document.querySelector('#ink').value };
+    });
+    let refused = null;
+    try { S.load({ strokes, output: { color: 'notacolour' } }); } catch (e) { refused = { name: e.name, paths: e.issues.map((i) => i.path) }; }
+    const after = S.getRequest().output.color;
+    const png = await createImageBitmap(await S.exportPngBlob({ height: 72, unit: 'pt', dpi: 100 }));
+    return { cases, refused, after, pngHeight: png.height, pngSize: document.querySelector('#png-size').textContent };
+  });
+  expect(loaded.cases).toEqual([
+    { direct: expect.stringMatching(/^[\d.]+pt × 40pt$/), shown: loaded.cases[0].direct, request: { color: '#000080', height: 40, unit: 'pt' }, ink: '#000080' },
+    { direct: expect.any(String), shown: loaded.cases[1].direct, request: { color: '#aabbcc', height: null, unit: 'px' }, ink: '#aabbcc' },
+    { direct: expect.any(String), shown: loaded.cases[2].direct, request: { color: '#1b1b1b', height: null, unit: 'px' }, ink: '#1b1b1b' },
+  ]);
+  expect(loaded.cases[1].direct).not.toMatch(/[a-z]/);
+  expect(loaded.refused).toEqual({ name: 'SignatureError', paths: ['output.color'] });
+  expect(loaded.after).toBe('#1b1b1b');
+  expect(loaded.pngHeight).toBe(100);
+  expect(loaded.pngSize).toMatch(/^PNG \d+ × \d+ px at 300 dpi\.$/);
+  await expect(page.locator('#png-height')).toHaveValue('');
+});

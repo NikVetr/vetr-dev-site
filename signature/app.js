@@ -152,7 +152,7 @@ $('reset').addEventListener('click', () => {
 
 /** The request the page describes (without the morph). */
 function currentRequest() {
-  const unit = /** @type {'mm' | 'in' | 'px'} */ (input('png-unit').value);
+  const unit = /** @type {'mm' | 'in' | 'pt' | 'px'} */ (input('png-unit').value);
   const height = Number(input('png-height').value);
   return {
     strokes: pad.getStrokes().map((points) => ({ points })),
@@ -266,7 +266,8 @@ function render() {
   drawRegions(ctx, dpr);
   const src = { speed: 'signing speed', curvature: 'curvature', pressure: 'pen pressure', constant: 'one width' }[result.widthSource];
   $('status').textContent = `${result.strokes.length} stroke${result.strokes.length === 1 ? '' : 's'}, width from ${src}`;
-  const ps = pngSize(result.viewBox, Number(input('png-height').value) || 1, /** @type {'mm'} */ (input('png-unit').value), Number(input('png-dpi').value) || 300);
+  const o = pngOutput(result);
+  const ps = pngSize(result.viewBox, o.height, o.unit, Number(input('png-dpi').value) || 300);
   $('png-size').textContent = `PNG ${ps.width} × ${ps.height} px at ${input('png-dpi').value} dpi.`;
 }
 
@@ -469,17 +470,45 @@ function signatureOf(req) {
   return strokes;
 }
 
+/**
+ * A colour as the ink field's #rrggbb, read by the browser so that "navy" or "#abc" keeps its
+ * look; null when the browser knows no such opaque colour.
+ * @param {string} color
+ */
+function inkHex(color) {
+  const ctx = /** @type {CanvasRenderingContext2D} */ (document.createElement('canvas').getContext('2d'));
+  // an unknown colour leaves fillStyle as it was, so two different starting values tell
+  const read = (/** @type {string} */ before) => { ctx.fillStyle = before; ctx.fillStyle = color; return ctx.fillStyle; };
+  const hex = read('#000000');
+  return hex === read('#ffffff') && /^#[0-9a-f]{6}$/.test(hex) ? hex : null;
+}
+
+/**
+ * The PNG's height and unit from the Download fields: an empty height is automatic, as in
+ * the SVG, which then takes the outline's own units as pixels.
+ * @param {Result} res
+ */
+function pngOutput(res) {
+  const height = Number(input('png-height').value);
+  return height > 0 ? { height, unit: /** @type {'mm' | 'in' | 'pt' | 'px'} */ (input('png-unit').value) } : { height: res.viewBox[3], unit: /** @type {'px'} */ ('px') };
+}
+
 /** Loads a request into the page (signature and settings). @param {Record<string, any>} req */
 function load(req) {
   const { strokes, settings: s } = normalizeRequest(req);
+  const ink = inkHex(s.output.color);
+  if (!ink) {
+    const message = 'must be a colour this browser can show, such as "#1b1b1b" or "navy"';
+    throw new SignatureError('INVALID_REQUEST', `Invalid request: output.color: ${message}`, [{ code: 'INVALID_FIELD', path: 'output.color', message }]);
+  }
   const { morph: _m, input: _i, ...rest } = s;
   pad.load(strokes, rest.smooth.local, {effects:rest.effects ?? [],warps:rest.warps ?? []});
   settings = { ...rest, smooth: { ...rest.smooth, local: [] } };
-  if (s.output.height !== null) {
-    input('png-height').value = String(s.output.height);
-    if (s.output.unit !== 'pt') input('png-unit').value = s.output.unit;
-  }
-  if (/^#[0-9a-f]{6}$/i.test(s.output.color)) input('ink').value = s.output.color;
+  // every output setting reaches its field, so the page draws and asks for what was loaded
+  input('png-height').value = s.output.height === null ? '' : String(s.output.height);
+  input('png-unit').value = s.output.unit;
+  input('ink').value = ink;
+  $('results-card').style.setProperty('--ink', ink);
   outputValues=Object.fromEntries(outputIds.map(id=>[id,input(id).value]));
   showSettings();
   if(s.morph) {
@@ -532,7 +561,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
 }
 
-/** @param {{ height?: number, unit?: 'mm' | 'in' | 'px', dpi?: number, color?: string }} [o] */
+/** @param {{ height?: number, unit?: 'mm' | 'in' | 'pt' | 'px', dpi?: number, color?: string }} [o] */
 function exportPngBlob(o = {}) {
   if (!result) return Promise.reject(new Error('there is no corrected signature yet'));
   const d = /** @type {RegExpMatchArray} */ (result.svg.match(/ d="([^"]*)"/))[1];
@@ -540,7 +569,8 @@ function exportPngBlob(o = {}) {
 }
 
 $('download-png').addEventListener('click', async () => {
-  download(await exportPngBlob({ height: Number(input('png-height').value), unit: /** @type {'mm'} */ (input('png-unit').value), dpi: Number(input('png-dpi').value), color: input('ink').value }), 'signature.png');
+  if (!result) return;
+  download(await exportPngBlob({ ...pngOutput(result), dpi: Number(input('png-dpi').value), color: input('ink').value }), 'signature.png');
 });
 $('download-svg').addEventListener('click', () => {
   if (result) download(new Blob([result.svg], { type: 'image/svg+xml' }), 'signature.svg');

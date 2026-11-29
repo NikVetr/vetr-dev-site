@@ -32,11 +32,11 @@ const result = submit({ csv: 'x,y,t\n...', smooth: { fourier: { strength: 2 } } 
 | Member | Does |
 | --- | --- |
 | `submit(request)` | The core's `submit`; it returns the result and leaves the page as it is. |
-| `load(request)` | Puts a request's signature and settings into the page and shows the correction. It returns the result. An invalid request throws a `SignatureError` and leaves the page unchanged. |
+| `load(request)` | Puts a request's signature and settings into the page and shows the correction. It returns the result. Every `output` setting reaches the Download fields: a `null` height leaves Height empty (automatic), and the ink field shows the colour as `#rrggbb` (`"navy"` becomes `"#000080"`, `"#abc"` `"#aabbcc"`), which looks the same. An invalid request, or a colour name the browser does not know, throws a `SignatureError` and leaves the page unchanged. |
 | `getRequest()` | The request the page currently describes: its strokes and settings, without the morph. |
 | `getResult()` | The result on display, or `null`. |
 | `exportSvgText()` | The SVG on display, or `null`. |
-| `exportPngBlob({ height, unit, dpi, color })` | A Promise of a transparent PNG of the outline. `height` is in `unit` (`"mm"`, `"in"` or `"px"`; default 20 mm), `dpi` defaults to 300 and is written into the file, and `color` defaults to the SVG's. |
+| `exportPngBlob({ height, unit, dpi, color })` | A Promise of a transparent PNG of the outline. `height` is in `unit` (`"mm"`, `"in"`, `"pt"` or `"px"`; default 20 mm), `dpi` defaults to 300 and is written into the file, and `color` defaults to the SVG's. |
 
 ## Request
 
