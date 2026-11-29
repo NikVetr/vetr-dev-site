@@ -6,6 +6,7 @@
 
 import { bounds, union } from '../../shared/polygon.js';
 import { NameTagsError } from './request.js';
+import { pathSegments } from '../../shared/svg-path.js';
 
 /**
  * @typedef {import('./geometry.js').Polygon} Polygon
@@ -204,63 +205,18 @@ function arc(/** @type {number[]} */ p0, /** @type {number} */ rx0, /** @type {n
 
 /** parse_svg_path_d: points with their subpath index; a close adds the subpath's start. @param {string} d @param {number} curveN @returns {ShapePoints} */
 function parsePath(d, curveN) {
-  const tok = d.match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:[0-9]*\.[0-9]+|[0-9]+\.?)(?:[eE][-+]?[0-9]+)?/g) ?? [];
   /** @type {ShapePoints} */
   const out = { x: [], y: [], idx: [] };
   let sub = 0;
   const add = (/** @type {number[][]} */ pts) => { for (const [x, y] of pts) { out.x.push(x); out.y.push(y); out.idx.push(sub); } };
-  let i = 0;
-  let cmd = '';
-  let cur = [0, 0];
-  let start = [0, 0];
-  /** @type {number[] | null} */
-  let lastCtrl = null;
-  let lastCmd = '';
-  const next = () => {
-    if (i >= tok.length || /[A-Za-z]/.test(tok[i])) throw new Error(`SVG path data ends early: ${d.slice(0, 60)}`);
-    return Number(tok[i++]);
-  };
-  while (i < tok.length) {
-    if (/^[A-Za-z]$/.test(tok[i])) cmd = tok[i++];
-    const rel = cmd === cmd.toLowerCase();
-    const base = rel ? cur : [0, 0];
-    const up = cmd.toUpperCase();
-    const pt = () => { const x = next(); const y = next(); return [base[0] + x, base[1] + y]; };
-    if (up === 'Z') {
-      add([start]); cur = start; lastCtrl = null; lastCmd = 'Z';
-      if (i < tok.length && !/[A-Za-z]/.test(tok[i])) throw new Error('number after Z in SVG path data');
-      continue;
-    }
-    if (up === 'M') {
-      const p = pt(); sub++;
-      add([p]); cur = start = p;
-      cmd = rel ? 'l' : 'L'; lastCtrl = null; lastCmd = 'M';
-      continue;
-    }
-    if (up === 'L') { const p = pt(); add([p]); cur = p; lastCtrl = null; } else if (up === 'H') {
-      const v = next(); const p = [rel ? cur[0] + v : v, cur[1]]; add([p]); cur = p; lastCtrl = null;
-    } else if (up === 'V') {
-      const v = next(); const p = [cur[0], rel ? cur[1] + v : v]; add([p]); cur = p; lastCtrl = null;
-    } else if (up === 'C') {
-      const c1 = pt(); const c2 = pt(); const p = pt();
-      add(cubic(cur, c1, c2, p, curveN)); lastCtrl = c2; cur = p;
-    } else if (up === 'S') {
-      const c1 = (lastCmd === 'C' || lastCmd === 'S') && lastCtrl ? [2 * cur[0] - lastCtrl[0], 2 * cur[1] - lastCtrl[1]] : cur;
-      const c2 = pt(); const p = pt();
-      add(cubic(cur, c1, c2, p, curveN)); lastCtrl = c2; cur = p;
-    } else if (up === 'Q' || up === 'T') {
-      /** @type {number[]} */
-      const q = up === 'Q' ? pt() : ((lastCmd === 'Q' || lastCmd === 'T') && lastCtrl ? [2 * cur[0] - lastCtrl[0], 2 * cur[1] - lastCtrl[1]] : cur);
-      const p = pt();
-      add(cubic(cur, [cur[0] + 2 / 3 * (q[0] - cur[0]), cur[1] + 2 / 3 * (q[1] - cur[1])], [p[0] + 2 / 3 * (q[0] - p[0]), p[1] + 2 / 3 * (q[1] - p[1])], p, curveN));
-      lastCtrl = q; cur = p;
-    } else if (up === 'A') {
-      const rx = next(); const ry = next(); const phi = next(); const fa = next(); const fs = next(); const p = pt();
-      add(arc(cur, rx, ry, phi, fa !== 0, fs !== 0, p, curveN)); cur = p; lastCtrl = null;
-    } else {
-      throw new Error(`unsupported SVG path command ${cmd}`);
-    }
-    lastCmd = up;
+  for (const s of pathSegments(d)) {
+    if (s.type === 'M') { sub++; add([s.to]); }
+    else if (s.type === 'L' || s.type === 'Z') add([s.to]);
+    else if (s.type === 'C') add(cubic(s.from, s.c1, s.c2, s.to, curveN));
+    else if (s.type === 'Q') {
+      const [p0, q, p] = [s.from, s.c, s.to];
+      add(cubic(p0, [p0[0] + 2 / 3 * (q[0] - p0[0]), p0[1] + 2 / 3 * (q[1] - p0[1])], [p[0] + 2 / 3 * (q[0] - p[0]), p[1] + 2 / 3 * (q[1] - p[1])], p, curveN));
+    } else add(arc(s.from, s.rx, s.ry, s.rotation, s.large, s.sweep, s.to, curveN));
   }
   return out;
 }

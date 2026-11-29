@@ -193,6 +193,23 @@ test('input forms: CSV pen lifts at time gaps, SVG paths with transforms, matrix
   assert.equal(submit({ matrix: [[0, 10, 20, null, 0, 10], [0, 5, 0, null, 20, 20]] }).strokes.length, 2);
 });
 
+test('SVG path data follows the path grammar and never stalls the import', () => {
+  // `M0 0 1e-3 1` (an implicit line-to with an exponent) and a number after Z used to
+  // loop forever on the page's main thread, so they run in a child that a timeout stops.
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { pathPolylines } from ${JSON.stringify(new URL('../core/input.js', import.meta.url).href)};
+    const read = (d) => { const issues = []; return { lines: pathPolylines(d, 'svg', issues), issues: issues.map((i) => i.code) }; };
+    console.log(JSON.stringify(['M0 0 1e-3 1', 'M0 0Z1 2', 'M0 0 a5 5 0 0010 0'].map(read)));
+  `], { encoding: 'utf8', timeout: 10_000 });
+  assert.equal(child.signal, null, 'the import returned');
+  assert.equal(child.status, 0, child.stderr);
+  const [exponent, afterZ, arc] = JSON.parse(child.stdout);
+  assert.deepEqual(exponent, { lines: [[[0, 0], [0.001, 1]]], issues: [] });
+  assert.deepEqual(afterZ, { lines: [], issues: ['BAD_SVG'] });
+  assert.equal(arc.lines[0].length, 17, 'compact arc flags are read as two flags');
+  assert.ok(Math.abs(arc.lines[0][16][0] - 10) < 1e-9);
+});
+
 test('invalid requests are rejected with every problem listed', () => {
   /** @param {unknown} req @returns {SignatureError} */
   const fail = (req) => {

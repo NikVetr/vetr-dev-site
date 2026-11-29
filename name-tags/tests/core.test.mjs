@@ -12,6 +12,7 @@ import { hersheyStrokes } from '../core/hershey.js';
 import { findGaps } from '../core/helix.js';
 import { NameTagsError, parseNamesCsv, parseNamesText, submit, TRAY_PRESETS } from '../core/index.js';
 import { lineMetrics, measureDevice } from '../core/layout.js';
+import { readSvgShapes } from '../core/logo.js';
 import { applyCapsRule, splitNameLines, toUpper } from '../core/names.js';
 import { bfgs, brentMin } from '../core/optim.js';
 import { dnorm, pnorm, rmod } from '../core/rmath.js';
@@ -163,6 +164,16 @@ test('every decoration writes a sheet with one outline per tag', () => {
   assert.equal(paths(logo.sheets[0].svg).length - 2, 4); // framed square and disc per tag; the unfilled stroke is dropped
   const colours = submit({ names: ['Ada Lovelace'], decoration: 'logo', logo: { file: LOGO, use_file_colors: true } });
   assert.match(colours.sheets[0].svg, /fill="#CC0000"/);
+});
+
+test('logo path data reads exponents and the rest of the SVG path grammar', () => {
+  // `1e-3` used to be taken for a command letter, so the logo was refused.
+  const svg = (/** @type {string} */ d) => `<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`;
+  const square = readSvgShapes(svg('M0.001 0 L10 0 L10 10 Z'));
+  assert.deepEqual(readSvgShapes(svg('M1e-3 0 L10 0 1e1 10 Z')), square);
+  assert.deepEqual(square[0].x, [0.001, 10, 10, 0.001]);
+  assert.equal(readSvgShapes(svg('M0 0 a5 5 0 0010 0 Z'))[0].x.length, 18, 'compact arc flags');
+  assert.throws(() => readSvgShapes(svg('M0 0Z1 2')), /number after Z/);
 });
 
 test('names beyond a tray-full continue on further sheets', () => {

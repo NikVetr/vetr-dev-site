@@ -14,6 +14,8 @@
 //
 // Problems are pushed as issues {code, path, message}; the caller throws them.
 
+import { pathSegments } from '../../shared/svg-path.js';
+
 /**
  * @typedef {import('./resample.js').RawPoint} RawPoint
  * @typedef {{ code: string, path: string, message: string }} Issue
@@ -213,81 +215,48 @@ const CURVE_STEPS = 16;
  * @returns {[number, number][][]}
  */
 export function pathPolylines(d, path, issues) {
-  const tokens = d.match(/[MmLlHhVvCcSsQqTtAaZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) ?? [];
+  /** @type {import('../../shared/svg-path.js').Segment[]} */
+  let segments;
+  try {
+    segments = pathSegments(d);
+  } catch (error) {
+    issues.push({ code: 'BAD_SVG', path, message: /** @type {Error} */ (error).message });
+    return [];
+  }
   /** @type {[number, number][][]} */
   const out = [];
   /** @type {[number, number][]} */
   let cur = [];
-  let [x, y, sx, sy] = [0, 0, 0, 0];
-  let cmd = '';
-  /** @type {number[] | null} the last control point, for S and T */
-  let ctrl = null;
-  let i = 0;
-  const take = (/** @type {number} */ k) => {
-    const v = tokens.slice(i, i + k).map(Number);
-    if (v.length < k || v.some((n) => !Number.isFinite(n))) throw new Error('short');
-    i += k;
-    return v;
-  };
   const end = () => { if (cur.length > 1) out.push(cur); cur = []; };
-  const to = (/** @type {number} */ nx, /** @type {number} */ ny) => {
-    if (!cur.length) cur.push([x, y]);
-    cur.push([nx, ny]);
-    [x, y] = [nx, ny];
+  /** @param {number[]} from @param {number[]} p */
+  const to = (from, p) => {
+    if (!cur.length) cur.push([from[0], from[1]]);
+    cur.push([p[0], p[1]]);
   };
-  /** @param {(t: number) => number[]} f */
-  const curve = (f) => { for (let k = 1; k <= CURVE_STEPS; k++) { const [px, py] = f(k / CURVE_STEPS); to(px, py); } };
-  const reflect = () => (ctrl ? [2 * x - ctrl[0], 2 * y - ctrl[1]] : [x, y]);
-  try {
-    while (i < tokens.length) {
-      if (/[a-z]/i.test(tokens[i])) cmd = tokens[i++];
-      else if (!cmd) throw new Error('number before a command');
-      const C = cmd.toUpperCase();
-      const [ox, oy] = cmd === C ? [0, 0] : [x, y];
-      const pt = (/** @type {number[]} */ v, /** @type {number} */ k) => [ox + v[k], oy + v[k + 1]];
-      let next = null;
-      if (C === 'M') {
-        end();
-        [x, y] = pt(take(2), 0);
-        [sx, sy] = [x, y];
-        cmd = cmd === 'M' ? 'L' : 'l'; // further pairs are line-tos
-      } else if (C === 'L') to(...(/** @type {[number, number]} */ (pt(take(2), 0))));
-      else if (C === 'H') to(ox + take(1)[0], y);
-      else if (C === 'V') to(x, oy + take(1)[0]);
-      else if (C === 'Z') {
-        if (cur.length) to(sx, sy);
-        end();
-      } else if (C === 'C' || C === 'S') {
-        const v = take(C === 'C' ? 6 : 4);
-        const [x0, y0] = [x, y];
-        const c1 = C === 'C' ? pt(v, 0) : reflect();
-        const c2 = pt(v, v.length - 4);
-        const e = pt(v, v.length - 2);
-        curve((t) => {
-          const u = 1 - t;
-          const [a, b, c, dd] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
-          return [a * x0 + b * c1[0] + c * c2[0] + dd * e[0], a * y0 + b * c1[1] + c * c2[1] + dd * e[1]];
-        });
-        next = c2;
-      } else if (C === 'Q' || C === 'T') {
-        const v = take(C === 'Q' ? 4 : 2);
-        const [x0, y0] = [x, y];
-        const c = C === 'Q' ? pt(v, 0) : reflect();
-        const e = pt(v, v.length - 2);
-        curve((t) => {
-          const u = 1 - t;
-          return [u * u * x0 + 2 * u * t * c[0] + t * t * e[0], u * u * y0 + 2 * u * t * c[1] + t * t * e[1]];
-        });
-        next = c;
-      } else if (C === 'A') {
-        const [rx, ry, rot, large, sweep, ex, ey] = take(7);
-        for (const [px, py] of arcPoints(x, y, rx, ry, rot, large, sweep, ox + ex, oy + ey)) to(px, py);
-      }
-      ctrl = next;
+  /** @param {number[]} from @param {(t: number) => number[]} f */
+  const curve = (from, f) => { for (let k = 1; k <= CURVE_STEPS; k++) to(from, f(k / CURVE_STEPS)); };
+  for (const s of segments) {
+    if (s.type === 'M') end();
+    else if (s.type === 'L') to(s.from, s.to);
+    else if (s.type === 'Z') {
+      if (cur.length) to(s.from, s.to);
+      end();
+    } else if (s.type === 'C') {
+      const [p0, c1, c2, e] = [s.from, s.c1, s.c2, s.to];
+      curve(p0, (t) => {
+        const u = 1 - t;
+        const [a, b, c, dd] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+        return [a * p0[0] + b * c1[0] + c * c2[0] + dd * e[0], a * p0[1] + b * c1[1] + c * c2[1] + dd * e[1]];
+      });
+    } else if (s.type === 'Q') {
+      const [p0, c, e] = [s.from, s.c, s.to];
+      curve(p0, (t) => {
+        const u = 1 - t;
+        return [u * u * p0[0] + 2 * u * t * c[0] + t * t * e[0], u * u * p0[1] + 2 * u * t * c[1] + t * t * e[1]];
+      });
+    } else {
+      for (const p of arcPoints(s.from[0], s.from[1], s.rx, s.ry, s.rotation, +s.large, +s.sweep, s.to[0], s.to[1])) to(s.from, p);
     }
-  } catch {
-    issues.push({ code: 'BAD_SVG', path, message: `path data "${d.slice(0, 60)}${d.length > 60 ? '…' : ''}" is malformed near token ${i + 1}` });
-    return [];
   }
   end();
   return out;
