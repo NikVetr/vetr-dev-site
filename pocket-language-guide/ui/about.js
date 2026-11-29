@@ -26,14 +26,18 @@ export function writeAbout(about) {
 }
 
 /**
- * Set one detail, or clear it with an empty value -- and with it the sounds it was
- * built from, which describe that name and no other.
+ * Set one detail, or clear it with an empty value. A detail that changes or goes
+ * takes the sounds built from it along, since they describe that name and no other:
+ * kept, a new name was said and spelled for the listener as the old one. The same
+ * name saved again keeps them, and the sounds dialog saves its sounds after the name.
  * @param {string} fact @param {string} value
  */
 export function setDetail(fact, value) {
   const about = readAbout();
-  if (value.trim()) about[fact] = value.trim();
-  else { delete about[fact]; delete about[`${fact}_ipa`]; }
+  const next = value.trim();
+  if (next !== (about[fact] ?? '')) delete about[`${fact}_ipa`];
+  if (next) about[fact] = next;
+  else delete about[fact];
   return writeAbout(about);
 }
 
