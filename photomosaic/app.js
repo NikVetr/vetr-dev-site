@@ -6,6 +6,7 @@ import {
   NO_ADJUST, PhotomosaicError, SUMMARY_WIDTH, addDetail, applyAdjust, gridFor, isAdjusting, layoutMosaic, prepareAdjust, readAdjust, summarisePhoto, tileDeltas,
 } from './core/index.js';
 import { createHistory, bindHistoryShortcuts, bindFormHistory, captureForm, restoreForm } from '../shared/history.js';
+import { createRunGuard } from '../shared/run-guard.js';
 import { createGpuAdjuster } from './adjust-gl.js';
 
 /**
@@ -72,8 +73,9 @@ let worker = null;
 /** @type {((error: Error) => void) | null} */
 let cancelRun = null;
 let revision = 0;
-let photoLoad = 0;
-let targetLoad = 0;
+/** Photo and target loads: a newer choice supersedes an older one still reading. */
+const photoLoads = createRunGuard();
+const targetLoads = createRunGuard();
 let selectionRevision = 0;
 let historyReady = false;
 let historyBatch = 0;
@@ -165,12 +167,15 @@ async function readPhotos(items, current) {
   return { read: /** @type {Photo[]} */ (read.filter(Boolean)), unreadable };
 }
 
-/** @param {{ name: string, load: () => Promise<Blob> }[]} items @param {string} label @param {number} [version] */
-async function setPhotosFrom(items, label, version = revision) {
+/**
+ * @param {{ name: string, load: () => Promise<Blob> }[]} items @param {string} label
+ * @param {import('../shared/run-guard.js').RunToken} [started] a load started earlier, when the choice was made
+ */
+async function setPhotosFrom(items, label, started) {
   if (!items.length) return;
-  if (version !== revision) return;
-  const load = ++photoLoad;
-  const current = () => version === revision && load === photoLoad;
+  const load = started ?? photoLoads.start();
+  const current = () => load.current;
+  if (!current()) return;
   el.photoIssues.hidden = true;
   const { read, unreadable } = await readPhotos(items, current);
   if (!current()) { for (const photo of read) photo.thumb.close(); return; }
@@ -209,14 +214,16 @@ if ('webkitdirectory' in el.photoFolder) {
   });
 }
 
-/** Reads a target picture, halved if large, for the request and the preview. @param {Blob} file @param {string} name @param {number} [version] @param {number} [loadId] */
-async function readTarget(file, name, version = revision, loadId) {
-  if (version !== revision) return;
-  const load = loadId ?? ++targetLoad;
-  if (load !== targetLoad) return;
+/**
+ * Reads a target picture, halved if large, for the request and the preview.
+ * @param {Blob} file @param {string} name
+ * @param {import('../shared/run-guard.js').RunToken} [load] a load started earlier, when the choice was made
+ */
+async function readTarget(file, name, load = targetLoads.start()) {
+  if (!load.current) return;
   const bitmap = await createImageBitmap(file, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   try {
-    if (version !== revision || load !== targetLoad) return;
+    if (!load.current) return;
     const canvas = halved(bitmap, (w, h) => Math.max(w, h) > TARGET_SIDE);
     const pixels = pixelsOf(canvas);
     let binary = '';
@@ -266,27 +273,27 @@ const fetchBlob = async (/** @type {string} */ path) => {
   return response.blob();
 };
 
+// Each example starts its load before fetching, so a choice made while it fetches supersedes it.
 async function examplePhotos() {
-  const version = revision;
+  const load = photoLoads.start();
   const m = await getManifest();
-  await setPhotosFrom(m.photos.map((path) => ({ name: path.replace(/^photos\//, ''), load: () => fetchBlob(path) })), 'Example photos', version);
+  await setPhotosFrom(m.photos.map((path) => ({ name: path.replace(/^photos\//, ''), load: () => fetchBlob(path) })), 'Example photos', load);
 }
 async function exampleTarget() {
-  const version = revision;
-  const load = ++targetLoad;
+  const load = targetLoads.start();
   const m = await getManifest();
-  await readTarget(await fetchBlob(m.target), 'Example: Hokusai, Red Fuji', version, load);
+  await readTarget(await fetchBlob(m.target), 'Example: Hokusai, Red Fuji', load);
 }
 byId('photos-example').addEventListener('click', examplePhotos);
 byId('target-example').addEventListener('click', exampleTarget);
 byId('sunflower-example').addEventListener('click', async () => {
   const version = revision;
-  const load = ++targetLoad;
+  const load = targetLoads.start();
   historyBatch++;
   const button = byId('sunflower-example');
   button.disabled = true;
   try {
-    await Promise.all([examplePhotos(), readTarget(await fetchBlob('sunflower.jpg'), 'Example: Sunflower', version, load)]);
+    await Promise.all([examplePhotos(), readTarget(await fetchBlob('sunflower.jpg'), 'Example: Sunflower', load)]);
     if (version !== revision) return;
     el.gridRule.value = 'columns';
     el.columns.value = '40';
@@ -1127,8 +1134,8 @@ function restoreWork(saved) {
   revision++;
   historyBatch = 0;
   byId('sunflower-example').disabled = false;
-  photoLoad++;
-  targetLoad++;
+  photoLoads.cancel();
+  targetLoads.cancel();
   stopRun();
   photos = saved.photos; photosVersion = saved.photosVersion;
   target = saved.target; targetVersion = saved.targetVersion;
