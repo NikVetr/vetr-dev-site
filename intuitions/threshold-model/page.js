@@ -363,7 +363,7 @@ function renderFit() {
   const list = (/** @type {number[]} */ ts) => ts.map((t) => formatNumber(t)).join(', ');
   $('fit-thresholds').textContent = `${f.n.toLocaleString('en-US')} individuals. Thresholds on the standardised liability: trait 1 at ${list(f.thresholds[0])}; trait 2 at ${list(f.thresholds[1])}.`;
   const notes = [];
-  if (f.atBoundary) notes.push(`Every individual is on one diagonal of the table, so the likelihood is largest at ρ = ${f.rho}; there is no standard error.`);
+  if (f.atBoundary) notes.push(`Every individual is on one ${f.rho > 0 ? 'rising' : 'falling'} staircase of cells through the table, which ρ = ${f.rho} reproduces exactly, so the likelihood is largest there; there is no standard error.`);
   if (f.cosPiApproximation !== null && Math.abs(f.cosPiApproximation - f.rho) >= 0.005) {
     notes.push(`The cos-π shortcut is exact only when both traits are split at their medians; here it is off by ${formatNumber(f.cosPiApproximation - f.rho)}.`);
   }

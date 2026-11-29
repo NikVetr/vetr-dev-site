@@ -302,6 +302,13 @@ export function fitTable(table) {
       const newton = rho - score / curvature;
       rho = curvature < 0 && newton > lo && newton < hi ? newton : (lo + hi) / 2;
     }
+    // Near a boundary the likelihood can be flat to machine precision, so the search
+    // stops on a plateau inside it (monotone tables with unequal margins). When the exact
+    // boundary is no worse, the maximum is there, and the plateau's curvature means nothing.
+    const interior = logLikelihoodAt(table, thresholds, rho);
+    for (const bound of [1, -1]) {
+      if (logLikelihoodAt(table, thresholds, bound) >= interior - 1e-9 * Math.max(1, Math.abs(interior))) rho = bound;
+    }
   }
 
   const atBoundary = Math.abs(rho) === 1;
@@ -313,11 +320,21 @@ export function fitTable(table) {
     rho,
     se: atBoundary || !(at.curvature < 0) ? null : 1 / Math.sqrt(-at.curvature),
     atBoundary,
-    logLikelihood: table.reduce((sum, row, i) => sum + row.reduce((s, x, j) => (x ? s + x * Math.log(probabilities[i][j]) : s), 0), 0),
+    logLikelihood: logLikelihoodAt(table, thresholds, rho),
     expected: probabilities.map((row) => row.map((p) => p * n)),
     codeCorrelation: codeCorrelation(table),
     cosPiApproximation: cosPiApproximation(table),
   };
+}
+
+/**
+ * The table's multinomial log-likelihood (without its constant) at given thresholds and rho,
+ * exact at rho = ±1; -Infinity when an observed cell is impossible.
+ * @param {number[][]} table @param {number[][]} thresholds @param {number} rho
+ */
+function logLikelihoodAt(table, thresholds, rho) {
+  const probabilities = cellProbabilities(thresholds[0], thresholds[1], rho);
+  return table.reduce((sum, row, i) => sum + row.reduce((s, x, j) => (x ? s + x * Math.log(probabilities[i][j]) : s), 0), 0);
 }
 
 /**

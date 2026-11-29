@@ -141,7 +141,7 @@ For a table, `{mode: "table", fit}`. A fit has:
 | `n` | Total count. |
 | `thresholds` | `[trait 1, trait 2]` thresholds on the standardised liability (mean 0), from the cumulative margins. |
 | `rho`, `se` | The two-step polychoric (tetrachoric for 2 × 2) correlation and its standard error. |
-| `atBoundary` | `true` when the likelihood is largest at `rho` = ±1 (all counts on one diagonal of a 2 × 2 table, for example); `se` is then `null`. |
+| `atBoundary` | `true` when the likelihood is largest at `rho` = ±1, which happens when every count lies on one rising (or falling) staircase of cells, as in a 2 × 2 table with an empty corner or `[[10, 10, 0], [0, 10, 10]]`; `se` is then `null`. Near the boundary the likelihood can be flat to machine precision, so the fit also compares the exact likelihood at ±1 with the best interior value and takes the boundary when it is no worse. |
 | `logLikelihood` | Multinomial log-likelihood at the fit, Σ *n*ᵢⱼ log *p*ᵢⱼ. |
 | `expected` | Fitted counts, `n` × the cell probabilities. |
 | `codeCorrelation` | Pearson correlation of the category numbers in the table. |

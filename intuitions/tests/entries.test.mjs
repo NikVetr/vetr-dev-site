@@ -101,6 +101,16 @@ test('threshold: a perfectly concordant 2×2 table puts rho on the boundary', ()
   assert.equal(thresholdModel({ table: [[0, 30], [20, 0]] }).fit.rho, -1);
 });
 
+test('threshold: monotone tables with unequal margins put rho on the boundary, not a flat plateau inside it (threshold-model-03)', () => {
+  // rho = ±1 reproduces every cell of these tables; the likelihood is flat to machine
+  // precision near the boundary, where the search used to stop with an SE of 300 to 1e58.
+  for (const [table, rho] of /** @type {[number[][], number][]} */ ([[[[10, 10, 0], [0, 10, 10]], 1], [[[10, 5, 0], [0, 5, 10]], 1], [[[10, 1, 0], [0, 10, 10]], 1], [[[13, 0], [25, 21]], 1], [[[0, 10], [4, 9]], -1]])) {
+    const fit = fitTable(table);
+    assert.deepEqual([fit.rho, fit.atBoundary, fit.se], [rho, true, null], JSON.stringify(table));
+    assert.ok(Number.isFinite(fit.logLikelihood));
+  }
+});
+
 test('threshold: samples are seeded, tabulated and fitted', () => {
   const params = { means: [0.75, 0.85], thresholds: [[0, 1, 2], [0, 0.8, 1.9]], rho: 0.4, sample: { n: 20000, seed: 9 } };
   const a = thresholdModel(params);
