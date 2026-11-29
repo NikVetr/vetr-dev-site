@@ -7,6 +7,7 @@ import { createDashboard } from './ui/dashboard.js';
 import { createPoolView } from './ui/poolview.js';
 import { createPalette } from './ui/palette.js';
 import { createTour } from './ui/tour.js';
+import { localStore } from '../shared/storage.js';
 
 const TICK_MS = 250;
 const BANNERS = {
@@ -187,10 +188,11 @@ function fitText() {
   app.dashboard?.fit(size);
   app.dashboard && (app.dashboard.draw(), (app.lastDraw = performance.now()));
 }
-try { const saved = localStorage.getItem('rota-demo:text-size'); if (saved) textSize.value = saved; } catch { /* storage unavailable */ }
+const savedSize = localStore.get('rota-demo:text-size');
+if (savedSize) textSize.value = savedSize;
 textSize.addEventListener('input', () => {
   fitText();
-  try { localStorage.setItem('rota-demo:text-size', textSize.value); } catch { /* storage unavailable */ }
+  localStore.set('rota-demo:text-size', textSize.value);
 });
 new ResizeObserver(() => fitText()).observe(document.getElementById('dashboard'));
 
@@ -216,8 +218,8 @@ boot();
 selectTab(tabs[0]);
 app.tour = createTour(document.getElementById('guide'), app);
 document.getElementById('tour-button').addEventListener('click', () => app.tour.start(0));
-let tourSeen = false;
-try { tourSeen = localStorage.getItem('rota-demo:tour') === 'seen'; localStorage.setItem('rota-demo:tour', 'seen'); } catch { /* storage unavailable */ }
+const tourSeen = localStore.get('rota-demo:tour') === 'seen';
+localStore.set('rota-demo:tour', 'seen');
 const params = new URLSearchParams(location.search);
 if (params.get('tour') !== '0' && (!tourSeen || params.get('tour') === '1')) app.tour.start(0);
 resume();

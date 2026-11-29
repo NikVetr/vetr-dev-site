@@ -10,6 +10,7 @@ import { createWorld, step, dashboard } from '../core/world.js';
 import { createShell, execute, complete } from '../core/shell.js';
 import { setCable, lease, charged } from '../core/sim.js';
 import { ANALYSIS } from '../core/scenario.js';
+import { createPoolView } from '../ui/poolview.js';
 
 const fixture = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
 const merge = (lines) => lines.map((runs) => {
@@ -47,6 +48,16 @@ function pool() {
 }
 const submit = (file, name, mem, extra = '') =>
   `rota submit --model_dir ${ANALYSIS} --queue ${file} --project my-analysis --run_name ${name} --cpu_units_per_job 1 --memory_mib_per_job ${mem}${extra}`;
+
+test('a run name typed as markup shows as its own text in the pool diagram', () => {
+  const { world, run } = pool();
+  assert.equal(run(submit('a.txt', `'<img src=x onerror="alert(1)">'`, 512)).code, 0);
+  step(world, 30);
+  const el = { innerHTML: '' };
+  createPoolView(el, world).draw();
+  assert.doesNotMatch(el.innerHTML, /<img/);
+  assert.match(el.innerHTML, /<h3>&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;<\/h3>/);
+});
 
 test('the first-job example writes 9 and 49', () => {
   const { world, run } = pool();

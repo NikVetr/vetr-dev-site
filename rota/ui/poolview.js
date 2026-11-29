@@ -1,6 +1,7 @@
 // The pool as the explainer video draws it (HostCard, SlotCell, MemBar, QueueCard in its
 // components.tsx): each host's CPU units coloured by the queue holding them, its memory charges
 // and lease, then one card per queue. A diagram of the simulation, not a ROTA screen.
+import { escapeHtml as esc } from '../../shared/dom.js';
 import { QUEUE_COLORS } from '../core/scenario.js';
 import { hostTruth, holdToken, failureHolds, runningByHost } from '../core/world.js';
 import { LEASE_SECONDS, charged } from '../core/sim.js';
@@ -20,7 +21,6 @@ export function colorKey(world, q) {
   return free[others.indexOf(q) % free.length] ?? 'e';
 }
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const short = (q) => q.runName || q.queueFile.split('/').pop();
 
 export function createPoolView(el, world) {
