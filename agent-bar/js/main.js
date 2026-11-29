@@ -2,7 +2,9 @@
 // dropdown from the simulation, handles clicks, keys and window drags, runs the timer (paused while the tab is
 // hidden), and exposes window.AgentBarDemo for tests and scripts.
 import { createSim } from './sim.js';
-import { esc, patch } from './dom.js';
+import { escapeHtml as esc } from '../../shared/dom.js';
+import { localStore } from '../../shared/storage.js';
+import { patch } from './dom.js';
 import { renderPanel } from './bar.js';
 import { WORK, bannerHtml, renderDock, renderWindows } from './desktop.js';
 import { TABS, bare, bodyHtml, choosePicker, footerText, headingHtml, menuState, moreHtml, navHtml, pickerOptions, query, searchHint, sideHtml, tabsHtml, toolbarHtml, trayHtml } from './dropdown.js';
@@ -552,7 +554,6 @@ layout();
 startTimer();
 // The tour starts by itself on a first visit (not under automation, which draws the directory card), or with ?tour.
 const params = new URLSearchParams(location.search);
-let toured = false;
-try { toured = localStorage.getItem('agent-bar-demo:toured') === '1'; } catch { /* storage may be unavailable */ }
-tour.onChange((active) => { if (active) try { localStorage.setItem('agent-bar-demo:toured', '1'); } catch { /* the tour still runs */ } });
+const toured = localStore.get('agent-bar-demo:toured') === '1';
+tour.onChange((active) => { if (active) localStore.set('agent-bar-demo:toured', '1'); });
 if (params.has('tour') || (!toured && !navigator.webdriver && !params.has('notour'))) tour.start();

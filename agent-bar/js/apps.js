@@ -2,7 +2,7 @@
 // chat, the Antigravity IDE and the Codex app. These are plain stand-ins drawn for the demo, not copies of
 // the apps; the chats in them are the fixture's.
 import { PROVIDERS } from './fixture.js';
-import { esc } from './dom.js';
+import { escapeHtml as esc } from '../../shared/dom.js';
 import { age, duration } from './text.js';
 
 // A few lines of each project's open file, for the editor behind the chat tabs.

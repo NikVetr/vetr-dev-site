@@ -123,6 +123,18 @@ try {
   await page.evaluate(() => window.AgentBarDemo.tick(6));
   assert.equal((await state(page)).chats.find((c) => c.key === qc.key).letters, 0, 'the chat read its mail');
 
+  // A prompt and a History search written as markup show as typed and add no elements.
+  const hostile = `<img src=x onerror="window.__xss = 1">`;
+  assert.equal((await page.evaluate(([key, text]) => window.AgentBarDemo.prompt(key, text), [qc.key, hostile])).ok, true);
+  assert.ok((await page.locator(`[data-win="${qc.window}"] .chat-log`).innerText()).includes(hostile));
+  await page.locator('[data-part="conversations"]').first().click();
+  await page.getByRole('tab', { name: 'History', exact: true }).click();
+  await page.locator('.tracker-search').fill(hostile);
+  assert.equal(await page.locator('img[src="x"]').count(), 0);
+  assert.equal(await page.evaluate(() => window.__xss), undefined);
+  await page.locator('.tracker-search').fill('');
+  await page.keyboard.press('Escape');
+
   // The tour: starts, cheers when the visitor does the step, and ends with Escape.
   await page.keyboard.press('t');
   await page.waitForTimeout(100);

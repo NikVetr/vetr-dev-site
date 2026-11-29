@@ -1,11 +1,6 @@
 // Small DOM helpers and the symbolic icons the simulated desktop draws (stand-ins for GNOME's Adwaita
 // symbolic icons and Agent Bar's painted glyphs: mail, ticket, gear).
 
-/** @param {unknown} text */
-export function esc(text) {
-  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
 /** Sets `el.innerHTML` only when it changed, keeping focus on the element with the same data-fid.
  * @param {Element} el @param {string} html */
 export function patch(el, html) {

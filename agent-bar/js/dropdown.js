@@ -2,7 +2,8 @@
 // counts, the nine tabs, search, sort and filter, the tab's rows, and a footer line; also the Settings and Guide
 // pages, the side panels (checklists, scheduling a message), the ▾ window list and +N more.
 import { CHECKLISTS, PROVIDERS } from './fixture.js';
-import { esc, icon } from './dom.js';
+import { escapeHtml as esc } from '../../shared/dom.js';
+import { icon } from './dom.js';
 import { age, clock, dollars, duration, plural, quotaProjection, quotaStyle, resetTime, tokenCount } from './text.js';
 import { matchSpans } from './sim.js';
 

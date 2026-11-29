@@ -1,6 +1,7 @@
 // The desktop under the top bar: windows (placed, stacked, maximized and dragged), Ubuntu's dock, and GNOME's
 // notification banners. Window geometry lives in the simulation, in the fixture's 1376 × 828 work-area units.
-import { appIcon, esc, icon, patch } from './dom.js';
+import { escapeHtml as esc } from '../../shared/dom.js';
+import { appIcon, icon, patch } from './dom.js';
 import { appName, windowBody, windowTitle } from './apps.js';
 
 export const WORK = [1376, 828];

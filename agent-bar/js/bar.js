@@ -2,7 +2,8 @@
 // weekly quota left, working and waiting, agent mail, ready tickets and finished queues; the ▾ window list; and
 // the review shortcuts after the clock, one per project, with a numbered bubble per chat when a project has several.
 import { PROVIDERS } from './fixture.js';
-import { esc, icon, patch } from './dom.js';
+import { escapeHtml as esc } from '../../shared/dom.js';
+import { icon, patch } from './dom.js';
 import { age, quotaStyle, resetTime } from './text.js';
 
 const PINNED = ['claude', 'codex'];
