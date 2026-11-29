@@ -5,7 +5,7 @@
 
 import { exp, pow } from './crmath.js';
 import { CollageError } from './request.js';
-import { dnorm, mean, quantile7, seqLength, sum, variance } from './rmath.js';
+import { dnorm, extent, mean, quantile7, seqLength, sum, variance } from './rmath.js';
 
 /**
  * @typedef {import('./layout.js').Grid} Grid
@@ -47,8 +47,8 @@ export function messageLabels(grid, nMessages) {
  */
 function kdeMode(x, y, id) {
   const nx = x.length;
-  const gx = seqLength(Math.min(...x), Math.max(...x), KDE_POINTS);
-  const gy = seqLength(Math.min(...y), Math.max(...y), KDE_POINTS);
+  const gx = seqLength(...extent(x), KDE_POINTS);
+  const gy = seqLength(...extent(y), KDE_POINTS);
   const h1 = bandwidthNrd(x) / 4;
   const h2 = bandwidthNrd(y) / 4;
   if (!(h1 > 0 && h2 > 0)) {
@@ -84,8 +84,8 @@ function kdeMode(x, y, id) {
  * @param {ArrayLike<number>} g @param {Float64Array} data @param {number} h
  */
 function densities(g, data, h) {
-  const lo = Math.min(...data);
-  const rows = Array.from({ length: Math.max(...data) - lo + 1 }, (_, k) => Float64Array.from(g, (gi) => dnorm((gi - (lo + k)) / h)));
+  const [lo, hi] = extent(data);
+  const rows = Array.from({ length: hi - lo + 1 }, (_, k) => Float64Array.from(g, (gi) => dnorm((gi - (lo + k)) / h)));
   return { of: (/** @type {number} */ v) => rows[v - lo] };
 }
 

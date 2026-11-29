@@ -1,11 +1,11 @@
 // The pieces of R's arithmetic the layout and the colouring use, computed as R computes them:
 // round() (halves to even), quantile() type 7, var(), and dnorm() (src/nmath/dnorm.c, with a
-// correctly rounded exp, as glibc's nearly always is). sum(), mean(), cumsum() and
-// seq(from, to, length.out) are shared/rstats.js's.
+// correctly rounded exp, as glibc's nearly always is). sum(), mean(), cumsum(),
+// seq(from, to, length.out) and range() (as extent) are shared/rstats.js's.
 
 import { exp } from './crmath.js';
 
-export { cumsum, mean, seqLength, sum } from '../../shared/rstats.js';
+export { cumsum, extent, mean, seqLength, sum } from '../../shared/rstats.js';
 
 /** R's round(x) for whole numbers: halves to even. @param {number} x */
 export function roundHalfEven(x) {

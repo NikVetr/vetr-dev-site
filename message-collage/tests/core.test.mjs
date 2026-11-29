@@ -166,6 +166,14 @@ test('expansion fills spare space without changing text, fonts, line breaks or a
   assert.ok((await rejects({ messages: example, expand_messages: 'yes' })).issues.some(i => i.path === 'expand_messages'));
 });
 
+test('a card at the highest grid resolution labels its colours (no argument-stack overflow)', async () => {
+  // Hundreds of thousands of occupied cells, once spread into Math.min and Math.max.
+  const r = await submit({ messages: ['HELLO'], fonts: ['Inter'], styles: ['plain'], fill: 0.2, grid_res: 400 });
+  assert.equal(r.card.n_cols, 2000);
+  assert.equal(r.messages.length, 1);
+  assert.ok(Number.isFinite(r.messages[0].label.x) && Number.isFinite(r.messages[0].label.y));
+});
+
 test('a single message lays out at a low fill, and fails with a hint at the default', async () => {
   const one = await submit({ messages: ['Thank you for everything.'], seed: 2, fill: 0.2 });
   assert.equal(one.lines.map((l) => l.text).join(' '), 'Thank you for everything.');
