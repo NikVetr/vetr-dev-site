@@ -210,6 +210,19 @@ test('SVG path data follows the path grammar and never stalls the import', () =>
   assert.ok(Math.abs(arc.lines[0][16][0] - 10) < 1e-9);
 });
 
+test('S and T reflect a control point only after a curve of their own kind', async () => {
+  const { pathPolylines } = await import('../core/input.js');
+  const read = (/** @type {string} */ d) => pathPolylines(d, 'svg', []);
+  // Each smooth form matches its explicit equivalent, with relative and repeated forms.
+  for (const [smooth, explicit] of [
+    ['M0 0 Q10 10 20 0 S30 -10 40 0', 'M0 0 Q10 10 20 0 C20 0 30 -10 40 0'], // S after Q: c1 is the current point
+    ['M0 0 C0 10 20 10 20 0 T40 0', 'M0 0 C0 10 20 10 20 0 Q20 0 40 0'], // T after C: c is the current point
+    ['M0 0 C0 10 20 10 20 0 s20 -10 20 0', 'M0 0 C0 10 20 10 20 0 C20 -10 40 -10 40 0'],
+    ['M0 0 Q10 10 20 0 t20 0 20 0', 'M0 0 Q10 10 20 0 Q30 -10 40 0 Q50 10 60 0'],
+    ['M0 0 L20 0 S30 -10 40 0 M0 5 Z T10 5', 'M0 0 L20 0 C20 0 30 -10 40 0 M0 5 Z Q0 5 10 5'],
+  ]) assert.ok(maxAbs(read(smooth).flat(2), read(explicit).flat(2)) < 1e-12, smooth);
+});
+
 test('resampling and morphs stay within their work limits, refused before anything is resampled', () => {
   const flat = (/** @type {number} */ y) => ({ strokes: [{ points: [{ x: 0, y: 0 }, { x: 100, y }] }] });
   const refusal = (/** @type {unknown} */ request) => {
