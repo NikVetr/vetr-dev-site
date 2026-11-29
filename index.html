@@ -27,10 +27,17 @@
 
   <nav class="mobile-bar" aria-label="Collection and preview playback">
     <a href="#intro">vetr.dev</a>
+    <!-- Each switch has its name above it and a mark at either end. A third, Tutorials,
+         joins this row when its art is ready. -->
     <div class="landing-switches">
-      <span class="motion-label" id="motion-label">Animations</span>
-      <button id="preview-motion" type="button">Animations</button>
-      <button id="theme-toggle" type="button" data-light-switch aria-label="Dark mode">Theme</button>
+      <div class="landing-switch">
+        <label for="preview-motion">Animations</label>
+        <button id="preview-motion" type="button">Animations</button>
+      </div>
+      <div class="landing-switch">
+        <label for="theme-toggle">Dark mode</label>
+        <button id="theme-toggle" type="button" data-light-switch aria-label="Dark mode">Theme</button>
+      </div>
     </div>
   </nav>
 
