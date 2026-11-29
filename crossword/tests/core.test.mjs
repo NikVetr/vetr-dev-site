@@ -250,6 +250,22 @@ test('an answer must be a whole run, not part of a longer one', () => {
   }
 });
 
+test('a cell whose across placement is dropped is tried down', () => {
+  // Trying down only where across does not fit, as in R, no seed placed these: wherever
+  // one answer meets another's letter it fits across, inside it (At in Cat, Cat over At)
+  // or running on from it (Catop), and is dropped there.
+  for (const answers of [['cat', 'at'], ['seat', 'eat'], ['heart', 'ear'], ['cat', 'top'], ['rainbow', 'rain', 'bow']]) {
+    for (const seed of [1, 2, 3]) {
+      const { orig, refined } = submit({ entries: answers.map((answer) => ({ answer })), search: { seed, nIter: 5, maxAttemptsXword: 1 } }).crosswords[0];
+      for (const cw of [orig, refined]) {
+        assert.equal(cw.entries.length, answers.length);
+        assert.deepEqual([...new Set(cw.entries.map((e) => e.dir))], ['across', 'down'], `${answers}, seed ${seed}`);
+        assert.deepEqual(runMismatches(cw), []);
+      }
+    }
+  }
+});
+
 test('every clue is a whole run and every run a clue, over 20 seeds of answers inside answers', () => {
   // Under R's rule 19 and 20 of these 20 seeds clued an answer inside another (CAT in SCATTER, RAIN in RAINBOW).
   const lists = [['scatter', 'cat', 'tree', 'rest', 'sea'], ['rain', 'rainbow', 'bow', 'snow', 'snowflake', 'flake', 'own', 'win', 'wind', 'windvane']];

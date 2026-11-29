@@ -33,7 +33,8 @@ test('loads the saved example immediately and exposes the API', async ({ page })
     const app = /** @type {any} */ (window).Crossword;
     const result = await app.submit({
       entries: [{ clue: 'Falls from clouds', answer: 'Rain' }, { clue: 'White winter cover', answer: 'Snow' }, { clue: 'Moving air', answer: 'Wind' }, { clue: 'Tempest', answer: 'Storm' }, { clue: 'Light fog', answer: 'Mist' }],
-      search: { seed: 4, nIter: 5, nXwords: 2 },
+      // these five words share few letters: a single layout places them about half the time
+      search: { seed: 4, nIter: 5, nXwords: 2, maxAttemptsXword: 20 },
     });
     const png = await app.exportPngBlob({ style: 'blank' });
     let error = null;
