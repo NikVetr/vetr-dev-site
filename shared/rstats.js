@@ -1,7 +1,7 @@
 // R's sum(), mean() and cumsum() of doubles, as close as doubles allow: R accumulates
 // in long double, so these use compensated (Neumaier) summation, and mean() adds R's
 // refinement pass. Also seq() by length and by step, with R's rounding of the
-// length and its fuzz at the end of a stepped sequence.
+// length and its fuzz at the end of a stepped sequence, and range() as extent().
 
 const DBL_EPSILON = 2.220446049250313e-16;
 
@@ -73,4 +73,26 @@ export function seqBy(from, to, by) {
   const out = [];
   for (let i = 0; i <= n; i++) out.push(Math.min(from + i * by, to));
   return out;
+}
+
+/**
+ * range() of doubles: [min, max] over every array given, found with a loop, because
+ * spreading a long array into Math.min or Math.max overflows the argument stack. A NaN
+ * anywhere gives [NaN, NaN], as Math.min does (R's range() gives NA); no values give
+ * [Infinity, -Infinity].
+ * @param {...ArrayLike<number>} arrays
+ * @returns {[number, number]}
+ */
+export function extent(...arrays) {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const values of arrays) {
+    for (let i = 0; i < values.length; i++) {
+      const v = values[i];
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+      if (Number.isNaN(v)) return [NaN, NaN];
+    }
+  }
+  return [lo, hi];
 }
