@@ -39,9 +39,15 @@ EN_HEADER = ["concept_id", "text", "text_alt", "ipa", "literal", "note", "confid
 
 
 def header_of(rel, fallback):
-    """The columns a file already has, so a later-added one is never dropped."""
-    rows = read(rel)
-    return list(rows[0].keys()) if rows else fallback
+    """The columns a file already has, in its order, so a later-added one is never
+    dropped; the fallback only for a file that does not exist yet. A column this
+    script fills that the file lacks is an error at the write rather than a value
+    silently left out (`write` raises on it)."""
+    path = DATA / rel
+    if not path.exists():
+        return list(fallback)
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        return next(csv.reader(fh))
 
 # Colour encodes the block a panel belongs to, the way the reference sheet used it,
 # so a section's role follows its group. Two agents picked `stay` for a `building`
@@ -82,7 +88,7 @@ def write(rel, header, rows):
     path = DATA / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=header, lineterminator="\r\n", extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=header, lineterminator="\r\n")
         w.writeheader()
         w.writerows(rows)
 
@@ -97,9 +103,12 @@ def main(argv):
     args = ap.parse_args(argv[1:])
 
     sections = read("registry/sections.csv")
+    section_header = header_of("registry/sections.csv", SECTION_HEADER)
     by_id = {s["section_id"]: s for s in sections}
     groups = sorted({s["group"] for s in sections})
     concepts = {g: read(f"concepts/{g}.csv") for g in groups}
+    concept_header = {g: header_of(f"concepts/{g}.csv", CONCEPT_HEADER) for g in groups}
+    en_header = {g: header_of(f"lang/en/{g}.csv", EN_HEADER) for g in groups}
     existing_ids = {c["concept_id"] for rows in concepts.values() for c in rows}
 
     new_sections, new_items = [], []
@@ -140,9 +149,9 @@ def main(argv):
         return 1
 
     # --- sections: place each new one directly after the section it names -----
-    for s in sections:
-        s.setdefault("default_on", "1")
-        s["default_on"] = "1"
+    # Existing sections keep their `default_on`: only a new one is given one. This
+    # used to set every section on, which would have put the 17 default-off ones on
+    # every default sheet the next time anything was merged.
     ordered = sorted(sections, key=lambda z: int(z["rank"]))
     for s in new_sections:
         role = GROUP_ROLE.get(s["group"], s["color_role"])
@@ -167,7 +176,7 @@ def main(argv):
     for i, s in enumerate(ordered, start=1):
         s["rank"] = str(i)
         s.pop("_new_after", None)
-    write("registry/sections.csv", SECTION_HEADER, ordered)
+    write("registry/sections.csv", section_header, ordered)
 
     # --- concepts and English rows -------------------------------------------
     section_group = {s["section_id"]: s["group"] for s in ordered}
@@ -231,8 +240,8 @@ def main(argv):
         concepts[group].sort(key=lambda c: (int(by_id.get(c["section_id"], {}).get("rank", 0)
                                                 if c["section_id"] in by_id else 0),
                                             int(c["rank"])))
-        write(f"concepts/{group}.csv", CONCEPT_HEADER, concepts[group])
-        write(f"lang/en/{group}.csv", EN_HEADER, en_rows[group])
+        write(f"concepts/{group}.csv", concept_header[group], concepts[group])
+        write(f"lang/en/{group}.csv", en_header[group], en_rows[group])
 
     total = sum(len(rows) for rows in concepts.values())
     print(f"{len(new_sections)} new sections, {added} new concepts, {retired} retired")
