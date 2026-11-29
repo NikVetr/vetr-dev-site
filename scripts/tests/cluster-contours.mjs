@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { traceCellContours, roundedContourPath } from '../../assets/cluster-contours.js';
+import { groupSeparations, traceCellContours, roundedContourPath } from '../../assets/cluster-contours.js';
+import { packMosaic } from '../../shared/mosaic.js';
 
 /** @typedef {[number, number]} Point */
 /** @param {Point[]} loop */
@@ -117,4 +118,75 @@ test('malformed pixel paths fail explicitly', () => {
   assert.throws(() => roundedContourPath([[0, 0], [1, 1], [0, 2], [-1, 1]]), TypeError);
   assert.throws(() => roundedContourPath([...rectangle, rectangle[0]]), TypeError);
   assert.throws(() => roundedContourPath([]), TypeError);
+});
+
+/** @typedef {import('../../assets/cluster-contours.js').GroupTile} GroupTile */
+/** Every facing pair of tiles: [first, second, first's side, second's side].
+ * @param {GroupTile[]} tiles */
+function contacts(tiles) {
+  const owner = new Map();
+  tiles.forEach((tile, i) => { for (let y = tile.row; y < tile.row + tile.height; y++) for (let x = tile.column; x < tile.column + tile.width; x++) owner.set(`${x},${y}`, i); });
+  /** @type {[number, number, 'right' | 'bottom', 'left' | 'top'][]} */
+  const pairs = [];
+  for (const [cell, i] of owner) {
+    const [x, y] = cell.split(',').map(Number);
+    const right = owner.get(`${x + 1},${y}`), below = owner.get(`${x},${y + 1}`);
+    if (right !== undefined && right !== i) pairs.push([i, right, 'right', 'left']);
+    if (below !== undefined && below !== i) pairs.push([i, below, 'bottom', 'top']);
+  }
+  return pairs;
+}
+/** @param {GroupTile[]} tiles */
+function assertSeparated(tiles) {
+  const separations = groupSeparations(tiles);
+  for (const [a, b, sideA, sideB] of contacts(tiles)) {
+    assert.equal(separations[a][sideA] + separations[b][sideB], tiles[a].group === tiles[b].group ? 0 : 2, `tiles ${a} and ${b}`);
+  }
+  return separations;
+}
+
+test('neighbouring groups split the extra space; one group keeps a single gap', () => {
+  const separations = assertSeparated([
+    { column: 0, row: 0, width: 2, height: 2, group: 'x' }, { column: 2, row: 0, width: 2, height: 2, group: 'x' },
+    { column: 0, row: 2, width: 4, height: 2, group: 'y' },
+  ]);
+  assert.deepEqual(separations, [
+    { top: 0, right: 0, bottom: 1, left: 0 }, { top: 0, right: 0, bottom: 1, left: 0 }, { top: 1, right: 0, bottom: 0, left: 0 },
+  ]);
+});
+
+test('a side that also touches its own group keeps its place and the other side takes the space', () => {
+  const separations = assertSeparated([
+    { column: 0, row: 0, width: 1, height: 2, group: 'x' }, { column: 1, row: 0, width: 1, height: 1, group: 'x' },
+    { column: 1, row: 1, width: 1, height: 1, group: 'y' },
+  ]);
+  assert.equal(separations[0].right, 0);
+  assert.equal(separations[2].left, 2);
+  assert.equal(separations[1].bottom + separations[2].top, 2);
+});
+
+test('a staircase step moves one pair of the same group into the gutter', () => {
+  const separations = assertSeparated([
+    { column: 0, row: 0, width: 1, height: 2, group: 'x' }, { column: 1, row: 0, width: 1, height: 1, group: 'x' },
+    { column: 1, row: 1, width: 1, height: 2, group: 'y' }, { column: 0, row: 2, width: 1, height: 1, group: 'y' },
+  ]);
+  assert.ok(separations.some(sides => Object.values(sides).some(gaps => gaps < 0)), 'a tile widens into the gutter');
+});
+
+test('packed arrangements of mixed groups always satisfy every contact', () => {
+  let seed = 7;
+  const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const shapes = [[2, 2], [2, 3], [3, 2], [3, 3], [2, 4]];
+  for (let trial = 0; trial < 200; trial++) {
+    const columns = 4 + Math.floor(random() * 7);
+    const placed = packMosaic(Array.from({ length: 12 + Math.floor(random() * 12) }, (_, i) => {
+      const [width, height] = shapes[Math.floor(random() * shapes.length)];
+      return { id: String(i), width: Math.min(width, columns), height };
+    }), columns).items;
+    assertSeparated(placed.map(tile => ({ column: tile.column - 1, row: tile.row - 1, width: tile.width, height: tile.height, group: 'xyz'[Math.floor(random() * 3)] })));
+  }
+});
+
+test('overlapping tiles fail explicitly', () => {
+  assert.throws(() => groupSeparations([{ column: 0, row: 0, width: 2, height: 1, group: 'x' }, { column: 1, row: 0, width: 1, height: 1, group: 'y' }]), /overlap/);
 });

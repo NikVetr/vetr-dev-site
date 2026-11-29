@@ -126,3 +126,97 @@ export function roundedContourPath(points, radius = 8) {
   }
   return `${path} Z`;
 }
+
+/** @typedef {{ column: number, row: number, width: number, height: number, group: string }} GroupTile */
+/** @typedef {{ top: number, right: number, bottom: number, left: number }} Sides */
+
+/**
+ * Extra margins, in grid gaps, that set neighbouring tiles of different groups `extra` gaps
+ * further apart while tiles of one group keep a single gap. Tiles are 0-based rectangles of
+ * cells that do not overlap. Along each grid line, every same-group contact must sum to zero
+ * and every cross-group contact to `extra`. A run of contacts linked through shared tiles has
+ * one free shift; where a staircase step leaves both facing sides touching their own group,
+ * the run must shift into a gutter (a negative margin widens that tile). Each line takes the
+ * shifts that keep consecutive edges of one group in line, then the most even split.
+ * @param {readonly GroupTile[]} tiles
+ * @param {number} [extra]
+ * @returns {Sides[]}
+ */
+export function groupSeparations(tiles, extra = 2) {
+  /** @type {Map<string, number>} */
+  const owner = new Map();
+  tiles.forEach((tile, index) => {
+    for (let y = tile.row; y < tile.row + tile.height; y++) for (let x = tile.column; x < tile.column + tile.width; x++) {
+      if (owner.has(pointKey([x, y]))) throw new Error('Separated tiles must not overlap');
+      owner.set(pointKey([x, y]), index);
+    }
+  });
+  const columns = Math.max(...tiles.map((tile) => tile.column + tile.width));
+  const rows = Math.max(...tiles.map((tile) => tile.row + tile.height));
+  /** @type {Sides[]} */
+  const separations = tiles.map(() => ({ top: 0, right: 0, bottom: 0, left: 0 }));
+  // Each interior grid line, as the tiles before and after it at each unit along it.
+  for (let x = 1; x < columns; x++) separateLine(Array.from({ length: rows }, (_, y) => [owner.get(pointKey([x - 1, y])), owner.get(pointKey([x, y]))]), 'right', 'left');
+  for (let y = 1; y < rows; y++) separateLine(Array.from({ length: columns }, (_, x) => [owner.get(pointKey([x, y - 1])), owner.get(pointKey([x, y]))]), 'bottom', 'top');
+  return separations;
+
+  /** @param {(number | undefined)[][]} units @param {keyof Sides} before @param {keyof Sides} after */
+  function separateLine(units, before, after) {
+    /** A side's margin is offset + sign × its run's shift; `own` marks a same-group contact.
+     * @typedef {{ tile: number, side: keyof Sides, offset: number, sign: number, own: boolean }} Side */
+    /** @type {{ sides: Map<string, Side>, first: [Side, Side], last: [Side, Side], follows: boolean }[]} */
+    const runs = [];
+    let run = null;
+    for (const [b, a] of units) {
+      if (b === a) { run = null; continue; } // a tile spans the line
+      if (b === undefined || a === undefined) continue; // a hole, with no contact
+      const sum = tiles[b].group === tiles[a].group ? 0 : extra;
+      const kb = `${b} ${before}`, ka = `${a} ${after}`;
+      if (!run || (!run.sides.has(kb) && !run.sides.has(ka))) {
+        run = { sides: new Map(), first: /** @type {any} */ (null), last: /** @type {any} */ (null), follows: Boolean(run) };
+        runs.push(run);
+      }
+      const { sides } = run;
+      if (!sides.size) sides.set(kb, { tile: b, side: before, offset: 0, sign: 1, own: false });
+      const from = /** @type {Side} */ (sides.get(kb) ?? sides.get(ka));
+      for (const [key, tile, side] of /** @type {const} */ ([[kb, b, before], [ka, a, after]])) {
+        let current = sides.get(key);
+        if (current !== from) {
+          const offset = sum - from.offset, sign = -from.sign;
+          if (!current) sides.set(key, current = { tile, side, offset, sign, own: false });
+          else if (current.offset !== offset || current.sign !== sign) throw new Error('Separation constraints are inconsistent');
+        }
+        if (!sum) current.own = true;
+      }
+      run.last = [/** @type {Side} */ (sides.get(kb)), /** @type {Side} */ (sides.get(ka))];
+      run.first ??= run.last;
+    }
+    // Dynamic programming over each run's shift: misaligned edges of one group cost 1 per gap
+    // where runs meet; a small cost prefers half of `extra` on sides facing only other groups.
+    const shifts = Array.from({ length: 4 * extra + 1 }, (_, i) => i - 2 * extra);
+    const margin = (/** @type {Side} */ side, /** @type {number} */ shift) => side.offset + side.sign * shift;
+    const preference = (/** @type {Side} */ side, /** @type {number} */ shift) => Math.abs(margin(side, shift) - (side.own ? 0 : extra / 2)) / 256;
+    /** @type {{ cost: number, from: number }[][]} */
+    const table = [];
+    runs.forEach((current, r) => {
+      table.push(shifts.map((shift) => {
+        const here = [...current.sides.values()].reduce((sum, side) => sum + preference(side, shift), 0);
+        if (!r) return { cost: here, from: -1 };
+        const previous = runs[r - 1];
+        return shifts.reduce((best, back, from) => {
+          let cost = table[r - 1][from].cost + here;
+          if (current.follows) for (const k of [0, 1]) {
+            const end = previous.last[k], start = current.first[k];
+            if (tiles[end.tile].group === tiles[start.tile].group) cost += Math.abs(margin(end, back) - margin(start, shift));
+          }
+          return cost < best.cost ? { cost, from } : best;
+        }, { cost: Infinity, from: -1 });
+      }));
+    });
+    let choice = table.length ? table[table.length - 1].reduce((best, entry, i, all) => entry.cost < all[best].cost ? i : best, 0) : -1;
+    for (let r = runs.length - 1; r >= 0; r--) {
+      for (const side of runs[r].sides.values()) separations[side.tile][side.side] = margin(side, shifts[choice]);
+      choice = table[r][choice].from;
+    }
+  }
+}

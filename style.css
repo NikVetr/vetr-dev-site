@@ -180,7 +180,13 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 @media (min-width: 100rem) { #projects > .grid { --cols: 8; } }
 @media (min-width: 120rem) { #projects > .grid { --cols: 9; } }
 @media (min-width: 140rem) { #projects > .grid { --cols: 10; } }
-#projects > .grid > li { display: flex; position: relative; z-index: 1; container: tile / inline-size; scroll-margin-top: 1.5rem; }
+/* assets/landing-clusters.js gives each card extra margins, in gaps, so that neighbouring cards
+   of different categories stand three gaps apart; a negative one lets a card reach into a gutter
+   where a staircase boundary needs it. */
+#projects > .grid > li {
+  display: flex; position: relative; z-index: 1; container: tile / inline-size; scroll-margin-top: 1.5rem;
+  margin: calc(var(--separation-top, 0) * var(--gap)) calc(var(--separation-right, 0) * var(--gap)) calc(var(--separation-bottom, 0) * var(--gap)) calc(var(--separation-left, 0) * var(--gap));
+}
 #projects > .grid > li:focus { outline: none; }
 @media (min-width: 36rem) {
   #projects > .grid > li { grid-column: span var(--w); grid-row: span var(--h); }
@@ -197,8 +203,11 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 
 /* Each card is one link, named by its title (aria-labelledby). Hover and focus change it at
    once, with no movement; only the picture moves, and only while hovered or focused. */
+/* The card's width follows its tile; min-width: 0 stops a 16:9 picture holding it at an
+   earlier, wider size after its margins change (WebKit). */
 .project-card {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   padding: var(--card-pad);

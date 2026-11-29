@@ -43,11 +43,12 @@ try {
     });
     const result = await page.evaluate(() => {
       const cards = [...document.querySelectorAll('#projects > .grid > li')];
-      const sorted = [...cards].sort((a, b) => {
-        const ra = a.getBoundingClientRect();
-        const rb = b.getBoundingClientRect();
-        return ra.top - rb.top || ra.left - rb.left;
-      });
+      // Reading order follows each card's slot: its box with the category margins added back.
+      const slot = (/** @type {Element} */ card) => {
+        const r = card.getBoundingClientRect(), css = getComputedStyle(card);
+        return { top: r.top - parseFloat(css.marginTop), left: r.left - parseFloat(css.marginLeft) };
+      };
+      const sorted = [...cards].sort((a, b) => slot(a).top - slot(b).top || slot(a).left - slot(b).left);
       let internalGaps = 0, bottomGaps = 0;
       // Packing stays dense even where the category contours interlock.
       for (const grid of document.querySelectorAll('#projects > .grid')) {
@@ -101,7 +102,41 @@ try {
       const wall = document.querySelector('#projects > .grid');
       if (!wall) throw new Error('Missing landing grid');
       const columns = Number(getComputedStyle(wall).getPropertyValue('--cols'));
-      return { overflow: document.documentElement.scrollWidth - innerWidth, order: cards.every((card, i) => card === sorted[i]), internalGaps, bottomGaps, fullCards, clipped, contourErrors, labelOverlaps, labels: labels.length, paths: paths.length, columns };
+      // Cards facing each other across a gutter stand one gap apart within a category and three
+      // across categories; the middle of that gutter is inside its category's fill or outside all.
+      const gap = parseFloat(getComputedStyle(wall).columnGap);
+      /** @type {Map<string, Element>} */
+      const owner = new Map();
+      for (const card of cards) {
+        const style = getComputedStyle(card);
+        const row = parseInt(style.gridRowStart), column = parseInt(style.gridColumnStart);
+        const rows = Number(style.getPropertyValue('--h')) || 1, columns = Number(style.getPropertyValue('--w')) || 1;
+        for (let y = row; y < row + rows; y++) for (let x = column; x < column + columns; x++) owner.set(`${x},${y}`, card);
+      }
+      const name = (/** @type {Element} */ card) => card.querySelector('h3')?.textContent;
+      const spacingErrors = new Set(), gutterErrors = new Set();
+      for (const [cell, card] of owner) {
+        const [x, y] = cell.split(',').map(Number);
+        for (const [dx, dy] of [[1, 0], [0, 1]]) {
+          const other = owner.get(`${x + dx},${y + dy}`);
+          if (!other || other === card) continue;
+          const a = card.getBoundingClientRect(), b = other.getBoundingClientRect();
+          const same = card.getAttribute('data-category') === other.getAttribute('data-category');
+          const measured = dx ? b.left - a.right : b.top - a.bottom;
+          if (Math.abs(measured - (same ? gap : 3 * gap)) > 1) spacingErrors.add(`${name(card)} / ${name(other)}: ${measured.toFixed(1)}`);
+          const point = dx ? [(a.right + b.left) / 2, (Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2] : [(Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2, (a.bottom + b.top) / 2];
+          for (const path of paths) {
+            const matrix = /** @type {DOMMatrix} */ (path.getScreenCTM());
+            const inside = path.isPointInFill(new DOMPoint(point[0], point[1]).matrixTransform(matrix.inverse()));
+            if (inside !== (same && path.getAttribute('data-category') === card.getAttribute('data-category'))) gutterErrors.add(`${name(card)} / ${name(other)}`);
+          }
+        }
+      }
+      for (const [i, card] of cards.entries()) for (const other of cards.slice(i + 1)) {
+        const a = card.getBoundingClientRect(), b = other.getBoundingClientRect();
+        if (Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom) < gap - 1) spacingErrors.add(`${name(card)} / ${name(other)}: closer than a gap`);
+      }
+      return { overflow: document.documentElement.scrollWidth - innerWidth, order: cards.every((card, i) => card === sorted[i]), internalGaps, bottomGaps, fullCards, clipped, contourErrors, labelOverlaps, labels: labels.length, paths: paths.length, columns, spacingErrors: [...spacingErrors], gutterErrors: [...gutterErrors] };
     });
     assert.ok(result.overflow <= 1, `${width}×${height}: overflow ${result.overflow}`);
     assert.ok(result.order, `${width}×${height}: DOM and visual order differ`);
@@ -111,6 +146,8 @@ try {
     assert.equal(result.paths, 3, `${width}×${height}: missing category contours`);
     assert.deepEqual(result.contourErrors, [], `${width}×${height}: contours must surround only their own cards`);
     assert.deepEqual(result.labelOverlaps, [], `${width}×${height}: category labels cover cards`);
+    assert.deepEqual(result.spacingErrors, [], `${width}×${height}: cards must stand one gap apart within a category and three across`);
+    assert.deepEqual(result.gutterErrors, [], `${width}×${height}: gutters must be filled within a category and clear between outlines`);
     assert.equal(result.labels, 3, `${width}×${height}: a category has disconnected tiles`);
     const minimumFullCards = width === 1366 ? 4 : width === 1440 ? 6 : width === 1920 ? 8 : 0;
     assert.ok(result.fullCards >= minimumFullCards, `${width}×${height}: only ${result.fullCards} full cards visible`);
@@ -186,7 +223,7 @@ try {
   assert.equal(await page.locator('[data-art="stan2r"] .model-edges > path').count(), 2, 'Stan Studio preview shows the actual model dependencies');
   assert.equal(await page.locator('[data-art="stan2r"] [data-draws="1024"] [data-variable]').count(), 2, 'Stan Studio preview includes prior and predictive Monte Carlo histograms');
   assert.deepEqual(errors, []);
-  console.log('Landing: reduced motion, responsive packing and reading order, category contours and labels, density, text fit, section bookmarks and keyboard focus pass.');
+  console.log('Landing: reduced motion, responsive packing and reading order, category spacing, contours and labels, density, text fit, section bookmarks and keyboard focus pass.');
 } finally {
   await session.close();
 }
