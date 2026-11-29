@@ -1578,7 +1578,9 @@ export function getExpectedVsActualData(state = currentState, at = new Date()) {
         snapshot.buffer ?? state.settings.buffer ?? 0,
         snapshot.scheduledStartAt || null, at
     );
-    const actualIntervals = calculateIntervals(state, at);
+    // The live schedule (recorded, live and projected durations), as the API's schedule and the
+    // exports report it, not the unadjusted plan.
+    const actualIntervals = calculateAdjustedIntervals(at, state).items;
     const expectedById = new Map(expectedIntervals.map(item => [item.id, item]));
 
     const rows = actualIntervals.map(actual => {

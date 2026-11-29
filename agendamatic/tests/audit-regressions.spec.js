@@ -64,6 +64,30 @@ test('notes being typed stay with their item when another window moves to the ne
     expect(saved).toEqual(['first notes', 'second']);
 });
 
+test.describe('variance in UTC', () => {
+    test.use({ timezoneId: 'UTC' });
+    test('the variance rows report the live schedule the API and exports report', async ({ page }) => {
+        await page.goto('/agendamatic/');
+        const result = await page.evaluate(async () => {
+            const { submit } = await import('/agendamatic/js/api.js');
+            const items = [{ id: 'a', name: 'Opening', duration: '10m' }, { id: 'b', name: 'Decision', duration: '20m' }];
+            const start = '2026-11-28T10:00:00.000Z';
+            const tracker = { startedAt: start, scheduledStartAt: start, activeStartedAt: start, activeWallStartedAt: start, activeItemId: 'a', isRunning: true, varianceMode: true, expectedSnapshot: { items, startTime: '10:00', buffer: 0, scheduledStartAt: start } };
+            const response = submit({ at: '2026-11-28T10:15:00.000Z', format: 'text', agenda: { items, settings: { startTime: '10:00', buffer: 0 }, tracker } });
+            return {
+                schedule: response.schedule.items.map(item => item.adjustedDuration),
+                variance: response.variance.rows.map(row => [row.actualDurationMinutes, row.durationDifferenceMinutes]),
+                text: response.content
+            };
+        });
+        // 15 minutes into a 10-minute item: it has run 15, and the next is projected at 15.
+        expect(result.schedule).toEqual([15, 15]);
+        expect(result.variance).toEqual([[15, 5], [15, -5]]);
+        expect(result.text).toMatch(/Live:\s+10:00-10:15 \(15m\)\n\s+Difference: \+5m/);
+        expect(result.text).toMatch(/Projected:\s+10:15-10:30 \(15m\)\n\s+Difference: -5m/);
+    });
+});
+
 test('short items retain actual durations and exact completion boundaries', async ({ page }) => {
     await page.goto('/agendamatic/');
     const result = await page.evaluate(async () => {
