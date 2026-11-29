@@ -632,7 +632,7 @@ One seeded Markov chain on a two-dimensional target, with no warm-up and no tuni
 | `step` | number 0.001–10 | random-walk Metropolis `1`, HMC `0.2`, the multiplier `0.5` | Random-walk Metropolis: the SD of the normal step in each coordinate. HMC: the leapfrog step size ε. The multiplier: λ, the SD of its log. (Gibbs has none.) |
 | `leapfrog` | integer 1–500 | `20` | HMC's leapfrog steps *L* (not in `"hastings"`). |
 | `iterations` | integer 10–100,000 | `1000` (`"funnel"`), `2000` | Transitions. |
-| `start` | `[x, y]`, numbers −1000 to 1000 | per view | The first state, in the target's own coordinates (positive for `"hastings"`). |
+| `start` | `[x, y]`, numbers −1000 to 1000 | per view | The first state, in the target's own coordinates (positive for `"hastings"`). A start that maps to an infinite coordinate, or to a density of 0, in the coordinates the sampler moves in is rejected. |
 | `seed` | integer 0–4,294,967,295 | `1` | |
 
 A request that would store more than 400,000 points (iterations times *L* + 2 for HMC, times 2 otherwise) is rejected (`too_much_work`).

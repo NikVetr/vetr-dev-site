@@ -123,6 +123,13 @@ export function resolveParams(params = {}) {
     const hmc = sampler === 'hmc';
     const points = out.iterations * (hmc ? out.leapfrog + 2 : 2);
     if (points > MAX_POINTS) issues.push({ code: 'too_much_work', path: 'params.iterations', message: `stores ${points.toLocaleString('en-US')} points, and a request may store ${MAX_POINTS.toLocaleString('en-US')}: lower the iterations${hmc ? ' or the leapfrog steps' : ''}` });
+    // A start far out can map to an infinite coordinate, or to a density that underflows to
+    // 0, in the coordinates the sampler moves in; the chain could never leave it.
+    const space = spaceOf(/** @type {Params} */ (out));
+    const at = space.fromTarget(/** @type {Point} */ (out.start));
+    if (!at.every(Number.isFinite) || !Number.isFinite(space.logDensity(at))) {
+      issues.push({ code: 'out_of_range', path: 'params.start', message: 'has no finite density where the sampler moves (it maps too far out); start nearer the bulk of the target' });
+    }
   }
   if (issues.length) throw invalidRequest(issues);
   return /** @type {Params} */ (out);

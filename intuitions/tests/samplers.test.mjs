@@ -146,6 +146,11 @@ test('samplers: invalid requests list every problem', () => {
   assert.throws(() => resolveParams({ view: 'hastings', start: [1, -1] }), /must be positive/);
   assert.throws(() => resolveParams({ view: 'funnel', iterations: 100000, leapfrog: 500 }), /too_much_work|stores/);
   assert.throws(() => resolveParams({ view: 'funnel', correction: 'correct' }), /unknown field/);
+  // Starts that map to an infinite coordinate or a zero density where the sampler moves (samplers-01).
+  for (const [coordinates, start] of /** @type {[string, number[]][]} */ ([['quantile', [100, 0]], ['non-centred', [1, -1000]], ['centred', [0, -1000]]])) {
+    assert.throws(() => resolveParams({ view: 'funnel', coordinates, start }), /params\.start: has no finite density/);
+  }
+  assert.equal(resolveParams({ view: 'funnel', coordinates: 'centred', start: [0, -20] }).start[1], -20);
 });
 
 test('samplers: bulk ESS matches posterior::ess_bulk', () => {
