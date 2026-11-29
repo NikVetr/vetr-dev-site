@@ -54,7 +54,7 @@ const puzzle = renderPuzzleSvg(result.crosswords[0].refined); // the blank grid 
 
 Give exactly one of `entries` and `entriesText`. Unknown fields are rejected at every level.
 
-**Entries.** Each answer's grid word is the answer in lower case with its spaces removed; every other character, such as the hyphen in `Жар-птица`, takes a cell. Answers are split into graphemes (user-perceived characters), so any script works, and a letter with a combining accent takes one cell. Each grid word needs at least two cells, no grid word may appear twice, and there must be 2 to 300 entries. In `entriesText`, each non-blank line must have exactly one `:`, with the clue before it and a non-empty answer after it. Both are trimmed, and blank lines are skipped.
+**Entries.** Each answer's grid word is the answer in lower case with its spaces removed; every other character, such as the hyphen in `Жар-птица`, takes a cell. Answers are split into graphemes (user-perceived characters), so any script works, and a letter with a combining accent takes one cell. Each grid word needs at least two cells, no grid word may appear twice, and there must be 2 to 300 entries. An answer may not contain `:` or a line break. In `entriesText`, each non-blank line splits at its last `:`, with the clue before it (which may itself contain colons) and a non-empty answer after it. Both are trimmed, and blank lines are skipped. The page shows `entries` in this text form: a missing clue is empty and a line break in a clue becomes a space.
 
 **Target.** Give one of these:
 
@@ -156,7 +156,8 @@ The issue codes of an invalid request are:
 - `conflicting_fields` (both `entries` and `entriesText`, both `mask` and `rgba`, or `darkThreshold` with `mask`)
 - `wrong_type`
 - `out_of_range`
-- `bad_entry_line` (a line of `entriesText` without exactly one `:`, or with no answer)
+- `bad_entry_line` (a line of `entriesText` without a `:`, or with no answer after the last one)
+- `bad_answer` (an answer containing `:` or a line break)
 - `duplicate_answer`
 - `bad_target` (a malformed mask or pixel buffer, or nothing to fill)
 - `bad_init` (an `init` that does not place every entry once, or whose letters clash)

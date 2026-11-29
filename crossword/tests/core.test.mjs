@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CrosswordError, gridWord, parseEntries, renderPuzzleSvg, renderSvg, submit, TERMS } from '../core/index.js';
+import { CrosswordError, formatEntries, gridWord, parseEntries, renderPuzzleSvg, renderSvg, submit, TERMS } from '../core/index.js';
 import { adjacency, articulationPoints, findNExtra, findWords, fillAdjElements, isWholeRun, numberWords, removableWords, trimState } from '../core/grid.js';
 import { mulberry32 } from '../../shared/rng.js';
 import { countInducedCycles, nearestDistances, preparePicture, scoreTerms } from '../core/score.js';
@@ -363,12 +363,24 @@ test('validation lists every problem', () => {
 });
 
 test('the text format reports bad lines with their numbers', () => {
-  const error = rejection({ entriesText: 'Frozen rain : Hail\n\nno colon here\na : b : c\nclue :\nMist : Fog\nAgain : hail\n' });
+  const error = rejection({ entriesText: 'Frozen rain : Hail\n\nno colon here\nRatio 3:4 :\nclue :\nMist : Fog\nAgain : hail\n' });
   assert.deepEqual(error.issues.map((i) => [i.code, i.line]), [['bad_entry_line', 3], ['bad_entry_line', 4], ['bad_entry_line', 5], ['duplicate_answer', 7]]);
   assert.deepEqual(parseEntries('Frozen rain : Hail\nMist: Fog'), [{ clue: 'Frozen rain', answer: 'Hail' }, { clue: 'Mist', answer: 'Fog' }]);
+  // a clue may hold colons: the line splits at its last one
+  assert.deepEqual(parseEntries('Time: 3:00 : Clock\na : b : cd'), [{ clue: 'Time: 3:00', answer: 'Clock' }, { clue: 'a : b', answer: 'cd' }]);
   rejection({ entries: [], entriesText: 'a : bb' });
   rejection({});
   rejection([]);
+});
+
+test('structured entries come back from their text form, which the page edits', () => {
+  const entries = [{ answer: 'cot' }, { clue: 'Ratio 3:4, or a time: 3:04', answer: 'Fraction' }, { clue: 'Line one\n  line two', answer: 'Two words' }, { clue: '"Quoted" — 霧', answer: 'Жар-птица' }];
+  assert.deepEqual(parseEntries(formatEntries(entries)), [
+    { clue: '', answer: 'cot' }, entries[1], { clue: 'Line one line two', answer: 'Two words' }, entries[3],
+  ]);
+  // so an answer cannot hold the separator or a line break
+  const bad = rejection({ entries: [{ answer: 'ab:cd' }, { answer: 'ef\ngh' }, { answer: 'ij' }] });
+  assert.deepEqual(bad.issues.map((i) => `${i.code} ${i.path}`), ['bad_answer entries[0].answer', 'bad_answer entries[1].answer']);
 });
 
 test('targets: a mask or RGBA pixels, never both, and something to fill', () => {

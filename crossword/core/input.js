@@ -143,9 +143,14 @@ export function parseEntries(text) {
   return lines.map((l) => l.entry);
 }
 
-/** Writes entries back out as "clue : answer" lines. @param {EntryInput[]} entries */
+/**
+ * Writes accepted entries back out as "clue : answer" lines, which parseEntries reads back
+ * (it splits at the last ":", and answers have none). A missing clue is empty, and a line
+ * break in a clue becomes a space, as it is when the clue is drawn.
+ * @param {{ clue?: string, answer: string }[]} entries
+ */
 export function formatEntries(entries) {
-  return entries.map((e) => `${e.clue} : ${e.answer}\n`).join('');
+  return entries.map((e) => `${(e.clue ?? '').replace(/\s*[\r\n]+\s*/g, ' ')} : ${e.answer}\n`).join('');
 }
 
 /** @param {Issue} issue */
@@ -179,8 +184,8 @@ function unknownFields(object, fields, path, intro, issues) {
 }
 
 /**
- * Lines with exactly one colon are entries; blank lines are skipped; anything else
- * is an error.
+ * Lines with a colon are entries, split at the last one, since a clue may hold a colon and
+ * an answer may not; blank lines are skipped; anything else is an error.
  * @param {string} text
  * @param {Issue[]} issues
  * @returns {{ line: number, entry: EntryInput }[]}
@@ -190,16 +195,14 @@ function readEntriesText(text, issues) {
   const out = [];
   text.split(/\r?\n/).forEach((raw, i) => {
     if (raw.trim() === '') return;
-    const parts = raw.split(':');
+    const colon = raw.lastIndexOf(':');
     const problem = (/** @type {string} */ message) => issues.push({ code: 'bad_entry_line', path: 'entriesText', line: i + 1, message });
-    if (parts.length !== 2) {
-      problem(parts.length === 1
-        ? 'has no ":"; write each entry as "clue : answer"'
-        : `has ${parts.length - 1} ":" characters; each entry needs exactly one, between the clue and the answer`);
-    } else if (parts[1].trim() === '') {
-      problem('has no answer after the ":"');
+    if (colon < 0) {
+      problem('has no ":"; write each entry as "clue : answer"');
+    } else if (raw.slice(colon + 1).trim() === '') {
+      problem('has no answer after the last ":"');
     } else {
-      out.push({ line: i + 1, entry: { clue: parts[0].trim(), answer: parts[1].trim() } });
+      out.push({ line: i + 1, entry: { clue: raw.slice(0, colon).trim(), answer: raw.slice(colon + 1).trim() } });
     }
   });
   return out;
@@ -244,6 +247,9 @@ function checkWords(inputs, where, listPath, issues) {
   const entries = inputs.flatMap((input, i) => {
     if (!input) return [];
     const word = gridWord(input.answer);
+    if (/[:\r\n]/.test(input.answer)) {
+      issues.push({ code: 'bad_answer', ...where(i), message: `answer "${input.answer}" has a ":" or a line break, which a grid cell cannot hold` });
+    }
     if (word.cells.length < 2) {
       issues.push({ code: 'out_of_range', ...where(i), message: `answer "${input.answer}" needs at least two letters` });
     }
