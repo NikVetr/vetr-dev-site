@@ -731,6 +731,15 @@ async function pairContext(listener, owner, load = loadText) {
 }
 
 /**
+ * The reader's own phrase a button says, if it is one. Most used copies the button
+ * under its usage key, `own:<id>`, and keeps the phrase's id as `mine`; looked up by
+ * the copy's id, its label came out as the key.
+ * @param {import('../core/conversation.js').BoardButton & {mine?: string}} button
+ * @param {Record<string, import('./board-store.js').CustomPhrase>} phrases
+ */
+const ownPhrase = (button, phrases) => phrases[button.mine ?? button.id];
+
+/**
  * What a button says in the reader's language: its short label where it has one, the
  * reader's own label for a button of theirs, and otherwise the sentence itself --
  * or null, where this pair cannot say it.
@@ -740,7 +749,7 @@ async function pairContext(listener, owner, load = loadText) {
  */
 function wording(button, ctx, phrases) {
   if (button.labelKey) return t(button.labelKey);
-  const own = phrases[button.id];
+  const own = ownPhrase(button, phrases);
   if (own?.label) return own.label;
   if (button.phraseRef?.kind === 'custom') return own?.owner || null;
   return button.phraseRef ? resolvePhrase(button.phraseRef, ctx)?.owner.text ?? null : null;
@@ -1409,7 +1418,7 @@ async function main() {
    */
   const keysOf = (button) => {
     const said = labelOf(button);
-    const own = personal.data.phrases[button.id];
+    const own = ownPhrase(button, personal.data.phrases);
     const concept = button.phraseRef?.kind === 'corpus' ? button.phraseRef.id : own?.concept;
     const words = ((concept ? pairing.ownerKeys[concept] : own?.keys) ?? []).filter((/** @type {string} */ w) => said.includes(w));
     if (!words.length) return null;

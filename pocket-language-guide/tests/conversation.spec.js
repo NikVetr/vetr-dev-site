@@ -1110,6 +1110,22 @@ test('Most used gathers the buttons pressed most, from every context, most first
   await expect(page.locator('.board-cell').first().locator('.board-cell-label')).toHaveText('Please stop here');
 });
 
+test('a phrase of the reader\'s own keeps its label on Most used', async ({ page }) => {
+  // The copy carries the usage key as its id, and its label was looked up by that id:
+  // the button read `own:<id>` where it should read the reader's own words.
+  await page.goto(BOARD);
+  await expect(page.locator('.board-cell').first()).toBeVisible();
+  const box = await addOwn(page, 'No peanuts', 'I cannot eat peanuts', '我不能吃花生');
+  await box.locator('.dialog-head .speaker-close').click();
+  await page.locator('.board-cell').last().click();
+  await expect(page.locator('.board-message-text')).toHaveText('我不能吃花生');
+  await page.locator('.board-message').click();
+  await page.goto('/conversation.html?target=zh-Hans&source=en&board=most-used');
+  await expect(page.locator('.board-cell .board-cell-label')).toHaveText(['No peanuts']);
+  await page.locator('.board-cell').first().click();
+  await expect(page.locator('.board-message-text')).toHaveText('我不能吃花生');
+});
+
 test('the counts are shown, and reset only after asking', async ({ page }) => {
   await page.goto('/conversation.html?target=zh-Hans&source=en&board=transport&screen=taxi');
   await page.locator('[data-button="stophere"]').click();
