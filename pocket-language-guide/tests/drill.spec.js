@@ -217,6 +217,14 @@ test.describe('quiz mode', () => {
     // Used once per question: it goes, and Check has become Next.
     await expect(reveal).toBeHidden();
     await expect(drill.getByRole('button', { name: /^(Next|Finish)$/ })).toBeVisible();
+
+    // Enter on See answer reveals, as a click does. The form's Enter used to send
+    // every button but Check and Stop to Check, which graded the empty box instead.
+    await drill.getByRole('button', { name: /^(Next|Finish)$/ }).click();
+    await expect(box).toHaveValue('');
+    await reveal.focus();
+    await page.keyboard.press('Enter');
+    await expect(drill.locator('.drill-mark')).toHaveText(/^Answer:/);
   });
 
   test('Speak reads the target text, and not before the reader has answered for it', async ({ page }) => {

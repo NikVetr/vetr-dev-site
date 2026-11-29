@@ -1228,12 +1228,14 @@ export function mountDrill({ root, blocks, corpus, spec, choose, reverse, onAnsw
       // implicitly; a form of `<select>`s does not; and a chosen multiple-choice
       // option leaves focus on a `<button>`, whose own default for Enter is to
       // click itself -- so Enter re-picked the option the reader had just picked
-      // and the question never graded. The two real buttons are the exception,
-      // because pressing Enter on Check or Stop should do what pressing them
-      // does. Space still selects an option, which is the radio convention.
+      // and the question never graded. Every real button is the exception --
+      // Check, Stop, See answer, Speak, Listen again -- because pressing Enter on
+      // one should do what pressing it does, not grade the row. Space still
+      // selects an option, which is the radio convention.
       form.addEventListener('keydown', (event) => {
         if (event.key !== 'Enter') return;
-        if (event.target === action || event.target === quit) return;
+        const target = /** @type {HTMLElement} */ (event.target);
+        if (target.closest('button') && !target.closest('.drill-option')) return;
         event.preventDefault();
         form.requestSubmit(action);
       });
