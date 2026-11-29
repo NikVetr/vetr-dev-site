@@ -24,12 +24,12 @@ const ENTITY = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#
 
 /**
  * Text written as HTML, SVG or XML that reads back as the same text, as element content or
- * inside a quoted attribute value.
+ * inside a quoted attribute value. Null and undefined are written as nothing.
  * @param {unknown} value
  * @returns {string}
  */
 export function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (ch) => ENTITY[ch]);
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ENTITY[ch]);
 }
 
 const COLOR = /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgb|hsl)a?\([0-9a-z.,%/\s+-]*\))$/i;
