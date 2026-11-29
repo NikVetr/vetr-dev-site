@@ -4,11 +4,25 @@
   const SK = root.SK = root.SK || {};
   const fail = (message) => { throw new SK.layout.SankeyError(message); };
 
+  // Counts each candidate outside quoted fields on the first few lines. A delimiter that splits
+  // every one of them into the same number of fields wins (the most fields first, then comma, tab,
+  // semicolon); otherwise the one most frequent on the first line; comma when there is none.
   function detectDelimiter(text) {
-    const first = text.split(/\r?\n/).find((line) => line.trim() !== '') || '';
-    const counts = [',', '\t', ';'].map((d) => [d, first.split(d).length - 1]);
-    counts.sort((a, b) => b[1] - a[1]);
-    return counts[0][1] > 0 ? counts[0][0] : ',';
+    const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '').slice(0, 5);
+    const outside = (line, d) => {
+      let count = 0;
+      let quoted = false;
+      for (const ch of line) {
+        if (ch === '"') quoted = !quoted;
+        else if (ch === d && !quoted) count++;
+      }
+      return count;
+    };
+    const counts = [',', '\t', ';'].map((d) => ({ d, n: lines.map((line) => outside(line, d)) }));
+    const first = (c) => c.n[0] || 0;
+    const steady = counts.filter((c) => first(c) > 0 && c.n.every((k) => k === first(c)));
+    const best = (steady.length ? steady : counts).reduce((a, c) => (first(c) > first(a) ? c : a));
+    return first(best) > 0 ? best.d : ',';
   }
 
   function parse(text) {

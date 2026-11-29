@@ -36,3 +36,14 @@ test('reads loc tables in R data-frame and headerless matrix forms', () => {
   assert.deepStrictEqual(mat[1], { set: 1, node: 2, x: 0, y: 0.3, width: 0.1 });
   assert.throws(() => SK.csv.parseLoc('set,node,x,y\n1,1,0,abc\n'), /not a number/);
 });
+
+test('the delimiter is guessed from separators outside quoted fields', () => {
+  // a tab file whose first field holds commas
+  assert.deepStrictEqual(SK.csv.parse('"a,b,c,d"\tstage\n"e,f"\tx\n'), [['a,b,c,d', 'stage'], ['e,f', 'x']]);
+  // a semicolon file whose quoted names hold commas
+  assert.deepStrictEqual(SK.csv.parse('"Revenue, 2024";"Cost, 2024";stage\n1;2;x\n'), [['Revenue, 2024', 'Cost, 2024', 'stage'], ['1', '2', 'x']]);
+  // a comma file with semicolons inside a quoted header
+  assert.deepStrictEqual(SK.csv.parse('name,"x;y;z"\na,1\n'), [['name', 'x;y;z'], ['a', '1']]);
+  // one that gives every line the same number of fields beats one that is merely frequent on the first
+  assert.deepStrictEqual(SK.csv.parse('id;note, with, commas\n1;x\n2;y\n'), [['id', 'note, with, commas'], ['1', 'x'], ['2', 'y']]);
+});
