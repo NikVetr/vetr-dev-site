@@ -277,6 +277,32 @@ test('a section shows one row shape at a time', async () => {
   }
 });
 
+test('rows spelled alike merge only when they are said alike', () => {
+  // The merge key was the script alone, so two readings of one spelling printed one
+  // meaning with the other's pronunciation, and the second reading was lost.
+  const section = { section_id: 'basics', group: 'basics', color_role: 'comm', default_level: '1', title_en: 'Basics' };
+  const concept = (/** @type {string} */ id) => ({ concept_id: id, section_id: 'basics', default_template: 'entry', importance: '1' });
+  const ids = ['basics.own', 'basics.a', 'basics.b', 'basics.c'];
+  const corpus = /** @type {any} */ ({ sections: [section], sectionById: { basics: section },
+    concepts: Object.fromEntries(ids.map((id) => [id, concept(id)])), conceptsByGroup: { basics: ids.map(concept) } });
+  const spec = /** @type {any} */ ({ target: 'zh-Hans', source: 'en', priority: 0, romanization: 'pinyin',
+    selection: { sections: {}, items: {} } });
+  const targetRows = {
+    // No reading at all, like most of a reader's own rows: it differs from nothing,
+    // but it must not let `háng` join the `xíng` rows folded into it.
+    'basics.own': { text: '行' },
+    'basics.a': { text: '行', romanization_pinyin: 'xíng', ipa: 'ɕiŋ˧˥' },
+    'basics.b': { text: '行', romanization_pinyin: 'háng', ipa: 'xɑŋ˧˥' },
+    'basics.c': { text: '行', romanization_pinyin: 'xíng', ipa: 'ɕiŋ˧˥' },
+  };
+  const sourceRows = { 'basics.own': { text: 'line' }, 'basics.a': { text: 'OK' }, 'basics.b': { text: 'row' }, 'basics.c': { text: 'to walk' } };
+  const rows = buildBlocks({ corpus, spec, respell: {}, targetRows, sourceRows }).flatMap((b) => b.rows ?? []);
+  assert.deepEqual(rows.map((r) => [r.conceptId, r.values.gloss, r.mergedFrom ?? []]), [
+    ['basics.own', 'line / OK / to walk', ['basics.a', 'basics.c']],
+    ['basics.b', 'row', []],
+  ]);
+});
+
 test('every corpus file keeps its CRLF line endings', async () => {
   // `load_rows` in `scripts/build_ipa.py` splits on `\r\n` so that it can keep every
   // untouched line byte-identical and leave a diff of exactly the cells that

@@ -793,6 +793,24 @@ export function buildBlocks({
 }
 
 /**
+ * Whether two rows spelled alike are said alike, judged on the most precise reading
+ * both carry: IPA, else the romanisation, else the respelling. Every row folded into
+ * a kept one is checked, so a row with no IPA cannot bridge two that disagree. A
+ * reading one of them lacks is not a difference -- most custom rows have none -- and
+ * the respelling counts only without the other two, since it is written from the IPA
+ * for the reader and a hand-written override can lag it.
+ * @param {import('./types.js').ItemRow} a @param {import('./types.js').ItemRow} b
+ */
+function saidAlike(a, b) {
+  for (const field of /** @type {const} */ (['ipa', 'roman', 'respell'])) {
+    const x = (a.values[field] ?? '').trim();
+    const y = (b.values[field] ?? '').trim();
+    if (x && y) return x === y;
+  }
+  return true;
+}
+
+/**
  * Fold together rows whose target text came out the same.
  *
  * Concepts are language-independent, so two of them can land on one word: Spanish
@@ -808,20 +826,29 @@ export function buildBlocks({
  *
  * Within one block, so the fold never crosses a section or a template: the same
  * word under two different headings is two different pieces of advice.
+ *
+ * **Only when it is said the same way, too.** The merged row prints one reading, so
+ * a spelling with two -- a Chinese polyphone, unpointed Hebrew, a reader's own row --
+ * would teach one meaning with the other's pronunciation. See `saidAlike`.
  * @param {import('./types.js').Block} block
  */
 function mergeIdenticalRows(block) {
   if (block.kind !== 'items' || !block.rows?.length) return;
-  /** @type {Map<string, import('./types.js').ItemRow>} */ const first = new Map();
+  /** Rows kept so far, by spelling, each with every row folded into it. */
+  /** @type {Map<string, {row: import('./types.js').ItemRow, members: import('./types.js').ItemRow[]}[]>} */
+  const bySpelling = new Map();
   /** @type {import('./types.js').ItemRow[]} */ const kept = [];
   for (const row of block.rows) {
     const key = (row.values.script ?? '').trim();
-    const held = key ? first.get(key) : undefined;
-    if (!held) {
-      if (key) first.set(key, row);
+    const alike = key ? bySpelling.get(key) ?? [] : [];
+    const found = alike.find(({ members }) => members.every((member) => saidAlike(member, row)));
+    if (!found) {
+      if (key) bySpelling.set(key, [...alike, { row, members: [row] }]);
       kept.push(row);
       continue;
     }
+    found.members.push(row);
+    const held = found.row;
     const glosses = new Set(
       [held.values.gloss ?? '', row.values.gloss ?? '']
         .flatMap((g) => g.split(' / ')).map((g) => g.trim()).filter(Boolean),
