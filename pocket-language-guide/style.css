@@ -29,6 +29,14 @@
      puts controls over an 82%-black backdrop, where #0b67a3 is barely there.
      Holds 7.4:1 against that backdrop. */
   --accent-lift: #79c2ef;
+  /* Type on that same always-dark backdrop. `--paper` is white only in the light;
+     in the dark it is near-black, and the lightbox's pair and controls went dark on
+     dark. */
+  --on-overlay: #ffffff;
+  /* Type on a fill of `--accent`, `--ink`, `--muted` or `--alert`: the paper, which
+     each of them is chosen to be read against, so the pair holds in both schemes.
+     White did only in the light -- 2.5:1 on the dark accent, 1.2:1 on the dark ink. */
+  --on-fill: var(--paper);
   --alert: light-dark(#b3261e, #f28b82);
   --ok: light-dark(#237547, #6fcf97);
 
@@ -212,7 +220,7 @@ button, .btn {
 @media (hover: hover) { button:hover, .btn:hover { background: var(--surface-2); } }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.primary, .btn.primary {
-  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+  background: var(--accent); border-color: var(--accent); color: var(--on-fill); font-weight: 600;
 }
 @media (hover: hover) { button.primary:hover, .btn.primary:hover { filter: brightness(1.08); } }
 /* Subdued, but still a button: a transparent border and no fill read as plain
@@ -394,7 +402,7 @@ body.page-gallery { padding-block-end: 0; }
 .skip-link {
   position: absolute; top: var(--space-1); left: var(--space-1); z-index: 30;
   transform: translateY(calc(-100% - var(--space-3)));
-  background: var(--accent); color: #fff; text-decoration: none;
+  background: var(--accent); color: var(--on-fill); text-decoration: none;
   padding: 0.35em 0.8em; border-radius: var(--radius-sm); font-size: var(--fs--1);
 }
 .skip-link:focus { transform: none; }
@@ -1230,7 +1238,7 @@ dialog.warning-dialog:not(:modal) {
 }
 .handle-readout {
   position: absolute; left: 50%; top: 6px; transform: translateX(-50%);
-  background: var(--ink); color: #fff; font-size: var(--fs--1);
+  background: var(--ink); color: var(--on-fill); font-size: var(--fs--1);
   padding: 0.15em 0.5em; border-radius: var(--radius-sm); pointer-events: none;
   white-space: nowrap; z-index: 2;
 }
@@ -1418,7 +1426,7 @@ dialog.lightbox {
   --card-aspect: 1.4;
   --caret: 4rem;
   border: 0; padding: 0; background: none; max-inline-size: none; max-block-size: none;
-  inline-size: 100vw; block-size: 100dvh; font: inherit; color: var(--paper);
+  inline-size: 100vw; block-size: 100dvh; font: inherit; color: var(--on-overlay);
   display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center;
   align-content: center; gap: var(--space-2);
   /* A top-layer dialog is outside the body box, so the body's safe-area padding
@@ -1532,7 +1540,7 @@ dialog.lightbox::backdrop { background: rgb(10 14 19 / 82%); }
    halo of paper, so it separates the caret from the type under it without covering
    any. Only where there is a card to go to: the ends of the series stay faint. */
 .lightbox-step:not(:disabled):hover, .lightbox-step:not(:disabled):focus-visible {
-  color: var(--paper); outline: none; background: none;
+  color: var(--on-overlay); outline: none; background: none;
 }
 .lightbox-step:disabled { opacity: 0.34; cursor: default; }
 
@@ -1589,7 +1597,7 @@ dialog.lightbox::backdrop { background: rgb(10 14 19 / 82%); }
 /* The one you are looking at, said twice: a ring the width of the gap so the row
    does not shift, and `aria-selected` for anyone not seeing the ring. */
 .lightbox-thumb[aria-selected='true'] {
-  border-color: var(--paper); outline: 2px solid var(--accent-lift); outline-offset: 1px;
+  border-color: var(--on-overlay); outline: 2px solid var(--accent-lift); outline-offset: 1px;
 }
 /* Sized to the strip beside it: `flex: 0 1 auto` so a narrow window shrinks the
    button column too rather than squeezing the thumbnails alone, with a floor so the
@@ -1628,7 +1636,7 @@ dialog.lightbox::backdrop { background: rgb(10 14 19 / 82%); }
   min-width: 0; text-align: center;
 }
 .lightbox-pair .lang-picker-button {
-  background: none; border: 0; color: var(--paper);
+  background: none; border: 0; color: var(--on-overlay);
   font-size: inherit; font-weight: 600; cursor: pointer; padding: 0.15em 0.4em;
   text-decoration: 1px solid underline transparent; text-underline-offset: 0.25em;
 }
@@ -1654,7 +1662,7 @@ dialog.lightbox::backdrop { background: rgb(10 14 19 / 82%); }
 /* One head normally, because that is what the pair means; two on hover, because
    that is what pressing it does. */
 .lightbox-swap:hover, .lightbox-swap:focus-visible {
-  color: var(--paper); outline: none; background: none;
+  color: var(--on-overlay); outline: none; background: none;
 }
 .lightbox-swap:hover .swap-one, .lightbox-swap:focus-visible .swap-one { display: none; }
 .lightbox-swap:hover .swap-two, .lightbox-swap:focus-visible .swap-two { display: block; }
@@ -1669,7 +1677,7 @@ dialog.lightbox::backdrop { background: rgb(10 14 19 / 82%); }
   inline-size: 2.6rem; block-size: 2.6rem; padding: 0;
   font-size: 1.7rem; line-height: 1; cursor: pointer;
 }
-.lightbox-close:hover { background: rgb(17 24 32 / 80%); color: var(--paper); }
+.lightbox-close:hover { background: rgb(17 24 32 / 80%); color: var(--on-overlay); }
 
 /* Narrow: the strip wraps under the buttons, and the carets stay on the card
    rather than moving out of it -- there is no room beside it to move to. */
@@ -2589,7 +2597,7 @@ dialog.speaker-settings h2 { margin: 0 0 var(--space-1); font-size: var(--fs-2);
 .travel-check-row > .btn { grid-column: 2; justify-self: start; }
 .travel-check-mark {
   inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%;
-  display: grid; place-items: center; font-weight: 700; color: #fff; background: var(--muted);
+  display: grid; place-items: center; font-weight: 700; color: var(--on-fill); background: var(--muted);
 }
 .travel-check-pass .travel-check-mark { background: #237547; }
 .travel-check-warn .travel-check-mark { background: #b45100; }

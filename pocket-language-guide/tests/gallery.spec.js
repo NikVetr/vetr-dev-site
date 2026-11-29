@@ -456,6 +456,60 @@ test('the landing page settings hold what is personal in every language, over th
     .toEqual({ name: 'Ana', diet: 'dietary-needs.i-am-vegetarian' });
 });
 
+test('type on a filled control and on the lightbox is legible in both themes', async ({ browser }) => {
+  // White was hard-coded on fills whose colour flips with the theme -- 2.5:1 on the
+  // dark accent of Export PDF, 1.2:1 on the dark ink of a selected unit or a drag
+  // readout -- and the lightbox set its pair in `--paper`, near-black on its own
+  // always-dark backdrop once the page was dark.
+  const contrast = (/** @type {string} */ a, /** @type {string} */ b) => {
+    const luma = (/** @type {string} */ css) => {
+      const [r, g, bl] = (css.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    };
+    const [hi, lo] = [luma(a), luma(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  for (const colorScheme of /** @type {const} */ (['light', 'dark'])) {
+    const context = await browser.newContext({ colorScheme });
+    const page = await context.newPage();
+    try {
+      await page.goto('/conversation.html?target=zh-Hans&source=en');
+      await expect(page.locator('.board-cell').first()).toBeVisible();
+      // The filled surfaces, each drawn by its own rule.
+      const pairs = await page.evaluate(() => [
+        ['button', 'primary'], ['div', 'handle-readout'], ['button', 'board-entry-unit board-entry-unit-on'],
+        ['button', 'board-cell board-cell-beacon'], ['span', 'travel-check-mark'], ['a', 'skip-link'],
+      ].map(([tag, className]) => {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.textContent = 'Aa';
+        document.body.append(node);
+        const css = getComputedStyle(node);
+        const out = { name: className, color: css.color, background: css.backgroundColor };
+        node.remove();
+        return out;
+      }));
+      for (const { name, color, background } of pairs) {
+        expect(contrast(color, background), `${colorScheme}: ${name} ${color} on ${background}`).toBeGreaterThanOrEqual(4.5);
+      }
+      await page.goto('/');
+      await page.locator('.card-thumb-button').first().click();
+      const dialog = page.locator('dialog.lightbox');
+      await expect(dialog).toBeVisible();
+      const backdrop = 'rgb(10, 14, 19)';
+      for (const node of [dialog, dialog.locator('.lightbox-pair .lang-picker-button').first()]) {
+        const color = await node.evaluate((n) => getComputedStyle(n).color);
+        expect(contrast(color, backdrop), `${colorScheme}: lightbox type ${color}`).toBeGreaterThanOrEqual(7);
+      }
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test('a press outside a dialog closes it, as its close control does', async ({ page }) => {
   await page.goto('/index.html');
   await page.locator('#site-menu').click();

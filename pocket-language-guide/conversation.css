@@ -460,7 +460,7 @@
 .board-cell-beacon {
   background: var(--alert);
   border-color: var(--alert);
-  color: #fff;
+  color: var(--on-fill);
 }
 @media (hover: hover) { .board-cell-beacon:hover { background: var(--alert); filter: brightness(0.93); } }
 
@@ -1013,7 +1013,7 @@ input.board-entry-amount {
    means something different for each, so this is not decoration. */
 .board-entry-unit-on {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-fill);
   border-color: var(--ink);
   font-weight: 600;
 }
