@@ -379,3 +379,23 @@ test('a deleted saved profile can be put back with Undo', async () => {
     await close();
   }
 });
+
+test('the saved-profiles dialog is named, and list actions keep keyboard focus nearby', async () => {
+  const { page, close, errors } = await open();
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.closest('label')?.firstChild?.textContent);
+  try {
+    await page.getByRole('button', { name: 'Group', exact: true }).click();
+    await page.getByRole('button', { name: 'Add traveler' }).click();
+    await page.getByRole('button', { name: 'Remove traveler 2' }).click();
+    assert.equal(await focused(), 'Traveler 2');
+    await page.locator('#open-profiles').click();
+    await page.getByRole('dialog', { name: 'Saved profiles' }).waitFor();
+    await page.locator('#profile-name').fill('Pair');
+    await page.locator('#save-profile').click();
+    await page.getByRole('button', { name: 'Update profile Pair' }).click();
+    assert.equal(await focused(), 'Update profile Pair');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});

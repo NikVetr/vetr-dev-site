@@ -192,6 +192,9 @@ export function setupPeople(update) {
                 current.people.splice(index, 1);
                 render();
                 update();
+                // Focus the traveler who took this place, or the new last one.
+                const people = list.querySelectorAll('.travel-person');
+                people[Math.min(index, people.length - 1)].querySelector('input')?.focus();
               },
               'Remove traveler ' + (index + 1)
             )
@@ -292,6 +295,7 @@ export function setupPeople(update) {
             if (setStorage({ entries, active: entry.name })) {
               showSaved();
               status.textContent = 'Updated ' + entry.name + ' from the current travelers.';
+              focusAction('Update profile ' + entry.name);
             }
           },
           'Update profile ' + entry.name
@@ -313,6 +317,9 @@ export function setupPeople(update) {
       saved.append(row);
     }
   }
+  /** Focuses a saved-profile button by its accessible name once the list is rebuilt. @param {string} label */
+  const focusAction = (label) =>
+    [...saved.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === label)?.focus();
   // A deleted profile can be put back from the status line until the next message replaces it.
   function offerUndo(entry, index, wasActive) {
     const undo = btn(
@@ -323,9 +330,7 @@ export function setupPeople(update) {
         if (setStorage({ entries, active: wasActive ? entry.name : storage.active })) {
           showSaved();
           status.textContent = 'Restored ' + entry.name + '.';
-          [...saved.querySelectorAll('button')]
-            .find((b) => b.getAttribute('aria-label') === 'Use profile ' + entry.name)
-            ?.focus();
+          focusAction('Use profile ' + entry.name);
         }
       },
       'Undo deleting ' + entry.name
