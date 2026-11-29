@@ -9,6 +9,7 @@ import { formatNumber } from '../lib/format.js';
 import { renderScene } from '../lib/geom3d.js';
 import { axisBottom, axisLeft, el, linePath, marker, niceTicks, scaleLinear, svgRoot, text, textWidth } from '../lib/plot.js';
 import { fanLayout, rectangularLayout } from '../lib/tree.js';
+import { extent } from '../../shared/rstats.js';
 
 /** @typedef {import('../lib/plot.js').Point} Point */
 /** @typedef {import('../lib/plot.js').Scale} Scale */
@@ -221,8 +222,9 @@ export function phenogramFigure(result, { width, height, id, compact = false, pa
   const optima = result.model === 'ou' ? [{ value: params.theta, label: `θ = ${tick(params.theta)}`, cls: 'optimum' }]
     : result.model === 'shift' ? [{ value: params.theta, label: `θ₁ = ${tick(params.theta)}`, cls: 'optimum' }, { value: params.theta2, label: `θ₂ = ${tick(params.theta2)}`, cls: 'optimum clade' }] : [];
   for (const o of optima) { lows.push(o.value); highs.push(o.value); }
-  let lo = Math.min(...lows);
-  let hi = Math.max(...highs);
+  // A detailed tree has hundreds of thousands of path points, too many to spread into Math.min.
+  let [lo] = extent(lows);
+  let [, hi] = extent(highs);
   if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * 0.04;
   const y = scaleLinear([lo - pad, hi + pad], [height - bottom, top]);
@@ -329,8 +331,7 @@ export function bivariateScene(result, camera, t) {
   const xs = branches.flatMap((/** @type {any} */ b) => b.x);
   const ys = branches.flatMap((/** @type {any} */ b) => b.y);
   const range = (/** @type {number[]} */ v) => {
-    const lo = Math.min(...v);
-    const hi = Math.max(...v);
+    const [lo, hi] = extent(v);
     const pad = (hi - lo) * 0.06 || 1;
     return [lo - pad, hi + pad];
   };
@@ -424,8 +425,8 @@ export function bridgeFigure(result, ends, { width, height, level, levels }) {
   } else {
     for (const p of result.paths) for (const q of p) { xs.push(q[0]); ys.push(q[1]); }
   }
-  let [ax, bx] = [Math.min(...xs), Math.max(...xs)];
-  let [ay, by] = [Math.min(...ys), Math.max(...ys)];
+  let [ax, bx] = extent(xs);
+  let [ay, by] = extent(ys);
   const plotW = width - left - pad;
   const plotH = height - pad - bottom;
   // One scale for both axes, so a disc stays round.

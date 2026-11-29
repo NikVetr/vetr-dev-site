@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import { IntuitionsError } from '../lib/params.js';
 import { parseNewick, tipNodes, vcv } from '../lib/tree.js';
 import { compute as computeTraits, insideRegion, PLOTS_TREE, resolveParams, transition, treeHeight } from '../trait-evolution/compute.js';
+import { bivariateScene, phenogramFigure } from '../trait-evolution/figure.js';
+import { orientation } from '../lib/geom3d.js';
 
 const ref = JSON.parse(readFileSync(new URL('fixtures/r-trees.json', import.meta.url), 'utf8'));
 /** Results are a union over views; tests read them untyped. @param {unknown} params @returns {any} */
@@ -198,4 +200,14 @@ test('params: defaults, per-model fields, trees, regions and work are checked', 
   assert.deepEqual(issues({ view: 'bridge', levels: 12, paths: 100 }), ['too_much_work params.paths']);
   assert.deepEqual(issues({ view: 'bridge', method: 'exact' }), ['out_of_range params.method']);
   assert.equal(tipNodes(parseNewick(PLOTS_TREE)).length, 3);
+});
+
+test('a detailed tree within the point budget draws without overflowing the argument stack (TRAIT-03)', () => {
+  // A 64-tip star at 2,000 steps: about 128,000 path points, in one figure.
+  const newick = `(${Array.from({ length: 64 }, (_, i) => `T${i}:1`).join(',')});`;
+  const tree = run({ view: 'tree', tree: { newick }, steps: 2000 });
+  assert.ok(tree.branches.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.values.length, 0) > 120000);
+  assert.ok(phenogramFigure(tree, { width: 800, height: 400, id: 'x' }).svg.length > 0);
+  const two = run({ view: 'bivariate', tree: { newick }, steps: 2000 });
+  assert.ok(bivariateScene(two, { rotation: orientation(-38, 20), width: 600, height: 500, scale: 150, distance: 7 }, two.treeHeight).length > 0);
 });
