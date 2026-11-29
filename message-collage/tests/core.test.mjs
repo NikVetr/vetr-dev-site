@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CollageError, loadFaces, parseMessages, renderPdf, renderSvg, STYLE_NAMES, submit } from '../core/index.js';
+import { CollageError, LIMITS, loadFaces, parseMessages, renderPdf, renderSvg, STYLE_NAMES, submit } from '../core/index.js';
+import { Grid } from '../core/layout.js';
 import { advances, faceKey } from '../core/fonts.js';
 import { measureMessages } from '../core/measure.js';
 import { inkBoxes, overlaps, rotated } from '../core/rotation.js';
@@ -194,6 +195,23 @@ test('invalid requests list every problem, with its path', async () => {
   }
   assert.deepEqual((await rejects({})).issues.map((i) => i.code), ['missing_field']);
   assert.deepEqual((await rejects([])).issues.map((i) => i.code), ['wrong_type']);
+});
+
+test('the layout grid has a combined cell limit and at least one cell a side, checked before layout', async () => {
+  const issue = async (/** @type {object} */ request) => (await rejects({ messages: ['HELLO'], ...request })).issues;
+  // 24,000 × 24,000 cells, each side within its own limit, would be 2.3 GB.
+  assert.deepEqual((await issue({ width_in: 60, height_in: 60, grid_res: 400 })).map((i) => [i.code, i.path]), [['too_large', 'grid_res']]);
+  // The automatic resolution counts too: a million characters on a 60 in card.
+  const many = await issue({ width_in: 60, height_in: 60, messages: Array(500).fill('x'.repeat(2000)) });
+  assert.deepEqual(many.map((i) => [i.code, i.path]), [['too_large', 'grid_res']]);
+  assert.match(many[0].message, /automatic/);
+  // R's round(0.5) is 0: half an inch at one cell per inch has no columns.
+  const none = await issue({ width_in: 0.5, height_in: 0.5, grid_res: 1 });
+  assert.deepEqual(none.map((i) => [i.code, i.path]), [['invalid_value', 'grid_res']]);
+  assert.match(none[0].message, /at least 2/);
+  // A grid that grows past the limit stops with the same error rather than allocating.
+  const grid = new Grid(1000, LIMITS.grid_cells / 1000);
+  assert.throws(() => grid.growTo(1001), (/** @type {any} */ e) => e instanceof CollageError && e.code === 'too_large' && e.issues[0].path === 'fill');
 });
 
 test('characters a requested font lacks are an error naming the font', async () => {

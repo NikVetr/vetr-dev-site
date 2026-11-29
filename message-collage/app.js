@@ -11,6 +11,7 @@ import { CollageError, DEFAULTS, parseMessages, STYLE_NAMES } from './core/reque
  * @typedef {import('./core/request.js').Issue} Issue
  * @typedef {import('./core/index.js').Result} Result
  * @typedef {import('./core/index.js').Progress} Progress
+ * @typedef {import('./core/index.js').Card} Card
  */
 
 const SCHEMES = /** @type {Record<string, { label: string, palette: readonly string[], background: string }>} */ ({
@@ -505,14 +506,29 @@ function hideReplacementNote() { el.undoNote.hidden = true; }
 
 // ---------- exports ----------
 
+// Browsers refuse larger canvases, and the area stays under every common one's limit.
+const PNG_MAX_SIDE = 16000;
+/** The PNG's size for a width, and what is wrong with it, if anything. @param {number} width @param {Card} card */
+function pngSize(width, card) {
+  const w = Math.round(width);
+  const h = Math.round((w * card.height_in) / card.width_in);
+  const problem = !(w >= 16 && w <= PNG_MAX_SIDE) ? `the PNG width must be 16 to ${PNG_MAX_SIDE} pixels`
+    : !(h >= 1 && h <= PNG_MAX_SIDE) ? `the PNG would be ${w} × ${h} pixels, and neither side can be more than ${PNG_MAX_SIDE}; choose a smaller width` : '';
+  return { w, h, problem };
+}
+
 function showPngNote() {
   const width = el.pngWidth.valueAsNumber;
   const card = result?.card;
   if (!card || !Number.isFinite(width)) {
     el.pngNote.textContent = '';
+    el.pngWidth.removeAttribute('aria-invalid');
     return;
   }
-  el.pngNote.textContent = `The PNG is ${Math.round(width)} × ${Math.round((width * card.height_in) / card.width_in)} pixels, ${Math.round(width / card.width_in)} per inch.`;
+  const { w, h, problem } = pngSize(width, card);
+  if (problem) el.pngWidth.setAttribute('aria-invalid', 'true');
+  else el.pngWidth.removeAttribute('aria-invalid');
+  el.pngNote.textContent = problem ? `Too large: ${problem}.` : `The PNG is ${w} × ${h} pixels, ${Math.round(w / card.width_in)} per inch.`;
 }
 el.pngWidth.addEventListener('input', showPngNote);
 
@@ -546,9 +562,8 @@ async function exportPdfBlob() {
  */
 async function exportPngBlob({ width } = {}) {
   const r = shown();
-  const w = Math.round(width ?? (Number.isFinite(el.pngWidth.valueAsNumber) ? el.pngWidth.valueAsNumber : 300 * r.card.width_in));
-  if (!(w >= 16 && w <= 16000)) throw new Error('the PNG width must be 16 to 16000 pixels');
-  const h = Math.round((w * r.card.height_in) / r.card.width_in);
+  const { w, h, problem } = pngSize(width ?? (Number.isFinite(el.pngWidth.valueAsNumber) ? el.pngWidth.valueAsNumber : 300 * r.card.width_in), r.card);
+  if (problem) throw new Error(problem);
   const url = URL.createObjectURL(new Blob([await exportSvgText()], { type: 'image/svg+xml' }));
   try {
     const image = new Image(w, h);

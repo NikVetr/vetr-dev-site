@@ -4,7 +4,7 @@
 // message i restarts). The grid is virtually extended by free rows below its bottom edge, and
 // grows when a line is placed there.
 
-import { CollageError } from './request.js';
+import { CollageError, gridFits, LIMITS } from './request.js';
 import { cumsum } from './rmath.js';
 
 /**
@@ -31,6 +31,10 @@ export class Grid {
   /** Appends free rows so the grid has at least `rows`. @param {number} rows */
   growTo(rows) {
     if (rows <= this.rows) return;
+    if (!gridFits(rows * this.cols)) {
+      const message = `the messages overflow the card so far that its layout grid would pass ${LIMITS.grid_cells.toLocaleString('en-US')} cells; lower fill or grid_res`;
+      throw new CollageError('too_large', message, [{ code: 'too_large', path: 'fill', message }]);
+    }
     const cells = new Int32Array(rows * this.cols);
     cells.set(this.cells);
     this.cells = cells;

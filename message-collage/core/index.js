@@ -7,8 +7,8 @@ import { FAMILIES } from './catalogue.js';
 import { faceKey, loadFaces, missingCharacters } from './fonts.js';
 import { layoutMessages, snapLinesRight } from './layout.js';
 import { measureMessages } from './measure.js';
-import { CollageError, normalizeRequest, STYLE_CODES } from './request.js';
-import { mean, roundHalfEven, sum } from './rmath.js';
+import { CollageError, gridSize, normalizeRequest, STYLE_CODES } from './request.js';
+import { mean, sum } from './rmath.js';
 import { rotateMessages } from './rotation.js';
 import { expandMessages } from './expand.js';
 import { warpMessages } from './warp.js';
@@ -95,9 +95,7 @@ export function makeCollage(req, faces, { onProgress, measure = measureMessages 
   const n = req.messages.length;
   const order = req.shuffle ? rMersenneTwister(req.seed).uniform(n, n) : Array.from({ length: n }, (_, i) => i);
   const messages = order.map((i) => req.messages[i]);
-  const gridRes = req.grid_res ?? Math.ceil(Math.sqrt(sum(messages.map((m) => [...m].length)) / Math.sqrt(req.width_in * req.height_in)));
-  const nCols = roundHalfEven(req.width_in * gridRes);
-  const nRows = roundHalfEven(req.height_in * gridRes);
+  const { gridRes, nCols, nRows } = gridSize(req);
   const pathOf = (/** @type {number} */ i) => `messages[${order[i]}]`;
 
   /** @type {ReturnType<typeof layoutRun> | null} */

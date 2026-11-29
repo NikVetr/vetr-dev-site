@@ -41,7 +41,7 @@ const pdf = renderPdf(result, faces);                           // Uint8Array
 | `getRequest()` | Returns the request the page's inputs currently describe. |
 | `getResult()` | Returns the result on display, or `null`. |
 | `exportSvgText({ text })` | Resolves with the card as SVG text; `text` is `"outlines"` (default) or `"embedded"`. |
-| `exportPngBlob({ width })` | Resolves with the card as a PNG `Blob`, `width` pixels wide (default: the page's PNG width field). |
+| `exportPngBlob({ width })` | Resolves with the card as a PNG `Blob`, `width` pixels wide (default: the page's PNG width field). The width is 16 to 16,000 pixels and the height, which follows the card's shape, at most 16,000; a larger PNG rejects with an error. |
 | `exportPdfBlob()` | Resolves with the card as a PDF `Blob`. |
 | `stop()` | Stops a running layout; the pending call rejects with an `Error`. |
 
@@ -56,7 +56,7 @@ Only `messages` is required. Unknown fields are rejected, and `null` means the d
 | `styles` | all four | Styles to draw from, each once: `"plain"`, `"bold"`, `"italic"`, `"bold-italic"`. |
 | `size_range` | `[1, 3]` | Relative sizes are drawn uniformly from `[min, max]` (`0 < min <= max`) and divided by their mean, so they average 1. |
 | `width_in`, `height_in` | `5`, `5` | Card width, and target height, in inches (0.5 to 60). The card grows downward when the messages need more room. |
-| `grid_res` | `null` | Layout cells per inch (1 to 400). `null` uses the R version's rule, `ceiling(sqrt(total characters / sqrt(width_in × height_in)))`. |
+| `grid_res` | `null` | Layout cells per inch (1 to 400). `null` uses the R version's rule, `ceiling(sqrt(total characters / sqrt(width_in × height_in)))`. Either way the grid, R's `round()` of each side in cells, must have at least one column and one row, and at most 16,000,000 cells (a 10 × 10 in card at 400 per inch), counting the rows it grows by; beyond that the request is rejected at `grid_res` (or, when the messages overflow the card that far as it grows, at `fill`) before anything is allocated. |
 | `fill` | `0.7` | The global text scale: set on single lines, the messages would cover `fill²` of the card. |
 | `rotation_deg` | `0` | Maximum message angle in degrees (0 to 10). Deterministic angles shrink until conservative glyph bounds avoid other messages and card edges; zero preserves the horizontal R layout. The page example uses 4. |
 | `expand_messages` | `false` | After angles are assigned, enlarge whole messages into spare space and make small local moves. Preserves text, line breaks, typefaces and angles; conservative glyph bounds must stay clear of other messages and card edges. Up to 1.8× each initial font size. Enabled in the page example. |

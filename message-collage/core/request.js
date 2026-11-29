@@ -4,6 +4,7 @@
 // (R/request.R in NikVetr/message-collage), so a request can be run by both.
 
 import { FAMILIES } from './catalogue.js';
+import { roundHalfEven, sum } from './rmath.js';
 
 /**
  * @typedef {{ code: string, path: string, message: string }} Issue
@@ -67,7 +68,24 @@ export const LIMITS = Object.freeze({
   grid_res: [1, 400],
   runs: 1000,
   seed: 2147483647,
+  // The layout grid, columns × rows, at the start and as it grows: 16 million Int32 cells
+  // is 64 MB, a 10 × 10 in card at 400 cells per inch.
+  grid_cells: 16_000_000,
 });
+
+/**
+ * The layout grid a request starts from: its cells per inch (grid_res, or R's rule from the
+ * amount of text) and R's round() of the card's sides in cells.
+ * @param {{ messages: string[], width_in: number, height_in: number, grid_res: number | null }} req
+ */
+export function gridSize(req) {
+  const gridRes = req.grid_res ?? Math.ceil(Math.sqrt(sum(req.messages.map((m) => [...m].length)) / Math.sqrt(req.width_in * req.height_in)));
+  return { gridRes, nCols: roundHalfEven(req.width_in * gridRes), nRows: roundHalfEven(req.height_in * gridRes) };
+}
+
+/** Whether a grid of this many cells is within the limit. @param {number} cells */
+export const gridFits = (cells) => cells <= LIMITS.grid_cells;
+const count = (/** @type {number} */ n) => n.toLocaleString('en-US');
 
 const FIELDS = ['messages', ...Object.keys(DEFAULTS)];
 const COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -151,7 +169,8 @@ export function normalizeRequest(request) {
   if (typeof get('shuffle') !== 'boolean') issues.push({ code: 'wrong_type', path: 'shuffle', message: 'must be true or false' });
 
   if (issues.length) throw invalid(issues);
-  return {
+  /** @type {Request} */
+  const req = {
     messages: /** @type {string[]} */ (messages),
     fonts: [...fonts],
     styles: [...styles],
@@ -171,6 +190,24 @@ export function normalizeRequest(request) {
     expand_messages: get('expand_messages'),
     warp_strength: get('warp_strength'),
   };
+  checkGrid(req);
+  return req;
+}
+
+/**
+ * Rejects a card whose layout grid has no cells along a side, or more cells than the limit.
+ * @param {Request} req
+ */
+function checkGrid(req) {
+  const { gridRes, nCols, nRows } = gridSize(req);
+  const grid = `a ${req.width_in} × ${req.height_in} in card at ${gridRes} cell${gridRes === 1 ? '' : 's'} per inch${req.grid_res === null ? ' (automatic, from the amount of text)' : ''}`;
+  if (nCols < 1 || nRows < 1) {
+    const least = Math.floor(0.5 / Math.min(req.width_in, req.height_in)) + 1;
+    throw invalid([{ code: 'invalid_value', path: 'grid_res', message: `${grid} rounds to ${nCols} × ${nRows} cells, which leaves no room; use a grid_res of at least ${least}` }]);
+  }
+  if (!gridFits(nCols * nRows)) {
+    throw invalid([{ code: 'too_large', path: 'grid_res', message: `${grid} is a grid of ${count(nCols)} × ${count(nRows)} cells, more than the ${count(LIMITS.grid_cells)} allowed; lower grid_res or make the card smaller` }]);
+  }
 }
 
 /**
