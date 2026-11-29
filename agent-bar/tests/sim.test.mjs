@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSim, hookNote, matchSpans } from '../js/sim.js';
+import { bodyHtml, menuState } from '../js/dropdown.js';
 
 function world() {
   let t = 1_800_000_000;
@@ -74,6 +75,20 @@ test('History search needs every word to start a word in one message', () => {
   const titles = sim.search('warmup step').map((h) => h.chat.title);
   assert.ok(titles.includes('Choose the warmup schedule'));
   assert.ok(sim.search('repo:paper-figures legend').every((h) => h.chat.project === 'paper-figures'));
+});
+
+test('repo:name narrows the Chats list for every provider, Copilot and Antigravity too', () => {
+  const { sim } = world();
+  const m = menuState();
+  m.view = 'conversations';
+  const shown = (/** @type {string} */ q) => {
+    m.chatQuery = q;
+    const keys = new Set([...bodyHtml(sim, m).matchAll(/data-key="([^"]+)"/g)].map((x) => x[1]));
+    return [...new Set(sim.state.rows.filter((r) => keys.has(r.key)).map((r) => r.project))].sort();
+  };
+  assert.deepEqual(shown('repo:paper-figures'), ['paper-figures']);
+  assert.deepEqual(shown('repo:web-dashboard'), ['web-dashboard']); // a Copilot chat, matched by its project
+  assert.deepEqual(shown('repo:grant-budget'), ['grant-budget']); // an Antigravity chat
 });
 
 test('queues finish, count in Q, and bring their project up for review', () => {

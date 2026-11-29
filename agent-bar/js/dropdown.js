@@ -200,7 +200,11 @@ function chatsBody(sim, m, snap) {
   }).join('');
 }
 function titleMatch(row, q) {
-  const words = q.toLowerCase().replace(/repo:\S+/g, '').split(/\s+/).filter(Boolean);
+  // repo:name narrows every provider's chats to that project, as sim.search does for the indexed ones
+  let repo = '';
+  const text = q.toLowerCase().replace(/(?:^|\s)repo:("[^"]+"|\S+)/, (_, name) => { repo = name.replace(/"/g, ''); return ' '; });
+  if (repo && !row.project.toLowerCase().includes(repo)) return false;
+  const words = text.split(/\s+/).filter(Boolean);
   return !words.length || !!matchSpans(`${row.title} ${row.project} ${PROVIDERS[row.provider][1]}`, words);
 }
 
