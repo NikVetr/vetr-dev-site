@@ -163,10 +163,11 @@ function checkRate(value, traits, issues) {
 const identity = (p) => Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_, j) => (i === j ? 1 : 0)));
 
 /**
- * Tip names: `count` distinct tips of the tree.
+ * Tip names: `count` tips of the tree, distinct unless `repeat` allows a tip twice.
  * @param {unknown} value @param {string} path @param {Tree} tree @param {number} min @param {number} max @param {Issue[]} issues
+ * @param {boolean} [repeat]
  */
-function checkTipList(value, path, tree, min, max, issues) {
+function checkTipList(value, path, tree, min, max, issues, repeat = false) {
   const tips = tipNodes(tree).map((node) => /** @type {string} */ (tree.label[node]));
   if (!Array.isArray(value) || value.length < min || value.length > max || value.some((v) => typeof v !== 'string')) {
     issues.push({ code: 'wrong_type', path, message: min === max ? `must be ${min} tip names` : `must be ${min} to ${max} tip names` });
@@ -174,7 +175,7 @@ function checkTipList(value, path, tree, min, max, issues) {
   }
   const bad = value.filter((v) => !tips.includes(v));
   if (bad.length) issues.push({ code: 'unknown_tip', path, message: `${bad.map((b) => `"${b}"`).join(', ')} ${bad.length > 1 ? 'are not tips' : 'is not a tip'}; the tips are ${tips.join(', ')}` });
-  else if (new Set(value).size < value.length) issues.push({ code: 'duplicate_tip', path, message: 'names a tip twice' });
+  else if (!repeat && new Set(value).size < value.length) issues.push({ code: 'duplicate_tip', path, message: 'names a tip twice' });
   return value;
 }
 
@@ -204,7 +205,7 @@ export function resolveParams(params = {}) {
   const out = { view: v, newick };
   if (v === 'covariance') {
     out.arrows = Object.hasOwn(params, 'arrows') ? checkTipList(params.arrows, 'params.arrows', tree, 2, 3, issues) : scriptTree ? [...defaults.arrows] : tips.slice(0, 3);
-    out.pair = Object.hasOwn(params, 'pair') ? checkTipList(params.pair, 'params.pair', tree, 2, 2, issues) : scriptTree ? [...defaults.pair] : tips.slice(0, 2);
+    out.pair = Object.hasOwn(params, 'pair') ? checkTipList(params.pair, 'params.pair', tree, 2, 2, issues, true) : scriptTree ? [...defaults.pair] : tips.slice(0, 2);
     out.sample = Object.hasOwn(params, 'sample') ? checkSample(params.sample, issues) : { ...defaults.sample };
   } else {
     const { values, traits } = Object.hasOwn(params, 'values') ? checkValues(params.values, tree, issues)
@@ -348,7 +349,8 @@ export function prune(tree, values, rate) {
     const logDensity = contrastDensity(step.contrast, step.variance, S);
     total += logDensity;
     return {
-      node: tree.label[step.node], children: step.children.map((group) => group.map((c) => tree.label[c]).join('+')), values: step.values,
+      node: tree.label[step.node], children: step.children.map((group) => group.map((c) => tree.label[c]).join('+')),
+      childGroups: step.children.map((group) => group.map((c) => /** @type {string} */ (tree.label[c]))), values: step.values,
       branches: step.branches, extensions: step.extensions, lengths: step.branches.map((b, k) => b + step.extensions[k]),
       contrast: step.contrast, variance: step.variance, scaled: step.contrast.map((c) => c / Math.sqrt(step.variance)),
       estimate: step.estimate, extension: step.extension, logDensity, total,
@@ -361,7 +363,8 @@ export function prune(tree, values, rate) {
     total += logDensity;
     const child = tree.children[0][0];
     out.push({
-      node: tree.label[0], children: [/** @type {string} */ (tree.label[0]), /** @type {string} */ (tree.label[child])], values: [known, root.estimate],
+      node: tree.label[0], children: [/** @type {string} */ (tree.label[0]), /** @type {string} */ (tree.label[child])],
+      childGroups: [[/** @type {string} */ (tree.label[0])], [/** @type {string} */ (tree.label[child])]], values: [known, root.estimate],
       branches: [0, tree.length[child]], extensions: [0, root.variance - tree.length[child]], lengths: [0, root.variance],
       contrast, variance: root.variance, scaled: contrast.map((c) => c / Math.sqrt(root.variance)),
       estimate: known, extension: 0, logDensity, total,

@@ -119,3 +119,16 @@ test('params: trees, values, rates and roots are checked', () => {
   assert.deepEqual(issues({ arrows: ['A', 'A'] }), ['duplicate_tip params.arrows']);
   assert.deepEqual(issues({ view: 'covariance', rate: 1 }), ['unknown_field params.rate']);
 });
+
+test('a covariance diagonal pairs a tip with itself (TREECOV-01)', () => {
+  const r = run({ view: 'covariance', pair: ['A', 'A'], sample: { n: 50, seed: 2 } });
+  assert.deepEqual(r.sample.x, r.sample.y);
+  close(r.sample.correlation, 1, 1e-12);
+});
+
+test('pruning names merged children in groups, so a "+" in a name is no separator (TREECOV-02)', () => {
+  const r = run({ view: 'pruning', newick: '(A+B:1,C:1,D:2);', values: { 'A+B': 1, C: 0, D: -1 }, rate: 1 });
+  assert.deepEqual(r.steps.map((/** @type {any} */ s) => s.childGroups), [[['A+B'], ['C']], [['A+B', 'C'], ['D']]]);
+  const star = run({ view: 'pruning', newick: '(A:1,B:2,C:3);', values: { A: 1, B: 0, C: -1 }, rate: 1 });
+  assert.deepEqual(star.steps.map((/** @type {any} */ s) => s.childGroups), [[['A'], ['B']], [['A', 'B'], ['C']]]);
+});

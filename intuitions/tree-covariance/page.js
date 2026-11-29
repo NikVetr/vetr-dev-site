@@ -230,7 +230,7 @@ function renderPruning() {
   r.steps.forEach((/** @type {any} */ step, /** @type {number} */ i) => {
     if (i >= k) return;
     const node = id(step.node);
-    const kids = step.children.flatMap((/** @type {string} */ c) => c.split('+')).map(id);
+    const kids = step.childGroups.flat().map(id);
     if (i < k - 1) for (const c of kids) faded.add(c);
     else for (const c of kids) strong.add(c);
     if (node > 0 || tree.children[0].length === 2) {

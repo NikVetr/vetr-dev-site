@@ -567,7 +567,7 @@ Under Brownian motion at rate 1, two tips covary by the length of the path they 
 | Field | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `arrows` | 2 or 3 tip names | `["A", "B", "C"]` (else the first three) | The tips drawn as arrows. |
-| `pair` | 2 tip names | `["B", "C"]` (else the first two) | The tips whose simulated values are returned. |
+| `pair` | 2 tip names, possibly the same tip twice (its variance) | `["B", "C"]` (else the first two) | The tips whose simulated values are returned. |
 | `sample` | `{n, seed}` (n 2–5,000) or `null` | `{n: 500, seed: 1}` | Runs of Brownian motion down the tree from 0. |
 
 Result: `tree` (`{newick, parent, children, length, label}`), `tips` (drawing order), `vcv`, `correlation`, `paths` (each tip's branches from the root, by the node below them), `arrows`, `{tips, vectors, lengths, angles}`: 3-D vectors whose dot products are the chosen tips' covariances (rows of its Cholesky factor), their lengths, and for each pair `{tips, shared, correlation, degrees}`; and `sample`, `{n, seed, x, y, correlation}`, or `null`.
@@ -585,7 +585,7 @@ Result: `tree`, the re-rooted tree (the old root stays as a node with one child)
 
 ### view "pruning"
 
-`values` and `rate` as for "reroot". Result: `tree`, `tips`, `vcv`; `steps`, in postorder, each `{node, children, values, branches, extensions, lengths, contrast, variance, scaled, estimate, extension, logDensity, total}`: the two children (a merged pair is named "A+B"), their values and branch lengths, the lengthening each carries from earlier steps and the sum, the contrast (first minus second) and its variance over σ², the contrast over the square root of that variance, the node's new value, the lengthening of its own branch *v*₁*v*₂/(*v*₁ + *v*₂), the contrast's log-density and the running total; `root`, `{estimate, variance}`; `reml` and `ml`; `direct`, `{reml, ml, rootEstimate, rootVariance}`; and for one trait `P`, the tips' covariance times σ², and `Q`, the contrasts' variances times σ² (`P` is `null` for several traits).
+`values` and `rate` as for "reroot". Result: `tree`, `tips`, `vcv`; `steps`, in postorder, each `{node, children, childGroups, values, branches, extensions, lengths, contrast, variance, scaled, estimate, extension, logDensity, total}`: the two children (a merged pair is named "A+B"; `childGroups` lists each child's node names, `[["A", "B"], ["C"]]`, which stay unambiguous when a name contains "+"), their values and branch lengths, the lengthening each carries from earlier steps and the sum, the contrast (first minus second) and its variance over σ², the contrast over the square root of that variance, the node's new value, the lengthening of its own branch *v*₁*v*₂/(*v*₁ + *v*₂), the contrast's log-density and the running total; `root`, `{estimate, variance}`; `reml` and `ml`; `direct`, `{reml, ml, rootEstimate, rootVariance}`; and for one trait `P`, the tips' covariance times σ², and `Q`, the contrasts' variances times σ² (`P` is `null` for several traits).
 
 ### Method
 

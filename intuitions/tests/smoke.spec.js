@@ -501,6 +501,10 @@ test('a tree is a covariance matrix: shared paths, re-rooting, pruning steps and
   await page.locator('#covariance-matrix button[data-i="A"][data-j="B"]').click();
   await expect(page.locator('#covariance-readout')).toContainText('share no branch');
   await expect(page.locator('#covariance-matrix button[data-i="A"][data-j="B"]')).toHaveAttribute('aria-pressed', 'true');
+  // A diagonal cell pairs a tip with itself: its variance (TREECOV-01).
+  await page.locator('#covariance-matrix button[data-i="A"][data-j="A"]').click();
+  await expect(page.locator('#covariance-readout')).toContainText('A is 50 from the root, so that is its variance.');
+  await expect(page.locator('#covariance-issues')).toBeHidden();
   await page.locator('#covariance-length-2').fill('60'); // D's branch
   await expect(page.locator('#covariance-newick')).toHaveValue('(A:50,(B:30,C:35)D:60)E;');
   // Every rooting: the restricted likelihood does not move.
@@ -521,6 +525,14 @@ test('a tree is a covariance matrix: shared paths, re-rooting, pruning steps and
   expect(api.reml).toBeCloseTo(-5.262901333, 8);
   expect(api.request.params.root).toEqual({ node: 'D', fraction: 0.5 });
   await expect(page.locator('#reroot-fraction-number')).toHaveValue('0.5');
+  // A "+" in a taxon name: the pruning figure still draws every step (TREECOV-02).
+  await page.evaluate(() => /** @type {any} */ (window).Intuitions.submit({ entry: 'tree-covariance', params: { view: 'pruning', newick: '(A+B:1,C:1,D:2);', values: { 'A+B': 1, C: 0, D: -1 }, rate: 1 } }));
+  await page.locator('#pruning-first').click();
+  for (const step of ['Step 1 of 2', 'Step 2 of 2']) {
+    await page.locator('#pruning-next').click();
+    await expect(page.locator('#pruning-count')).toHaveText(step);
+    await expect(page.locator('#pruning-tree svg')).toBeVisible();
+  }
   expect(errors).toEqual([]);
 });
 
