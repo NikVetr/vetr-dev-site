@@ -69,16 +69,18 @@ test('selects cells by pointer and keys, redraws with display options, flags sta
   await expect(page.locator('#stale')).toBeHidden();
   await expect(page.locator('#summary')).toContainText('CIELAB');
 
+  // 600 cells for 442 photos needs reuse. (A 60-column grid, 2400 cells for 2652 photo uses, took
+  // 51 s to match on a busy machine, past the 30 s wait for its summary; the flags do not depend on its size.)
   await page.locator('#grid-rule').selectOption('columns');
-  await page.locator('#columns').fill('60');
+  await page.locator('#columns').fill('30');
   await expect(page.locator('#grid-note')).toContainText('more than 442 photos');
   await page.getByRole('button', { name: 'Generate' }).click();
-  await expect(page.locator('#run-issues')).toContainText('Columns: a 60 × 40 grid has 2400 cells');
+  await expect(page.locator('#run-issues')).toContainText('Columns: a 30 × 20 grid has 600 cells, more than 442 photos used at most 1 time each can fill; use fewer columns, or maxUses 2 or more');
   await expect(page.locator('#columns')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.locator('#stale')).toContainText('the last run failed');
-  await page.locator('#max-uses').fill('6');
+  await page.locator('#max-uses').fill('2');
   await page.getByRole('button', { name: 'Generate' }).click();
-  await expect(page.locator('#summary')).toContainText('each at most 6 times');
+  await expect(page.locator('#summary')).toContainText('each at most 2 times');
   await expect(page.locator('#columns')).not.toHaveAttribute('aria-invalid', 'true');
 });
 
