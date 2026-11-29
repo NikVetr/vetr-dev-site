@@ -452,6 +452,22 @@ test('a fixed face count is honoured rather than overridden', async () => {
   assert.deepEqual(plan.warnings.filter((w) => w.severity === 'error'), []);
 });
 
+test('a pinned face count fits its type to the room beside corner tabs', async () => {
+  // The pinned search measured every column at the height a full-width band leaves,
+  // while placement gives the columns a corner tab does not cover their line back --
+  // so it settled on 0.50 where 0.55 already fitted.
+  const faces = (await buildSheet(ctx, spec)).plan.faces.length;
+  const pinned = {
+    ...spec, autoFaces: false, scale: 0, geometry: { ...spec.geometry, faces },
+    head: /** @type {const} */ ({ span: 'left', left: ['page'] }), foot: /** @type {const} */ ({ span: 'left', left: ['page'] }),
+  };
+  const errors = (/** @type {any} */ plan) => plan.warnings.filter((/** @type {any} */ w) => w.severity === 'error');
+  const { plan } = await buildSheet(ctx, pinned);
+  assert.deepEqual(errors(plan), []);
+  const larger = (await buildSheet(ctx, { ...pinned, scale: Math.round(plan.scale * 100 + 1) / 100 })).plan;
+  assert.ok(errors(larger).length > 0, `${plan.scale} was chosen, but one step larger fits too`);
+});
+
 test('a pinned face count with too little room is reported, not truncated', async () => {
   const cramped = {
     ...spec,

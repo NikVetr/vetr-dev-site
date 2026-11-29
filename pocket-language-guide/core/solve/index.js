@@ -734,7 +734,7 @@ export function layout(input) {
   let scale = resolved.scale ?? spec.scale;
   let noFit = autoFaces && resolved.scale === null && spec.scale <= 0;
   if (!autoFaces && spec.scale <= 0) {
-    const fitted = autofit(measureOnly, box.height, bins, scaleFloor);
+    const fitted = autofit(measureOnly, cols(faces).heights, bins, scaleFloor);
     scale = fitted ?? scaleFloor;
     noFit = fitted === null;
   }
