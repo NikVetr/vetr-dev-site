@@ -19,18 +19,30 @@
 // call and comes back to the same sentence would silently lose the lock.
 
 /** @type {any} */ let held = null;
+/** A request still out, so a second `keepAwake(true)` does not make another. */
+let asking = false;
 let wanted = false;
 
 async function take() {
   const api = /** @type {any} */ (navigator).wakeLock;
-  if (!wanted || held || !api || globalThis.document?.visibilityState !== 'visible') return;
+  if (!wanted || held || asking || !api || globalThis.document?.visibilityState !== 'visible') return;
+  asking = true;
   try {
-    held = await api.request('screen');
+    const lock = await api.request('screen');
+    // **Granted after the message went away**: the lock was kept with nothing to
+    // let it go, and the screen stayed on until the next message's release.
+    if (!wanted) {
+      lock.release().catch(() => {});
+      return;
+    }
+    held = lock;
     // The platform can release it on its own -- a system dialog, low battery -- and
     // a stale handle would stop us ever asking again.
-    held.addEventListener('release', () => { held = null; });
+    lock.addEventListener('release', () => { if (held === lock) held = null; });
   } catch {
     // No lock, no complaint. The screen dims as it always did.
+  } finally {
+    asking = false;
   }
 }
 
