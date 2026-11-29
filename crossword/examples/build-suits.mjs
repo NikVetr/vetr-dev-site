@@ -25,9 +25,10 @@ export const packGrid = (grid) => grid.map((row) => row.map((ch) => ch || '.').j
  * then `nIter` refinement iterations from `start` against `to`, each recorded. A frame
  * keeps its grid only when the iteration was accepted; a rejected one leaves it as it was.
  * @param {string} entriesText @param {Crossword} start @param {Suit} from @param {Suit} to @param {number} seed @param {number} nIter
+ * @param {(frame: Frame) => void} [onFrame] called with each recorded frame
  * @returns {Segment}
  */
-export function runSegment(entriesText, start, from, to, seed, nIter) {
+export function runSegment(entriesText, start, from, to, seed, nIter, onFrame) {
   const morph = Array.from({ length: MORPH_STEPS }, (_, i) => {
     const t = (i + 1) / MORPH_STEPS;
     const mask = fieldMask(morphField(from, to, t));
@@ -38,6 +39,7 @@ export function runSegment(entriesText, start, from, to, seed, nIter) {
   const result = submit({ entriesText, target: { mask: fieldMask(morphField(to, to, 0)) }, init: start, search: { seed, nIter } }, {
     onProgress: ({ iteration, score, accepted, grid }) => {
       frames.push(accepted === false ? { iteration, score, accepted } : { iteration, score, accepted, grid: packGrid(grid) });
+      onFrame?.(/** @type {Frame} */ (frames.at(-1)));
     },
   }).crosswords[0].refined;
   return { from, to, seed, nIter, morph, frames, result };
@@ -59,7 +61,9 @@ if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const segments = [];
   for (const { from, to, seed, nIter } of SEGMENTS) {
     const t0 = Date.now();
-    const segment = runSegment(request.entriesText, start, from, to, seed, nIter);
+    const segment = runSegment(request.entriesText, start, from, to, seed, nIter, ({ iteration, score }) => {
+      if (iteration && iteration % 50 === 0) console.log(`${from} → ${to}: iteration ${iteration}/${nIter}, penalty ${Math.round(score)}`);
+    });
     console.log(`${from} → ${to}: ${Math.round(segment.morph.at(-1)?.score ?? NaN)} → ${Math.round(segment.result.score)} in ${Math.round((Date.now() - t0) / 1000)} s`);
     segments.push(segment);
     start = segment.result;

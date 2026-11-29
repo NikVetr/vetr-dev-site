@@ -77,12 +77,13 @@ function diamond(halfWidth = 12.6, top = 12.6, bottom = -17.6, waist = -2.5, bow
 
 /** A field that remembers its values: masks and contours sample the same points for every morph step. @param {Field} field @returns {Field} */
 function remembered(field) {
-  /** @type {Map<string, number>} */
+  /** @type {Map<number, Map<number, number>>} */
   const values = new Map();
   return (x, y) => {
-    const key = `${x} ${y}`;
-    let v = values.get(key);
-    if (v === undefined) values.set(key, v = field(x, y));
+    let column = values.get(x);
+    if (!column) values.set(x, column = new Map());
+    let v = column.get(y);
+    if (v === undefined) column.set(y, v = field(x, y));
     return v;
   };
 }

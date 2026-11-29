@@ -7,6 +7,9 @@ import {submit} from '../../../crossword/core/index.js';
 import {fieldMask,morphField} from '../../../crossword/examples/suits.mjs';
 const example=JSON.parse(readFileSync(new URL('../../../crossword/examples/heart-example.json',import.meta.url),'utf8'));
 const saved=JSON.parse(readFileSync(new URL('../../../crossword/examples/suits-history.json',import.meta.url),'utf8'));
+// Building samples every displayed outline of the morphs, so the tests share one build.
+const built=build();
+built.catch(()=>{}); // a failed build fails the tests that await it
 
 test('the suit targets keep the saved heart picture exactly',()=>{
  assert.deepEqual(fieldMask(morphField('heart','heart',0)),example.request.target.mask);
@@ -34,7 +37,7 @@ test('suit history chains real refinements from the saved heart back to a heart,
 });
 
 test('preview plays one continuous history over the morphing target and rests on the saved heart',async()=>{
- const svg=await build(),{segments}=readHistory();
+ const svg=await built,{segments}=readHistory();
  const period=Number(svg.match(/data-period="([\d.]+)"/)?.[1]);
  assert.ok(period>=16&&period<=24);
  // Each layer is a strip of items 1,000 units apart; one stepped translation shows item i.
@@ -44,7 +47,22 @@ test('preview plays one continuous history over the morphing target and rests on
   const st=steps(kind);
   assert.ok(st.length>1&&st[0][0]===0&&st.every(([t,x],i)=>x===-1000*i&&(!i||t>st[i-1][0])),`${kind} step through their strip in order`);
  }
- assert.equal(steps('targets').length,1+segments.length*saved.morphSteps);
+ // The target warps through an outline per displayed frame while it moves (at most 60 a second),
+ // each close to the last, and the loop ends on the outline it starts with.
+ const outlines=[...(svg.match(/<g class="targets">(.*?)<\/g><g class="grids">/)?.[1]??'').matchAll(/<g(?: transform="translate\(\d+ 0\)")?><path d="M([^"]+)z"\/><\/g>/g)].map(m=>{
+  const [start,steps]=m[1].split('l').map(part=>[...part.matchAll(/-?(?:\d+\.?\d*|\.\d+)/g)].map(x=>Number(x[0])));
+  /** @type {number[][]} */const pts=[start];for(let i=0;i<steps.length;i+=2)pts.push([pts[pts.length-1][0]+steps[i],pts[pts.length-1][1]+steps[i+1]]);
+  return pts;
+ });
+ const targetSteps=steps('targets');
+ assert.equal(outlines.length,targetSteps.length);
+ assert.ok(outlines.length>2*segments.length*saved.morphSteps,'at least twice as many outlines as scored morph samples');
+ assert.ok(targetSteps.every(([t],i)=>!i||(t-targetSteps[i-1][0])/100*period>1/60-1e-3),'at most one outline per 60 Hz frame');
+ /** @param {number[][]} a @param {number[][]} b */
+ const away=(a,b)=>Math.max(...a.map(([x,y])=>Math.min(...b.map(([ax,ay],i)=>{const [bx,by]=b[(i+1)%b.length],dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-ax-u*dx,y-ay-u*dy);}))));
+ const jumps=outlines.slice(1).map((o,i)=>Math.max(away(o,outlines[i]),away(outlines[i],o)));
+ assert.ok(Math.max(...jumps)<3,`consecutive outlines stay within 3 canvas units of each other (largest ${Math.max(...jumps).toFixed(2)})`);
+ assert.deepEqual(outlines.at(-1),outlines[0]);
  assert.equal(svg.match(/class="trace"/g)?.length,1);
  // The moving cursor and curtain stay out of transformed groups, so browsers can move them without repainting the page.
  assert.match(svg,/<\/g><rect class="curtain"[^>]*\/><circle class="cursor"[^>]*\/><g class="captions">/);
@@ -67,7 +85,7 @@ test('preview plays one continuous history over the morphing target and rests on
 });
 
 test('preview glyph ink bounds are centered in the cells, independent of font baseline metrics',async()=>{
- const svg=await build(),face=(await loadFaces(['Inter'],['bold'])).get('Inter|bold');assert.ok(face);
+ const svg=await built,face=(await loadFaces(['Inter'],['bold'])).get('Inter|bold');assert.ok(face);
  let count=0;
  for(const match of svg.matchAll(/<marker id="crossword-letter-(\d+)"[^>]*>[\s\S]*?<path class="letters"[^>]+transform="translate\(([^)]+)\) scale\(([^)]+)\)"/g)){
   const glyph=/** @type {any} */(face.font.glyphForCodePoint(Number(match[1]))),box=glyph.bbox,[x,y]=match[2].split(' ').map(Number),[sx,sy]=match[3].split(' ').map(Number);
