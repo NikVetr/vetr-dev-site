@@ -450,7 +450,11 @@ function modes({ components, level }) {
   const peak = maxima[0].density;
   const median = bisect((x) => mix.cdf(x) - 0.5, grid[0], grid[grid.length - 1]);
   const threshold = level * peak;
-  const regions = regionAbove(mix, grid, dens, threshold).map((r) => ({
+  // The refined maxima join the grid, so a level within a hair of a peak still finds the
+  // region around it, which can lie between two grid points.
+  const scan = [...grid.map((x, i) => [x, dens[i]]), ...maxima.map((m) => [m.x, m.density])].sort((a, b) => a[0] - b[0]);
+  const [scanGrid, scanDens] = [scan.map((q) => q[0]), scan.map((q) => q[1])];
+  const regions = regionAbove(mix, scanGrid, scanDens, threshold).map((r) => ({
     ...r,
     containsMode: (r.lo === null || r.lo <= maxima[0].x) && (r.hi === null || r.hi >= maxima[0].x),
   }));
@@ -471,7 +475,7 @@ function modes({ components, level }) {
     regions,
     covered: regions.reduce((sum, r) => sum + r.mass, 0),
     curve: { x: grid, density: dens },
-    coverage: { level: levels, covered: levels.map((l) => regionAbove(mix, grid, dens, l * peak).reduce((sum, r) => sum + r.mass, 0)) },
+    coverage: { level: levels, covered: levels.map((l) => regionAbove(mix, scanGrid, scanDens, l * peak).reduce((sum, r) => sum + r.mass, 0)) },
   };
 }
 

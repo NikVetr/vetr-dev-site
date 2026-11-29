@@ -89,6 +89,12 @@ test('modes: highest-density regions, exactly, for a normal and the script mixtu
   assert.ok(bath.mode > 9.9 && bath.mode < 10);
   close(ts({ view: 'modes', level: 0 }).covered, 1, 0);
   assert.equal(ts({ view: 'modes', level: 1 }).covered, 0);
+  // A level within a hair of the peak: the region around the mode lies between grid points (typical-set-01).
+  for (const level of [0.9999, 0.99999]) {
+    const near = ts({ view: 'modes', level });
+    assert.equal(near.regions.length, 1);
+    assert.ok(near.regions[0].containsMode && near.covered > 0, `${level}`);
+  }
   const levels = bath.coverage.covered;
   for (let i = 1; i < levels.length; i++) assert.ok(levels[i] <= levels[i - 1] + 1e-12);
   const spike = ts({ view: 'modes', components: PRESETS.spike, level: 0.8 });
