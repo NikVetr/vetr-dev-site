@@ -215,6 +215,17 @@ test('exports: outlined and embedded SVG, and PDF', async () => {
   });
 });
 
+test('a message written as markup is drawn and labelled as its own text', async () => {
+  const hostile = `Thanks <img src=x> & "all" the 'help'`;
+  const r = await submit({ messages: [hostile, ...example.slice(1, 5)], seed: 3 });
+  const faces = await loadFaces(r.request.fonts, r.request.styles);
+  for (const svg of [renderSvg(r, faces), renderSvg(r, faces, { text: 'embedded' })]) {
+    assert.doesNotMatch(svg, /<img/);
+    assert.match(svg, /&lt;img/);
+    for (const piece of ['&amp;', '&quot;all&quot;', '&#39;help&#39;']) assert.ok(svg.includes(piece), piece);
+  }
+});
+
 test('the worked example in api.md is what the core returns', async () => {
   const doc = readFileSync(new URL('api.md', here), 'utf8');
   const request = JSON.parse(/** @type {string} */ (/`request.json`:\n\n```json\n([\s\S]*?)```/.exec(doc)?.[1]));

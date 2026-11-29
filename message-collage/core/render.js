@@ -8,6 +8,7 @@
 // selectable and searchable, with kerning and ligatures turned off so it keeps the measured
 // widths). PDF text is outlined.
 
+import { escapeHtml } from '../../shared/dom.js';
 import { faceKey } from './fonts.js';
 
 /**
@@ -26,9 +27,6 @@ const num = (v) => String(Math.round(v * 1000) / 1000);
 // serialization for every glyph matrix, including tiny warp/shear coefficients.
 /** @param {number[]} values */
 const matrixNumbers = (values) => values.map(v => v.toFixed(12)).join(' ');
-
-/** @param {string} s */
-const escapeXml = (s) => s.replace(/[&<>"]/g, (ch) => (/** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }))[ch]);
 
 /**
  * The glyphs of a line and their offsets along it, in font units.
@@ -97,12 +95,12 @@ export function renderSvg(result, faces, { text = 'outlines' } = {}) {
       if (line.glyph_transforms) {
         const chars = Array.from(line.text).map((ch, i) => {
           const [a, b, c, d, e, f] = /** @type {number[][]} */ (line.glyph_transforms)[i];
-          return `<text transform="matrix(${matrixNumbers([a, b, -c, -d, e, f])})" font-size="${face.unitsPerEm}">${escapeXml(ch)}</text>`;
+          return `<text transform="matrix(${matrixNumbers([a, b, -c, -d, e, f])})" font-size="${face.unitsPerEm}">${escapeHtml(ch)}</text>`;
         }).join('');
-        return `<g font-family="${used.get(face)}, ${escapeXml(line.family)}" fill="${line.color}" aria-label="${escapeXml(line.text)}">${chars}</g>`;
+        return `<g font-family="${used.get(face)}, ${escapeHtml(line.family)}" fill="${line.color}" aria-label="${escapeHtml(line.text)}">${chars}</g>`;
       }
       const rotation = rotationOf(line);
-      return `<text x="${num(line.x_in * PT)}" y="${num(line.baseline_in * PT)}"${rotation ? ` transform="${rotation.trim()}"` : ''} font-family="${used.get(face)}, ${escapeXml(line.family)}" font-size="${num(line.font_size_pt)}" fill="${line.color}">${escapeXml(line.text)}</text>`;
+      return `<text x="${num(line.x_in * PT)}" y="${num(line.baseline_in * PT)}"${rotation ? ` transform="${rotation.trim()}"` : ''} font-family="${used.get(face)}, ${escapeHtml(line.family)}" font-size="${num(line.font_size_pt)}" fill="${line.color}">${escapeHtml(line.text)}</text>`;
     }).join('\n');
     return `${head}\n<title>Message collage</title>\n<style>\n${css}\ntext{font-kerning:none;font-variant-ligatures:none;font-feature-settings:"kern" 0,"liga" 0,"clig" 0,"calt" 0;text-rendering:geometricPrecision;white-space:pre}\n</style>\n${background}\n${body}\n</svg>\n`;
   }
@@ -122,8 +120,8 @@ export function renderSvg(result, faces, { text = 'outlines' } = {}) {
       if (line.glyph_transforms) return `<use xlink:href="#${id}" transform="matrix(${matrixNumbers(line.glyph_transforms[i])})"/>`;
       return `<use xlink:href="#${id}" x="${p.x}"/>`;
     }).join('');
-    if (line.glyph_transforms) return `<g fill="${line.color}"><title>${escapeXml(line.text)}</title>${uses}</g>`;
-    return `<g fill="${line.color}" transform="${rotationOf(line)}translate(${num(line.x_in * PT)} ${num(line.baseline_in * PT)}) scale(${s.toPrecision(8)} ${(-s).toPrecision(8)})"><title>${escapeXml(line.text)}</title>${uses}</g>`;
+    if (line.glyph_transforms) return `<g fill="${line.color}"><title>${escapeHtml(line.text)}</title>${uses}</g>`;
+    return `<g fill="${line.color}" transform="${rotationOf(line)}translate(${num(line.x_in * PT)} ${num(line.baseline_in * PT)}) scale(${s.toPrecision(8)} ${(-s).toPrecision(8)})"><title>${escapeHtml(line.text)}</title>${uses}</g>`;
   }).join('\n');
   return `${head}\n<title>Message collage</title>\n<defs>\n${[...defs.values()].join('\n')}\n</defs>\n${background}\n${body}\n</svg>\n`;
 }
