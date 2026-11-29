@@ -91,6 +91,11 @@ test('undo cancels an active collage without a late status or result overwrite',
 
 test('local warp setting, generated geometry and exports undo and redo together', async ({ page }) => {
   await open(page);
+  // Two messages and one layout: the warp's fixed work scales with the glyphs, and warping the
+  // 34-message example took 23 s on a busy machine, past the 20 s wait for its summary below.
+  await page.locator('#messages').fill('Thank you\nGood luck');
+  await page.locator('#runs').fill('1');
+  await page.locator('h1').click();
   const warp = page.locator('#warp-strength');
   await expect(warp).toHaveValue('0');
   await warp.fill('0.8');
