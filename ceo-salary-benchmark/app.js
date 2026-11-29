@@ -5719,10 +5719,13 @@
       if (state.view === "scatter") payload.k = expressionCode(quantileExpression);
       else payload.h = expressionCode(quantileExpression);
     }
-    if (state.view === "scatter" && (quantileMode === "ratio" || nondefaultQuantileExpression)) payload.l = 1;
-    if (state.view === "scatter" && state.scatterPlotMode === "matrix") {
-      payload.l = 1; payload.mx = { ...state.scatterMatrix, xMode: state.axisModes.scatterX };
+    // A scatter analysis uses the rows with both axes, so its view and horizontal axis are
+    // part of the analysis, and of the fingerprint that tells analyses apart.
+    if (state.view === "scatter") {
+      payload.l = 1;
       payload.j = expressionCode(state.scatterXAxis);
+      if (state.scatterPlotMode === "matrix") payload.mx = { ...state.scatterMatrix, xMode: state.axisModes.scatterX };
+      else if (state.axisModes.scatterX === "ratio") payload.u = 1;
     }
     if (state.weightings.size) payload.w = [...state.weightings]
       .map((key) => URL_WEIGHT_CODES[key]).sort((a, b) => a.localeCompare(b)).join("");
@@ -6071,9 +6074,11 @@
     }
   }
 
+  // What a scenario or link leaves as the reader had it. The view is not among them: a scatter
+  // analysis uses only the rows with both axes, so the view changes which rows are analysed.
   function presentationState() {
     return {
-      view: state.view, bins: state.bins, autoBins: state.autoBins, chartColor: state.chartColor,
+      bins: state.bins, autoBins: state.autoBins, chartColor: state.chartColor,
       axisScales: { ...state.axisScales }, showContours: state.showContours,
       showJobAdIntervals: state.showJobAdIntervals,
       markCurve: state.markCurve, sortKey: state.sortKey, sortDirection: state.sortDirection,
@@ -6082,7 +6087,6 @@
   }
 
   function restorePresentationState(presentation) {
-    state.view = presentation.view;
     state.bins = presentation.bins;
     state.autoBins = presentation.autoBins;
     state.chartColor = presentation.chartColor;
@@ -6253,10 +6257,13 @@
     try {
       reset();
       restoreUrlState(structuredClone(nextPayload), nextPosition);
-      const restoredView = state.view;
-      const restoredAxisSignature = scenarioSummary().axisSignature;
+      const restoredScatterX = { axis: { ...state.scatterXAxis }, mode: state.axisModes.scatterX };
       restorePresentationState(presentation);
-      if (scenarioSummary().axisSignature !== restoredAxisSignature) state.view = restoredView;
+      // A scatter analysis's rows depend on its horizontal axis, so that is not presentation.
+      if (state.view === "scatter") {
+        state.scatterXAxis = restoredScatterX.axis;
+        state.axisModes.scatterX = restoredScatterX.mode;
+      }
       state.focusedId = "";
       state.hoverQuantile = null;
       buildFilterMenus();
@@ -7885,7 +7892,7 @@
         d: URL_FIT_KEYS[payload.g],
         am: payload.a === 1 ? "ratio" : "value",
         vw: payload.l === 2 ? "model" : payload.l === 1 ? "scatter" : "histogram",
-        hx: payload.h, sx: payload.j, sy: payload.k, pm: payload.y, mx: payload.mx,
+        hx: payload.h, sx: payload.j, sy: payload.k, pm: payload.y, mx: payload.mx, xm: payload.u === 1 ? "ratio" : undefined,
         w: [...String(payload.w || "")].map((code) => URL_WEIGHT_KEYS[code]).filter(Boolean),
         te: payload.x?.e, ts: payload.x?.s, eb: payload.x?.b, sb: payload.x?.f, rh: payload.x?.r, ae: payload.x?.a,
         q: URL_QUANTILE_KEYS[payload.q], qq: payload.z,
@@ -7989,6 +7996,7 @@
     state.scatterXAxis = decodeExpression(analysis.sx, state.scatterXAxis);
     state.scatterYAxis = decodeExpression(analysis.sy, state.scatterYAxis);
     if (analysis.mx) state.axisModes.scatterX = enumValue(analysis.mx.xMode, ["value", "ratio"], "value");
+    else if (analysis.xm === "ratio") state.axisModes.scatterX = "ratio";
     if (analysis.x && numericVariables[analysis.x]) state.scatterXAxis.numerator = analysis.x;
     normalizeAxisExpressions();
     Object.keys(state.axisScales).forEach((axisKey) => { state.axisScales[axisKey] = recommendedAxisScale(axisKey); });

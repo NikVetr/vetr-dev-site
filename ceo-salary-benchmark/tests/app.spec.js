@@ -2882,7 +2882,10 @@ test("weights and compact shared URLs round-trip", async ({ page }) => {
   await page.locator("#chart-color").selectOption("structure");
   await page.locator("#mark-curve").uncheck();
   await page.waitForTimeout(100);
-  expect(new URL(page.url()).searchParams.has("s")).toBe(false);
+  // The scatter view analyses only rows with both axes, so it and its horizontal axis are
+  // shared; colours and curve marking are presentation and are not.
+  expect(Object.keys(JSON.parse(Buffer.from(new URL(page.url()).searchParams.get("s"), "base64url").toString())).sort())
+    .toEqual(["j", "l", "v"]);
   await page.locator("#reset-settings").click();
   await page.locator("#sample-select").selectOption("sensitivity");
   await page.locator('input[name="dollar-basis"][value="nominal"]').check();
@@ -2919,7 +2922,7 @@ test("weights and compact shared URLs round-trip", async ({ page }) => {
 
   await page.reload();
   await expect(page.locator('input[name="distribution"][value="gamma"]')).toBeChecked();
-  await expect(chartViewTab(page, "histogram")).toHaveAttribute("aria-selected", "true");
+  await expect(chartViewTab(page, "scatter")).toHaveAttribute("aria-selected", "true"); // the view decides the rows analysed
   await expect(page.locator("#chart-color")).toHaveValue("tier");
   await expect(page.locator('#weighting-components input[value="size"]')).toBeChecked();
   await expect(page.locator("#sample-select")).toHaveValue("sensitivity");
@@ -3600,14 +3603,16 @@ test("named scenarios preserve analytical snapshots and compare side by side", a
 
   await page.locator("#bin-count").fill("47");
   await page.locator("#chart-color").selectOption("topic");
-  await selectChartView(page, "scatter");
   await expect(page.locator(".scenario-table thead th").nth(2)).toContainText("Current analysis");
+  // The scatter view analyses only rows with both axes, so it is a different analysis.
+  await selectChartView(page, "scatter");
+  await expect(page.locator(".scenario-table thead th").nth(2)).toContainText("Edited from this scenario");
 
   await page.getByRole("button", { name: "Apply Recommended model" }).click();
   await expect(page.locator("#sample-select")).toHaveValue("primary");
   await expect(page.locator('input[name="distribution"][value="empirical"]')).toBeChecked();
   await expect(page.locator('.weighting-field input[value="comparability"]')).not.toBeChecked();
-  await expect(chartViewTab(page, "scatter")).toHaveAttribute("aria-selected", "true");
+  await expect(chartViewTab(page, "histogram")).toHaveAttribute("aria-selected", "true");
   await expect(page.locator("#bin-count")).toHaveValue("47");
   await expect(page.locator("#chart-color")).toHaveValue("topic");
 
@@ -3633,6 +3638,48 @@ test("scenario deltas do not compare different pay definitions", async ({ page }
   await page.getByRole("button", { name: "Save current" }).click();
   const medianRow = page.locator(".scenario-table tbody tr").filter({ has: page.getByRole("rowheader", { name: "Median" }) });
   await expect(medianRow.locator("td").nth(1)).toContainText("Different quantity or pay definition");
+  expect(errors).toEqual([]);
+});
+
+test("scatter analyses with different horizontal axes are told apart in links and saved scenarios", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/ceo-salary-benchmark/?profile=RP");
+  await page.evaluate(() => localStorage.removeItem("rp-salary-benchmark.scenarios.v1"));
+  await page.reload();
+  const horizontalAxis = () => page.locator('.axis-variable-control[aria-label^="Change horizontal"]');
+  const sharedState = () => {
+    const encoded = new URL(page.url()).searchParams.get("s");
+    return encoded ? JSON.parse(Buffer.from(encoded, "base64url").toString()) : null;
+  };
+  await selectChartView(page, "scatter");
+  await expect.poll(() => sharedState()?.l).toBe(1);
+  const expensesAxis = sharedState().j;
+  const expensesN = await page.locator("#stat-n").textContent();
+  await page.getByRole("tab", { name: /Compare/ }).click();
+  await page.locator("#scenario-name").fill("Against expenses");
+  await page.getByRole("button", { name: "Save current" }).click();
+
+  // Staff is missing for some organizations, so the sample of rows with both axes changes.
+  await horizontalAxis().click();
+  await page.locator("#axis-numerator").selectOption("staff");
+  await expect.poll(() => JSON.stringify(sharedState()?.j)).not.toBe(JSON.stringify(expensesAxis));
+  const staffN = await page.locator("#stat-n").textContent();
+  expect(staffN).not.toBe(expensesN);
+  await page.getByRole("tab", { name: /Compare/ }).click();
+  await expect(page.getByRole("button", { name: "Update with current Against expenses" })).toBeEnabled();
+
+  await page.waitForTimeout(100);
+  await page.reload();
+  await expect(chartViewTab(page, "scatter")).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#stat-n")).toHaveText(staffN);
+
+  // Applying the saved scatter analysis brings back its horizontal axis and so its sample.
+  await page.getByRole("tab", { name: /Compare/ }).click();
+  await page.getByRole("button", { name: "Apply Against expenses" }).click();
+  await expect(page.locator("#stat-n")).toHaveText(expensesN);
+  await expect.poll(() => JSON.stringify(sharedState()?.j)).toBe(JSON.stringify(expensesAxis));
+  await expect(page.getByRole("button", { name: "Update with current Against expenses" })).toBeDisabled();
   expect(errors).toEqual([]);
 });
 
