@@ -282,11 +282,9 @@ const number = (/** @type {number} */ x, digits = 3) => x.toLocaleString('en-US'
 const share = (/** @type {number} */ x, digits = 1) => `${Number((x * 100).toFixed(digits))}%`;
 const POSITIONS = /** @type {Record<string, string>} */ ({ inside: '●\u00a0inside', above: '▲\u00a0above', below: '▼\u00a0below' });
 
-/** @param {number} p @param {number} simulations */
-function pText(p, simulations) {
-  const small = (/** @type {number} */ x) => x.toLocaleString('en-US', { maximumSignificantDigits: 2 });
-  if (p === 0) return `p < ${small(1 / simulations)}`;
-  return p < 0.01 ? `p = ${small(p)}` : `p = ${number(p)}`;
+/** @param {number} p */
+function pText(p) {
+  return p < 0.01 ? `p = ${p.toLocaleString('en-US', { maximumSignificantDigits: 2 })}` : `p = ${number(p)}`;
 }
 
 /** @param {number} [problems] how many problems keep the shown result from being current */
@@ -313,11 +311,11 @@ function renderResult(problems = 0) {
 
   const { logLoss, calibration } = result;
   const S = settings.simulations;
-  const worlds = (/** @type {number} */ p, /** @type {string} */ what) => `${pText(p, S)}: ${what} in ${Math.round(p * S).toLocaleString('en-US')} of ${S.toLocaleString('en-US')} simulated worlds.`;
+  const worlds = (/** @type {{ p: number, atLeast: number }} */ { p, atLeast }, /** @type {string} */ what) => `${pText(p)}: ${what} in ${atLeast ? atLeast.toLocaleString('en-US') : 'none'} of ${S.toLocaleString('en-US')} simulated worlds${atLeast ? '' : ', the smallest p this many worlds can give'}.`;
   const scores = [
-    ['Log loss', `${number(logLoss.total, 2)}`, `${number(logLoss.mean)} per prediction. A calibrated forecaster at these probabilities expects ${number(logLoss.expected.mean, 2)} ± ${number(logLoss.expected.sd, 2)}; always saying 50% scores ${number(logLoss.coinFlip, 2)}.`, worlds(logLoss.p, 'More loss')],
-    ['Weighted calibration error', number(calibration.weighted.statistic, 4), 'Mean squared gap between realized frequency and stated probability, bins weighted by size.', worlds(calibration.weighted.p, 'A larger error')],
-    ['Unweighted calibration error', number(calibration.unweighted.statistic, 4), 'The same squared gap, every bin counting equally.', worlds(calibration.unweighted.p, 'A larger error')],
+    ['Log loss', `${number(logLoss.total, 2)}`, `${number(logLoss.mean)} per prediction. A calibrated forecaster at these probabilities expects ${number(logLoss.expected.mean, 2)} ± ${number(logLoss.expected.sd, 2)}; always saying 50% scores ${number(logLoss.coinFlip, 2)}.`, worlds(logLoss, 'At least as much loss')],
+    ['Weighted calibration error', number(calibration.weighted.statistic, 4), 'Mean squared gap between realized frequency and stated probability, bins weighted by size.', worlds(calibration.weighted, 'An error at least as large')],
+    ['Unweighted calibration error', number(calibration.unweighted.statistic, 4), 'The same squared gap, every bin counting equally.', worlds(calibration.unweighted, 'An error at least as large')],
   ];
   el.scores.replaceChildren(...scores.map(([name, value, detail, p]) => {
     const div = document.createElement('div');

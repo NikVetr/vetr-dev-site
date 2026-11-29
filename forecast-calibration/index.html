@@ -145,7 +145,8 @@
           <li><strong>Unweighted calibration error</strong>: the same squared gap, averaged over bins equally.</li>
           <li><strong>Log loss</strong>: minus the sum of the natural log of the probability given to what actually happened. Lower is better; always saying 50% scores n log 2.</li>
         </ul>
-        <p>Each p-value is the share of simulated worlds whose value is strictly larger than yours. A small p-value means a calibrated forecaster would rarely do as badly. For log loss, a p-value close to 1 means less loss than calibrated forecasts at these probabilities usually incur, which is what underconfidence looks like.</p>
+        <p>Each p-value counts the simulated worlds whose value is at least as large as yours, ties included, and is (1 + that count) / (1 + the number of worlds), so it is never 0. A small p-value means a calibrated forecaster would rarely do as badly. For log loss, a p-value close to 1 means less loss than calibrated forecasts at these probabilities usually incur, which is what underconfidence looks like.</p>
+        <p>This departs from the 2019 R script the tool ports, which counted only strictly larger values. With few predictions at a few probabilities, many worlds tie with yours, and leaving them out makes p too small: 18 hits from 20 predictions at 70% gives 0.025 that way, where the correct value is 0.083.</p>
         <p>Stated probabilities of exactly 0% or 100% are not accepted: if such a forecast is wrong its log loss is infinite. Use 1% or 99% instead.</p>
         <p>The seed fixes the simulated worlds, so the same predictions and settings always give the same numbers. Change it to see how much the results move by chance; more simulated worlds make them move less.</p>
         <p>The analysis is also available to scripts and agents: see the <a href="api.md">API description</a>.</p>

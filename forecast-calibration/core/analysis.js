@@ -1,6 +1,7 @@
 // Calibration analysis: bins, simulated "possible worlds" for a calibrated
 // forecaster, Monte Carlo p-values and log loss. Ported from playingPreds.R (2019)
-// and 2021-SA-predictions.R; see api.md for the definitions.
+// and 2021-SA-predictions.R; see api.md for the definitions. The p-values count
+// ties, unlike playingPreds.R (see pValue).
 
 import { mulberry32 } from '../../shared/rng.js';
 
@@ -27,7 +28,7 @@ export function analyze(predictions, settings) {
   const rng = mulberry32(settings.seed);
   const S = settings.simulations;
   const histograms = bins.map((bin) => new Float64Array(bin.n + 1));
-  const exceeded = { weighted: 0, unweighted: 0, logLoss: 0 };
+  const atLeast = { weighted: 0, unweighted: 0, logLoss: 0 };
   /** @type {number[][]} */
   const worlds = [];
   let lossMean = 0;
@@ -41,10 +42,9 @@ export function analyze(predictions, settings) {
       levelHits[l] = hits;
     }
     const world = score(levelHits);
-    // Strictly greater, as in playingPreds.R: sum(obs < test) / length(test).
-    if (world.weighted > observed.weighted) exceeded.weighted++;
-    if (world.unweighted > observed.unweighted) exceeded.unweighted++;
-    if (world.logLoss > observed.logLoss) exceeded.logLoss++;
+    if (isAtLeast(world.weighted, observed.weighted)) atLeast.weighted++;
+    if (isAtLeast(world.unweighted, observed.unweighted)) atLeast.unweighted++;
+    if (isAtLeast(world.logLoss, observed.logLoss)) atLeast.logLoss++;
     world.binHits.forEach((hits, b) => histograms[b][hits]++);
     if (s <= settings.plotWorlds) worlds.push(world.binHits);
     const delta = world.logLoss - lossMean;
@@ -72,19 +72,43 @@ export function analyze(predictions, settings) {
       };
     }),
     calibration: {
-      weighted: { statistic: observed.weighted, p: exceeded.weighted / S },
-      unweighted: { statistic: observed.unweighted, p: exceeded.unweighted / S },
+      weighted: { statistic: observed.weighted, ...pValue(atLeast.weighted, S) },
+      unweighted: { statistic: observed.unweighted, ...pValue(atLeast.unweighted, S) },
     },
     logLoss: {
       total: observed.logLoss,
       mean: observed.logLoss / n,
       coinFlip: n * Math.LN2,
-      p: exceeded.logLoss / S,
+      ...pValue(atLeast.logLoss, S),
       expected: logLossMoments(levels),
       simulated: { mean: lossMean, sd: S > 1 ? Math.sqrt(lossM2 / (S - 1)) : 0 },
     },
     worlds,
   };
+}
+
+/**
+ * Whether a simulated world's statistic is at least the observed one. Equal records
+ * score bit-identically, but different records with mathematically equal statistics
+ * can differ in the last bits (every record of ten 50% predictions has log loss
+ * 10 log 2, yet 0 and 3 hits differ by one ulp), so values within a relative 1e-9
+ * count as ties.
+ * @param {number} simulated @param {number} observed
+ */
+function isAtLeast(simulated, observed) {
+  return simulated >= observed - 1e-9 * Math.abs(observed);
+}
+
+/**
+ * Monte Carlo p-value from the number of simulated worlds at least as extreme as the
+ * observed record, ties included: (1 + atLeast) / (1 + S), which counts the observed
+ * record as one of S + 1 draws, so it is a valid p-value and never 0. playingPreds.R
+ * took the share of worlds strictly greater, which understates p whenever the
+ * statistic takes few values (18 hits of 20 at 70%: 0.025, not 0.083).
+ * @param {number} atLeast @param {number} S
+ */
+function pValue(atLeast, S) {
+  return { p: (1 + atLeast) / (1 + S), atLeast };
 }
 
 /**
@@ -151,8 +175,8 @@ function makeBins(levels, binning) {
 
 /**
  * Scores one world from its hits per stated probability. Observed and simulated
- * worlds go through this same function, so equal outcomes give bit-identical
- * statistics and ties are exact.
+ * worlds go through this same function, so equal hits give bit-identical
+ * statistics (isAtLeast handles other ties).
  * @param {Level[]} levels
  * @param {number[]} levelBin
  * @param {Bin[]} bins

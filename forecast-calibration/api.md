@@ -69,11 +69,11 @@ A `table` has these rules:
 | `n` | Number of predictions. |
 | `settings` | The settings used, with defaults filled in: `bins`, `simulations`, `plotWorlds`, `interval`, `seed`. |
 | `bins[]` | One entry per non-empty bin, in order of stated probability (see below). |
-| `calibration.weighted` | `{statistic, p}` for the squared calibration error weighted by bin size. |
-| `calibration.unweighted` | `{statistic, p}` for the same error with every bin weighted equally. |
+| `calibration.weighted` | `{statistic, p, atLeast}` for the squared calibration error weighted by bin size: the observed error, its Monte Carlo p-value and the number of simulated worlds with an error at least as large. |
+| `calibration.unweighted` | `{statistic, p, atLeast}` for the same error with every bin weighted equally. |
 | `logLoss.total`, `logLoss.mean` | Total log loss (natural log) and the total divided by `n`. |
 | `logLoss.coinFlip` | Total log loss of saying 50% every time, `n log 2`, for reference. |
-| `logLoss.p` | Monte Carlo p-value of the total log loss. |
+| `logLoss.p`, `logLoss.atLeast` | Monte Carlo p-value of the total log loss, and the number of simulated worlds with at least as much loss. |
 | `logLoss.expected` | `{mean, sd}` of total log loss for a calibrated forecaster at these probabilities, in closed form. |
 | `logLoss.simulated` | `{mean, sd}` of total log loss over the simulated worlds. It matches `expected` up to Monte Carlo error. |
 | `worlds` | Hits per bin in each of the first `plotWorlds` simulated worlds: an array of arrays aligned with `bins`. |
@@ -96,7 +96,8 @@ Each bin has these fields:
 - **Simulated worlds.** In each world, every prediction independently comes true with exactly its stated probability (a calibrated forecaster). The random numbers come from mulberry32 seeded with `seed`, so a given request draws the same worlds in Node and in every browser. One set of worlds is used for all tests, the intervals and the plot.
 - **Calibration error.** Write f_b for bin b's frequency, p_b for its mean stated probability and n_b for its size. The weighted statistic is Σ_b (n_b / n)(f_b − p_b)². The unweighted statistic is the mean over bins of (f_b − p_b)².
 - **Log loss.** The total is −Σ_i [y_i log p_i + (1 − y_i) log(1 − p_i)], using the natural log. For a calibrated forecaster its expected value is −Σ [p log p + (1 − p) log(1 − p)] and its variance is Σ p(1 − p)(log(p / (1 − p)))².
-- **p-values.** Each p-value is the share of simulated worlds whose statistic is strictly greater than the observed one. Worlds that tie with the observed value are not counted. A small p means a calibrated forecaster would rarely do as badly. For log loss, a p close to 1 means less loss than calibrated forecasts at these probabilities usually incur, which is the signature of underconfidence. A p of 0 means no simulated world exceeded the observed value, so the true p is below 1 / `simulations`.
+- **p-values.** `atLeast` counts the simulated worlds whose statistic is at least the observed one, ties included; values within a relative 1e-9 of each other count as ties, since different records with mathematically equal statistics can differ in the last bits. The p-value is (1 + `atLeast`) / (1 + `simulations`), which counts the observed record as one more draw. It is a valid p-value: for a calibrated forecaster, p ≤ α happens with probability at most α, over both the outcomes and the simulated worlds. It is never 0; with no world at least as extreme it is 1 / (1 + `simulations`), the smallest value that many worlds can give, not a bound on the exact p. A small p means a calibrated forecaster would rarely do as badly. For log loss, a p close to 1 means less loss than calibrated forecasts at these probabilities usually incur, which is the signature of underconfidence.
+- **Departure from the R script.** playingPreds.R (2019) counted only strictly greater values, `sum(obs < test) / length(test)`. When the statistic takes few distinct values, as it does for a few predictions at a few probabilities, many worlds tie with the observed record and that rule understates p: for 18 hits from 20 predictions at 70% it gives 0.025, where the exact p is 0.083, and a single 50% prediction gets p = 0 although every possible outcome scores the same (here p = 1). The tests pin the strict value for the same seed beside the new one.
 - **Intervals.** Each interval is the sample quantile of the simulated frequencies at (1 − `interval`) / 2 and 1 − (1 − `interval`) / 2, computed like R's `quantile(type = 1)`.
 
 ## Errors
@@ -166,14 +167,15 @@ The `path` takes one of these forms:
       "frequency": 0.6666666666666666, "interval": [0.3333333333333333, 1], "position": "inside" }
   ],
   "calibration": {
-    "weighted": { "statistic": 0.029444444444444457, "p": 0.5877 },
-    "unweighted": { "statistic": 0.029444444444444457, "p": 0.5877 }
+    "weighted": { "statistic": 0.029444444444444457, "p": 0.6892310768923108, "atLeast": 6892 },
+    "unweighted": { "statistic": 0.029444444444444457, "p": 0.6892310768923108, "atLeast": 6892 }
   },
   "logLoss": {
     "total": 4.451248103715836,
     "mean": 0.7418746839526392,
     "coinFlip": 4.1588830833596715,
-    "p": 0.1136,
+    "p": 0.2151784821517848,
+    "atLeast": 2151,
     "expected": { "mean": 2.994283921202114, "sd": 1.1924237017439177 },
     "simulated": { "mean": 2.9812287799739896, "sd": 1.1805791379664528 }
   },
@@ -181,4 +183,4 @@ The `path` takes one of these forms:
 }
 ```
 
-This forecaster went 2 for 3 at both 60% and 90%. Neither bin is outside what a calibrated forecaster's worlds show (`position` is `"inside"` for both). The total log loss of 4.45 is above the 2.99 ± 1.19 expected and worse than saying 50% every time (4.16), but 11% of calibrated worlds did worse still (`logLoss.p` = 0.1136). With six predictions, none of this is evidence of miscalibration.
+This forecaster went 2 for 3 at both 60% and 90%. Neither bin is outside what a calibrated forecaster's worlds show (`position` is `"inside"` for both). The total log loss of 4.45 is above the 2.99 ± 1.19 expected and worse than saying 50% every time (4.16), but 22% of calibrated worlds did at least as badly (`logLoss.p` = 0.215). With six predictions, none of this is evidence of miscalibration.
