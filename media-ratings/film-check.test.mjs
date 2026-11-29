@@ -103,3 +103,32 @@ test('film validation and randomized checks use the active ranking and preserve 
     await close();
   }
 });
+
+test('with browser storage blocked the film check goes on in memory, says so, and exports', async () => {
+  const { page, errors, close } = await openPage('rating-prediction/');
+  try {
+    await page.addInitScript(() => {
+      for (const name of ['localStorage', 'sessionStorage']) {
+        Object.defineProperty(window, name, { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } });
+      }
+    });
+    await page.reload();
+    await page.locator('#film-check summary').click();
+    await page.getByRole('button', { name: 'Start film check' }).click();
+    const dialog = page.locator('#film-check-dialog');
+    await dialog.locator('#film-check-error').getByText(/not saving checks/).waitFor();
+    await dialog.getByRole('button', { name: 'Rate 4 stars', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Haven’t seen it', exact: true }).click();
+    assert.match(await dialog.locator('#film-check-progress').innerText(), /^Film 3 of /);
+    await dialog.getByRole('button', { name: 'Finish', exact: true }).click();
+    const summary = page.locator('#film-check-summary');
+    await summary.getByText(/1 rated · 1 unseen · 0 skipped · 1 unanswered\..*not saving checks/).waitFor();
+    const downloaded = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export checks' }).click();
+    const file = JSON.parse(readFileSync(await (await downloaded).path(), 'utf8'));
+    assert.deepEqual(file.sessions.map((s) => s.offers.map((o) => o.outcome)), [['rated', 'unseen', 'unanswered']]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});

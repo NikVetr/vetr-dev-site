@@ -2,15 +2,25 @@ import { predict } from './core.mjs';
 import { node } from './detail.mjs';
 import { saveDownload } from './exchange.mjs';
 import { filmCheckSchema, sampleOffers, summarizeFilmChecks } from './film-check.mjs';
+import { localStore } from '../shared/storage.js';
 
 const storagePrefix = filmCheckSchema + '/';
+const NOT_SAVED = 'This browser is not saving checks: they last until this page closes, so export them first.';
+// Checks whose latest answers could not be stored (storage blocked or full), by session id.
+const unsaved = new Map();
 function savedChecks() {
   const sessions = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key?.startsWith(storagePrefix)) sessions.push(JSON.parse(localStorage.getItem(key)));
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(storagePrefix) && !unsaved.has(key.slice(storagePrefix.length))) {
+        sessions.push(JSON.parse(/** @type {string} */ (localStorage.getItem(key))));
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof DOMException)) throw error; // blocked storage holds nothing; a corrupt entry is reported
   }
-  return { schema: filmCheckSchema, sessions };
+  return { schema: filmCheckSchema, sessions: sessions.concat([...unsaved.values()]) };
 }
 
 export function wireFilmCheck(getSnapshot) {
@@ -46,24 +56,26 @@ export function wireFilmCheck(getSnapshot) {
               '% and the Gaussian predicted ' +
               (100 * s.metrics.reference.predictedFourStar).toFixed(1) +
               '%.'
-            : '')
+            : '') +
+          (unsaved.size ? ' ' + NOT_SAVED : '')
         : '';
     } catch (error) {
       download.disabled = true;
       summary.textContent = 'Saved checks could not be read. ' + error.message;
     }
   }
+  // The check goes on in memory when storage refuses it, and says so.
   function persist(offers) {
-    const update = { ...session, offers };
-    localStorage.setItem(storagePrefix + session.id, JSON.stringify(update));
-    session = update;
+    session = { ...session, offers };
+    if (localStore.set(storagePrefix + session.id, JSON.stringify(session))) unsaved.delete(session.id);
+    else unsaved.set(session.id, session);
   }
   function display() {
     const offer = session.offers.at(-1);
     el('film-check-progress').textContent = 'Film ' + session.offers.length + ' of ' + deck.length;
     el('film-check-title').textContent = titleById.get(offer.itemId);
     el('film-check-title').focus();
-    el('film-check-error').textContent = '';
+    el('film-check-error').textContent = unsaved.has(session.id) ? NOT_SAVED : '';
   }
   function respond(outcome, rating = null) {
     if (!dialog.open) return;
@@ -71,13 +83,9 @@ export function wireFilmCheck(getSnapshot) {
     offers[offers.length - 1] = { ...offers.at(-1), outcome, rating };
     const next = deck[offers.length];
     if (next) offers.push(next);
-    try {
-      persist(offers);
-      if (next) display();
-      else dialog.close();
-    } catch (error) {
-      el('film-check-error').textContent = 'Could not save your response. ' + error.message;
-    }
+    persist(offers);
+    if (next) display();
+    else dialog.close();
   }
   el('film-check-unseen').onclick = () => respond('unseen');
   el('film-check-skip').onclick = () => respond('skipped');
