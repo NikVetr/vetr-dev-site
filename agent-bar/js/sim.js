@@ -89,6 +89,11 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
   function reviewMarks() {
     return rows.flatMap((row) => Object.entries(row.reasons).filter(([, t]) => t > row.ack).map(([reason, t]) => `${row.key}|${reason}|${t}`));
   }
+  /** Whether a chat needs review only because its project's queues finished (extension.js queuesOnly()). */
+  function queuesOnly(row) {
+    const reasons = unread(row);
+    return reasons.length > 0 && reasons.every((reason) => reason === 'Queues finished');
+  }
   function ready() {
     const since = (row) => Math.min(...Object.values(row.reasons).filter((t) => t > row.ack));
     return rows.filter((row) => unread(row).length).sort((a, b) => since(a) - since(b));
@@ -148,7 +153,9 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
 
   function snapshot() {
     const t = now();
-    const views = rows.map((row) => ({ ...row, unread: unread(row), letters: unreadFor(row.key).length }));
+    const projects = queueCounts().projects;
+    const views = rows.map((row) => ({ ...row, unread: unread(row), letters: unreadFor(row.key).length, queuesOnly: queuesOnly(row),
+      queueCounts: projects[row.project] ?? { done: 0, total: 0 } }));
     return {
       now: t, rows: views, windows: state.windows, focus: state.focus, borrowed: state.borrowed,
       counts: {
@@ -230,6 +237,12 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
     emit('change');
   }
   function focusWindow(id) { raise(id); emit('change'); }
+  /** A review shortcut's middle or right click: the chats count as reviewed, and no window moves. @param {string[]} keys */
+  function acknowledge(keys) {
+    const t = now();
+    for (const key of keys) byKey(key).ack = t;
+    emit('change');
+  }
   /** Shows a chat in its window, as clicking its tab there would (not a review: only Agent Bar's own opening acknowledges). */
   function showChat(key) {
     const row = byKey(key);
@@ -265,10 +278,14 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
     row.pending = null;
     row.next = null;
     row.prompts = [];
-    // Writing to a chat clears its review; a turn a message woke does not.
+    // Writing to a chat clears its review. A turn the chat starts itself (a message woke it) acknowledges nothing, but
+    // its earlier reply or failure is no longer the one to review: this turn's end is (agent_bar/state.py pending()).
     if (!woken) {
       row.ack = t;
       row.reasons = {};
+    } else {
+      delete row.reasons['Reply finished'];
+      delete row.reasons['Turn failed'];
     }
     row.state = 'working';
     row.stateAt = t;
@@ -424,7 +441,7 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
     for (const q of state.queues) {
       if (q.finishedAt) continue;
       if (q.state === 'PENDING') {
-        if (!state.queues.some((o) => o.project === q.project && o.state === 'RUNNING' && o.id !== q.id)) Object.assign(q, { state: 'RUNNING', hold: null, workers: 6, rate: 1.5, started: t });
+        if (!state.queues.some((o) => o.project === q.project && o.state === 'RUNNING' && o.id !== q.id)) Object.assign(q, { state: 'RUNNING', hold: null, workers: 6, rate: 5, started: t });
         continue;
       }
       q.progress = Math.min(q.total, q.progress + q.rate / 1.5);
@@ -432,7 +449,7 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
       if (q.done >= q.total) {
         Object.assign(q, { state: 'COMPLETED', finishedAt: t, workers: 0 });
         if (!state.queues.some((o) => o.project === q.project && counted(o) && !o.finishedAt)) {
-          for (const row of rows) if (row.project === q.project && row.provider !== 'copilot') row.reasons['Queues finished'] = t;
+          for (const row of rows) if (row.project === q.project) row.reasons['Queues finished'] = t;
         }
       }
     }
@@ -500,7 +517,7 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
   }
 
   return {
-    state, snapshot, tick, activate, minimize, toggleMaximize, moveWindow, focusWindow, showChat, showFile, prompt, send, ticket, addTicket, schedule,
+    state, snapshot, tick, activate, acknowledge, minimize, toggleMaximize, moveWindow, focusWindow, showChat, showFile, prompt, send, ticket, addTicket, schedule,
     search, inventory, unread, stranded, unreadFor, waits, ticketReady, counted, queueCounts, limitOf, byKey, topWindow, now, t0,
     folder: FOLDER, info: INFO, constants: { M, H, D },
     on(/** @type {(kind: string, detail?: any) => void} */ listener) { listeners.add(listener); return () => listeners.delete(listener); },

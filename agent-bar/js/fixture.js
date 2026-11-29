@@ -238,14 +238,16 @@ export const TICKETS = [
       [2, 'agent', 'Pull request #42 is approved and its checks pass, but it is not merged yet. The 0.4 tag waits for it.']] },
 ];
 
-// ROTA queues (an optional extra).
+// ROTA queues (an optional extra). `rate` sets how fast the simulation runs them: sampler-study's two queues finish
+// about 75 s in, so its third chat, with no reply of its own to review, gets an outlined "queues finished" bubble in
+// a review button that fits even a narrow top bar; align-shards finishes about two and a half minutes in.
 export const QUEUES = [
   { id: 'q-bench', project: 'sampler-study', number: 1, label: 'benchmark-models', state: 'RUNNING', done: 268, total: 400,
-    workers: 6, age: 2 * H, priority: 60, gpu: 1, reserved: 'gpu-1 2', cpu: 83.1, rate: 3 },
+    workers: 6, age: 2 * H, priority: 60, gpu: 1, reserved: 'gpu-1 2', cpu: 83.1, rate: 5 },
   { id: 'q-sens', project: 'sampler-study', number: 2, label: 'sensitivity-grid', state: 'PENDING', done: 0, total: 120,
     workers: 0, age: 10 * M, priority: 40, hold: 'the shared drive is busy (smb_high)' },
   { id: 'q-align', project: 'rnaseq-pipeline', number: 1, label: 'align-shards', state: 'RUNNING', done: 611, total: 700,
-    workers: 10, age: 5 * H, priority: 50, failed: 3, failedAt: '10:42', memory: '6 GiB', cpu: 73.3, cpuFailed: 0.4, rate: 2 },
+    workers: 10, age: 5 * H, priority: 50, failed: 3, failedAt: '10:42', memory: '6 GiB', cpu: 73.3, cpuFailed: 0.4, rate: 0.9 },
 ];
 
 export const HOSTS = [

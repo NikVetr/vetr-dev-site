@@ -235,6 +235,28 @@ try {
   await tourPage.close();
 
   // A phone: the stacked view keeps the bar, the front window and the dropdown usable by touch.
+  // Finished queues: the release chat, there only because sampler-study's queues finished, gets an outlined bubble and
+  // the group its queue count; a middle click clears that bubble and a right click on the project name clears the
+  // whole project, neither opening a window.
+  const queues = await open({ width: 1440, height: 900 });
+  let q = await queues.evaluate(() => window.AgentBarDemo.tick(80));
+  const releaseKey = q.chats.find((c) => c.title === 'Prepare the 0.4 release').key;
+  const outlined = queues.locator(`.tracker-quick-bubble-queues[data-key="${releaseKey}"]`);
+  await outlined.waitFor();
+  assert.equal(await outlined.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)', 'outlined, not filled');
+  const name = queues.locator('.tracker-quick-group-name', { hasText: 'sampler-study' });
+  assert.match(await name.innerText(), /sampler-study Q 2\/2/);
+  const focus = q.focus;
+  await outlined.click({ button: 'middle' });
+  q = await state(queues);
+  assert.deepEqual(q.chats.find((c) => c.key === releaseKey).unread, [], 'a middle click clears the chat');
+  assert.equal(q.focus, focus, 'and opens nothing');
+  await name.click({ button: 'right' });
+  q = await state(queues);
+  assert.ok(!q.shortcuts.some((g) => g.project === 'sampler-study'), 'a right click on the project clears all its chats');
+  assert.equal(q.focus, focus);
+  await queues.close();
+
   const phone = await open({ width: 390, height: 844 }, { hasTouch: true, isMobile: engine === 'chromium' });
   assert.equal((await state(phone)).phone, true);
   const width = await phone.evaluate(() => document.documentElement.scrollWidth);

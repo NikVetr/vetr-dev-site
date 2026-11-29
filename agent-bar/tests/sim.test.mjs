@@ -93,6 +93,7 @@ test('repo:name narrows the Chats list for every provider, Copilot and Antigravi
 
 test('Queues sorted by Recent activity put the latest finished project first', () => {
   const { sim, run } = world();
+  sim.state.queues.find((q) => q.id === 'q-align').rate = 5; // align-shards ahead of sampler-study's queues
   run(400); // every queue finishes: rnaseq-pipeline's first, sampler-study's second queue last
   const m = menuState();
   m.view = 'queues';
@@ -109,7 +110,7 @@ test('Queues sorted by Recent activity put the latest finished project first', (
 
 test('queues finish, count in Q, and bring their project up for review', () => {
   const { sim, run, key } = world();
-  run(90);
+  run(150);
   assert.equal(sim.queueCounts().projects['rnaseq-pipeline'].done, 1);
   assert.ok(sim.unread(sim.byKey(key('qc'))).includes('Queues finished'));
   sim.clearQueues('rnaseq-pipeline');
@@ -172,4 +173,36 @@ test('one notification per chat joins its new reasons', () => {
   const mine = notes.filter((n) => n.key === release.key);
   assert.equal(mine.length, 1);
   assert.equal(mine[0].body, 'Reply finished · Queues finished: Prepare the 0.4 release');
+});
+
+test('a turn a message wakes drops the chat’s earlier reply from review, and its end raises it again', () => {
+  const { sim, run, key } = world();
+  const tune = sim.byKey(key('tune'));
+  assert.deepEqual(sim.unread(tune), ['Reply finished']);
+  sim.setting('wake', true);
+  sim.send(key('retry'), tune.key, 'A note');
+  assert.equal(tune.state, 'working');
+  assert.deepEqual(sim.unread(tune), [], 'the earlier reply no longer needs review');
+  assert.equal(tune.ack, 0, 'a woken turn acknowledges nothing');
+  run(6);
+  assert.deepEqual(sim.unread(tune), ['Reply finished'], 'the woken turn’s end raises the review again');
+  // Questions and approvals stay: a chat waiting for an answer is not woken.
+  sim.send(key('tune'), key('fig3'), 'Another note');
+  assert.ok(sim.unread(sim.byKey(key('fig3'))).includes('Input needed'));
+});
+
+test('a chat there only for finished queues is outlined with its project’s count, and clearing acknowledges it', () => {
+  const { sim, run, key } = world();
+  run(80);
+  const group = sim.snapshot().quick.find((g) => g[0].project === 'sampler-study');
+  const release = group.find((r) => r.key === key('release')), tune = group.find((r) => r.key === key('tune'));
+  assert.equal(release.queuesOnly, true, 'the release chat needs review only because the project’s queues finished');
+  assert.equal(tune.queuesOnly, false, 'the step-size chat’s reply keeps its bubble filled');
+  assert.deepEqual(release.queueCounts, { done: 2, total: 2 });
+  sim.acknowledge(group.map((r) => r.key));
+  assert.equal(sim.snapshot().quick.find((g) => g[0].project === 'sampler-study'), undefined);
+  assert.equal(sim.state.windows.find((w) => w.id === 'w-sampler').minimized, true, 'clearing opens no window');
+  run(75);
+  const rnaseq = sim.snapshot().quick.find((g) => g[0].project === 'rnaseq-pipeline');
+  assert.equal(rnaseq.find((r) => r.key === key('qc')).queuesOnly, true, 'later the QC chat gets one too');
 });

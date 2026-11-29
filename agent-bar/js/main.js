@@ -343,6 +343,20 @@ function onClick(event) {
   actions[act]?.(el, event.detail === 0);
 }
 screen.addEventListener('click', onClick);
+// A review shortcut's middle or right click (or the context-menu key) marks its chats reviewed without opening any,
+// as extension.js _clearShortcuts does; on a group's project name, all of the project's chats.
+function clearShortcut(event) {
+  const el = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (event.target).closest('[data-clear]'));
+  if (!el || (event.type === 'auxclick' && event.button !== 1)) return;
+  event.preventDefault();
+  const keys = el.dataset.clear.split(' ');
+  sim.acknowledge(keys);
+  told('cleared', { keys });
+}
+panel.addEventListener('auxclick', clearShortcut);
+panel.addEventListener('contextmenu', clearShortcut);
+// Middle-button presses would otherwise start the browser's autoscroll.
+panel.addEventListener('mousedown', (event) => { if (event.button === 1 && /** @type {HTMLElement} */ (event.target).closest('[data-clear]')) event.preventDefault(); });
 
 function sendPrompt(key, text) {
   const row = sim.byKey(key);

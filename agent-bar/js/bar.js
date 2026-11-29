@@ -43,13 +43,22 @@ export function renderPanel(el, sim, ui) {
   const date = new Date(now * 1000);
   const clock = `${date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}  ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
   const groups = snap.quick;
+  // A chat there only for its project's finished queues is outlined, not filled, and its shortcut names the project's
+  // queue count (extension.js _buildQuick). data-clear lists what a middle or right click marks reviewed.
   const shortcuts = groups.map((group, index) => {
     const [first] = group;
+    const queued = group.filter((row) => row.queuesOnly);
+    const counts = queued[0]?.queueCounts;
+    const count = counts?.total ? ` Q ${counts.done}/${counts.total}` : '';
+    const said = counts?.total ? `, ${counts.done} of ${counts.total} queues finished` : ', queues finished';
     if (group.length === 1) {
       const symbol = PROVIDERS[first.provider][0];
-      return `<button type="button" class="tracker-quick-button tracker-${first.provider}" data-act="shortcut" data-key="${esc(first.key)}" data-fid="quick-${esc(first.project)}" data-group="${index}" aria-label="Show ${esc(first.project)}: ${esc(first.title)}">${symbol} ${esc(first.project)}</button>`;
+      return `<button type="button" class="tracker-quick-button tracker-${first.provider}${queued.length ? ' tracker-quick-queues' : ''}" data-act="shortcut" data-key="${esc(first.key)}" data-clear="${esc(first.key)}" data-fid="quick-${esc(first.project)}" data-group="${index}" aria-label="Show ${esc(first.project)}: ${esc(first.title)}${queued.length ? said : ''}">${symbol} ${esc(first.project)}${count}</button>`;
     }
-    return `<span class="tracker-quick-button tracker-quick-group" data-group="${index}"><button type="button" class="tracker-quick-group-name" data-act="shortcut" data-key="${esc(first.key)}" data-fid="quick-${esc(first.project)}" aria-label="Show ${esc(first.project)}'s longest-waiting chat: ${esc(first.title)}">${esc(first.project)}</button>${group.map((row, n) => `<button type="button" class="tracker-quick-bubble tracker-quick-bubble-${row.provider}" data-act="shortcut" data-key="${esc(row.key)}" data-fid="bubble-${esc(row.key)}" aria-label="Show ${PROVIDERS[row.provider][1]} chat ${esc(row.title)}" data-tip="${PROVIDERS[row.provider][0]} ${esc(row.title)}">${n + 1}</button>`).join('')}</span>`;
+    return `<span class="tracker-quick-button tracker-quick-group" data-group="${index}"><button type="button" class="tracker-quick-group-name" data-act="shortcut" data-key="${esc(first.key)}" data-clear="${esc(group.map((row) => row.key).join(' '))}" data-fid="quick-${esc(first.project)}" aria-label="Show ${esc(first.project)}'s longest-waiting chat: ${esc(first.title)}${queued.length ? said : ''}">${esc(first.project)}${count}</button>${group.map((row, n) => {
+      const outlined = row.queuesOnly;
+      return `<button type="button" class="tracker-quick-bubble tracker-quick-bubble-${row.provider}${outlined ? ' tracker-quick-bubble-queues' : ''}" data-act="shortcut" data-key="${esc(row.key)}" data-clear="${esc(row.key)}" data-fid="bubble-${esc(row.key)}" aria-label="Show ${PROVIDERS[row.provider][1]} chat ${esc(row.title)}${outlined ? said : ''}" data-tip="${PROVIDERS[row.provider][0]} ${esc(row.title)}${outlined ? `\nQueues finished${count && ` (${count.trim()})`}` : ''}">${n + 1}</button>`;
+    }).join('')}</span>`;
   }).join('');
   const right = `<div class="tracker-quick" role="group" aria-label="Chats needing review">${shortcuts}<button type="button" class="tracker-quick-button tracker-quick-more" data-act="more" data-fid="quick-more" hidden></button></div>
 <button type="button" class="panel-button panel-system" data-act="system" data-fid="system" aria-label="System menu: not part of this demo" data-tip="System menu: not part of this demo">${icon.wifi()}${icon.volume()}${icon.power()}</button>`;
