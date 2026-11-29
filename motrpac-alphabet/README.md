@@ -24,8 +24,9 @@ browser storage is not a backup.
 
 **File → Export Font** previews the selected variant of every nonempty letter
 and downloads a `.ttf` font. Choose logo colours or a single-colour outline font.
-All letters share one scale and baseline; their relative widths and component
-sizes are preserved. Lowercase characters use the corresponding uppercase
+All letters share one scale and the M's cap height, and stand on one baseline:
+Q's tail descends and round letters overshoot slightly, as in ordinary type.
+Widths and component sizes are preserved, with even sidebearings. Lowercase characters use the corresponding uppercase
 designs. Empty selected variants are omitted and listed in the dialog; numbers
 and punctuation are not designed. Colour fonts include ordinary outlines for
 applications without colour-font support. The editor’s thin decorative outline
@@ -50,17 +51,17 @@ Browser artifacts are written to ignored `tmp/output/alphabet-font/` at the
 repository root. The font writer adds no dependencies. See
 [summary.md](summary.md) for the editor’s geometry and persistence model.
 
-The M and W (the logo and its rotation) set the proportions for every other
-letter. Every piece has the logo's head and stem size, and letters are two M
-legs tall between head centres (2,453.5 units overall; the M and W are 1,474).
-The hand-tuned A, C, D, F, G, K and Z, recovered from the author's saved project,
-start with their heads moved proportionally onto that height and their stems
-re-aimed at the same heads; bowls at the editor's bend limit grow taller rather
-than wider. The other letters start from designs in the same style: heads at
-stroke ends and junctions, stems aimed at the next head, and curved stems for
-bowls. B keeps the July exported design as its third variant. Each letter's
-second variant is a generated grid design, and earlier forms, including the
-unchanged hand-tuned originals, follow as further variants. The letter strip
-draws every letter at one scale on a common baseline.
+The M and W (the logo and its rotation) are the anchors: every capital is their
+height (1,474 editor units, one M leg between top and bottom head centres) and
+every piece has the logo's head and stem size. As in the M, a middle tier of
+heads sits half a leg from the top and bottom tiers; in B, E, F, H, K, P, R and S
+the heads of a column touch there. The hand-tuned C, D, G and Z, recovered from
+the author's saved project, start with their heads moved vertically onto that
+height and their stems re-aimed at the same heads; F and K keep their pieces with
+the column heads touching, and A is rebuilt as two legs meeting at the apex with a
+crossbar. The other letters start from designs in the same style. Each letter's
+second variant is a generated grid design; earlier forms, including the
+two-leg-tall revision and the unchanged hand-tuned originals, follow as further
+variants. The letter strip draws every letter at one scale on a common baseline.
 Fresh projects and the editor’s reset-to-defaults action use these designs.
 Opening an existing project restores its saved variants and selections.

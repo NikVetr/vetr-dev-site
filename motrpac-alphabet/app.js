@@ -12,10 +12,13 @@ const CURVE_PAIR_GUIDE_START_OFFSET = 190;
 const CURVE_PAIR_HANDLE_T = { outer: 0.5, inner: 0.5 };
 const DEFAULT_STEM_DISPLACEMENT = 104.366;
 // Letters take their proportions from the M: its vertical lollipops reach one leg between head
-// centres, its outer heads sit M_WIDTH apart, and letters are two legs tall between head centres.
+// centres and its outer heads sit M_WIDTH apart. Every capital is the M's height, one leg between
+// head centres, so a middle tier of heads sits half a leg from the top and bottom tiers.
 const M_LEG = 980;
 const M_WIDTH = 1354;
-const LETTER_HEAD_SPAN = 2 * M_LEG;
+const CAP_HEIGHT = M_LEG + 2 * 246.736;
+// The two-leg height of an earlier revision, kept for its variants and the generated alternatives.
+const TALL_HEAD_SPAN = 2 * M_LEG;
 const POLISH_MAX_ROTATION = 8;
 const POLISH_ROTATION_FRACTION = 0.35;
 const POLISH_POSITION_FRACTION = 0.18;
@@ -226,25 +229,29 @@ function defaultLetters() {
   const letters = makeEmptyLetters();
   const generated = seedAlphabetVariants();
   const designed = designedLetterShapes(designedLetterPlans());
+  const tall = designedLetterShapes(tallLetterPlans());
   const earlier = designedLetterShapes(earlierLetterPlans());
   const recovered = Object.fromEntries(Object.entries(recoveredLetterShapes()).map(([letter, shapes]) => [letter, shapes.map(makeShapeFromConfig)]));
-  // Each letter starts on the shared height, then offers its generated grid design and its earlier forms.
-  for (const [letter, shapes] of Object.entries(designed)) {
-    letters[letter] = { activeVariant: 0, variants: [shapes, generated[letter], earlier[letter]] };
-  }
+  /** @type {Record<string, any[]>} */
   const handTuned = { A: defaultAShapes(), C: recovered.C, D: defaultDShapes(), F: recovered.F, G: defaultGShapes(), K: recovered.K, Z: defaultZShapes() };
-  for (const [letter, shapes] of Object.entries(handTuned)) {
-    letters[letter] = { activeVariant: 0, variants: [fitToLetterHeight(shapes), generated[letter], shapes] };
+  // Every letter starts at the cap height, then offers its generated grid design and its earlier
+  // forms, newest first, ending with the hand-tuned original where there is one.
+  for (const letter of LETTERS) {
+    const own = handTuned[letter];
+    letters[letter] = {
+      activeVariant: 0,
+      variants: own
+        ? [designed[letter] || fitToCapHeight(own), generated[letter], fitToTallHeight(own), ...("AZ".includes(letter) ? [earlierTallShapes(own)] : []), own]
+        : [designed[letter], generated[letter], tall[letter], earlier[letter]].filter(Boolean)
+    };
   }
-  letters.A.variants.splice(2, 0, earlierTallShapes(handTuned.A));
-  letters.Z.variants.splice(2, 0, earlierTallShapes(handTuned.Z));
-  letters.B.variants.splice(2, 0, fitToLetterHeight(recovered.B));
+  letters.B.variants.splice(3, 0, fitToTallHeight(recovered.B));
   letters.B.variants.push(recovered.B);
   letters.M = makeLetterState(originalMShapes());
   letters.M.variants.push(originalMShapes());
   letters.W = makeLetterState(rotateShapes(originalMShapes(), 180));
   letters.W.variants.push(rotateShapes(originalMShapes(), 180));
-  const missing = LETTERS.filter((letter) => letters[letter].variants[0].length === 0);
+  const missing = LETTERS.filter((letter) => !letters[letter].variants[0] || letters[letter].variants[0].length === 0);
   if (missing.length) {
     throw new Error(`No starting design for ${missing.join(", ")}.`);
   }
@@ -261,8 +268,8 @@ function originalMShapes() {
   ];
 }
 
-// Hand-tuned designs as the author made them. The starting variants move their heads onto the
-// shared letter height (see fitToLetterHeight); these originals stay available as extra variants.
+// Hand-tuned designs as the author made them. The starting variants bring them to the cap height
+// (see fitToCapHeight and designedLetterPlans); these originals stay available as extra variants.
 function defaultAShapes() {
   return [
     makeShapeFromConfig({
@@ -633,18 +640,168 @@ function defaultZShapes() {
   ];
 }
 
-// Starting designs for the letters without hand-tuned versions, in the same idiom: heads at stroke
-// ends and junctions, lollipop stems aimed at the next head with the original logo gap, straight
-// double stems where a stroke is longer than a lollipop can reach, and curved double stems for
-// bowls. They follow the M: rows are one M leg apart and the outer columns are as far apart as the
-// M's outer heads. Pieces: ["lollipop", style, head, target], ["circle", style, at],
-// ["stem", style, a, b] and ["curve", style, a, b, bend]. A node may only be aimed at (Q's tail).
+// Starting designs at the cap height, in the logo's idiom: heads at stroke ends and junctions,
+// lollipop stems aimed at the next head with the original gap, curved double stems for bowls and
+// straight double stems for bars. Like the M, each letter has a top and a bottom tier of heads one
+// leg apart; a middle tier sits half a leg between them, where heads in one column touch, or in an
+// open column, as the M's middle head does. Outer columns are as far apart as the M's outer heads.
+// Pieces: ["lollipop", style, head, target], ["circle", style, at], ["stem", style, a, b] and
+// ["curve", style, a, b, bend]. A node may only be aimed at (Q's and Y's tails, A's bar ends).
 /** @typedef {Record<string, {nodes: Record<string, number[]>, pieces: [string, string, string, string?, number?][]}>} LetterPlans */
 /** @returns {LetterPlans} */
 function designedLetterPlans() {
   const top = 500;
+  const mid = top + M_LEG / 2;
+  const base = top + M_LEG;
+  const left = 650;
+  const right = left + M_WIDTH;
+  const centre = (left + right) / 2;
+  // A's bar ends on the centre lines of its legs (drawn over it), a little below the middle.
+  const barY = top + 560;
+  const reach = doubleStemArcCenterOffset(templates["double-stem"]) + originalStemDisplacement();
+  /** @param {number} side */
+  const legBar = (side) => [centre + side * (650 * (barY - top) / M_LEG + reach), barY];
+  return {
+    A: {
+      // Nik's crossbar heads and apex stem cannot fit one leg of height, so the legs meet at the apex and a bar crosses beneath them.
+      nodes: { apex: [centre, top], BL: [centre - 650, base], BR: [centre + 650, base], XL: legBar(-1), XR: legBar(1) },
+      pieces: [
+        ["stem", "green", "XL", "XR"], ["circle", "purple", "apex"], ["lollipop", "blue", "BL", "apex"],
+        ["lollipop", "yellow", "BR", "apex"]
+      ]
+    },
+    B: {
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base] },
+      pieces: [
+        ["circle", "green", "TL"], ["circle", "red", "ML"], ["circle", "blue", "BL"],
+        ["curve", "purple", "TL", "ML", -600], ["curve", "yellow", "ML", "BL", -700]
+      ]
+    },
+    E: {
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base], TR: [right, top], MR: [right - 200, mid], BR: [right, base] },
+      pieces: [
+        ["circle", "green", "TL"], ["circle", "red", "ML"], ["circle", "yellow", "BL"],
+        ["lollipop", "purple", "TR", "TL"], ["lollipop", "blue", "MR", "ML"], ["lollipop", "purple", "BR", "BL"]
+      ]
+    },
+    F: {
+      // Nik's F with its column heads touching: the green and yellow stems had no room left.
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base], TR: [left + 1250, top], MR: [left + 1050, mid] },
+      pieces: [
+        ["circle", "green", "TL"], ["circle", "red", "ML"], ["circle", "yellow", "BL"],
+        ["lollipop", "purple", "TR", "TL"], ["lollipop", "blue", "MR", "ML"]
+      ]
+    },
+    H: {
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base], TR: [right, top], MR: [right, mid], BR: [right, base] },
+      pieces: [
+        ["circle", "green", "TL"], ["circle", "red", "ML"], ["circle", "yellow", "BL"],
+        ["circle", "blue", "TR"], ["lollipop", "purple", "MR", "ML"], ["circle", "green", "BR"]
+      ]
+    },
+    I: {
+      nodes: { TL: [left, top], TC: [centre, top], TR: [right, top], BL: [left, base], BC: [centre, base], BR: [right, base] },
+      pieces: [
+        ["circle", "purple", "TC"], ["lollipop", "green", "BC", "TC"], ["lollipop", "yellow", "TL", "TC"],
+        ["lollipop", "blue", "TR", "TC"], ["lollipop", "blue", "BL", "BC"], ["lollipop", "yellow", "BR", "BC"]
+      ]
+    },
+    J: {
+      nodes: { TL: [left + 300, top], TR: [right, top], BL: [left, base - 300] },
+      pieces: [
+        ["lollipop", "yellow", "TL", "TR"], ["circle", "blue", "TR"], ["curve", "purple", "TR", "BL", -580],
+        ["circle", "green", "BL"]
+      ]
+    },
+    K: {
+      // Nik's K with its column heads touching; the red junction head stays in the column.
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base], TR: [right, top], BR: [right, base] },
+      pieces: [
+        ["circle", "green", "TL"], ["lollipop", "red", "ML", "BR"], ["circle", "blue", "BL"],
+        ["circle", "yellow", "BR"], ["lollipop", "purple", "TR", "ML"]
+      ]
+    },
+    L: {
+      nodes: { TL: [left, top], BL: [left, base], BR: [right - 150, base] },
+      pieces: [["circle", "green", "TL"], ["lollipop", "yellow", "BL", "TL"], ["lollipop", "purple", "BR", "BL"]]
+    },
+    N: {
+      nodes: { TL: [left, top], BL: [left, base], TR: [right, top], BR: [right, base] },
+      pieces: [
+        ["lollipop", "green", "TL", "BR"], ["lollipop", "blue", "BL", "TL"], ["circle", "red", "BR"],
+        ["lollipop", "yellow", "TR", "BR"]
+      ]
+    },
+    O: {
+      nodes: { T: [centre, top], B: [centre, base] },
+      pieces: [
+        ["circle", "purple", "T"], ["circle", "green", "B"], ["curve", "red", "T", "B", 660],
+        ["curve", "blue", "T", "B", -660]
+      ]
+    },
+    P: {
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base] },
+      pieces: [["circle", "green", "TL"], ["circle", "red", "ML"], ["circle", "yellow", "BL"], ["curve", "blue", "TL", "ML", -700]]
+    },
+    Q: {
+      // The bottom head sprouts the tail, 40° below horizontal; it descends below the baseline.
+      nodes: { T: [centre, top], B: [centre, base], tail: [centre + 747, base + 627] },
+      pieces: [
+        ["circle", "purple", "T"], ["lollipop", "green", "B", "tail"], ["curve", "red", "T", "B", 660],
+        ["curve", "blue", "T", "B", -660]
+      ]
+    },
+    R: {
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base], BR: [right, base] },
+      pieces: [
+        ["circle", "green", "TL"], ["circle", "red", "ML"], ["circle", "yellow", "BL"],
+        ["curve", "blue", "TL", "ML", -700], ["lollipop", "purple", "BR", "ML"]
+      ]
+    },
+    S: {
+      // Two half bowls on a column of touching heads.
+      nodes: { TC: [centre, top], C: [centre, mid], BC: [centre, base] },
+      pieces: [
+        ["circle", "yellow", "TC"], ["curve", "red", "TC", "C", 620], ["circle", "blue", "C"],
+        ["curve", "purple", "C", "BC", -620], ["circle", "green", "BC"]
+      ]
+    },
+    T: {
+      nodes: { TL: [left, top], TC: [centre, top], TR: [right, top], BC: [centre, base] },
+      pieces: [
+        ["lollipop", "yellow", "TL", "TC"], ["lollipop", "blue", "TR", "TC"], ["circle", "red", "TC"],
+        ["lollipop", "green", "BC", "TC"]
+      ]
+    },
+    U: {
+      nodes: { TL: [left, top], TR: [right, top] },
+      pieces: [["circle", "blue", "TL"], ["circle", "green", "TR"], ["curve", "purple", "TL", "TR", 1063]]
+    },
+    V: {
+      nodes: { TL: [left - 50, top], TR: [right + 50, top], B: [centre, base] },
+      pieces: [["lollipop", "red", "TL", "B"], ["lollipop", "green", "TR", "B"], ["circle", "yellow", "B"]]
+    },
+    X: {
+      nodes: { TL: [left, top], TR: [right, top], C: [centre, mid], BL: [left, base], BR: [right, base] },
+      pieces: [
+        ["lollipop", "blue", "TL", "C"], ["lollipop", "green", "TR", "C"], ["circle", "yellow", "C"],
+        ["lollipop", "purple", "BL", "C"], ["lollipop", "red", "BR", "C"]
+      ]
+    },
+    Y: {
+      // The tail is the centre head's stem, its free end on the baseline.
+      nodes: { TL: [left, top], TR: [right, top], C: [centre, mid], tail: [centre, base + 577] },
+      pieces: [["lollipop", "purple", "TL", "C"], ["lollipop", "blue", "TR", "C"], ["lollipop", "red", "C", "tail"]]
+    }
+  };
+}
+
+// The designs of an earlier revision, two M legs tall; kept as extra variants.
+/** @returns {LetterPlans} */
+function tallLetterPlans() {
+  const top = 500;
   const mid = top + M_LEG;
-  const base = top + LETTER_HEAD_SPAN;
+  const base = top + TALL_HEAD_SPAN;
   const left = 650;
   const right = left + M_WIDTH;
   const centre = (left + right) / 2;
@@ -1008,12 +1165,21 @@ function headExtent(shapes) {
   return { top: Math.min(...ys), bottom: Math.max(...ys), centre: { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 } };
 }
 
-// A hand-tuned letter on the shared height: its heads scale about their centre until they span two
-// M legs, so every angle and proportion is kept and only the stems' lengths and bends change.
+// A hand-tuned letter on the cap height: its heads move vertically about their centre until they
+// span one M leg; widths are kept and only the stems' angles, lengths and bends change.
 /** @param {any[]} shapes */
-function fitToLetterHeight(shapes) {
+function fitToCapHeight(shapes) {
   const { top, bottom, centre } = headExtent(shapes);
-  const scale = LETTER_HEAD_SPAN / (bottom - top);
+  const scale = M_LEG / (bottom - top);
+  return refitLetterShapes(shapes, (point) => ({ x: point.x, y: centre.y + (point.y - centre.y) * scale }));
+}
+
+// A hand-tuned letter at the two-leg height of an earlier revision: heads scale about their centre,
+// keeping every angle and proportion. Kept as an extra variant.
+/** @param {any[]} shapes */
+function fitToTallHeight(shapes) {
+  const { top, bottom, centre } = headExtent(shapes);
+  const scale = TALL_HEAD_SPAN / (bottom - top);
   return refitLetterShapes(shapes, (point) => ({ x: centre.x + (point.x - centre.x) * scale, y: centre.y + (point.y - centre.y) * scale }));
 }
 
@@ -1114,7 +1280,7 @@ function refitLetterShapes(shapes, map) {
   });
 }
 
-// One generated alternative per letter from the coarse grid plans, on the shared height.
+// One generated alternative per letter from the coarse grid plans, at the two-leg height.
 /** @returns {Record<string, any[]>} */
 function seedAlphabetVariants() {
   const plans = seedLetterPlans();
@@ -1125,7 +1291,7 @@ function seedAlphabetVariants() {
       baseX: 720,
       baseY: 580,
       width: plan.some((segment) => segment.includes("QT")) ? 1250 : M_WIDTH,
-      height: LETTER_HEAD_SPAN
+      height: TALL_HEAD_SPAN
     });
     return acc;
   }, {});
@@ -5584,13 +5750,7 @@ function downloadText(filename, content, type) {
 function fontLetterContours() {
   const selected = LETTERS.map(letter => ({ letter, shapes: letterShapes(letter) })).filter(entry => entry.shapes.length);
   if (!selected.length) throw new Error("There are no shapes in the selected alphabet variants.");
-  const maxHeight = Math.max(...selected.map(entry => {
-    const bounds = trimmedLetterBounds(entry.shapes);
-    if (!bounds) throw new Error(`${entry.letter} has no outline bounds.`);
-    return bounds.height;
-  }));
-  const samplingScale = 1600 / maxHeight;
-  return selected.map(({ letter, shapes }) => ({
+  return selected.map(({ letter, shapes }) => fontBaseline({
     letter,
     layers: shapes.map((/** @type {Parameters<typeof shapePath>[0]} */ shape) => {
       const path = document.createElementNS(SVG_NS, "path");
@@ -5598,7 +5758,8 @@ function fontLetterContours() {
       const length = path.getTotalLength();
       if (!(length > 0)) throw new Error(`${letter} contains a shape with no outline.`);
       const points = /** @type {{x:number, y:number}[]} */ ([]);
-      const tolerance = 0.35 / samplingScale;
+      // Editor units; the font has about one unit per editor unit at the cap height.
+      const tolerance = 0.35;
       /** @param {number} offset */
       const sample = offset => path.getPointAtLength(offset);
       /** @param {number} a @param {number} b @param {DOMPoint} p @param {DOMPoint} q @param {number} depth */
@@ -5630,10 +5791,23 @@ function fontLetterContours() {
   }));
 }
 
+// Capitals share the M's cap height and stand on one baseline. A letter more than 5% taller than
+// the cap height descends below it (Q's tail); a round letter slightly taller overshoots equally
+// above and below, as in ordinary type.
+/** @param {{letter: string, layers: {fill: string, points: Point[]}[]}} entry */
+function fontBaseline(entry) {
+  const ys = entry.layers.flatMap((layer) => layer.points.map((point) => point.y));
+  const top = Math.min(...ys);
+  const bottom = Math.max(...ys);
+  const height = bottom - top;
+  const baseline = height > CAP_HEIGHT * 1.05 ? top + CAP_HEIGHT : height > CAP_HEIGHT ? bottom - (height - CAP_HEIGHT) / 2 : bottom;
+  return { ...entry, baseline };
+}
+
 /** @param {{family?:string, color?:boolean}} [options] */
 async function makeAlphabetFont(options = {}) {
   const { buildFont } = await import("./font-export.js");
-  return buildFont({ ...options, letters: fontLetterContours() });
+  return buildFont({ ...options, letters: fontLetterContours(), capHeight: CAP_HEIGHT });
 }
 
 function initFontExport() {
@@ -5660,7 +5834,7 @@ function initFontExport() {
       if (token !== generation) return;
       // The modal freezes editing; name/appearance changes can reuse geometry.
       if (!letters) letters = fontLetterContours();
-      const next = buildFont({ family: family.value, color: color.value === "color", letters });
+      const next = buildFont({ family: family.value, color: color.value === "color", letters, capHeight: CAP_HEIGHT });
       const nextFace = new FontFace(`MotRPACPreview${token}`, next.bytes.slice().buffer);
       await nextFace.load();
       if (token !== generation) return;
