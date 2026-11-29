@@ -808,6 +808,10 @@ export function numericChoice(config) {
     onChange: (chosen) => {
       if (chosen !== CUSTOM) {
         panel.hidden = true;
+        // The custom field follows a preset, so opening Custom later starts from it
+        // rather than from the value before -- one step from 600 is not 150 + 1.
+        range.value = String(Math.min(max, Math.max(min, /** @type {number} */ (chosen))));
+        box.value = String(chosen);
         onChange(/** @type {number} */ (chosen));
         return;
       }

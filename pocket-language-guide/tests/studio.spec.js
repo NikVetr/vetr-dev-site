@@ -274,6 +274,19 @@ test.describe('studio', () => {
     await expect(page.locator('#warnings li.error')).toHaveCount(0);
   });
 
+  test('Custom opens on the preset just chosen, not on the value before it', async ({ page }) => {
+    // Choosing a preset left the Custom field on the earlier number, so opening it
+    // after 600 then 150 showed 600, and a step from there jumped back up.
+    await page.goto(STUDIO);
+    await expect(page.locator('.face.focused')).toBeVisible();
+    const png = field(page, 'PNG resolution');
+    await png.getByRole('radio', { name: 'Photo', exact: true }).click();
+    await png.getByRole('radio', { name: 'Screen', exact: true }).click();
+    await png.getByRole('radio', { name: 'Custom', exact: true }).click();
+    await expect(png.locator('.numeric-box')).toHaveValue('150');
+    await expect(png.locator('input[type=range]')).toHaveValue('150');
+  });
+
   test('balancing proposes reasoned additions and applying them adds items', async ({ page }) => {
     await page.goto(STUDIO);
     await expect(page.locator('.face.focused')).toBeVisible();
