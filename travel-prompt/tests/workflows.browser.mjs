@@ -349,3 +349,33 @@ test('a workflow chosen before startup opens directly and Back restores the trip
     await app.close();
   }
 });
+
+test('a deleted saved profile can be put back with Undo', async () => {
+  const { page, close, errors } = await open();
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('vetr:travel-prompt:profiles:1') || 'null'));
+  const rows = () => page.locator('.profile-row > span').allInnerTexts();
+  try {
+    await page.locator('#open-profiles').click();
+    for (const name of ['Work trip', 'Family']) {
+      await page.locator('#profile-name').fill(name);
+      await page.locator('#save-profile').click();
+    }
+    await page.getByRole('button', { name: 'Use profile Work trip' }).click();
+    await page.locator('#open-profiles').click();
+    assert.deepEqual(await rows(), ['Work trip', 'Family']);
+    await page.getByRole('button', { name: 'Delete profile Work trip' }).click();
+    assert.deepEqual(await rows(), ['Family']);
+    assert.deepEqual((await stored()).entries.map((e) => e.name), ['Family']);
+    assert.equal((await stored()).active, '');
+    const undo = page.getByRole('button', { name: 'Undo deleting Work trip' });
+    assert.ok(await undo.evaluate((b) => b === document.activeElement), 'Undo takes focus from the removed row');
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await rows(), ['Work trip', 'Family']);
+    assert.deepEqual((await stored()).entries.map((e) => e.name), ['Work trip', 'Family']);
+    assert.equal((await stored()).active, 'Work trip');
+    assert.equal(await page.locator('#profile-status').innerText(), 'Restored Work trip.');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});

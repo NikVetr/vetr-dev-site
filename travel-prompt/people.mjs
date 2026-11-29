@@ -299,12 +299,12 @@ export function setupPeople(update) {
         btn(
           'Delete',
           () => {
+            const index = storage.entries.indexOf(entry),
+              wasActive = storage.active === entry.name;
             const entries = storage.entries.filter((i) => i.name !== entry.name);
-            if (
-              setStorage({ entries, active: storage.active === entry.name ? '' : storage.active })
-            ) {
+            if (setStorage({ entries, active: wasActive ? '' : storage.active })) {
               showSaved();
-              status.textContent = 'Deleted ' + entry.name + '.';
+              offerUndo(entry, index, wasActive);
             }
           },
           'Delete profile ' + entry.name
@@ -312,6 +312,26 @@ export function setupPeople(update) {
       );
       saved.append(row);
     }
+  }
+  // A deleted profile can be put back from the status line until the next message replaces it.
+  function offerUndo(entry, index, wasActive) {
+    const undo = btn(
+      'Undo',
+      () => {
+        const entries = storage.entries.slice();
+        entries.splice(index, 0, entry);
+        if (setStorage({ entries, active: wasActive ? entry.name : storage.active })) {
+          showSaved();
+          status.textContent = 'Restored ' + entry.name + '.';
+          [...saved.querySelectorAll('button')]
+            .find((b) => b.getAttribute('aria-label') === 'Use profile ' + entry.name)
+            ?.focus();
+        }
+      },
+      'Undo deleting ' + entry.name
+    );
+    status.replaceChildren('Deleted ' + entry.name + '. ', undo);
+    undo.focus();
   }
   byId('open-profiles').addEventListener('click', () => {
     showSaved();
