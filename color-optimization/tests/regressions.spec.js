@@ -352,3 +352,28 @@ test('deleting colors keeps tweak selections, constraints and output roles with 
   expect(await roles()).toEqual(['tweak1', 'add']);
   expect(await page.evaluate(() => window.__colorTest.state.newColors.length)).toBe(2);
 });
+
+test('a locked resolvability point is released when the palette shrinks', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.fill('#palette-input', '#FF0000, #00AA00, #0000FF');
+  const panel = page.locator('.resolvability-panel').first();
+  await panel.locator('button[data-mode="graph"]').click();
+  const canvas = panel.locator('.resolvability-canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const box = await canvas.boundingBox();
+  let locked = false;
+  for (let y = 5; y < box.height && !locked; y += 10) {
+    for (let x = 5; x < box.width && !locked; x += 10) {
+      await page.mouse.move(box.x + x, box.y + y);
+      if ((await panel.locator('.resolvability-tooltip').textContent()).includes('#0000FF')) {
+        await page.mouse.click(box.x + x, box.y + y);
+        locked = true;
+      }
+    }
+  }
+  expect(locked).toBe(true);
+  await page.fill('#palette-input', '#FF0000, #00AA00');
+  await page.waitForTimeout(100);
+  expect(errors).toEqual([]);
+});

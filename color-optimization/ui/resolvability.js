@@ -1274,6 +1274,13 @@ export function createResolvabilityPanel(type, { onModeChange, onSyncChange, onT
         : null;
     const key = colorsKey(colors, metric, type, cvdModel, stableSortColors);
     if (key !== state.key) {
+      // Hover and lock refer to color positions, which a different palette reassigns.
+      if (colors.join() !== state.colors.join()) {
+        state.hover = null;
+        state.locked = null;
+        highlightExternal(null);
+        updateTooltip("", 0, 0);
+      }
       state.key = key;
       state.colors = colors.slice();
       state.simColors = simulateColors(colors, type, cvdModel);
