@@ -42,8 +42,9 @@ import { openSectionFormat } from './section-format.js';
 import { savedCardsSection } from './saved-cards.js';
 import * as store from './platform/store.js';
 import {
-  applyStatic, languageName, loadUiLanguage, number, t, uiLanguage,
+  applyStatic, languageName, loadCatalogue, loadUiLanguage, number, t, uiLanguage, useUiCatalogue,
 } from './i18n.js';
+import { createRunGuard } from './run-guard.js';
 
 const BANNER_KEY = 'plg.banner-hidden';
 // A full solve is a few hundred milliseconds of synchronous work, so the debounce
@@ -233,6 +234,8 @@ async function main() {
     schedule();
   }
 
+  // The reader-language loads `retranslate` starts.
+  const readerLoads = createRunGuard();
   /** @param {{mode:''|'cut'|'fold', flip:'short-edge'|'long-edge'}} finish */
   const formatConfig = (finish) => ({
     root: $('format'),
@@ -291,7 +294,12 @@ async function main() {
    */
   async function retranslate() {
     setReaderLanguage(spec.source);
-    await loadUiLanguage(spec.source, loadText);
+    // Two quick changes can finish loading out of order; only the latest is
+    // installed, or the interface ends in the earlier reader's language.
+    const load = readerLoads.start();
+    const chosen = await loadCatalogue(spec.source, loadText);
+    if (!load.current) return;
+    useUiCatalogue(chosen);
     applyStatic();
     // **The new pair's edits, not the old pair's.** `edits` is keyed on (target,
     // source) in `localStorage`, and changing the reader used to leave the previous
@@ -300,7 +308,9 @@ async function main() {
     // then switching to French silently filed that correction against French and
     // could overwrite what was there.
     edits = loadEdits(spec.target, spec.source);
-    reader = await readerSections({ corpus: ctx.corpus, reader: spec.source, loadText, save: download });
+    const sections = await readerSections({ corpus: ctx.corpus, reader: spec.source, loadText, save: download });
+    if (!load.current) return;
+    reader = sections;
     format = createFormatPanel(formatConfig(format.finish()));
     updateTree = null;
     addTerm = null;

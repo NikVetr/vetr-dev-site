@@ -28,3 +28,28 @@ test('the latest reader language wins when an earlier choice finishes loading la
   await expect(page.locator('.lang-picker-button').first()).toHaveText('Français');
   expect(await page.evaluate(() => localStorage.getItem('plg.reader'))).toMatch(/^"?fr"?$/);
 });
+
+test('the studio keeps the latest reader language when an earlier choice finishes loading last', async ({ page }) => {
+  /** @type {Map<string, () => void>} */
+  const held = new Map();
+  await page.goto('/customize.html?target=zh-Hans&source=en');
+  await expect(page.locator('#source')).toBeVisible();
+  await page.route(/\/data\/i18n\/(fr|de)\.json$/, async (route) => {
+    const code = /(fr|de)\.json$/.exec(route.request().url())?.[1] ?? '';
+    await new Promise((resolve) => held.set(code, () => resolve(undefined)));
+    await route.continue();
+  });
+  await page.selectOption('#source', 'fr');
+  await expect.poll(() => held.has('fr')).toBe(true);
+  await page.selectOption('#source', 'de');
+  await expect.poll(() => held.has('de')).toBe(true);
+  held.get('de')?.();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  const french = page.waitForEvent('requestfinished', (request) => request.url().endsWith('/data/i18n/fr.json'));
+  held.get('fr')?.();
+  await french;
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 300)));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.locator('#source')).toHaveValue('de');
+  await expect(page).toHaveURL(/source=de/);
+});
