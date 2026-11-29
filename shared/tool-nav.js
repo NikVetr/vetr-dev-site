@@ -7,12 +7,11 @@
 // and names the current page to assistive technology only. data-native="none" draws the
 // current page too, for a header with no title of its own; data-native="app" stops before
 // the app, for a header whose brand is the app. On phones, the segments between vetr.dev
-// and the page fold into a button that lists them. A nav marked hidden is shown only where
-// the map places its address, for pages that also run as standalone copies.
+// and the page fold into a button that lists them; data-fold="wide" folds them up to 1200 px
+// for a dense header. A nav marked hidden is shown only where the map places its address,
+// for pages that also run as standalone copies.
 // Wrapped so that nothing here becomes a global beside the page's own scripts.
 (() => {
-  const PHONE = matchMedia('(max-width: 47.99rem)');
-
   /** @param {string} tag @param {Record<string, string>} [attributes] @param {(Node | string)[]} [children] */
   function make(tag, attributes = {}, children = []) {
     const node = document.createElement(tag);
@@ -34,15 +33,15 @@
     if (!['title', 'app', 'none'].includes(native)) throw new Error(`Unknown data-native="${native}"`);
     const drawn = native === 'none' ? trail.length : native === 'app' ? 2 : trail.length - 1;
     const last = trail.length - 1;
-  // A middle of three letters or so ("Art") is narrower than the button that would fold it.
-  const middle = trail.slice(1, native === 'none' ? last : drawn);
-  const folded = middle.map((segment) => segment.name).join('').length > 4 ? middle : [];
+    // A middle of three letters or so ("Art") is narrower than the button that would fold it.
+    const middle = trail.slice(1, native === 'none' ? last : drawn);
+    const folded = middle.map((segment) => segment.name).join('').length > 4 ? middle : [];
 
     const list = make('ol');
     trail.forEach((segment, index) => {
-      const current = index === last;
-      const label = current ? make('span', { 'aria-current': 'page' }, [segment.name])
-        : make('a', { href: segment.href }, [segment.name]);
+      // Segments the header shows natively are named here for assistive technology, not linked twice.
+      const label = index === last ? make('span', { 'aria-current': 'page' }, [segment.name])
+        : index >= drawn ? make('span', {}, [segment.name]) : make('a', { href: segment.href }, [segment.name]);
       const item = make('li', {}, index ? [separator(), label] : [label]);
       if (index >= drawn) item.className = 'site-path-native';
       else if (folded.includes(segment)) item.className = 'site-path-fold';
@@ -58,7 +57,9 @@
       }, [make('span', { class: 'site-path-more-face', 'aria-hidden': 'true' }, [
         make('span', { class: 'site-path-more-closed' }, ['…']), make('span', { class: 'site-path-more-open' }, ['×'])])]);
       list.children[0].after(make('li', { class: 'site-path-toggle' }, [separator(), button]));
+      // Follows the button while open; when the window widens past the fold, the button and its list go.
       const place = () => {
+        if (!button.offsetParent) { menu.hidePopover(); return; }
         const box = button.getBoundingClientRect();
         menu.style.top = `${box.bottom + 4}px`;
         menu.style.left = `${Math.max(8, Math.min(box.left, innerWidth - menu.offsetWidth - 8))}px`;
@@ -75,7 +76,6 @@
           removeEventListener('scroll', place);
         }
       });
-      PHONE.addEventListener('change', () => { if (!PHONE.matches && menu.matches(':popover-open')) menu.hidePopover(); });
       nav.replaceChildren(list, menu);
     } else nav.replaceChildren(list);
     if (drawn <= last) nav.append(make('span', { class: 'site-path-sep site-path-end', 'aria-hidden': 'true' }, ['/']));

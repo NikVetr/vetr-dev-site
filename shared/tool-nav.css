@@ -13,7 +13,7 @@
 .site-path[hidden] { display: none; }
 .site-path ol { display: flex; align-items: baseline; gap: .4em; margin: 0; padding: 0; list-style: none; }
 .site-path li { display: flex; align-items: baseline; gap: .4em; }
-.site-path-sep { color: color-mix(in srgb, currentColor 45%, transparent); }
+.site-path-sep { color: color-mix(in srgb, currentColor 55%, transparent); }
 .site-path-end { margin-inline-start: .4em; }
 .site-path a { color: color-mix(in srgb, currentColor 72%, transparent); text-decoration: none; border-radius: .25rem; }
 .site-path a:hover { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -24,8 +24,8 @@
 .site-path-native { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .site-path-toggle { display: none !important; }
 /* The … button: a small framed face inside a larger target. Open, the face fills and shows ×. */
-.site-path-more { display: inline-grid; width: auto; place-items: center; min-width: 2rem; min-height: 1.75rem; margin: -.25rem -.2rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
-.site-path-more-face { display: inline-grid; place-items: center; min-width: 1.8em; height: 1.35em; padding: 0 .25em; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: .4rem; background: color-mix(in srgb, currentColor 6%, transparent); }
+.site-path .site-path-more { display: inline-grid; width: auto; place-items: center; min-width: 2rem; min-height: 1.75rem; margin: -.25rem -.2rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+.site-path .site-path-more-face { display: inline-grid; place-items: center; min-width: 1.8em; height: 1.35em; padding: 0 .25em; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: .4rem; background: color-mix(in srgb, currentColor 6%, transparent); }
 .site-path-more:hover .site-path-more-face { background: color-mix(in srgb, currentColor 12%, transparent); }
 .site-path-more[aria-expanded="true"] .site-path-more-face { background: color-mix(in srgb, currentColor 20%, transparent); border-color: currentColor; }
 .site-path-more-open, .site-path-more[aria-expanded="true"] .site-path-more-closed { display: none; }
@@ -41,13 +41,21 @@
 .site-path-menu a { display: block; padding: .5rem .6rem; border-radius: .35rem; color: inherit; text-decoration: none; overflow-wrap: break-word; }
 .site-path-menu a:hover { background: color-mix(in srgb, CanvasText 8%, transparent); text-decoration: underline; }
 @media (max-width: 47.99rem) {
+  .site-path { font-size: .8125rem; }
+  .site-path ol, .site-path li { gap: .3em; }
+  .site-path-end { margin-inline-start: .3em; }
   .site-path-fold { display: none !important; }
   .site-path-toggle { display: flex !important; }
+}
+/* data-fold="wide": a dense header folds the middle up to small laptops too. */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .site-path[data-fold="wide"] .site-path-fold { display: none !important; }
+  .site-path[data-fold="wide"] .site-path-toggle { display: flex !important; }
 }
 /* Larger touch targets in the same space (the shared base also floors buttons at 44 px). */
 @media (max-width: 47.99rem), (pointer: coarse) {
   .site-path a { padding-block: .3rem; margin-block: -.3rem; }
-  .site-path-more { min-width: 2.75rem; min-height: 44px; margin: -.8rem -.45rem; }
+  .site-path .site-path-more { min-width: 2.75rem; min-height: 44px; margin: -.8rem -.6rem; }
 }
 /* A header title that the path leads into on the same line, the title's other lines below. */
 .tool-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
