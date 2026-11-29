@@ -3636,6 +3636,33 @@ test("scenario deltas do not compare different pay definitions", async ({ page }
   expect(errors).toEqual([]);
 });
 
+test("a shared non-CEO analysis keeps its pay-source weighting", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/ceo-salary-benchmark/?profile=RP");
+  const position = await page.evaluate(() => {
+    const data = window.CEO_BENCHMARK_DATA;
+    return data.positionCatalog.map((entry) => entry.key)
+      .find((key) => key !== "ceo" && data.positionJobAds?.[key]?.length);
+  });
+  expect(position).toBeTruthy();
+  await page.locator("#position-select").selectOption(position);
+  const paySource = page.locator('#weighting-components input[value="sourceType"]');
+  await expect(paySource).toBeEnabled();
+  await paySource.check();
+  await expect.poll(() => {
+    const encoded = new URL(page.url()).searchParams.get("s");
+    return encoded ? JSON.parse(Buffer.from(encoded, "base64url").toString()).w ?? "" : "";
+  }).toContain("v");
+  const weightedN = await page.locator("#stat-n").textContent();
+  await page.waitForTimeout(100);
+  await page.reload();
+  await expect(page.locator("#position-select")).toHaveValue(position);
+  await expect(paySource).toBeChecked();
+  await expect(page.locator("#stat-n")).toHaveText(weightedN);
+  expect(errors).toEqual([]);
+});
+
 test("invalid saved scenarios are skipped without changing the analysis", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));

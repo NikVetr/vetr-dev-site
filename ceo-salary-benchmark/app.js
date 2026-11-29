@@ -5119,15 +5119,16 @@
     }[state.measure];
   }
 
+  // Pay-source weighting needs two sources: the CEO benchmark, or a position with job ads.
+  function paySourceWeightingAvailable() { return isCeoPosition() || positionJobAds().length > 0; }
+
   function renderWeightControls() {
     if (!isCeoPosition()) state.weightings.delete("comparability");
-    if (!isCeoPosition() && !positionJobAds().length) {
-      state.weightings.delete("sourceType");
-    }
+    if (!paySourceWeightingAvailable()) state.weightings.delete("sourceType");
     refs.weightingComponents.forEach((input) => {
       input.checked = state.weightings.has(input.value);
       if (input.value === "comparability") input.disabled = !isCeoPosition();
-      else if (input.value === "sourceType") input.disabled = !isCeoPosition() && !positionJobAds().length;
+      else if (input.value === "sourceType") input.disabled = !paySourceWeightingAvailable();
       else if (input.value === "streamBalanced") input.disabled = state.stream !== "combined" || !isCeoPosition();
       else input.disabled = false;
       const label = input.closest("label");
@@ -7924,9 +7925,9 @@
     }
     if (!isCeoPosition()) {
       state.weightings.delete("comparability");
-      state.weightings.delete("sourceType");
       state.weightings.delete("streamBalanced");
     }
+    if (!paySourceWeightingAvailable()) state.weightings.delete("sourceType");
     state.targetExpense = finiteNumber(analysis.te, state.targetExpense, 1_000_000, 100_000_000);
     state.targetStaff = finiteNumber(analysis.ts, state.targetStaff, 1, 1000);
     state.expenseBandwidth = finiteNumber(analysis.eb, state.expenseBandwidth, 0.2, 1.5);
