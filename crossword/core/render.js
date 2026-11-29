@@ -2,6 +2,8 @@
 // with a drop shadow, letters in bold, clue numbers in the top-left corner. Unlike R,
 // the numbers are smaller than the letters, so two digits stay clear of the letter.
 
+import { escapeHtml } from '../../shared/dom.js';
+
 /**
  * @typedef {{ number: number, row: number, col: number }} Start
  * @typedef {{ rows: number, cols: number, grid: string[][], entries: Start[] }} Drawable
@@ -56,7 +58,7 @@ export function renderPuzzleSvg(crossword, { cellSize = 40 } = {}) {
       wrap(`${e.clue} (${e.length})`, columnWidth - indent, CLUE_FONT).forEach((line, i) => {
         y += CLUE_LINE;
         if (i === 0) texts.push(`<text x="${fmt(x)}" y="${fmt(y)}" font-weight="bold">${e.number}.</text>`);
-        texts.push(`<text x="${fmt(x + indent)}" y="${fmt(y)}">${escapeXml(line)}</text>`);
+        texts.push(`<text x="${fmt(x + indent)}" y="${fmt(y)}">${escapeHtml(line)}</text>`);
       });
     }
     bottom = Math.max(bottom, y);
@@ -88,7 +90,7 @@ function gridMarkup(crossword, style) {
       const y = r + 1 - CELL / 2;
       shadows.push(`<rect x="${fmt(x + SHADOW)}" y="${fmt(y + SHADOW)}" width="${CELL}" height="${CELL}"/>`);
       cells.push(`<rect x="${fmt(x)}" y="${fmt(y)}" width="${CELL}" height="${CELL}"/>`);
-      if (style === 'filled') letters.push(`<text x="${c + 1}" y="${r + 1}">${escapeXml(letter)}</text>`);
+      if (style === 'filled') letters.push(`<text x="${c + 1}" y="${r + 1}">${escapeHtml(letter)}</text>`);
     }
   }
   const starts = new Map(entries.map((e) => [`${e.row},${e.col}`, e]));
@@ -171,7 +173,3 @@ function fmt(x) {
   return String(Math.round(x * 1000) / 1000);
 }
 
-/** @param {string} text */
-function escapeXml(text) {
-  return text.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] ?? ch);
-}

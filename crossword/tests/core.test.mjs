@@ -410,6 +410,14 @@ test('the puzzle is the blank grid with every clue and its length, and no answer
   assert.deepEqual(texts.filter((t) => /^\d+\.$/.test(t)).sort(), cw.entries.map((e) => `${e.number}.`).sort());
 });
 
+test('a clue written as markup is drawn as its own text', () => {
+  const cw = structuredClone(submit({ entriesText: weatherText, search: { nIter: 0 } }).crosswords[0].orig);
+  cw.entries[0].clue = `<img src=x onerror="alert('x')"> & co`;
+  const puzzle = renderPuzzleSvg(cw);
+  assert.doesNotMatch(puzzle, /<img/);
+  assert.match(puzzle, /&lt;img src=x onerror=&quot;alert\(&#39;x&#39;\)&quot;&gt; &amp; co/);
+});
+
 test('the command line prints the result, reads PNG targets and reports errors as JSON', () => {
   const cli = here('../cli.mjs');
   const request = JSON.stringify({ entriesText: weatherText, search: { nIter: 2 } });
