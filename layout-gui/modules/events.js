@@ -39,6 +39,8 @@ import {
     PALETTE
 } from './state.js';
 
+import { isCssColor } from '../../shared/dom.js';
+
 import {
     nameOf,
     clamp,
@@ -1315,6 +1317,17 @@ importBtn.onclick = () => {
             try {
                 const o = JSON.parse(fr.result);
                 if (o.rows && o.cols && Array.isArray(o.rects)) {
+                    // Names and colours reach the legend, so a file must hold plain strings
+                    // and colours written in a CSS colour format.
+                    const colourList = (/** @type {unknown} */ v) => v === undefined || (Array.isArray(v) && v.every(isCssColor));
+                    if (!colourList(o.colours) || !colourList(o.pool)) {
+                        alert('Import failed: colours must be a list of CSS colours such as #a1b2c3.');
+                        return;
+                    }
+                    if (o.aliases && !(Array.isArray(o.aliases) && o.aliases.every((/** @type {unknown} */ a) => a == null || typeof a === 'string'))) {
+                        alert('Import failed: panel names must be text.');
+                        return;
+                    }
                     history();
                     Object.assign(state, {
                         rows: o.rows,

@@ -5,6 +5,7 @@ import { norm, col, nameOf }   from './helpers.js';
 import { syncURL, colorOf }             from './helpers.js';
 import { update }              from './controls.js';
 import { repaint }     from './canvas.js';
+import { el }          from '../../shared/dom.js';
 
 export function legend() {
     legendList.innerHTML = '';
@@ -16,15 +17,20 @@ export function legend() {
         li.dataset.idx = i; // ← for dbl-click
         li.draggable = true; // enable dragging
 
-        li.innerHTML = `
-        <div class="swatch" style="background:${colorOf(i)}">${i+1}</div>
-        <div class="legend-name">${nameOf(i)}</div>
-        <small class="dim">rows&nbsp;${R.r0+1}:${R.r1}, cols&nbsp;${R.c0+1}:${R.c1}</small>
-        <button class="del">×</button>`;
-
-        li.querySelector('.del').onclick = () => {
+        // Names and colours can come from a shared link or an imported file, so they go in
+        // as text and a style property, never as markup.
+        const swatch = el('div', { class: 'swatch' }, [i + 1]);
+        swatch.style.background = colorOf(i);
+        const del = el('button', { class: 'del' }, ['×']);
+        del.onclick = () => {
             commitDelete(i, { strategy: 'preserve' });
         };
+        li.append(
+            swatch,
+            el('div', { class: 'legend-name' }, [nameOf(i)]),
+            el('small', { class: 'dim' }, [`rows ${R.r0+1}:${R.r1}, cols ${R.c0+1}:${R.c1}`]),
+            del,
+        );
 
         // Drag events
         li.addEventListener('dragstart', e => {
