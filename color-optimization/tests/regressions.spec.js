@@ -265,3 +265,22 @@ test('custom channel-bar boundaries and marker preview before mouseup', async ({
   expect(await page.evaluate(() => window.__colorTest.state.customConstraintPreview)).toBeNull();
   expect(await page.evaluate(() => window.__colorTest.state.customConstraints.values.length)).toBe(1);
 });
+
+test('Undo records a palette edit still waiting for its debounce, and text fields keep their native Undo', async ({ page }) => {
+  const palette = page.locator('#palette-input');
+  await palette.fill('#FF0000');
+  await page.waitForTimeout(700);
+  await palette.fill('#FF0000, #00FF00');
+  const prevented = await palette.evaluate((el) => {
+    const event = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true });
+    el.dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  expect(prevented).toBe(false);
+  await page.click('#undo-btn');
+  await expect(palette).toHaveValue('#FF0000');
+  await page.click('#redo-btn');
+  await expect(palette).toHaveValue('#FF0000, #00FF00');
+  await page.keyboard.press('Control+z');
+  await expect(palette).toHaveValue('#FF0000');
+});

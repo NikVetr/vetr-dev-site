@@ -25,6 +25,7 @@ import {
   restoreImageInputFromHistory,
 } from "./ui/imageInput.js";
 import { createHistoryManager } from "./ui/history.js";
+import { bindHistoryShortcuts } from "../shared/history.js";
 import { paletteGroups } from "./palettes.js";
 
 const state = createInitialState();
@@ -1731,16 +1732,8 @@ function attachEventListeners() {
     recordHistory();
   });
 
-  document.addEventListener("keydown", (evt) => {
-    if (state.running) return;
-    const isMod = evt.metaKey || evt.ctrlKey;
-    if (!isMod) return;
-    const key = String(evt.key || "").toLowerCase();
-    if (key !== "z") return;
-    evt.preventDefault();
-    if (evt.shiftKey) history?.redo();
-    else history?.undo();
-  });
+  // Text fields keep their native Undo; the app's history acts everywhere else.
+  bindHistoryShortcuts(history, { filter: () => !state.running });
 }
 
 function sendResultsToInput() {

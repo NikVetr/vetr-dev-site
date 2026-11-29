@@ -38,14 +38,21 @@ export function createHistoryManager({ capture, apply, onUpdate, limit = 60 } = 
       debounceTimer = null;
       pushSnapshot(capture());
     }, delay);
+    onUpdate?.();
+  };
+
+  // Record an edit still waiting for its debounce, so Undo steps back from it and Redo can return to it.
+  const flush = () => {
+    if (!debounceTimer) return;
+    clearTimeout(debounceTimer);
+    debounceTimer = null;
+    pushSnapshot(capture());
   };
 
   const undo = () => {
-    if (isApplying || past.length <= 1) return;
-    if (debounceTimer) {
-      clearTimeout(debounceTimer);
-      debounceTimer = null;
-    }
+    if (isApplying) return false;
+    flush();
+    if (past.length <= 1) return false;
     const current = past.pop();
     future.push(current);
     const prev = past[past.length - 1];
@@ -53,20 +60,20 @@ export function createHistoryManager({ capture, apply, onUpdate, limit = 60 } = 
     apply(prev);
     isApplying = false;
     onUpdate?.();
+    return true;
   };
 
   const redo = () => {
-    if (isApplying || !future.length) return;
-    if (debounceTimer) {
-      clearTimeout(debounceTimer);
-      debounceTimer = null;
-    }
+    if (isApplying) return false;
+    flush();
+    if (!future.length) return false;
     const next = future.pop();
     past.push(next);
     isApplying = true;
     apply(next);
     isApplying = false;
     onUpdate?.();
+    return true;
   };
 
   const reset = () => {
@@ -85,7 +92,7 @@ export function createHistoryManager({ capture, apply, onUpdate, limit = 60 } = 
     undo,
     redo,
     reset,
-    canUndo: () => past.length > 1,
+    canUndo: () => past.length > 1 || debounceTimer !== null,
     canRedo: () => future.length > 0,
     isApplying: () => isApplying,
     push: (snapshot) => pushSnapshot(snapshot, { force: true }),
