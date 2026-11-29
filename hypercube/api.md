@@ -2,15 +2,15 @@
 
 The Hypercube Rotation page plays Nik Vetr's hypercube-rotation animation live: a rigid cube in up to nine dimensions turns a little every frame, and its orthographic shadow unfolds from a spinning line through every dimension and folds back into the line. It has a single entry point, `submit(request) → result`, which draws one frame of a precomputed trajectory (a *plan*) as SVG or returns its geometry. The request and the result are plain JSON. The web page, `window.Hypercube` and the command line all call this same function, and the same request always gives the same result.
 
-The trajectories are not solved here. Nik's R pipeline ([NikVetr/shape_rotation](https://github.com/NikVetr/shape_rotation), branch `hardening`, `run_original.R` with its defaults: 720 forward steps, 120 steps per reference rotation, seed 1, ten timing candidates within ±10%) solves one for each maximum dimension `k` from 3 to 9, and its `scripts/export_web_plan.R` writes each as `plans/k<k>.json`. This tool replays and draws them; it does not run the optimizer.
+The trajectories are not solved here. Nik's R pipeline ([NikVetr/shape_rotation](https://github.com/NikVetr/shape_rotation), branch `hardening`, with k = 4 to 7 from its branch `fix-tilt-vertex-identity`; `run_original.R` with its defaults: 720 forward steps, 120 steps per reference rotation, seed 1, ten timing candidates within ±10%) solves one for each maximum dimension `k` from 3 to 9, and its `scripts/export_web_plan.R` writes each as `plans/k<k>.json`. This tool replays and draws them; it does not run the optimizer.
 
 | k | Name | Frames | Seconds | Numeral changes | File | R's face opacity |
 | --- | --- | --- | --- | --- | --- | --- |
 | 3 | cube | 1,440 | 24.0 | 2 | 70 KB | 0.514 |
-| 4 | tesseract | 1,488 | 24.8 | 33 | 97 KB | 0.408 |
-| 5 | penteract | 1,518 | 25.3 | 124 | 124 KB | 0.329 |
-| 6 | hexeract | 1,512 | 25.2 | 494 | 152 KB | 0.263 |
-| 7 | hepteract | 1,510 | 25.2 | 977 | 181 KB | 0.208 |
+| 4 | tesseract | 1,488 | 24.8 | 30 | 97 KB | 0.408 |
+| 5 | penteract | 1,518 | 25.3 | 122 | 124 KB | 0.329 |
+| 6 | hexeract | 1,512 | 25.2 | 490 | 152 KB | 0.263 |
+| 7 | hepteract | 1,510 | 25.2 | 948 | 180 KB | 0.208 |
 | 8 | octeract | 1,684 | 28.1 | 2,309 | 240 KB | 0.169 |
 | 9 | ennearact | 1,448 | 24.1 | 4,704 | 258 KB | 0.133 |
 
@@ -108,9 +108,9 @@ Every problem throws (or, on the command line, prints) one error, `{error: {code
 
 ## Method
 
-**The motion** is R's. The cube's vertices are {±0.5}<sup>k</sup>. Every frame applies a small rotation, a product of Givens rotations in all coordinate planes, and the shadow is the first two coordinates, with the third as depth. Low dimensions get more time, on R's quadratic schedule; each new axis joins gradually by blending the incremental Givens angles. Each fold back down is optimized by L-BFGS-B over ten durations and restarts, then refined so that a cube edge ends exactly along the leaving axis just as that axis stops moving. The square→line and line→square changes tilt the projected square about its diagonal, and the closing line turn has the same direction as the opening one, so the loop has no seam. See the R repository's README and `docs/repair_notes.md` for the details and what was repaired from the original scripts.
+**The motion** is R's. The cube's vertices are {±0.5}<sup>k</sup>. Every frame applies a small rotation, a product of Givens rotations in all coordinate planes, and the shadow is the first two coordinates, with the third as depth. Low dimensions get more time, on R's quadratic schedule; each new axis joins gradually by blending the incremental Givens angles. Each fold back down is optimized by L-BFGS-B over ten durations and restarts, then refined so that a cube edge ends exactly along the leaving axis just as that axis stops moving. The square→line and line→square changes tilt the projected square about its diagonal, each vertex from its own position. A rigid cube's shadow is never a line, so the tilt turns only the shadow's x and y and the depths stay the rigid cube's: in a turned view the square flattens in place rather than turning. The closing line turn has the same direction as the opening one, so the loop has no seam. See the R repository's README and `docs/repair_notes.md` for the details and what was repaired from the original scripts.
 
-**The plan.** Every frame's projected vertices and depths are linear in the base vertices, tilt stages included: [x y depth] = V A for a k × 3 matrix A per frame, stored as float32. The exporter refuses any frame where that fails by more than 1e-8 (the largest seen is 4.9e-10). The plan also holds each frame's stage and R's face-number plan: the number on every face at frame 1 and the frames at which a face's number changes.
+**The plan.** Every frame's projected vertices and depths are linear in the base vertices, tilt stages included: [x y depth] = V A for a k × 3 matrix A per frame, stored as float32. The exporter refuses any frame where that fails by more than 1e-8 (the largest seen is 1.9e-10), and any frame whose A would stretch an edge (largest singular value above 1 + 10<sup>−6</sup>): the shadow of a rigid unit cube, tilted or not, draws no edge longer than 1 in any camera view. The plan also holds each frame's stage and R's face-number plan: the number on every face at frame 1 and the frames at which a face's number changes.
 
 **Translucent** is `draw_incremental_projection` in R's `render.R`: every face with any area is filled in one colour (#87CEFA) and opacity, in R's order (decreasing mean depth; with one colour and opacity the picture does not depend on the order), then every edge is stroked once, #00688B, 1.5 px at 800 px (R's `lwd = 2`), with round ends. The frame spans ±1.08 b in both directions, b = √k / 2, as R's `plot.window` with its 4% axis padding. R also fills faces of zero area, which draw nothing; they are skipped here (any face of area at most 1e-5 square units).
 
@@ -118,7 +118,7 @@ Every problem throws (or, on the command line, prints) one error, `{error: {code
 
 **Numerals and the camera.** R plans the numbers so that a face keeps its number while visible and changes only while hidden, at the frame and both neighbours, from R's fixed camera; a hidden face takes the number of its next appearance. That plan cannot hold for a camera that has been turned, so numerals are drawn only in the default view.
 
-**Checks against R** (`tests/core.test.mjs`, with R's own frames in `tests/fixtures/r-parity.json`): faces and edges in R's order; vertex positions within 4 × 10<sup>−8</sup> of R's at 4 steps for each k (2 for k = 9, 3 for k = 8); the same translucent faces as R's, painted in R's depth order apart from exact ties; visibility identical to R's; numbers identical to R's plan; and at every numeral change for k = 5, 6 and 9, any copy of the face that is drawn is covered by faces painted over it. Frames drawn here and R's Cairo frames of the same steps differ only in anti-aliasing.
+**Checks against R** (`tests/core.test.mjs`, with R's own frames in `tests/fixtures/r-parity.json`): faces and edges in R's order; vertex positions within 4 × 10<sup>−8</sup> of R's at 4 steps for each k (2 for k = 9, 3 for k = 8); the same translucent faces as R's, painted in R's depth order apart from exact ties; visibility identical to R's; numbers identical to R's plan; every frame of every plan a contraction, with no jump in A from the frame before except at the loop's seam (the line returns to its starting position, not the cube to its starting pose); and at every numeral change for k = 5, 6 and 9, any copy of the face that is drawn is covered by faces painted over it. Frames drawn here and R's Cairo frames of the same steps differ only in anti-aliasing.
 
 ## Worked example
 

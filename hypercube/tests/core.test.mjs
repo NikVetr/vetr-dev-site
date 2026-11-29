@@ -41,6 +41,48 @@ test('every shipped plan loads: stages cover the loop, which unfolds 1..k and fo
   assert.equal(stageLabel(12), '12-cube (ℝ¹²)');
 });
 
+/**
+ * Largest singular value of a k × 3 map stored row by row: the square root of the largest
+ * eigenvalue of the 3 × 3 matrix AᵀA, from the closed form for symmetric matrices.
+ * @param {ArrayLike<number>} a
+ */
+function largestSingularValue(a) {
+  let m00 = 0, m11 = 0, m22 = 0, m01 = 0, m02 = 0, m12 = 0;
+  for (let j = 0; j < a.length; j += 3) {
+    const x = a[j], y = a[j + 1], z = a[j + 2];
+    m00 += x * x; m11 += y * y; m22 += z * z; m01 += x * y; m02 += x * z; m12 += y * z;
+  }
+  const q = (m00 + m11 + m22) / 3;
+  const p = Math.sqrt(((m00 - q) ** 2 + (m11 - q) ** 2 + (m22 - q) ** 2 + 2 * (m01 ** 2 + m02 ** 2 + m12 ** 2)) / 6);
+  if (p === 0) return Math.sqrt(q);
+  const [b00, b11, b22, b01, b02, b12] = [m00 - q, m11 - q, m22 - q, m01, m02, m12].map((v) => v / p);
+  const r = (b00 * (b11 * b22 - b12 * b12) - b01 * (b01 * b22 - b12 * b02) + b02 * (b01 * b12 - b11 * b02)) / 2;
+  return Math.sqrt(q + 2 * p * Math.cos(Math.acos(Math.min(1, Math.max(-1, r))) / 3));
+}
+
+test('every frame is the shadow of a rigid unit cube: no edge is stretched, and no vertex jumps', () => {
+  // A frame's x, y and depth are V A for a k × 3 map A. The orthographic shadow of a rigid
+  // unit cube makes A a contraction, so no edge is longer than 1 in any camera view; the
+  // square/line tilt flattens it but never stretches it. A vertex that changes corner shows
+  // as a jump in A between frames (R's largest ordinary step is 0.17, in k = 3's first fold).
+  // The closing line turn returns to the starting line, not the starting pose, so the
+  // loop's seam (last frame to frame 1) is not compared.
+  for (const k of SHIPPED_K) {
+    const { projection, frames } = plan(k);
+    const n = 3 * k;
+    let stretch = 0;
+    let jump = 0;
+    for (let f = 0; f < frames; f++) {
+      stretch = Math.max(stretch, largestSingularValue(projection.subarray(f * n, (f + 1) * n)));
+      for (let i = f * n; f > 0 && i < (f + 1) * n; i++) jump = Math.max(jump, Math.abs(projection[i] - projection[i - n]));
+    }
+    assert.ok(stretch <= 1 + 1e-6, `k = ${k}: largest singular value ${stretch}`);
+    assert.ok(jump < 0.25, `k = ${k}: a map entry changes by ${jump} between frames`);
+  }
+  assert.ok(Math.abs(largestSingularValue([0.6, 0.8, 0, 0, 0, 1, 0.8, -0.6, 0]) - 1) < 1e-12);
+  assert.ok(Math.abs(largestSingularValue([-0.48432666, 0.87488723, 1]) - Math.SQRT2) < 1e-6);
+});
+
 test('topology is R\'s: the same faces and edges in the same order', () => {
   for (const { k, topology } of fixture.plans) {
     const { faces, edges } = plan(k).topology;
