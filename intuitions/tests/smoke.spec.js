@@ -274,6 +274,13 @@ test('adjustment: presets, sets, node clicks, the front door, invalid noise and 
   expect(api.request).toBe('A');
   await expect(page.locator('#adjust-verdict')).toContainText('✓ Unbiased');
   await expect(page.locator('#dag-plot [data-node="C"] rect')).toHaveClass(/adjusted/);
+  // Too few points for the adjusted regression (DAG-01): a sentence, not a crash.
+  await page.locator('#sample-show').check();
+  await page.locator('#sample-n').fill('1');
+  await expect(page.locator('#sample-readout')).toContainText('One point cannot estimate the slope');
+  await expect(page.locator('#sample-plot')).toBeHidden();
+  await page.locator('#sample-n').fill('500');
+  await expect(page.locator('#sample-readout')).toContainText("The sample's slope is");
   expect(errors).toEqual([]);
 });
 

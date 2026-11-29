@@ -75,6 +75,16 @@ test('adjust: paths say which are open, the front door recovers the effect, and 
   assert.equal(a.sample.points.length, 4000);
 });
 
+test('adjust: a sample too small for the regression has no slope, rather than the unadjusted one or 0 (DAG-01)', () => {
+  // An intercept, the exposure and each adjusted variable need at least k + 2 points.
+  assert.deepEqual(dag({ graph: 'confounder', sample: { n: 1, seed: 1 } }).sample, { n: 1, seed: 1, coefficient: null, points: [] });
+  for (const n of [2, 3]) assert.equal(dag({ graph: 'happiness', adjust: ['Illness', 'Numeracy'], sample: { n, seed: 3 } }).sample.coefficient, null);
+  // From k + 2 points the fit is exact: every residual point lies on the slope.
+  const exact = dag({ graph: 'happiness', adjust: ['Illness', 'Numeracy'], sample: { n: 4, seed: 3 } }).sample;
+  for (const [x, y] of exact.points) assert.ok(Math.abs(y - exact.coefficient * x) < 1e-9);
+  assert.equal(dag({ graph: 'confounder', sample: { n: 2, seed: 1 } }).sample.points.length, 2);
+});
+
 test('adjust: a zero coefficient is no edge, for the verdicts as well as the numbers', () => {
   const g = structuredClone(PRESETS.confounder.graph);
   g.edges[1].coefficient = 0; // Z → Y

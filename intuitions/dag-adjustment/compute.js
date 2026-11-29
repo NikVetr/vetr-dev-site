@@ -475,7 +475,10 @@ const isUnbiased = (bias, effect) => Math.abs(bias) <= 1e-9 * (1 + Math.abs(effe
 /**
  * Draws n points from the model in topological order and returns, for the plot, the
  * exposure and outcome with the adjustment set regressed out of each (so the slope
- * of the cloud is the adjusted coefficient), and that sample coefficient.
+ * of the cloud is the adjusted coefficient), and that sample coefficient. The
+ * regression fits an intercept, the exposure and each adjusted variable, so it needs at
+ * least that many points; with fewer, or a singular fit, the coefficient is null and
+ * there are no points to plot.
  * @param {Structure} s @param {number[]} omega @param {SampleSpec} spec @param {number} x @param {number} y @param {number[]} z
  */
 function drawSample(s, omega, { n, seed }, x, y, z) {
@@ -494,19 +497,24 @@ function drawSample(s, omega, { n, seed }, x, y, z) {
   const means = cols.map((c) => data.reduce((sum, row) => sum + row[c], 0) / n);
   const centred = data.map((row) => cols.map((c, i) => row[c] - means[i]));
   const k = z.length;
+  const notEstimable = { n, seed, coefficient: null, points: [] };
+  if (n < k + 2) return notEstimable;
   /** @param {number} col */
   const residual = (col) => {
     if (!k) return centred.map((row) => row[col]);
     const A = Array.from({ length: k }, (_, a) => Array.from({ length: k }, (__, b) => centred.reduce((sum, row) => sum + row[2 + a] * row[2 + b], 0)));
     const rhs = Array.from({ length: k }, (_, a) => centred.reduce((sum, row) => sum + row[2 + a] * row[col], 0));
-    const beta = solve(A, rhs) ?? new Array(k).fill(0);
-    return centred.map((row) => row[col] - beta.reduce((sum, bi, a) => sum + bi * row[2 + a], 0));
+    const beta = solve(A, rhs);
+    return beta && centred.map((row) => row[col] - beta.reduce((sum, bi, a) => sum + bi * row[2 + a], 0));
   };
   const xr = residual(0);
   const yr = residual(1);
+  if (!xr || !yr) return notEstimable;
   const sxx = xr.reduce((sum, v) => sum + v * v, 0);
   const sxy = xr.reduce((sum, v, i) => sum + v * yr[i], 0);
-  return { n, seed, coefficient: sxx > 0 ? sxy / sxx : null, points: xr.map((v, i) => [v, yr[i]]) };
+  // The exposure must keep some variation of its own once the set is regressed out.
+  if (!(sxx > 1e-12 * centred.reduce((sum, row) => sum + row[0] * row[0], 0))) return notEstimable;
+  return { n, seed, coefficient: sxy / sxx, points: xr.map((v, i) => [v, yr[i]]) };
 }
 
 /** @param {AdjustParams} p */

@@ -171,9 +171,14 @@ const pathText = (p) => p.nodes.map((n, i) => (i ? ` ${p.arrows[i - 1]} ${n}` : 
 function renderSample() {
   const r = adjustResult;
   const box = $('sample-plot');
-  const show = state.sample.show && r?.sample;
+  const drawn = state.sample.show && r?.sample;
+  // Too few points for the regression: an intercept, the exposure and each adjusted variable.
+  const show = drawn && r.sample.coefficient !== null;
+  const k = state.adjust.adjust.length;
   box.hidden = !show;
-  $('sample-readout').textContent = show ? `The sample's slope is ${formatNumber(r.sample.coefficient, 3)}; the model's regression coefficient is ${formatNumber(r.estimate.coefficient, 3)} and the causal effect ${formatNumber(r.effect, 3)}.` : 'Tick Show to draw a sample from the graph.';
+  $('sample-readout').textContent = show ? `The sample's slope is ${formatNumber(r.sample.coefficient, 3)}; the model's regression coefficient is ${formatNumber(r.estimate.coefficient, 3)} and the causal effect ${formatNumber(r.effect, 3)}.`
+    : drawn ? `${r.sample.n === 1 ? 'One point cannot' : `${r.sample.n} points cannot`} estimate the slope: regressing ${state.adjust.outcome} on an intercept, ${state.adjust.exposure}${k ? ` and ${k === 1 ? 'the adjusted variable' : `the ${k} adjusted variables`}` : ''} takes at least ${k + 2} points.`
+      : 'Tick Show to draw a sample from the graph.';
   $('sample-legend').innerHTML = show ? [
     `<li>${swatch({ line: 'ink-line' })} ${state.adjust.adjust.length ? 'adjusted ' : ''}regression coefficient</li>`,
     `<li>${swatch({ line: 'effect-line' })} causal effect</li>`,
