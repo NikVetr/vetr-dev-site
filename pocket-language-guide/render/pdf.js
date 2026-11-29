@@ -189,7 +189,10 @@ export async function planToPdf(plan, opts) {
           y: flip(icon.y),
           scale,
           borderColor: color(icon.fill),
-          borderWidth: opts.icons.strokeWidth * scale,
+          // In the icon's own units: `drawSvgPath` sets the width after its scale, so
+          // a width already scaled was scaled twice and a 12pt icon drew half the
+          // stroke its SVG preview does.
+          borderWidth: opts.icons.strokeWidth,
           borderLineCap: 1,
         });
       }
