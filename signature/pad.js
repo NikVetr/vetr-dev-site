@@ -41,7 +41,6 @@ export class Pad {
     this.drawing = null;
     this.base = 0;
     this.drawingSince = false; // whether this.base is set for strokes drawn since the last load, undo or clear
-    this.untimedReplay = false;
     this.replayStop = /** @type {null | (() => void)} */ (null);
     canvas.addEventListener('pointerdown', (e) => this.down(e));
     canvas.addEventListener('pointermove', (e) => this.move(e));
@@ -209,8 +208,11 @@ export class Pad {
     }));
   }
 
-  /** Draws the strokes, or those up to time `until` while replaying. @param {number} [until] */
-  draw(until = Infinity) {
+  /**
+   * Draws the strokes, or those up to time `until` on a replay's clock (`times`, per stroke and point).
+   * @param {number} [until] @param {number[][]} [times]
+   */
+  draw(until = Infinity, times = []) {
     const c = this.canvas;
     const r = c.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
@@ -238,8 +240,8 @@ export class Pad {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const all = this.drawing ? [...this.strokes, this.drawing] : this.strokes;
-    for (const s of all) {
-      const pts = s.filter((p) => (p.t ?? 0) <= until);
+    for (const [k, s] of all.entries()) {
+      const pts = s.filter((p, i) => (times[k]?.[i] ?? 0) <= until);
       if (!pts.length) continue;
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
@@ -258,31 +260,31 @@ export class Pad {
     this.stopReplay();
     const pts = this.strokes.flat();
     if (!pts.length) return;
-    // untimed input replays at 0.6 pad units per millisecond along the strokes
-    if (!pts.every((p) => p.t !== undefined)) {
-      let clock = 0;
-      for (const s of this.strokes) {
-        s.forEach((p, i) => {
-          if (i) clock += Math.hypot(p.x - s[i - 1].x, p.y - s[i - 1].y) * this.view.s / 0.6;
-          p.t = clock;
-        });
-        clock += 250;
-      }
-      this.untimedReplay = true;
-    }
-    const end = pts.reduce((m, p) => Math.max(m, /** @type {number} */ (p.t)), 0);
+    // The replay keeps its own clock and never writes times onto the points, which the request,
+    // history and corrections read as measurements. Untimed input replays at 0.6 pad units per
+    // millisecond along the strokes.
+    const timed = pts.every((p) => p.t !== undefined);
+    let clock = 0;
+    const times = this.strokes.map((s) => {
+      const out = s.map((p, i) => {
+        if (timed) return /** @type {number} */ (p.t);
+        if (i) clock += Math.hypot(p.x - s[i - 1].x, p.y - s[i - 1].y) * this.view.s / 0.6;
+        return clock;
+      });
+      clock += 250;
+      return out;
+    });
+    const end = times.flat().reduce((m, t) => Math.max(m, t), 0);
     const start = performance.now();
     let id = 0;
     const frame = () => {
       const now = performance.now() - start;
-      this.draw(now);
+      this.draw(now, times);
       if (now < end) id = requestAnimationFrame(frame);
       else this.stopReplay();
     };
     this.replayStop = () => {
       cancelAnimationFrame(id);
-      if (this.untimedReplay) for (const p of this.strokes.flat()) delete p.t;
-      this.untimedReplay = false;
       this.replayStop = null;
       this.draw();
       onEnd();

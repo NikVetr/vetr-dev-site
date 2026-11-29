@@ -404,3 +404,37 @@ test('load puts every output setting into the fields, so the page draws and asks
   expect(loaded.pngSize).toMatch(/^PNG \d+ × \d+ px at 300 dpi\.$/);
   await expect(page.locator('#png-height')).toHaveValue('');
 });
+
+test('replay draws on its own clock and leaves the strokes, history and correction as they were', async ({ page }) => {
+  await page.goto('./');
+  await page.waitForFunction(() => window.Signature?.getResult());
+  // the example without its times, so the replay has to make up a pace
+  const before = await page.evaluate(() => {
+    const S = window.Signature;
+    const strokes = S.getRequest().strokes.map((s) => ({ points: s.points.map(({ x, y }) => ({ x, y })) }));
+    S.load({ strokes, width: { geometryWeight: 0 } });
+    return { svg: S.exportSvgText(), source: S.getResult().widthSource };
+  });
+  expect(before.source).toBe('curvature');
+  await page.locator('#replay').click();
+  const during = await page.evaluate((/** @type {{ svg: string }} */ before) => {
+    const S = window.Signature;
+    const timed = S.getRequest().strokes.some((s) => s.points.some((p) => 't' in p));
+    const same = S.submit(S.getRequest()).svg === before.svg;
+    // a slider moved during the replay keeps the strokes as they are for undo
+    const slider = /** @type {HTMLInputElement} */ (document.querySelector('input[type="range"][data-path="width.max"]'));
+    slider.value = String(Number(slider.value) + Number(slider.step || 1));
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    return { replaying: document.querySelector('#replay').getAttribute('aria-pressed'), timed, same };
+  }, before);
+  expect(during).toEqual({ replaying: 'true', timed: false, same: true });
+  await page.locator('#replay').click();
+  await expect(page.locator('#replay')).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('#undo').click();
+  await expect.poll(() => page.evaluate(() => window.Signature.exportSvgText())).toBe(before.svg);
+  const after = await page.evaluate(() => ({
+    timed: window.Signature.getRequest().strokes.some((s) => s.points.some((p) => 't' in p)),
+    source: window.Signature.getResult().widthSource,
+  }));
+  expect(after).toEqual({ timed: false, source: 'curvature' });
+});
