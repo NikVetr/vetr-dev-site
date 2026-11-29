@@ -88,3 +88,50 @@ test('fits a 390 px phone without horizontal scrolling, dialog included', async 
   await expect(page.locator('#rows tr')).toHaveCount(3);
   expect(await overflow()).toBe(0);
 });
+
+test('a long simulation runs off the main thread, and a newer edit replaces it', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('#plot svg polyline')).toHaveCount(2001);
+  // 400 distinct probabilities take a second or more to simulate in the default 100,000 worlds.
+  const table = 'probability,outcome\n' + Array.from({ length: 400 }, (_, i) => `${(i + 0.5) / 400},${i % 2 ? 'yes' : 'no'}`).join('\n');
+  await page.getByRole('button', { name: 'Paste or edit as CSV/TSV…' }).click();
+  await page.locator('#table-text').fill(table);
+  await page.getByRole('button', { name: 'Replace table' }).click();
+  await expect(page.locator('#status')).toContainText('Simulating 100,000 worlds…');
+  await expect(page.locator('#result')).toHaveAttribute('data-stale', '');
+  // The page answers while the worker simulates.
+  const started = Date.now();
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  expect(Date.now() - started).toBeLessThan(500);
+  await page.locator('#seed').fill('7');
+  await expect(page.locator('#status')).toContainText('400 predictions', { timeout: 60_000 });
+  await expect(page.locator('#status')).toContainText('seed 7');
+  await expect(page.locator('#result')).not.toHaveAttribute('data-stale');
+  const same = await page.evaluate(async () => {
+    const app = /** @type {any} */ (window).ForecastCalibration;
+    const { submit } = await import('./core/index.js');
+    return JSON.stringify(submit(app.getRequest())) === JSON.stringify(app.getResult());
+  });
+  expect(same).toBe(true);
+});
+
+test('prediction text and line opacity redraw without simulating again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const post = Worker.prototype.postMessage;
+    /** @type {any} */ (window).simulations = 0;
+    Worker.prototype.postMessage = function (...args) { /** @type {any} */ (window).simulations++; return post.apply(this, args); };
+  });
+  await open(page);
+  await expect(page.locator('#plot svg polyline')).toHaveCount(2001);
+  const count = () => page.evaluate(() => /** @type {any} */ (window).simulations);
+  const runs = await count();
+  const before = await page.evaluate(() => JSON.stringify(/** @type {any} */ (window).ForecastCalibration.getResult()));
+  await page.getByLabel('Prediction 1', { exact: true }).fill('Renamed prediction');
+  await page.locator('#world-opacity').fill('0.5');
+  await expect(page.locator('#plot svg g[stroke-opacity="0.5"]')).toHaveCount(1);
+  await page.waitForTimeout(400);
+  expect(await count()).toBe(runs);
+  expect(await page.evaluate(() => JSON.stringify(/** @type {any} */ (window).ForecastCalibration.getResult()))).toBe(before);
+  await page.getByLabel('Probability 1', { exact: true }).fill('35%');
+  await expect.poll(count).toBe(runs + 1);
+});

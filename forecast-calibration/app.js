@@ -5,7 +5,9 @@
 import {
   DEFAULTS, ForecastCalibrationError, binsCsv, formatTable, issueLocation, parseProbability, parseTable, renderSvg, submit,
 } from './core/index.js';
+import { normalizeRequest } from './core/input.js';
 import { bindFormHistory, bindHistoryShortcuts, createHistory } from '../shared/history.js';
+import { createRunGuard } from '../shared/run-guard.js';
 
 /**
  * @typedef {ReturnType<typeof submit>} Result
@@ -92,6 +94,10 @@ function schedule() {
   save();
 }
 
+/** The parts of a request the simulation depends on: everything but the prediction texts. @param {any} request */
+const analysisKey = (request) => JSON.stringify({ ...request, predictions: request.predictions.map((/** @type {any} */ p) => [p.probability, p.outcome]) });
+
+/** Checks the inputs and brings the result up to date; resolves once any simulation it starts is done. */
 function run() {
   clearTimeout(timer);
   const request = currentRequest();
@@ -99,17 +105,14 @@ function run() {
   /** @type {Issue[]} */
   const issues = opacity > 0 && opacity <= 1 ? [] : [{ code: 'out_of_range', path: 'worldOpacity', message: 'must be a number greater than 0 and at most 1' }];
   try {
-    const next = submit(request);
-    if (!issues.length) {
-      result = next;
-      resultRequest = request;
-    }
+    normalizeRequest(request);
   } catch (error) {
     if (!(error instanceof ForecastCalibrationError)) throw error;
     issues.push(...error.issues);
   }
   if (!rows.length) {
     // An empty table is where a new one starts, not a problem to report.
+    stopSimulation();
     result = null;
     resultRequest = null;
     showIssues(issues.filter((issue) => issue.path !== 'predictions'));
@@ -117,15 +120,81 @@ function run() {
     return;
   }
   showIssues(issues);
-  // A table with problems keeps the last complete result on view, marked out of date.
-  renderResult(issues.length);
+  if (issues.length || (result && resultRequest && analysisKey(request) === analysisKey(resultRequest))) {
+    stopSimulation();
+    // Text and line opacity only redraw; a table with problems keeps the last complete result
+    // on view, marked out of date.
+    if (!issues.length) resultRequest = request;
+    renderResult(issues.length);
+    return;
+  }
+  return simulate(request);
+}
+
+// ---------- simulation worker ----------
+
+// The simulation runs in a worker so that editing stays responsive. A newer request stops the
+// run in progress, and the run guard drops any reply that arrives after it was superseded.
+const runs = createRunGuard();
+/** @type {Worker | null} */
+let worker = null;
+/** @type {((reason: Error) => void) | null} */
+let abandon = null;
+/** Worlds being simulated for a run that has taken a moment, so the page says so; 0 otherwise. */
+let simulating = 0;
+
+function stopSimulation() {
+  runs.cancel();
+  simulating = 0;
+  if (!abandon) return;
+  abandon(new Error('superseded'));
+  abandon = null;
+  /** @type {Worker} */ (worker).terminate();
+  worker = null;
+}
+
+/** @param {any} request a valid request @returns {Promise<Result>} */
+function analyzeInWorker(request) {
+  worker ??= new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
+  const busy = worker;
+  return new Promise((resolve, reject) => {
+    abandon = reject;
+    busy.onmessage = ({ data }) => { abandon = null; resolve(data); };
+    busy.onerror = (event) => { abandon = null; reject(new Error(`The simulation failed: ${event.message}`)); };
+    busy.postMessage(request);
+  });
+}
+
+/** @param {any} request */
+async function simulate(request) {
+  stopSimulation();
+  const token = runs.start();
+  const slow = setTimeout(() => {
+    if (!token.current) return;
+    simulating = request.simulations;
+    renderResult();
+  }, 300);
+  let next;
+  try {
+    next = await analyzeInWorker(request);
+  } catch (error) {
+    if (!token.current) return;
+    throw error;
+  } finally {
+    clearTimeout(slow);
+  }
+  if (!token.current) return;
+  simulating = 0;
+  result = next;
+  resultRequest = request;
+  renderResult();
 }
 
 // ---------- predictions table ----------
 
 function renderRows() {
   el.rows.replaceChildren(...rows.map((row, i) => rowElement(row, i)));
-  for (const area of el.rows.querySelectorAll('textarea')) fitHeight(area);
+  fitHeight(...el.rows.querySelectorAll('textarea'));
   el.rowCount.textContent = `${rows.length} prediction${rows.length === 1 ? '' : 's'}`;
 }
 
@@ -157,10 +226,15 @@ function rowElement(row, i) {
   return tr;
 }
 
-/** @param {HTMLTextAreaElement} area */
-function fitHeight(area) {
-  area.style.height = 'auto';
-  area.style.height = `${area.scrollHeight + 2}px`;
+/**
+ * Sizes text boxes to their text. All are measured before any is resized, so a long table
+ * costs one layout rather than one per row.
+ * @param {HTMLTextAreaElement[]} areas
+ */
+function fitHeight(...areas) {
+  for (const area of areas) area.style.height = 'auto';
+  const heights = areas.map((area) => area.scrollHeight);
+  areas.forEach((area, i) => { area.style.height = `${heights[i] + 2}px`; });
 }
 
 el.rows.addEventListener('input', (/** @type {Event} */ event) => {
@@ -210,8 +284,8 @@ async function loadExample() {
   const example = rowsFrom(parseTable(await response.text()));
   if (token !== exampleToken) return;
   replaceRows(example, `Replaced your ${rows.length} prediction${rows.length === 1 ? '' : 's'} with the example.`);
-  run();
   save();
+  await run();
   history?.commit();
 }
 
@@ -289,22 +363,24 @@ function pText(p) {
 
 /** @param {number} [problems] how many problems keep the shown result from being current */
 function renderResult(problems = 0) {
+  const running = simulating ? `Simulating ${simulating.toLocaleString('en-US')} worlds…` : '';
   el.noResult.hidden = Boolean(result);
-  el.noResult.textContent = rows.length
+  el.noResult.textContent = running || (rows.length
     ? 'Results appear here once every row has a probability and an outcome.'
-    : 'Add a row, paste a table or load the example to see the calibration.';
+    : 'Add a row, paste a table or load the example to see the calibration.');
   el.result.hidden = !result;
   for (const button of document.querySelectorAll('[id^="export-"]')) /** @type {any} */ (button).disabled = !result;
   el.stale.hidden = !problems;
   el.stale.textContent = problems
     ? `Out of date: ${problems === 1 ? 'a problem' : `${problems} problems`} in the table or settings, listed under Predictions. This is the last complete result.`
     : '';
-  el.result.toggleAttribute('data-stale', problems > 0);
+  el.result.toggleAttribute('data-stale', problems > 0 || Boolean(running));
   if (!result) {
-    el.status.textContent = '';
+    el.status.textContent = running;
     return;
   }
-  if (problems) return; // the result on view is still the one drawn
+  if (running) el.status.textContent = `${running} The result shown is for the previous edit.`;
+  if (problems || running) return; // the result on view is still the one drawn
   const { settings } = result;
   el.status.textContent = `${result.n} predictions, ${result.bins.length} bins, ${settings.simulations.toLocaleString('en-US')} simulated worlds, seed ${settings.seed}`;
   renderPlot();
@@ -367,7 +443,7 @@ let tableWidth = 0;
 new ResizeObserver(() => {
   if (el.rows.clientWidth !== tableWidth) {
     tableWidth = el.rows.clientWidth;
-    for (const area of el.rows.querySelectorAll('textarea')) fitHeight(area);
+    fitHeight(...el.rows.querySelectorAll('textarea'));
   }
 }).observe(el.rows);
 
@@ -474,6 +550,7 @@ Object.assign(window, { ForecastCalibration: {
    */
   submit(request) {
     const next = submit(request);
+    stopSimulation(); // an edit still simulating must not replace this result
     history?.commit();
     rows = rowsFrom(typeof request.table === 'string' ? parseTable(request.table) : request.predictions);
     dropUndo();
@@ -501,7 +578,7 @@ Object.assign(window, { ForecastCalibration: {
 
 if (restore()) {
   renderRows();
-  run();
+  await run();
 } else {
   await loadExample();
 }
