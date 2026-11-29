@@ -297,3 +297,30 @@ test('a run whose inputs change while it searches finishes marked out of date', 
   await expect(page.locator('#status-text')).toContainText('earlier inputs');
   expect(await page.evaluate(() => window.__colorTest.state.newColors.length)).toBe(3);
 });
+
+test('clicking a channel bar adds a complete color at the clicked value', async ({ page }) => {
+  await page.click('#palette-clear');
+  await page.selectOption('#colorwheel-space', 'oklch');
+  await page.setChecked('#clip-gamut', false);
+  const keys = await page.evaluate(() => window.__colorTest.ui.panelMap.none.channelBars.map((bar) => bar.meta.cfg.key));
+  const bar = page.locator('#panels .channel-bar').nth(keys.indexOf('l'));
+  await bar.scrollIntoViewIfNeeded();
+  const rect = await bar.boundingBox();
+  for (const t of [0.45, 0.55]) await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height * t);
+  const added = await page.evaluate(() => window.__colorTest.state.rawInputOverride);
+  expect(added.space).toBe('oklch');
+  expect(added.values).toHaveLength(2);
+  added.values.forEach((vals) => ['l', 'c', 'h'].forEach((ch) => expect(Number.isFinite(vals[ch])).toBe(true)));
+  expect(Math.abs(added.values[0].l - added.values[1].l)).toBeGreaterThan(0.01);
+
+  await page.click('#palette-clear');
+  await page.selectOption('#colorwheel-space', 'oklab');
+  await page.setChecked('#clip-gamut', true);
+  const abKeys = await page.evaluate(() => window.__colorTest.ui.panelMap.none.channelBars.map((bar) => bar.meta.cfg.key));
+  const aBar = page.locator('#panels .channel-bar').nth(abKeys.indexOf('a'));
+  const aRect = await aBar.boundingBox();
+  await page.mouse.click(aRect.x + aRect.width / 2, aRect.y + aRect.height * 0.3);
+  const [vals] = (await page.evaluate(() => window.__colorTest.state.rawInputOverride)).values;
+  ['l', 'a', 'b'].forEach((ch) => expect(Number.isFinite(vals[ch])).toBe(true));
+  await expect(page.locator('#palette-input')).not.toHaveValue('#000000');
+});

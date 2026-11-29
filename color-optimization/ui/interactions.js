@@ -1819,24 +1819,11 @@ export function attachVisualizationInteractions(ui, state, plotOrder) {
     const { barSpace, ranges, cfg, hueBarOffsetDeg, clipToGamut, gamutPreset } = barObj.meta;
     const rect = barObj.bar.getBoundingClientRect();
     const t = clamp01((evt.clientY - rect.top) / rect.height);
-    const vals = {};
-    const thirdKey = thirdKeyForMeta({ wheelSpace: barSpace, ranges, isRectWheel: !channelOrder[barSpace]?.includes("h"), rectKeys: null });
-    const thirdVal = midpointForChannel(ui, state, { wheelSpace: barSpace, ranges }, thirdKey);
-    const channels = channelOrder[barSpace] || [];
-    const scKey = channels.find((c) => c === "s" || c === "c");
-    const otherKey = channels.find((c) => c !== cfg.key && c !== scKey && c !== "h") || thirdKey;
-
-    if (cfg.key === "h") {
-      const span = cfg.max - cfg.min || 360;
-      const hVal = (t * span + cfg.min + hueBarOffsetDeg) % 360;
-      vals.h = hVal;
-      if (scKey) vals[scKey] = midpointForChannel(ui, state, { wheelSpace: barSpace, ranges }, scKey);
-      vals[otherKey] = thirdVal;
-    } else {
-      vals[cfg.key] = cfg.min + t * (cfg.max - cfg.min);
-      if (scKey && cfg.key !== scKey) vals[scKey] = midpointForChannel(ui, state, { wheelSpace: barSpace, ranges }, scKey);
-      vals[otherKey] = thirdVal;
-    }
+    // The clicked channel takes the clicked value; every other channel starts at the middle of its constrained range.
+    const vals = Object.fromEntries((channelOrder[barSpace] || []).map((ch) => [ch, midpointForChannel(ui, state, { wheelSpace: barSpace, ranges }, ch)]));
+    vals[cfg.key] = cfg.key === "h"
+      ? (t * (cfg.max - cfg.min || 360) + cfg.min + hueBarOffsetDeg) % 360
+      : cfg.min + t * (cfg.max - cfg.min);
 
     let finalVals = vals;
     if (clipToGamut) {
