@@ -3,7 +3,7 @@
 // number; cell shading is a sequential ramp and always comes with the cell's value.
 
 import { formatNumber, formatPercentShort, formatShare } from '../lib/format.js';
-import { dnorm } from '../lib/normal.js';
+import { dnorm, qnorm } from '../lib/normal.js';
 import { areaPath, axisBottom, el, linePath, niceTicks, scaleLinear, svgRoot, text } from '../lib/plot.js';
 
 export const DOMAIN = /** @type {[number, number]} */ ([-4.5, 4.5]);
@@ -133,10 +133,12 @@ export function planeFigure(model, { width, compact = false, id = 'plane', handl
   const xEdges = [PLANE[0], ...t1.map(clampX), PLANE[1]];
   const yEdges = [PLANE[0], ...t2.map(clampX), PLANE[1]];
   // Ellipse holding a share q of a unit-variance bivariate normal: Mahalanobis radius
-  // sqrt(-2 log(1 - q)) mapped through the Cholesky factor of the correlation matrix.
+  // sqrt(-2 log(1 - q)) mapped through the Cholesky factor of the correlation matrix. At
+  // rho = ±1 the ellipse is a segment along one normal variable, which holds q within
+  // its central quantile range, ±qnorm((1 + q) / 2).
   const s = Math.sqrt(Math.max(0, 1 - model.rho ** 2));
   const ellipses = [0.5, 0.9, 0.99].map((q) => {
-    const r = Math.sqrt(-2 * Math.log(1 - q));
+    const r = s === 0 ? qnorm((1 + q) / 2) : Math.sqrt(-2 * Math.log(1 - q));
     /** @type {[number, number][]} */
     const pts = [];
     for (let i = 0; i <= 120; i++) {

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pnorm, qnorm } from '../lib/normal.js';
 import { compute as computeThreshold, cosPiApproximation, fitTable, cellProbabilities } from '../threshold-model/compute.js';
+import { planeFigure } from '../threshold-model/figure.js';
 import { compute as zscore, SWEEP_POINTS } from '../zscore-outliers/compute.js';
 
 /** Results are a union over modes; tests read them untyped. @param {unknown} params @returns {any} */
@@ -109,6 +110,18 @@ test('threshold: monotone tables with unequal margins put rho on the boundary, n
     assert.deepEqual([fit.rho, fit.atBoundary, fit.se], [rho, true, null], JSON.stringify(table));
     assert.ok(Number.isFinite(fit.logLikelihood));
   }
+});
+
+test('threshold: the 50/90/99% ellipses hold those shares, also as segments at rho = ±1 (threshold-model-01)', () => {
+  /** Horizontal half-widths of the three ellipses, in pixels. @param {number} rho */
+  const widths = (rho) => [...planeFigure({ means: [0, 0], rho, thresholds: [[0], [0]] }, { width: 600 }).svg.matchAll(/<path d="([^"]+)" class="ellipse"/g)]
+    .map(([, d]) => { const xs = [...d.matchAll(/[ML]\s*(-?[\d.]+)/g)].map((m) => Number(m[1])); return (Math.max(...xs) - Math.min(...xs)) / 2; });
+  const ratios = (/** @type {number[]} */ w, /** @type {number[]} */ r) => {
+    assert.equal(w.length, 3);
+    w.forEach((x, i) => close(x / w[0], r[i] / r[0], 0.01));
+  };
+  ratios(widths(0.5), [0.5, 0.9, 0.99].map((q) => Math.sqrt(-2 * Math.log(1 - q))));
+  for (const rho of [1, -1]) ratios(widths(rho), [0.5, 0.9, 0.99].map((q) => qnorm((1 + q) / 2)));
 });
 
 test('threshold: samples are seeded, tabulated and fitted', () => {
