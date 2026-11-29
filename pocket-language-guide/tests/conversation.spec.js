@@ -947,6 +947,27 @@ test('what the message screen carries is the reader’s choice, and it sticks', 
   await expect(page.locator('.board-speak')).toHaveCount(0);
 });
 
+test('turning the context list keeps what was just set on it', async ({ page }) => {
+  // Turn wrote back the display record it had read when the list was drawn, so IPA
+  // and Speak changed in the list's own settings reverted on the next Turn.
+  await fakeVoice(page, 'zh-CN');
+  await page.goto('/conversation.html?target=zh-Hans&source=en');
+  await expect(page.locator('.board-cell').first()).toBeVisible();
+  await fromMenu(page, 'Settings');
+  const dialog = page.locator('dialog.speaker-settings');
+  await expect(dialog).toBeVisible();
+  const option = (/** @type {string} */ name) => dialog.getByRole('checkbox', { name, exact: true });
+  await option('IPA').check();
+  await option('Speak').uncheck();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('plg.board-display') ?? '{}'));
+  await page.locator('#board-turn-bar').click();
+  expect(await stored()).toMatchObject({ ipa: true, speak: false, turned: true });
+  await page.locator('#board-turn-bar').click();
+  expect(await stored()).toMatchObject({ ipa: true, speak: false, turned: false });
+});
+
 test('the header says what is loaded, and is also how you change it', async ({ page }) => {
   // The topic's name and the pair were the two facts on the header and the only way
   // to act on either was to leave: up to the topic list and back down, or out to the

@@ -39,7 +39,7 @@ import { openBoardEditor } from './board-editor.js';
 import { openBoardMenu } from './board-menu.js';
 import { centreMark, topicMark } from './topic-marks.js';
 import {
-  readDisplay, writeDisplay, displaySection, readVoice, writeVoice, voiceSection,
+  readDisplay, patchDisplay, displaySection, readVoice, writeVoice, voiceSection,
 } from './board-display.js';
 import { speech } from './platform/speech.js';
 import { keepAwake } from './platform/wake.js';
@@ -345,7 +345,7 @@ function arrangeGrid(at, redraw) {
         yes: t('arrange.removeYes'), no: t('arrange.removeNo'), again: t('arrange.removeAgain'),
         close: t('gallery.previewClose'),
       });
-      if (!askAgain) writeDisplay({ ...readDisplay(), askRemove: false });
+      if (!askAgain) patchDisplay({ askRemove: false });
       return ok;
     },
     onDone: async (ids, removed) => {
@@ -490,7 +490,7 @@ function mostUsedSection(listener, owner, nameOf, redraw) {
   const held = readDisplay();
   return usageSection({
     current: { usedOver: held.usedOver, usedPooled: held.usedPooled },
-    onChange: (next) => { writeDisplay({ ...readDisplay(), ...next }); redraw(); },
+    onChange: (next) => { patchDisplay(next); redraw(); },
     language: nameOf(listener),
     lang: listener,
     label: (key, item) => item.said?.[owner] ?? Object.values(item.said ?? {})[0] ?? key,
@@ -679,8 +679,7 @@ async function showPicker(owner, listener, index, nameOf) {
   };
   paintTurn();
   turn.addEventListener('click', () => {
-    display = { ...display, turned: !display.turned };
-    writeDisplay(display);
+    display = patchDisplay({ turned: !display.turned });
     paintTurn();
   });
   registerOffline();
@@ -1720,14 +1719,14 @@ async function main() {
           ? () => speech.speakPhrase(shown, { rate: display.rate, voiceId: chosenVoice || undefined })
           : null,
         rate: display.rate,
-        onRate: (r) => { display = { ...display, rate: r }; writeDisplay(display); paint(); },
+        onRate: (r) => { display = patchDisplay({ rate: r }); paint(); },
         voices: speech.getCapabilities(listener).voices,
         voiceId: chosenVoice,
         onVoice: (id) => { chosenVoice = id; writeVoice(listener, id); paint(); },
         voiceLabel: t('display.voice'),
         voiceAutoLabel: t('display.voiceAuto'),
         turned: display.turned,
-        onTurn: (v) => { display = { ...display, turned: v }; writeDisplay(display); paintTurn(); },
+        onTurn: (v) => { display = patchDisplay({ turned: v }); paintTurn(); },
         show: display,
         speakLabel: t('board.speak'),
         rateLabel: t('board.rate'),
@@ -1882,7 +1881,7 @@ async function main() {
   // who will want it slower, and has no message screen to set it from.
   const tapHeld = holdable(tapButton, () => openRateMenu(tapButton, {
     rate: display.rate,
-    onRate: (r) => { display = { ...display, rate: r }; writeDisplay(display); },
+    onRate: (r) => { display = patchDisplay({ rate: r }); },
     voices: speech.getCapabilities(listener).voices,
     voiceId: chosenVoice,
     onVoice: (id) => { chosenVoice = id; writeVoice(listener, id); },
@@ -1891,8 +1890,7 @@ async function main() {
   }));
   tapButton.addEventListener('click', () => {
     if (tapHeld()) return;
-    display = { ...display, tapSpeaks: !display.tapSpeaks };
-    writeDisplay(display);
+    display = patchDisplay({ tapSpeaks: !display.tapSpeaks });
     paintTap();
     holdAwake();
   });
@@ -1905,8 +1903,7 @@ async function main() {
     label: t('board.addressee'),
     dark: () => display.addressee === 'feminine',
     flip: () => {
-      display = { ...display, addressee: display.addressee === 'feminine' ? 'masculine' : 'feminine' };
-      writeDisplay(display);
+      display = patchDisplay({ addressee: display.addressee === 'feminine' ? 'masculine' : 'feminine' });
       voice();
       paint();
     },
@@ -1928,8 +1925,7 @@ async function main() {
     label: t('board.register'),
     dark: () => display.register === 'familiar',
     flip: () => {
-      display = { ...display, register: display.register === 'familiar' ? 'polite' : 'familiar' };
-      writeDisplay(display);
+      display = patchDisplay({ register: display.register === 'familiar' ? 'polite' : 'familiar' });
       voice();
       paint();
     },
@@ -1972,8 +1968,7 @@ async function main() {
   const paintTurn = () => turnButton.setAttribute('aria-pressed', String(display.turned));
   paintTurn();
   turnButton.addEventListener('click', () => {
-    display = { ...display, turned: !display.turned };
-    writeDisplay(display);
+    display = patchDisplay({ turned: !display.turned });
     paintTurn();
     // The grid under the bar turns at once, not on the next navigation.
     paint();

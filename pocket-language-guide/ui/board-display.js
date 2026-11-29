@@ -192,9 +192,19 @@ export function readDisplay() {
   }
 }
 
-/** @param {BoardDisplay} next */
-export function writeDisplay(next) {
+/**
+ * Change some of the reader's choices and keep the rest as stored, returning the
+ * whole record. Never written from a caller's copy: the settings dialog, Most used,
+ * the arrange step's "ask again" and the bar's own switches all write this record,
+ * and a page that wrote back the copy it read on load undid whichever of them came
+ * between -- Turn on the context list reverted IPA and Speak set a moment earlier.
+ * @param {Partial<BoardDisplay>} change
+ * @returns {BoardDisplay}
+ */
+export function patchDisplay(change) {
+  const next = { ...readDisplay(), ...change };
   store.set(KEY, JSON.stringify(next));
+  return next;
 }
 
 /**
@@ -261,10 +271,7 @@ export function displaySection(current, onChange, voice) {
   /** Write settings and tell everyone. @param {Partial<BoardDisplay>} change */
   const set = (change) => {
     Object.assign(held, change);
-    // Merged into what is stored rather than written from this dialog's copy: the
-    // Most used section writes the same record, and neither may undo the other.
-    const next = { ...readDisplay(), ...change };
-    writeDisplay(next);
+    const next = patchDisplay(change);
     follow();
     drawing.paint(held);
     onChange(next);
