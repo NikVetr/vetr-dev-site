@@ -57,6 +57,14 @@ test('adjust: paths say which are open, the front door recovers the effect, and 
   const through = c.paths.find((/** @type {any} */ p) => p.nodes.includes('C'));
   assert.equal(through.open, true);
   assert.deepEqual(through.openedBy, ['C']);
+  assert.deepEqual(through.openedVia, [['C']]);
+  // Adjusting only for a collider's descendant opens the collider through it (DAG-03).
+  const graph = {
+    nodes: ['X', 'C', 'Y', 'D'].map((id) => ({ id })),
+    edges: [{ from: 'X', to: 'C', coefficient: 0.5 }, { from: 'Y', to: 'C', coefficient: 0.5 }, { from: 'C', to: 'D', coefficient: 0.5 }],
+  };
+  const descendant = dag({ graph, exposure: 'X', outcome: 'Y', adjust: ['D'] }).paths[0];
+  assert.deepEqual([descendant.open, descendant.openedBy, descendant.openedVia], [true, ['C'], [['D']]]);
   assert.equal(dag({ graph: 'collider' }).paths.find((/** @type {any} */ p) => p.nodes.includes('C')).open, false);
   const conf = dag({ graph: 'confounder', adjust: ['Z'] });
   assert.deepEqual(conf.paths.map((/** @type {any} */ p) => [p.causal, p.open, p.blockedBy]), [[true, true, []], [false, false, ['Z']]]);

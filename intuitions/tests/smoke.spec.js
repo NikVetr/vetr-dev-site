@@ -274,6 +274,11 @@ test('adjustment: presets, sets, node clicks, the front door, invalid noise and 
   expect(api.request).toBe('A');
   await expect(page.locator('#adjust-verdict')).toContainText('✓ Unbiased');
   await expect(page.locator('#dag-plot [data-node="C"] rect')).toHaveClass(/adjusted/);
+  // A collider opened through its descendant names the descendant (DAG-03).
+  await page.evaluate(() => /** @type {any} */ (window).Intuitions.submit({ entry: 'dag-adjustment', params: {
+    graph: { nodes: ['X', 'C', 'Y', 'D'].map((id) => ({ id })), edges: [{ from: 'X', to: 'C', coefficient: 0.5 }, { from: 'Y', to: 'C', coefficient: 0.5 }, { from: 'C', to: 'D', coefficient: 0.5 }] },
+    exposure: 'X', outcome: 'Y', adjust: ['D'] } }));
+  await expect(page.locator('#adjust-paths')).toContainText('adjusting for D, a descendant of the collider C, opens it');
   // Too few points for the adjusted regression (DAG-01): a sentence, not a crash.
   await page.locator('#sample-show').check();
   await page.locator('#sample-n').fill('1');

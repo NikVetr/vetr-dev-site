@@ -131,7 +131,12 @@ function renderAdjust() {
   $('adjust-paths').innerHTML = r.paths.map((/** @type {any} */ p) => {
     const kind = p.causal ? 'causal' : 'non-causal';
     let status;
-    if (p.open) status = p.openedBy.length ? `open: adjusting for ${p.openedBy.join(', ')} opens ${p.openedBy.length === 1 ? 'the collider' : 'the colliders'}` : 'open';
+    // A collider opens when it, or a descendant of it, is adjusted for: name the variable adjusted.
+    const opened = p.openedBy.map((/** @type {string} */ c, /** @type {number} */ i) => {
+      const via = /** @type {string[]} */ (p.openedVia[i]);
+      return via.includes(c) ? `adjusting for ${c} opens the collider ${c}` : `adjusting for ${via.join(' and ')}, ${via.length === 1 ? 'a descendant' : 'descendants'} of the collider ${c}, opens it`;
+    });
+    if (p.open) status = opened.length ? `open: ${opened.join('; ')}` : 'open';
     else status = `blocked by ${p.blockedBy.join(', ')}${p.blockedBy.some((/** @type {string} */ b) => !a.adjust.includes(b)) ? ' (a collider not adjusted for)' : ''}`;
     const cls = p.open ? (p.causal ? 'path open causal' : 'path open bias') : 'path blocked';
     return `<li class="${cls}"><span class="path-glyph" aria-hidden="true">${p.open ? '●' : '○'}</span><span><span class="path-text">${pathText(p)}</span> <span class="path-status">${kind}, ${status}</span></span></li>`;

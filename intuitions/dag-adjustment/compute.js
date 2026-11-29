@@ -371,7 +371,7 @@ function adjustmentCriterion(s, x, y, z) {
  */
 function paths(s, ids, x, y, z) {
   const ancestorsOfZ = closure([...z], s.parents);
-  /** @type {{ nodes: string[], arrows: ('→' | '←')[], causal: boolean, open: boolean, blockedBy: string[], openedBy: string[] }[]} */
+  /** @type {{ nodes: string[], arrows: ('→' | '←')[], causal: boolean, open: boolean, blockedBy: string[], openedBy: string[], openedVia: string[][] }[]} */
   const found = [];
   let truncated = false;
   /** @param {number[]} trail */
@@ -382,14 +382,18 @@ function paths(s, ids, x, y, z) {
       const arrows = trail.slice(1).map((w, i) => (s.children[trail[i]].includes(w) ? '→' : '←'));
       const blockedBy = [];
       const openedBy = [];
+      // For each opened collider, the adjusted variables that open it: itself, or its descendants.
+      const openedVia = [];
       for (let i = 1; i < trail.length - 1; i++) {
         const collider = arrows[i - 1] === '→' && arrows[i] === '←';
         if (collider) {
-          if (ancestorsOfZ.has(trail[i])) openedBy.push(ids[trail[i]]);
-          else blockedBy.push(ids[trail[i]]);
+          if (ancestorsOfZ.has(trail[i])) {
+            openedBy.push(ids[trail[i]]);
+            openedVia.push([...closure([trail[i]], s.children)].filter((v) => z.has(v)).map((v) => ids[v]));
+          } else blockedBy.push(ids[trail[i]]);
         } else if (z.has(trail[i])) blockedBy.push(ids[trail[i]]);
       }
-      found.push({ nodes: trail.map((i) => ids[i]), arrows, causal: arrows.every((a) => a === '→'), open: blockedBy.length === 0, blockedBy, openedBy });
+      found.push({ nodes: trail.map((i) => ids[i]), arrows, causal: arrows.every((a) => a === '→'), open: blockedBy.length === 0, blockedBy, openedBy, openedVia });
       return;
     }
     for (const w of [...s.children[v], ...s.parents[v]]) if (!trail.includes(w)) walk([...trail, w]);
