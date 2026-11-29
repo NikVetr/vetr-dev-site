@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {build,readHistory,replay,sampleChanges} from '../cards/crossword.mjs';
 import {loadFaces} from '../../../message-collage/core/fonts.js';
 import {submit} from '../../../crossword/core/index.js';
+import {parseEntries} from '../../../crossword/core/input.js';
 import {fieldMask,morphField} from '../../../crossword/examples/suits.mjs';
 const example=JSON.parse(readFileSync(new URL('../../../crossword/examples/heart-example.json',import.meta.url),'utf8'));
 const saved=JSON.parse(readFileSync(new URL('../../../crossword/examples/suits-history.json',import.meta.url),'utf8'));
@@ -34,6 +35,24 @@ test('suit history chains real refinements from the saved heart back to a heart,
   assert.equal(sampled.at(-1)?.grid.join('\n'),states[k].at(-1)?.grid.join('\n'));
  });
  assert.throws(()=>replay({...saved.segments[0],frames:saved.segments[0].frames.filter((/** @type {any} */_,/** @type {number} */i)=>i!==3)}),/not consecutive/);
+});
+
+test('every recorded state clues only whole answers: no answer sits inside a longer run',()=>{
+ const {segments}=readHistory();
+ const answers=parseEntries(example.request.entriesText).map(e=>e.answer.toUpperCase().replace(/[^A-Z]/g,'')).sort();
+ /** The maximal runs of two or more letters of a packed grid. @param {string[]} rows */
+ const runs=rows=>{
+  const at=(/** @type {number} */r,/** @type {number} */c)=>r>=0&&c>=0&&r<rows.length&&c<rows[0].length&&rows[r][c]!=='.',out=[];
+  for(let r=0;r<rows.length;r++)for(let c=0;c<rows[0].length;c++){
+   if(at(r,c)&&!at(r,c-1)&&at(r,c+1)){let w='';for(let k=c;at(r,k);k++)w+=rows[r][k];out.push(w.toUpperCase());}
+   if(at(r,c)&&!at(r-1,c)&&at(r+1,c)){let w='';for(let k=r;at(k,c);k++)w+=rows[k][c];out.push(w.toUpperCase());}
+  }
+  return out.sort();
+ };
+ const pack=(/** @type {string[][]} */grid)=>grid.map(row=>row.map(ch=>ch||'.').join(''));
+ const grids=[pack(example.result.crosswords[0].orig.grid),pack(example.result.crosswords[0].refined.grid),...segments.flatMap(s=>s.frames.flatMap(f=>f.grid?[f.grid]:[]))];
+ assert.ok(grids.length>4*50);
+ grids.forEach((grid,i)=>assert.deepEqual(runs(grid),answers,`recorded grid ${i}`));
 });
 
 test('preview plays one continuous history over the morphing target and rests on the saved heart',async()=>{

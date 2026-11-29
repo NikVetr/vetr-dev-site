@@ -45,14 +45,16 @@ export function runSegment(entriesText, start, from, to, seed, nIter, onFrame) {
   return { from, to, seed, nIter, morph, frames, result };
 }
 
-/** The recorded transitions. Each seed was picked from a few candidates, as PROVENANCE says. */
+/** The recorded transitions. Each seed was picked from a few candidates, as PROVENANCE says. 300
+ * iterations bring each refinement close to where its penalty levels off: in checks run when the seeds
+ * were chosen, continuing to 400 lowered it by at most about 4%. */
 export const SEGMENTS = /** @type {const} */ ([
-  { from: 'heart', to: 'diamond', seed: 1, nIter: 60 },
-  { from: 'diamond', to: 'spade', seed: 2, nIter: 60 },
-  { from: 'spade', to: 'club', seed: 3, nIter: 60 },
-  { from: 'club', to: 'heart', seed: 2, nIter: 60 },
+  { from: 'heart', to: 'diamond', seed: 3, nIter: 300 },
+  { from: 'diamond', to: 'spade', seed: 1, nIter: 300 },
+  { from: 'spade', to: 'club', seed: 2, nIter: 300 },
+  { from: 'club', to: 'heart', seed: 2, nIter: 300 },
 ]);
-export const PROVENANCE = 'Seeds chosen on 2026-11-25: for diamond, spade and club, the lowest final penalty among seeds 1-3 (each started from the previously chosen grid); for the return to the heart, among seeds 1-4, the final heart sharing the most entries with the saved heart (43 of 94), which also had the lowest final penalty.';
+export const PROVENANCE = 'Seeds chosen on 2026-11-29 with the whole-run core, from the saved heart rebuilt that day: for diamond, spade and club, the lowest final penalty among seeds 1-3 (each started from the previously chosen grid); for the return to the heart, among seeds 1-4, the final heart sharing the most entries with the saved heart (40 of 94), which also had the lowest final penalty.';
 
 if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const { request, result } = JSON.parse(readFileSync(new URL('heart-example.json', import.meta.url), 'utf8'));

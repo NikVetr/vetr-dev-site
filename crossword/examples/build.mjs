@@ -1,5 +1,5 @@
 // Reproduce the page example with the ordinary core, without a startup wait.
-// Run from the repository root: node crossword/examples/build.mjs (about two minutes).
+// Run from the repository root: node crossword/examples/build.mjs (a few minutes).
 // The landing preview's suit sequence starts from this result: rebuild it afterwards
 // with node crossword/examples/build-suits.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
