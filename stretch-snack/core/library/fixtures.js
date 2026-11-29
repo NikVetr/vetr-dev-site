@@ -123,7 +123,7 @@ export function fixturesLibrary(movement) {
     ...movement("sit-to-stand", "Chair-touch squat", ["knees", "hips"],
       "Stand in front of a sturdy chair. Bend your knees and sit back until your bottom just touches the seat, without sitting down. Stand back up.",
       "Use a chair that cannot slide and reach your arms forward for balance. Avoid with hip replacement with low-chair precautions.", "nhsiHipOA", {
-        family: "fixtures", poses: ["standing"], id: "chair-squat", region: "body", equipment: ["chair"], uses: ["legs", "balance"], forward: 30, stationary: true, discretion: "any",
+        family: "fixtures", poses: ["standing"], id: "chair-squat", region: "body", equipment: ["chair"], uses: ["legs", "balance", "arms"], forward: 30, stationary: true, discretion: "any",
         evidence: "Cochrane review (Fransen 2014): exercise programmes reduce hip osteoarthritis pain and improve function. Not tested for travel stiffness.", evidenceSource: "review24756895",
       }),
     ...movement("bed-edge-hip-stretch", "Bed-edge hip stretch", ["hips"],

@@ -87,7 +87,7 @@ export function mobilityLibrary(movement) {
     ...movement("cossack-squat", "Cossack squat", ["hips", "knees"],
       "Stand with feet very wide, toes turned out a little. Bend one knee and sit toward that side, keeping the other leg straight. Push back up, then switch sides.",
       "Keep the bent knee over its foot and go only as deep as you can control. Avoid with knee replacement or knee pain with loaded bending, within the precaution period after hip replacement, groin strain.", "catalystCossack", {
-        family: "mobility", poses: ["standing"], region: "body", uses: ["legs", "balance"], side: 90, forward: 30, stationary: true, discretion: "any", tags: ["mobility"], intensity: "vigorous",
+        family: "mobility", poses: ["standing"], region: "body", uses: ["legs", "balance", "arms"], side: 90, forward: 30, stationary: true, discretion: "any", tags: ["mobility"], intensity: "vigorous",
         evidence: "Community practice guide. The source describes the movement and does not establish its effectiveness for travel stiffness.",
       }),
     ...movement("couch-stretch", "Rear-foot-raised hip flexor stretch", ["hips", "knees"],

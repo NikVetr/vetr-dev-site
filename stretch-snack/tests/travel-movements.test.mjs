@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moves } from '../core/catalog.js';
 import { reviewRoutine, submit } from '../core/plan.js';
+import { movementCycleSeconds, movementPose } from '../pose.js';
 
 // An ineligible favorite must also be rejected if imported as an explicit step.
 function checkFit(id, request, expected) {
@@ -104,4 +105,26 @@ test('two-foot movements can use an unassisted stance on land and a confirmed ra
     checkFit(id, {...transit, equipment:['support']}, true);
     checkFit(id, {...transit, equipment:['support'], limitations:['limited-grip']}, false);
   }
+});
+
+// Measured on the animation: how far each hand moves relative to its shoulder over one cycle.
+function handTravel(move) {
+  const seconds = movementCycleSeconds(move);
+  const poses = Array.from({length: 24}, (_, k) => movementPose(move, (seconds * k) / 24));
+  return Math.max(...poses[0].arms.map((_, i) => {
+    const rel = poses.map((p) => p.arms[i].wrist.map((v, j) => v - p.arms[i].shoulder[j]));
+    return Math.max(...rel.map((r) => Math.hypot(...r.map((v, j) => v - rel[0][j]))));
+  }));
+}
+
+test('movements whose animation reaches the arms are left out when arm movement is to be avoided', () => {
+  const open = {location: 'open-area', equipment: ['chair'], discretion: 'any', intensity: 'vigorous'};
+  for (const id of ['standing-chair-squat', 'standing-cossack-squat']) {
+    checkFit(id, open, true);
+    checkFit(id, {...open, limitations: ['no-arm-movement']}, false);
+  }
+  // Arms that only hang as the trunk folds, or rest on moving knees, are not active arm movement.
+  const passive = new Set(['standing-forward-fold', 'standing-pike-fold', 'long-sitting-hip-90-90']);
+  const active = moves.filter((m) => !m.uses.includes('arms') && !passive.has(m.id) && handTravel(m) > 0.3).map((m) => m.id);
+  assert.deepEqual(active, []);
 });
