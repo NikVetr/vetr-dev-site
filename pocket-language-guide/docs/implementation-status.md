@@ -3645,7 +3645,10 @@ that something else could have had.
 
 `mergeIdenticalRows` in `core/pack.js` folds them, within one block so the fold
 never crosses a section or a template — the same word under two headings is two
-different pieces of advice. Merging beats dropping one because the collapse is
+different pieces of advice — and only when they are said alike too (IPA, else the
+romanisation, else the respelling, wherever both rows carry one), since the folded
+row prints one reading and a homograph with two would teach one meaning with the
+other's pronunciation. Merging beats dropping one because the collapse is
 itself the lesson: **"Buenos días — Hello (polite) / Good morning"** tells a reader
 that Spanish does not make the distinction their own language does. Across the
 fifteen packs it folds 44 rows, ten of them Chinese and six each in Korean and
