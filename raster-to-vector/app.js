@@ -6,6 +6,7 @@
 import { DEFAULTS, RasterToVectorError } from './core/index.js';
 import { EMOJI_SETTINGS } from './examples/emoji-settings.js';
 import { createHistory, bindHistoryShortcuts, bindFormHistory, captureForm, restoreForm } from '../shared/history.js';
+import { createRunGuard } from '../shared/run-guard.js';
 
 /**
  * @typedef {import('./core/index.js').Result} Result
@@ -44,9 +45,10 @@ const state = {
   failed: false,
   /** @type {Issue[]} */ issues: [],
 };
-let revision = 0;
+/** Conversions: the latest one shows its SVG; edits made while it worked keep that SVG out of date. */
+const conversions = createRunGuard();
+const imageLoads = createRunGuard();
 let historyReady = false;
-let imageLoad = 0;
 const form = /** @type {HTMLElement} */ (document.querySelector('main'));
 
 // ---------- worker ----------
@@ -158,16 +160,15 @@ function showImage(image, name) {
 
 /** @param {Blob | string} source @param {string} name */
 async function loadImage(source, name) {
-  const version = revision;
-  const load = ++imageLoad;
+  const load = imageLoads.start();
   try {
     const image = await decodeImage(source);
-    if (version !== revision || load !== imageLoad) return false;
+    if (!load.current) return false;
     showImage(image, name);
     markChanged('image');
     return true;
   } catch (error) {
-    if (version !== revision || load !== imageLoad) return false;
+    if (!load.current) return false;
     showIssues([{ code: 'INVALID_IMAGE', path: 'image', message: `${name} could not be read as an image (${/** @type {Error} */ (error).message})` }]);
     return false;
   }
@@ -236,30 +237,36 @@ function currentRequest() {
 // ---------- running ----------
 
 /**
- * Converts a request and shows the result. A request from the API that fails
- * leaves the page as it was.
+ * Converts a request and shows the result. A request from the API loads its image
+ * and options into the page, unless the page was edited while it ran: then the edits
+ * stay and the SVG is shown out of date. A request from the API that fails leaves
+ * the page as it was. A newer conversion, Stop or Undo supersedes it.
  * @param {Record<string, any>} request @param {{ fromApi: boolean }} options
  */
 async function run(request, { fromApi }) {
-  const version = revision;
+  const job = conversions.start();
   if (!fromApi) showIssues([]);
   try {
     const result = await runInWorker(request);
-    if (version !== revision) throw new Error('stopped');
+    if (!job.current) throw new Error('stopped');
+    const changed = /** @type {('image' | 'options')[]} */ (job.changed());
     if (fromApi) {
       const { image } = request;
-      if (image && typeof image === 'object') showImage({ width: image.width, height: image.height, data: Uint8ClampedArray.from(image.data) }, null);
-      writeOptions(result.settings);
+      if (!changed.length) {
+        if (image && typeof image === 'object') showImage({ width: image.width, height: image.height, data: Uint8ClampedArray.from(image.data) }, null);
+        writeOptions(result.settings);
+      }
       showIssues([]);
     }
     showResult(result);
-    state.changed.clear();
+    // An API result whose inputs were not loaded matches neither of the page's.
+    state.changed = new Set(fromApi && changed.length ? ['image', 'options'] : changed);
     state.failed = false;
     showStale();
     checkpoint();
     return result;
   } catch (error) {
-    if (version === revision && !fromApi && error instanceof RasterToVectorError) {
+    if (job.current && !fromApi && error instanceof RasterToVectorError) {
       showIssues(error.issues.length ? error.issues : [{ code: error.code, path: '', message: error.message }]);
       state.failed = true;
       showStale();
@@ -323,6 +330,7 @@ function showStale() {
 
 /** @param {'image' | 'options'} part */
 function markChanged(part) {
+  conversions.touch(part);
   state.changed.add(part);
   showStale();
 }
@@ -401,8 +409,8 @@ function snapshotWork() {
 }
 /** @param {ReturnType<typeof snapshotWork>} saved */
 function restoreWork(saved) {
-  revision++;
-  imageLoad++;
+  conversions.cancel();
+  imageLoads.cancel();
   cancelRun?.(new Error('stopped'));
   restoreForm(form, saved.form);
   el.imageFile.value = '';
