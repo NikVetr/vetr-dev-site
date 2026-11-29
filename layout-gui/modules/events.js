@@ -310,7 +310,7 @@ canvas.addEventListener('pointerdown', e => {
     }
 
     // Middle click delete
-    if (e.button === 1 && hit != null) {
+    if (e.button === 1 && hv) {
         commitDelete(hv.idx, {
             strategy: 'preserve'
         });

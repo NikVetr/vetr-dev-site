@@ -47,3 +47,25 @@ test('Undo after an arrow-key move or a wheel resize restores the layout before 
         await app.close();
     }
 });
+
+test('a middle click deletes the panel under it and does nothing on empty canvas', async () => {
+    const app = await openPage('layout-gui/#8.8|0011;4455|');
+    const { page } = app;
+    try {
+        const box = await page.locator('#canvas').boundingBox();
+        assert.ok(box);
+        const at = (/** @type {number} */ col, /** @type {number} */ row) => ({ x: box.x + box.width * col / 8, y: box.y + box.height * row / 8 });
+        let p = at(2.5, 2.5); // empty
+        await page.mouse.click(p.x, p.y, { button: 'middle' });
+        assert.deepEqual(await rects(page), [[0, 0, 1, 1], [4, 4, 5, 5]]);
+        p = at(4.5, 4.5);
+        await page.mouse.click(p.x, p.y, { button: 'middle' });
+        assert.deepEqual(await rects(page), [[0, 0, 1, 1]]);
+        await page.locator('#canvas').focus();
+        await page.keyboard.press('Control+z');
+        assert.deepEqual(await rects(page), [[0, 0, 1, 1], [4, 4, 5, 5]]);
+        assert.deepEqual(app.errors, []);
+    } finally {
+        await app.close();
+    }
+});
