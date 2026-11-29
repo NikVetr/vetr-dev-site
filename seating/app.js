@@ -3,6 +3,7 @@
 // and event-round navigation render their respective results; window.Seating shares both.
 
 import { createHistory, bindHistoryShortcuts, bindFormHistory, captureForm, restoreForm } from '../shared/history.js';
+import { localStore } from '../shared/storage.js';
 import { SeatingError, fromRRequest, renderSeatingSvg, renderRoundSvg, isRoundPlan, validateRequest } from './core/index.js';
 import { tableLabel } from './core/chart.js';
 import { ROUND_WEIGHTS } from './core/rounds-request.js';
@@ -484,12 +485,12 @@ function showStale() {
 
 function save() {
   const view = Object.fromEntries(['arrangement', 'traceAxis', 'speed'].map((k) => [k, el[k].value]));
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ request: currentRequest(), view: { ...view, animate: el.animate.checked } })); } catch { /* not remembered */ }
+  localStore.set(STORAGE_KEY, JSON.stringify({ request: currentRequest(), view: { ...view, animate: el.animate.checked } }));
 }
 
 function restore() {
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'); } catch { /* start fresh */ }
+  try { saved = JSON.parse(localStore.get(STORAGE_KEY) ?? 'null'); } catch { /* start fresh */ }
   if (!saved?.request) return false;
   loadRequest(saved.request);
   for (const k of ['arrangement', 'traceAxis', 'speed']) if (saved.view?.[k] !== undefined) el[k].value = saved.view[k];

@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { SeatingError, fromRRequest, submit } from '../core/index.js';
+import { SeatingError, fromRRequest, renderSeatingSvg, submit } from '../core/index.js';
 import { gridLayout, spiralLayout, tableCloseness } from '../core/layout.js';
 import { scoreAssignment } from '../core/objective.js';
 import { buildProblem } from '../core/request.js';
@@ -227,6 +227,15 @@ test('violations are reported when constraints cannot all hold', () => {
   const r = submit({ ...line, together: [['g1', 'g2'], ['g2', 'g3']], options: { iterations: 200 } });
   assert.equal(r.violations.together.length, 1);
   assert.equal(r.terms.constraints, -1000);
+});
+
+test('guest and table names written as markup are drawn as their own text', () => {
+  const guest = `<img src=x onerror="alert('x')">`;
+  const request = { guests: [guest, 'b', 'c', 'd'].map((id) => ({ id, category: 1 })), tables: [{ id: '<b>T&1</b>', capacity: 2 }, { id: 'T2', capacity: 2 }], options: { iterations: 50 } };
+  const svg = renderSeatingSvg(submit(request), request);
+  assert.doesNotMatch(svg, /<img|<b>/);
+  assert.ok(svg.includes('data-guest="&lt;img src=x onerror=&quot;alert(&#39;x&#39;)&quot;&gt;"'));
+  assert.ok(svg.includes('&lt;b&gt;T&amp;1&lt;/b&gt;'));
 });
 
 test('an invalid request lists every issue, with R\'s codes and 0-based paths', () => {

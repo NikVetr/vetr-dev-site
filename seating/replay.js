@@ -2,6 +2,7 @@
 // drawn one at a time with the guests who swap moving between their seats. It ends on the
 // best seating (the result), returning to it after the last move. Nothing re-runs the search.
 
+import { escapeHtml as esc } from '../shared/dom.js';
 import { categoryColour, categoryText, formatScore, labelPlacement, renderSeating, renderTraceSvg, scoreSteps, seatingGeometry, tableLabel } from './core/chart.js';
 import { scoreAssignment, violations } from './core/objective.js';
 import { buildProblem } from './core/request.js';
@@ -229,9 +230,6 @@ function drawStatus() {
     el.status.innerHTML = `<strong>Move ${fmt(pos)} of ${fmt(N)}</strong>, iteration ${fmt(m.iteration)} of ${total}: ${k} seat${k === 1 ? '' : 's'} swapped between ${esc(tableLabel(m.tables[0]))} and ${esc(tableLabel(m.tables[1]))} (${who.map(esc).join(', ')})${pos === r.bestIndex ? '. <strong>★ The best seating found.</strong>' : '.'}`;
   }
 }
-
-/** @param {string} s */
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The score chart, drawn once for a result, width, theme and axis; each state only moves its cursor. */
 function drawTrace() {

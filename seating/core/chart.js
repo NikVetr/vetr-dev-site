@@ -3,6 +3,8 @@
 // guest marks between seats itself; renderSeatingSvg() and renderTraceSvg() draw a result
 // whole, for downloads and the command line.
 
+import { escapeHtml as esc } from '../../shared/dom.js';
+
 /**
  * @typedef {'light' | 'dark'} Theme
  * @typedef {'room' | 'rows'} Arrangement
@@ -36,8 +38,6 @@ export const CHART_THEMES = {
 const FONT = 'ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, Arial, sans-serif';
 const MAX_FONT = 13;
 
-/** @param {string} s */
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const r2 = (/** @type {number} */ x) => Math.round(x * 100) / 100;
 
 /**
