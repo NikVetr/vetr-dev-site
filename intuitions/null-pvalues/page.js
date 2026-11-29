@@ -39,7 +39,7 @@ const state = {
 };
 /** @type {Partial<Record<Scenario, any>>} */
 const results = {};
-const runners = Object.fromEntries(Object.keys(SIMULATED).map((s) => [s, workerRunner()]));
+const runners = Object.fromEntries(Object.keys(SIMULATED).map((s) => [s, workerRunner(`${s}-status`)]));
 
 /** The request params a panel's controls describe. @param {Scenario} s */
 const paramsFor = (s) => ({ scenario: s, alpha: state.alpha, ...state.panels[s] });

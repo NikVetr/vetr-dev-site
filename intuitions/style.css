@@ -599,6 +599,7 @@ dl.stats dd small { font-size: 0.85rem; color: var(--muted); }
 .hist-rate { color: var(--muted); font-variant-numeric: tabular-nums; }
 .empty-note { margin: 2rem 0; }
 .sim-status { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.sim-status[data-error] { color: var(--alert); }
 .sim-control .control-row { margin-top: 0.3rem; }
 .plot .alpha-line { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 3; }
 .plot .ink-line.thin-dash { stroke-width: 1.5; }

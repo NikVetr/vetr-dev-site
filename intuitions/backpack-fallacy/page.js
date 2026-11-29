@@ -20,7 +20,7 @@ const fresh = () => ({ prior: DEFAULTS.prior, scale: DEFAULTS.scale, sizes: [...
 let state = fresh();
 /** @type {any} */
 let result = null;
-const runner = workerRunner();
+const runner = workerRunner('curves-status');
 
 /** The request the controls describe. */
 const paramsFor = () => ({ prior: state.prior, scale: state.scale, sizes: state.sizes, upTo: state.upTo, window: state.windowed ? state.window : 0, at: state.at });

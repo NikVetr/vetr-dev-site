@@ -5,8 +5,9 @@
 import { ENTRIES, IntuitionsError, submit } from '../api.js';
 import { bindFormHistory, bindHistoryShortcuts, createHistory } from '../../shared/history.js';
 
-// Stop superseded Monte Carlo work before restoring a teaching state. Its old
-// promise stays unsettled, just as when a newer slider request supersedes it.
+// Stop superseded Monte Carlo work before restoring a teaching state or showing an API
+// submission. Its old promise stays unsettled, just as when a newer slider request
+// supersedes it.
 /** @type {Set<(request:{entry?:string,params:any})=>void>} */
 const cancelWorkers = new Set();
 /** @type {Map<string,{capture:()=>{time:number|null,speed:string},restore:(saved:{time:number|null,speed:string})=>void}>} */
@@ -141,9 +142,12 @@ export function draggable(container, { onStart, onMove, onEnd }) {
  * Runs requests through submit() in a Web Worker (lib/worker.js), so that Monte Carlo
  * does not freeze the page. Only the latest request counts: a new one ends the worker
  * if it is still busy and starts a fresh one, and the superseded promise never
- * settles, so a slider can be dragged freely.
+ * settles, so a slider can be dragged freely. A run that fails writes its error into the
+ * panel's status line (the element `statusId`, marked `data-error`) and its promise never
+ * settles either, so the figure stays dimmed as stale and no page is left on "Simulating…".
+ * @param {string} statusId
  */
-export function workerRunner() {
+export function workerRunner(statusId) {
   /** @type {Worker | null} */
   let worker = null;
   let busy = false;
@@ -156,6 +160,12 @@ export function workerRunner() {
       || (latestRequest?.params?.view ?? latestRequest?.params?.scenario) !== (request.params?.view ?? request.params?.scenario)) return;
     worker?.terminate(); worker = null; busy = false;
   });
+  const fail = (/** @type {string} */ message) => {
+    const status = document.getElementById(statusId);
+    if (!status) return;
+    status.textContent = `⚠ This could not be computed: ${message.replace(/^Uncaught /, '')}.`;
+    status.dataset.error = 'true';
+  };
   return {
     /** @param {unknown} request @returns {Promise<{ entry: string, params: any, result: any }>} */
     run(request) {
@@ -167,16 +177,18 @@ export function workerRunner() {
       if (!worker) worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
       const current = worker;
       busy = true;
-      return new Promise((resolve, reject) => {
+      document.getElementById(statusId)?.removeAttribute('data-error');
+      return new Promise((resolve) => {
         current.onmessage = (event) => {
           busy = false;
           const { response, error } = event.data;
-          if (error) reject(new IntuitionsError(error.code, error.message, error.issues));
+          if (error) fail(error.issues?.map((/** @type {{message:string}} */ issue) => issue.message).join('; ') || error.message);
           else resolve(response);
         };
         current.onerror = (event) => {
           busy = false;
-          reject(new Error(event.message));
+          event.preventDefault();
+          fail(event.message || 'the calculation stopped with an error');
         };
         current.postMessage(request);
       });
@@ -306,6 +318,8 @@ export function installApi(page) {
     submit(request) {
       const response = submit(request);
       if (page.entry && response.entry === page.entry) {
+        // A panel's worker still running an older request would repaint over this one.
+        for (const cancel of cancelWorkers) cancel({ entry: page.entry, params: response.params });
         history?.commit();
         page.load?.(response.params, response.result);
         history?.commit();

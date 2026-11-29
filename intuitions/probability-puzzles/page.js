@@ -25,7 +25,7 @@ const fresh = (v) => ({ ...DEFAULTS[v] });
 const state = { view: /** @type {View} */ ('kruskal'), panels: /** @type {Record<View, Record<string, any>>} */ (Object.fromEntries(VIEWS.map((v) => [v, fresh(v)]))) };
 /** @type {Partial<Record<View, { params: any, result: any }>>} */
 const results = {};
-const runners = Object.fromEntries(VIEWS.map((v) => [v, workerRunner()]));
+const runners = Object.fromEntries(VIEWS.map((v) => [v, workerRunner(`${v}-status`)]));
 for (const v of VIEWS) {
   for (const type of ['input', 'change', 'pointerdown', 'keydown']) $(v).addEventListener(type, () => { state.view = v; });
 }

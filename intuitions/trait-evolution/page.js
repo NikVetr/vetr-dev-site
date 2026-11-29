@@ -110,7 +110,7 @@ function update(v) {
   render(v);
 }
 
-const bridgeRunners = { main: workerRunner(), other: workerRunner() };
+const bridgeRunners = { main: workerRunner('bridge-status'), other: workerRunner('bridge-status') };
 
 // ---------- Playback ----------
 

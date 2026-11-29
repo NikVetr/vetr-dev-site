@@ -349,6 +349,36 @@ test('Marchenko–Pastur: noise against the law, spikes past the threshold, the 
   expect(errors).toEqual([]);
 });
 
+test('a worker that fails shows its error in the panel rather than "Simulating…"', async ({ page }) => {
+  await page.route('**/intuitions/lib/worker.js', (route) => route.fulfill({ contentType: 'text/javascript', body: "throw new Error('worker unavailable');" }));
+  const errors = await open(page, 'marchenko-pastur/');
+  for (const v of ['noise', 'spikes', 'pcs']) {
+    await expect(page.locator(`#${v}-status`)).toContainText('could not be computed: Error: worker unavailable', { timeout: 20_000 });
+    await expect(page.locator(`#${v}-status`)).toHaveAttribute('data-error', 'true');
+    await expect(page.locator(`#${v}-figures`)).toHaveAttribute('data-stale', 'true');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('an API submission is not repainted by an older run still in its worker (statistical-intuitions-01)', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await open(page, 'marchenko-pastur/');
+  await expect(page.locator('[id$="-figures"][data-stale]')).toHaveCount(0, { timeout: 20_000 });
+  // Time one slow run, then start another and submit through the API while it runs.
+  const started = Date.now();
+  await page.locator('#spikes-replicates').fill('200');
+  await expect(page.locator('#spikes-status')).toContainText('200 samples, seed 1', { timeout: 30_000 });
+  const slow = Date.now() - started;
+  await page.locator('#spikes-seed').fill('2');
+  await expect(page.locator('#spikes-status')).toContainText('Simulating 200');
+  await page.evaluate(() => /** @type {any} */ (window).Intuitions.submit({ entry: 'marchenko-pastur', params: { view: 'spikes', replicates: 3, seed: 7 } }));
+  await expect(page.locator('#spikes-status')).toContainText('3 samples, seed 7');
+  await page.waitForTimeout(2 * slow);
+  await expect(page.locator('#spikes-status')).toContainText('3 samples, seed 7');
+  await expect(page.locator('#spikes-replicates')).toHaveValue('3');
+  expect(errors).toEqual([]);
+});
+
 test('traits on a tree: models, playback, reduced motion, 3-D, the bridge and the API', async ({ page }) => {
   const errors = await open(page, 'trait-evolution/');
   await expect(page.locator('#tree-phenogram svg')).toBeVisible();

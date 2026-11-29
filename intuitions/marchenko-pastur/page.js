@@ -27,7 +27,7 @@ const fresh = (v) => {
 const state = { view: /** @type {View} */ ('noise'), panels: /** @type {Record<View, Record<string, any>>} */ (Object.fromEntries(VIEWS.map((v) => [v, fresh(v)]))) };
 /** @type {Partial<Record<View, any>>} */
 const results = {};
-const runners = Object.fromEntries(VIEWS.map((v) => [v, workerRunner()]));
+const runners = Object.fromEntries(VIEWS.map((v) => [v, workerRunner(`${v}-status`)]));
 
 /** The request params a panel's controls describe (empty spike slots left out). @param {View} v */
 function paramsFor(v) {
