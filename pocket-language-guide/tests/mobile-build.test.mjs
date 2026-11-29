@@ -38,7 +38,8 @@ const files = await walk('');
 const present = new Set(files);
 
 test('shared controls stay inside the native bundle without an extra navigation row', async () => {
-  for (const [source, local] of [['tool-nav', 'collection-nav'], ['light-switch', 'light-switch']]) for (const extension of ['css', 'js']) {
+  for (const [source, local, extension] of [['tool-nav', 'collection-nav', 'css'], ['tool-nav', 'collection-nav', 'js'],
+    ['light-switch', 'light-switch', 'css'], ['light-switch', 'light-switch', 'js'], ['run-guard', 'run-guard', 'js']]) {
     const path = `ui/${local}.${extension}`;
     assert.ok(present.has(path));
     assert.deepEqual(await readFile(join(OUT, path)), await readFile(join(ROOT, '../shared', `${source}.${extension}`)));

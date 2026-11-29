@@ -39,7 +39,16 @@ let active = 'en';
 export async function loadUiLanguage(code, loadText) {
   // The same read `loadCatalogue` does; the difference is only that this one is
   // installed as the interface language and that one is not.
-  const chosen = await loadCatalogue(code, loadText);
+  return useUiCatalogue(await loadCatalogue(code, loadText));
+}
+
+/**
+ * Install a catalogue `loadCatalogue` read as the interface language, and apply its
+ * direction. Separate from the read, so a caller that started several reads can
+ * install only the one still wanted.
+ * @param {Awaited<ReturnType<typeof loadCatalogue>>} chosen
+ */
+export function useUiCatalogue(chosen) {
   english = chosen.base;
   overlay = chosen.words;
   // Follows the language actually rendered, not the one asked for: if Arabic has no

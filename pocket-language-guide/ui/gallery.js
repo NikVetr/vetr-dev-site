@@ -25,8 +25,9 @@ import { regionRow } from './flags.js';
 import { languagePicker } from './language-picker.js';
 import { openLightbox } from './lightbox.js';
 import { storeLinks } from './app-stores.js';
+import { createRunGuard } from './run-guard.js';
 import {
-  applyStatic, languageName, loadUiLanguage, regionList, setLanguageNames, t,
+  applyStatic, languageName, loadCatalogue, loadUiLanguage, regionList, setLanguageNames, t, useUiCatalogue,
 } from './i18n.js';
 
 // This English-labelled visual pack is available to every reader as a target.
@@ -765,6 +766,7 @@ async function main() {
   // from the same pair of guesses whenever the reader switches language.
   const guessed = await guessedLanguages(languages);
   renderSpeakCollage(languages, reader, guessed);
+  const readerLoads = createRunGuard();
 
   /**
    * The reader's language, changed from either place it can be: the header picker,
@@ -782,7 +784,11 @@ async function main() {
    */
   async function setReader(value) {
     setReaderLanguage(value);
-    await loadUiLanguage(value, loadText);
+    // Two quick choices can load out of order; only the latest is installed.
+    const load = readerLoads.start();
+    const chosen = await loadCatalogue(value, loadText);
+    if (!load.current) return;
+    useUiCatalogue(chosen);
     // Before anything is redrawn, for the same reason the catalogue is: these are
     // names the new reader sees, and `languageName` reads whichever slice it was
     // last handed.
