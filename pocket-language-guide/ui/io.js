@@ -59,6 +59,25 @@ export function setItemInclusion(edits, items) {
   return { ...edits, overrides };
 }
 
+/**
+ * A row's edited text, laid over what the row already held. The editors show only the
+ * columns on view, so a correction in a hidden column stays as it was; `include` is kept
+ * too, because switching a row off and correcting its text are separate decisions.
+ * @param {SheetEdits} edits @param {string} conceptId
+ * @param {SheetEdits['overrides'][string]['values']} values
+ * @returns {SheetEdits}
+ */
+export function editOverride(edits, conceptId, values) {
+  const held = edits.overrides[conceptId];
+  return {
+    ...edits,
+    overrides: {
+      ...edits.overrides,
+      [conceptId]: { values: { ...held?.values, ...values }, include: held?.include ?? true },
+    },
+  };
+}
+
 /** @param {import('../core/types.js').SheetSpec} spec @param {SheetEdits} edits
  * @param {string} id @param {string} section */
 export function itemIncluded(spec, edits, id, section) {

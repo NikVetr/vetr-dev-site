@@ -1175,6 +1175,38 @@ test('an edit belongs to its pair, and a new column reaches the tree', async ({ 
   await expect(page.locator('.item-edit input#edit-social-basics\\.hello-ipa')).toHaveCount(1);
 });
 
+test('an edit with a column hidden keeps the correction made in it', async ({ page }) => {
+  // The editor offers only the columns on view. Saving it used to replace the row's
+  // whole override, so an IPA fix vanished at the next edit made with IPA hidden.
+  await page.goto('/customize.html?target=es&source=en');
+  await expect(page.locator('.face.focused')).toBeVisible({ timeout: 90_000 });
+  const ipa = page.getByRole('checkbox', { name: 'IPA', exact: true });
+  const row = () => page.locator('.items li').first();
+  const id = await row().getAttribute('data-concept');
+  /** @param {string} fieldId @param {string} text */
+  const edit = async (fieldId, text) => {
+    await row().locator('.item-edit-open').click();
+    const form = row().locator('.item-edit');
+    await form.locator(`input[id="edit-${id}-${fieldId}"]`).fill(text);
+    await form.locator('button[type="submit"]').click();
+    await expect.poll(async () => row().locator(`.cell.${fieldId}`).textContent(), { timeout: 60_000 }).toBe(text);
+  };
+  const saved = () => page.evaluate((conceptId) => {
+    const key = Object.keys(localStorage).find((k) => k.includes('edits.es__en'));
+    return key ? JSON.parse(localStorage.getItem(key) ?? '{}').overrides?.[conceptId]?.values : undefined;
+  }, id);
+
+  await ipa.check();
+  await expect.poll(async () => page.locator('.items li .cell.ipa').count(), { timeout: 90_000 }).toBeGreaterThan(0);
+  await edit('ipa', 'MARKER-IPA');
+  await ipa.uncheck();
+  await expect.poll(async () => page.locator('.items li .cell.ipa').count(), { timeout: 90_000 }).toBe(0);
+  await edit('gloss', 'MARKER-GLOSS');
+  expect(await saved()).toMatchObject({ ipa: 'MARKER-IPA', gloss: 'MARKER-GLOSS' });
+  await ipa.check();
+  await expect.poll(async () => row().locator('.cell.ipa').textContent(), { timeout: 90_000 }).toBe('MARKER-IPA');
+});
+
 test('a dark card is the Dark palette, and it darkens the card, not the app', async ({ page }) => {
   // There was a "Dark card" switch under the palette too: a shortcut to the same
   // palette and back, so two controls for one choice. The palette is the one left.

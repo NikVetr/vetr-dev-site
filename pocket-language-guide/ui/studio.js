@@ -30,7 +30,7 @@ import { renderFaces, highlight } from './preview.js';
 import { openItemPopup, closeItemPopup } from './item-popup.js';
 import {
   exportSheetCsv, importSheetCsv, loadEdits, saveEdits, clearEdits, loadConfig, saveConfig,
-  setItemInclusion, itemIncluded,
+  setItemInclusion, itemIncluded, editOverride,
 } from './io.js';
 import { openQuiz, applyQuiz } from './quiz.js';
 import { attachHandles } from './handles.js';
@@ -189,6 +189,14 @@ async function main() {
       },
       sectionColors: { ...spec.sectionColors, ...(patch.sectionColors ?? {}) },
     };
+    schedule();
+  }
+
+  /** A row edited in the list or the card pop-up, merged over what the row held.
+   * @param {string} conceptId @param {Parameters<typeof editOverride>[2]} values */
+  function saveOverride(conceptId, values) {
+    edits = editOverride(edits, conceptId, values);
+    saveEdits(spec.target, spec.source, edits).catch(unsaved);
     schedule();
   }
 
@@ -482,21 +490,8 @@ async function main() {
         icons,
         edits,
         // An edit lands in `edits.overrides`, the layer the CSV import writes, so it
-        // persists across a reload and leaves with an export. `include` is preserved
-        // where the row already had one, because switching a row off and correcting
-        // its text are separate decisions.
-        onEdit: (conceptId, values) => {
-          const held = edits.overrides[conceptId];
-          edits = {
-            ...edits,
-            overrides: {
-              ...edits.overrides,
-              [conceptId]: { values, include: held?.include ?? true },
-            },
-          };
-          saveEdits(spec.target, spec.source, edits).catch(unsaved);
-          schedule();
-        },
+        // persists across a reload and leaves with an export.
+        onEdit: saveOverride,
         onToggle: toggleContent,
         // Only the keys the section sets apart are kept, and a section that sets none
         // is dropped, so "has its own format" is simply "is in the table".
@@ -692,18 +687,7 @@ async function main() {
           target: spec.target,
           source: spec.source,
           onToggle: toggleContent,
-          onEdit: (conceptId, next) => {
-            const held = edits.overrides[conceptId];
-            edits = {
-              ...edits,
-              overrides: {
-                ...edits.overrides,
-                [conceptId]: { values: next, include: held?.include ?? true },
-              },
-            };
-            saveEdits(spec.target, spec.source, edits).catch(unsaved);
-            schedule();
-          },
+          onEdit: saveOverride,
           onReveal: (conceptId) => {
             // The list may be folded into its bar on a phone, in which case
             // scrolling it to the row would move nothing anyone can see.

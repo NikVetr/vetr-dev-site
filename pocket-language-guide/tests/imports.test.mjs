@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { importSheetCsv, CSV_HEADER, setItemInclusion, itemIncluded, sheetCsvRecords } from '../ui/io.js';
+import { importSheetCsv, CSV_HEADER, setItemInclusion, itemIncluded, sheetCsvRecords, editOverride } from '../ui/io.js';
 import { serialize } from '../core/csv.js';
 import { buildBlocks } from '../core/pack.js';
 import { faceToSvg } from '../render/svg.js';
@@ -38,6 +38,17 @@ test('checkbox choices can reenable legacy imported exclusions without losing wo
     targetRows: { 'basics.hello': { text: 'Hola' } }, sourceRows: { 'basics.hello': { text: 'Hello' } } });
   assert.equal(itemIncluded(spec, edits, 'basics.hello', 'basics'), true);
   assert.equal(blocks.flatMap((b) => b.rows ?? [])[0].values.script, 'Buenas');
+});
+
+test('editing the shown columns keeps corrections in hidden ones', () => {
+  // The row editors offer only the columns on view, so an IPA fix made while IPA was
+  // shown must survive the next edit made with IPA hidden.
+  const held = { overrides: { 'basics.hello': { values: { script: 'Hola', ipa: 'ˈo.la' }, include: false } }, extras: [] };
+  const edits = editOverride(held, 'basics.hello', { script: '¡Hola!', gloss: 'Hi' });
+  assert.deepEqual(edits.overrides['basics.hello'], { values: { script: '¡Hola!', ipa: 'ˈo.la', gloss: 'Hi' }, include: false });
+  assert.deepEqual(held.overrides['basics.hello'].values, { script: 'Hola', ipa: 'ˈo.la' }, 'do not mutate the stored snapshot');
+  assert.deepEqual(editOverride(edits, 'basics.bye', { script: 'Adiós' }).overrides['basics.bye'],
+    { values: { script: 'Adiós' }, include: true });
 });
 
 test('custom CSV inclusion follows item and section selection and preserves current text', () => {
