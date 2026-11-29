@@ -179,3 +179,44 @@ test('a plan that fails to load is reported, the old plan stays, and Try again r
   await expect(page.locator('#load-issues')).toBeHidden();
   await expect(page.locator('#k')).toHaveValue('5');
 });
+
+test('a WebM recording keeps the plan and drawing settings it started with', async ({ page }) => {
+  // A fingerprint of every frame handed to the recorder: its background and its summed pixels.
+  await page.addInitScript(() => {
+    const request = CanvasCaptureMediaStreamTrack.prototype.requestFrame;
+    /** @type {any} */ (window).recorded = [];
+    CanvasCaptureMediaStreamTrack.prototype.requestFrame = function () {
+      const canvas = /** @type {HTMLCanvasElement} */ (this.canvas);
+      const data = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d')).getImageData(0, 0, canvas.width, canvas.height).data;
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      /** @type {any} */ (window).recorded.push(`${data[0]},${data[1]},${data[2]}:${sum}`);
+      return request.call(this);
+    };
+  });
+  const errors = await open(page);
+  const record = (/** @type {boolean} */ disturb) => page.evaluate(async (disturb) => {
+    const w = /** @type {any} */ (window);
+    await w.Hypercube.submit({ k: 8, frame: 1, style: 'opaque', render: 'geometry' });
+    document.getElementById('export-size').value = '128';
+    w.recorded = [];
+    const done = w.Hypercube.exportWebmBlob({ frames: 10 });
+    if (disturb) {
+      while (w.recorded.length < 3) await new Promise((resolve) => setTimeout(resolve, 10));
+      document.getElementById('theme-toggle').click();
+      const k = /** @type {HTMLSelectElement} */ (document.getElementById('k'));
+      k.value = '3';
+      k.dispatchEvent(new Event('change', { bubbles: true }));
+      /** @type {HTMLElement} */ (document.querySelector('input[name="style"][value="translucent"]')).click();
+    }
+    await done;
+    const frames = w.recorded;
+    if (disturb) document.getElementById('theme-toggle').click();
+    return frames;
+  }, disturb);
+  const steady = await record(false);
+  const disturbed = await record(true);
+  expect(steady).toHaveLength(10);
+  expect(disturbed).toEqual(steady);
+  expect(errors).toEqual([]);
+});

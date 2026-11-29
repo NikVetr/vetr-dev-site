@@ -69,11 +69,12 @@ function loadPlan(k) {
 const theme = () => /** @type {'light' | 'dark'} */ (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 const faceAlpha = () => state.faceAlpha ?? /** @type {Plan} */ (state.plan).colors.faceAlpha;
 
+/** How the page draws now, at a given size. @param {number} size */
+const drawOptions = (size) => ({ style: state.style, faceAlpha: faceAlpha(), numerals: state.numerals, theme: theme(), size, camera: [...state.camera] });
+
 /** @param {number} size @param {number} frame */
 function frameList(size, frame) {
-  return drawFrame(/** @type {Plan} */ (state.plan), frame, {
-    style: state.style, faceAlpha: faceAlpha(), numerals: state.numerals, theme: theme(), size, camera: state.camera,
-  });
+  return drawFrame(/** @type {Plan} */ (state.plan), frame, drawOptions(size));
 }
 
 /**
@@ -441,6 +442,8 @@ let recording = null;
  * Records one loop as WebM at R's video rate (every `thin`-th frame, 30 fps), in real
  * time: each frame is painted on an offscreen canvas and handed to MediaRecorder on
  * schedule. A hidden tab would stretch the timing, so recording stops if the tab hides.
+ * The plan and drawing settings are taken when recording starts, so changing the page
+ * while it records changes neither the file nor its caption.
  * @param {{ signal?: AbortSignal, onProgress?: (done: number, total: number) => void, frames?: number }} [options]
  *   frames: record only the first n video frames (for tests)
  * @returns {Promise<Blob>}
@@ -464,6 +467,7 @@ async function exportWebmBlob({ signal, onProgress, frames } = {}) {
   const total = Math.min(frames ?? Infinity, Math.ceil(plan.frames / plan.thin));
   const interval = (1000 * plan.thin) / plan.stepsPerSecond;
   const caption = $('export-caption').checked;
+  const options = drawOptions(size);
   recorder.start();
   const started = performance.now();
   try {
@@ -471,7 +475,7 @@ async function exportWebmBlob({ signal, onProgress, frames } = {}) {
       if (signal?.aborted) throw new DOMException('Recording stopped.', 'AbortError');
       if (document.hidden) throw new Error('Recording stopped: the tab was hidden, which would have upset the timing.');
       const frame = 1 + i * plan.thin;
-      paint(ctx, frameList(size, frame), { caption: caption ? stageLabel(stageAt(plan, frame).dimension) : undefined });
+      paint(ctx, drawFrame(plan, frame, options), { caption: caption ? stageLabel(stageAt(plan, frame).dimension) : undefined });
       track.requestFrame();
       onProgress?.(i + 1, total);
       const wait = started + (i + 1) * interval - performance.now();
@@ -534,7 +538,7 @@ webmButton.addEventListener('click', async () => {
   webmButton.textContent = 'Stop recording';
   webmButton.setAttribute('aria-pressed', 'true');
   clearExportProblem();
-  const k = state.k;
+  const k = state.plan?.k; // the plan being recorded, which may not be the dimension still loading
   try {
     const seconds = Math.round(/** @type {Plan} */ (state.plan).frames / /** @type {Plan} */ (state.plan).stepsPerSecond);
     const blob = await exportWebmBlob({ signal: recording.signal, onProgress: (done, total) => { status.textContent = `Recording in real time (${seconds} s): frame ${done} of ${total}.`; } });
