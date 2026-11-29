@@ -1189,6 +1189,14 @@ test('speaking on tap: the switch pulses while it speaks, and held it offers the
   await menu.getByRole('button', { name: '0.5×' }).click();
   await page.locator('[data-button="right"]').click();
   await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).said.at(-1)?.rate)).toBe(0.5);
+  // And a key on the switch afterwards flips it: the hold is over.
+  await tap.click({ button: 'right' });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await tap.focus();
+  await page.keyboard.press('Enter');
+  await expect(tap).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('with the setting on, holding a button says it and a tap still opens it', async ({ page }) => {

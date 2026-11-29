@@ -214,6 +214,10 @@ export function holdable(cell, act) {
   }
   // A long press is a context menu on Android, and a right click is one on a desktop.
   cell.addEventListener('contextmenu', (event) => { event.preventDefault(); fire(); });
+  // A key starts a fresh press as a pointer does. A right click has no click of its
+  // own to use the flag up, so Enter or Space on the control afterwards was taken
+  // for the end of that hold and ignored.
+  cell.addEventListener('keydown', () => { held = false; });
   return () => held;
 }
 
