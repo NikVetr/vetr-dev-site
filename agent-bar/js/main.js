@@ -283,7 +283,7 @@ const actions = {
   'fold-message': (el) => { const id = Number(el.dataset.id); m.openMessages.set(id, el.getAttribute('aria-expanded') !== 'true'); render(); },
   ticket: (el) => {
     const result = sim.ticket(Number(el.dataset.ticket), el.dataset.do);
-    if (el.dataset.do === 'start') { closeMenus({ restore: false }); ui.drafts[result.key] = sim.byKey(result.key).draft; render(); told('ticket-start', result); }
+    if (el.dataset.do === 'start' && result.ok) { closeMenus({ restore: false }); ui.drafts[result.key] = sim.byKey(result.key).draft; render(); told('ticket-start', result); }
   },
   'new-ticket': () => { m.ticketDraft = { body: '', project: sim.state.rows[0].project, when: 'now' }; render(); /** @type {HTMLElement|null} */ (menus.querySelector('[data-fid="ticket-body"]'))?.focus({ preventScroll: true }); },
   draft: (el) => { m.ticketDraft[el.dataset.field] = el.dataset.value; render(); },
@@ -545,8 +545,8 @@ function summary() {
 /** @type {any} */ (window).AgentBarDemo = {
   version: 1,
   state: summary,
-  /** Advance the simulation by n ticks (a second each), whether or not the timer runs. */
-  tick(n = 1) { for (let i = 0; i < n; i++) sim.tick(); render(); return summary(); },
+  /** Advance the simulation n simulated seconds (a tick each), whether or not the timer runs. */
+  tick(n = 1) { sim.advance(n); render(); return summary(); },
   pause() { ui.running = false; startTimer(); return summary(); },
   resume() { ui.running = true; startTimer(); return summary(); },
   /** Open the dropdown on a tab (conversations, queues, cluster, git, messages, tickets, history, quota, info), or close it with null. */

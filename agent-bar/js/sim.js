@@ -20,7 +20,11 @@ const WAKE = '(woken by a message)';
 const RECEIVERS = new Set(['claude', 'codex']);
 
 /** @param {{now?: () => number}} [options] now: seconds */
-export function createSim({ now = () => Date.now() / 1000 } = {}) {
+export function createSim({ now: base = () => Date.now() / 1000 } = {}) {
+  // One clock for everything: the base clock (real time on the page) plus the seconds advance() has added, so
+  // scheduled deliveries, ages and review times move with scripted steps when tests or scripts advance the simulation.
+  let offset = 0;
+  const now = () => base() + offset;
   const t0 = now();
   const listeners = new Set();
   let nextMessage = 1, nextNotice = 1;
@@ -336,7 +340,8 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
     row.state = 'finished';
     row.stateAt = t;
     const last = turn.steps.at(-1)[1];
-    row.reasons['Reply finished'] = t;
+    // A reply always comes after the prompt that acknowledged the chat, even within one clock second.
+    row.reasons['Reply finished'] = Math.max(t, row.ack + 0.001);
     if (last === 'question' || last === 'approval') row.pending = last;
     // With waking on, a busy chat that was sent mail during its turn wakes to read it once the turn ends.
     if (state.settings.wake && canWake(row) && unreadFor(row.key).length && !row.pending) prompt(row.key, WAKE);
@@ -369,26 +374,28 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
     return { ok: true };
   }
   // Start puts the ticket's prompt, unsent, in a new Claude Code chat in its project's VS Code window (a new window
-  // when the project has none), brought forward for the visitor to read.
+  // when the project has none), brought forward for the visitor to read, as agent_bar/tickets.py start() does. Each
+  // Start is a new chat with its own key; the ticket stays open until a chat runs `agent-bar ticket take`.
   function startTicket(item) {
+    if (item.status !== 'open') return { ok: false, error: `Ticket #${item.id} is ${item.status}` };
     let win = state.windows.find((w) => w.kind === 'vscode' && w.workspace === item.project);
     if (!win) {
       win = { id: `w-${item.project}`, kind: 'vscode', workspace: item.project, label: 'Visual Studio Code', file: 'README.md',
         rect: [200, 60, 760, 460], minimized: false, maximized: false, z: ++z, shown: null };
       state.windows.push(win);
     }
-    const id = `0ticket${item.id}-0000-4000-8000-000000000000`;
+    const attempt = rows.filter((row) => row.ticket === item.id).length + 1;
+    const id = `0ticket${item.id}-${String(attempt).padStart(4, '0')}-4000-8000-000000000000`;
     const key = `claude:${id}`;
     const body = `Agent Bar ticket #${item.id} in ${item.project} (${FOLDER}/${item.project}), written by your user:\n\n${item.body}\n\nRun \`agent-bar ticket take ${item.id}\` before starting, and \`agent-bar ticket done ${item.id} --note "<one line>"\` when it is finished.`;
     rows.push({
-      key, name: `ticket${item.id}`, provider: 'claude', id, title: item.body, project: item.project, window: win.id, surface: 'tab',
+      key, name: `ticket${item.id}-${attempt}`, provider: 'claude', id, title: item.body, project: item.project, window: win.id, surface: 'tab',
       state: 'idle', stateAt: now(), reasons: {}, ack: 0, cost: 0, tokens: 0, log: [], prompts: [body],
       next: [[1, 'tool', `agent-bar ticket take ${item.id}`], [1, 'ticket', `${item.id} take`],
         [3, 'agent', `Finished ticket #${item.id}. (A simulated agent: nothing was really run.)`],
         [1, 'tool', `agent-bar ticket done ${item.id} --note "finished in this chat"`], [1, 'ticket', `${item.id} done`]],
       alt: null, turn: null, pending: null, draft: body, ticket: item.id,
     });
-    Object.assign(item, { status: 'started', statusAt: now(), takenBy: key });
     activate({ key, window: win.id }, 'focus');
     return { ok: true, key, window: win.id };
   }
@@ -420,6 +427,13 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
   }
 
   // ------------------------------------------------------------------ the clock
+  /** Advances the simulation `seconds` simulated seconds, one tick each, whatever the real clock does. */
+  function advance(seconds = 1) {
+    for (let i = 0; i < seconds; i++) {
+      offset += 1;
+      tick();
+    }
+  }
   function tick() {
     const t = now();
     state.ticks++;
@@ -517,7 +531,7 @@ export function createSim({ now = () => Date.now() / 1000 } = {}) {
   }
 
   return {
-    state, snapshot, tick, activate, acknowledge, minimize, toggleMaximize, moveWindow, focusWindow, showChat, showFile, prompt, send, ticket, addTicket, schedule,
+    state, snapshot, tick, advance, activate, acknowledge, minimize, toggleMaximize, moveWindow, focusWindow, showChat, showFile, prompt, send, ticket, addTicket, schedule,
     search, inventory, unread, stranded, unreadFor, waits, ticketReady, counted, queueCounts, limitOf, byKey, topWindow, now, t0,
     folder: FOLDER, info: INFO, constants: { M, H, D },
     on(/** @type {(kind: string, detail?: any) => void} */ listener) { listeners.add(listener); return () => listeners.delete(listener); },

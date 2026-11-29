@@ -206,3 +206,47 @@ test('a chat there only for finished queues is outlined with its project’s cou
   const rnaseq = sim.snapshot().quick.find((g) => g[0].project === 'rnaseq-pipeline');
   assert.equal(rnaseq.find((r) => r.key === key('qc')).queuesOnly, true, 'later the QC chat gets one too');
 });
+
+test('each Start of a ticket opens its own chat, and a reopened ticket can be started and finished again', () => {
+  const { sim, run } = world();
+  const item = sim.addTicket({ body: 'Reopen this test ticket', project: 'paper-figures', when: 'now' });
+  const first = sim.ticket(item.id, 'start');
+  assert.equal(item.status, 'open', 'Start leaves the ticket open until the chat takes it');
+  sim.prompt(first.key, sim.byKey(first.key).prompts[0]);
+  run(3);
+  assert.equal(item.status, 'started');
+  run(9);
+  assert.equal(item.status, 'done');
+  sim.ticket(item.id, 'reopen');
+  const second = sim.ticket(item.id, 'start');
+  assert.notEqual(second.key, first.key);
+  assert.equal(new Set(sim.state.rows.map((r) => r.key)).size, sim.state.rows.length, 'every chat keeps its own key');
+  sim.prompt(second.key, sim.byKey(second.key).prompts[0]);
+  assert.equal(sim.byKey(second.key).state, 'working', 'the prompt reaches the new chat');
+  run(12);
+  assert.equal(item.status, 'done', 'the second attempt finishes the ticket');
+  assert.equal(sim.ticket(item.id, 'start').ok, false, 'a closed ticket cannot be started');
+});
+
+test('advance() moves the one clock: scheduled deliveries, and the same state in one batch or in single steps', () => {
+  const fixed = 1_800_000_000;
+  const batch = createSim({ now: () => fixed });
+  batch.advance(100);
+  assert.equal(batch.now() - batch.t0, 100);
+  assert.ok(batch.state.messages.some((m) => m.sender === 'user'), 'the +90 s scheduled message arrived');
+  const steps = createSim({ now: () => fixed });
+  for (let i = 0; i < 100; i++) steps.advance(1);
+  const view = (sim) => JSON.stringify([sim.snapshot().counts, sim.stranded(), sim.state.queues.map((q) => q.done),
+    sim.state.rows.map((r) => [r.key, r.state, sim.unread(r)])]);
+  assert.equal(view(steps), view(batch));
+});
+
+test('a reply finished in the same clock second as its prompt still needs review', () => {
+  const fixed = 1_800_000_000;
+  const sim = createSim({ now: () => fixed });
+  const refs = sim.state.rows.find((r) => r.name === 'refs');
+  sim.prompt(refs.key, refs.prompts[0]);
+  for (let i = 0; i < 12; i++) sim.tick();
+  assert.equal(refs.state, 'finished');
+  assert.deepEqual(sim.unread(refs), ['Reply finished']);
+});
