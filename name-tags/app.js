@@ -73,15 +73,31 @@ function readCells() {
   return text.split(/[\s,]+/).filter(Boolean).map(Number);
 }
 
+/**
+ * The names in the box, each with the logo a loaded request gave it: the k-th line reading "Ada"
+ * takes the logo of the request's k-th "Ada", so the logos survive reordering and other edits.
+ * @param {{ name: string, logo: string | null }[]} given
+ */
+function namesWithLogos(given) {
+  const left = [...given];
+  return parseNamesText(el.names.value).map((name) => {
+    const i = left.findIndex((entry) => entry.name === name);
+    const logo = i < 0 ? null : left.splice(i, 1)[0].logo;
+    return logo ? { name, logo } : name;
+  });
+}
+
 /** The request the page's inputs describe. */
 function currentRequest() {
   const extra = /** @type {Record<string, any>} */ (structuredClone(extraFields));
   const styleExtra = extra.style ?? {};
+  const nameLogos = extra.names ?? [];
   delete extra.style;
+  delete extra.names;
   /** @type {Record<string, any>} */
   const request = {
     ...extra,
-    names: parseNamesText(el.names.value),
+    names: namesWithLogos(nameLogos),
     tray: el.trayChoice.value === 'custom' ? (customTray ?? {}) : el.trayChoice.value,
     font: { ...(extra.font ?? {}), family: el.font.value },
     decoration: el.decoration.value,
@@ -112,6 +128,9 @@ function loadRequest(request) {
   if (request.font) extraFields.font = Object.fromEntries(Object.entries(request.font).filter(([k]) => k !== 'family'));
   if (request.logo) extraFields.logo = Object.fromEntries(Object.entries(request.logo).filter(([k]) => k !== 'file' && k !== 'use_file_colors'));
   if (request.corners) extraFields.corners = Object.fromEntries(Object.entries(request.corners).filter(([k]) => k !== 'line_width' && k !== 'style'));
+  // the box shows names only; a name's own logo is kept here (see namesWithLogos)
+  const entries = request.names.map((/** @type {any} */ n) => (typeof n === 'string' ? { name: n.trim(), logo: null } : { name: n.name.trim(), logo: n.logo ?? null }));
+  if (entries.some((/** @type {any} */ n) => n.logo)) extraFields.names = entries;
   el.cornersWidth.value = String(request.corners?.line_width ?? DEFAULT_CORNERS.line_width);
   el.cornersStyle.value = request.corners?.style ?? DEFAULT_CORNERS.style;
   el.names.value = request.names.map((/** @type {any} */ n) => (typeof n === 'string' ? n : n.name)).join('\n');
@@ -127,10 +146,8 @@ function loadRequest(request) {
   el.smallcaps.value = smallcaps === false ? 'off' : String(face ?? DEFAULT_STYLE.smallcaps_reference_face);
   el.restarts.value = String(restarts ?? DEFAULT_STYLE.optimizer.restarts);
   el.seed.value = String(request.seed ?? 1);
-  if (request.logo?.file) {
-    logoUrl = request.logo.file;
-    logoName = '';
-  }
+  logoUrl = request.logo?.file ?? null;
+  logoName = '';
   if (typeof request.tray === 'object') trayName = '';
   el.logoColors.checked = request.logo?.use_file_colors === true;
   showInputs();
@@ -158,7 +175,9 @@ function showInputs() {
   el.logoStatus.hidden = !logo;
   el.cornersWidthField.hidden = el.decoration.value !== 'corners';
   el.cornersStyleField.hidden = el.decoration.value !== 'corners';
-  el.logoStatus.textContent = logoUrl ? `Logo loaded: ${logoName || 'from the request'} (${logoUrl.slice(5, logoUrl.search(/[;,]/))}).` : 'No logo loaded yet.';
+  const own = namesWithLogos(extraFields.names ?? []).filter((n) => typeof n !== 'string').length;
+  el.logoStatus.textContent = `${logoUrl ? `Logo loaded: ${logoName || 'from the request'} (${logoUrl.slice(5, logoUrl.search(/[;,]/))}).` : own ? 'No logo for all tags.' : 'No logo loaded yet.'}`
+    + `${own ? ` ${own} name${own === 1 ? ' has its' : 's have their'} own logo from the request.` : ''}`;
   byId('custom-decoration-controls').hidden = el.decoration.value !== 'dna';
   byId('reset-decoration').hidden = !extraFields.decoration_design;
   byId('decoration-status').textContent = extraFields.decoration_design ? `Custom ${extraFields.decoration_design.mode === 'braid' ? 'braid' : 'helix'}.` : 'Original DNA design.';

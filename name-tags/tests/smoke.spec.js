@@ -310,3 +310,31 @@ test('a tray file that is not a usable tray is reported and the tray in use stay
   expect(await page.evaluate(() => /** @type {any} */ (window).NameTags.getRequest().tray.grid)).toEqual([4, 3]);
   expect(errors).toEqual([]);
 });
+
+test('a request with a logo per name loads with its logos, and Generate runs it again', async ({ page }) => {
+  await open(page);
+  // a logo for all tags chosen earlier in the page must not outlive the loaded request
+  await page.locator('#decoration').selectOption('logo');
+  await page.locator('#logo-file').setInputFiles(logo);
+  await expect(page.locator('#logo-status')).toHaveText('Logo loaded: test_logo.svg (image/svg+xml).');
+  const loaded = await page.evaluate(async () => {
+    const app = /** @type {any} */ (window).NameTags;
+    const svg = (/** @type {string} */ body) => `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg">${body}</svg>`)}`;
+    const square = svg('<rect width="10" height="10"/>');
+    const disc = svg('<circle cx="5" cy="5" r="5"/>');
+    const request = { names: [{ name: 'Ada Lovelace', logo: square }, { name: 'Ada Lovelace', logo: disc }, { name: 'Alan Turing', logo: disc }], decoration: 'logo' };
+    const result = await app.submit(request);
+    const back = app.getRequest();
+    return { back: { names: back.names, file: back.logo.file }, square, disc, logos: result.tags.map((/** @type {any} */ t) => t.logo?.type ?? null) };
+  });
+  expect(loaded.back).toEqual({ names: [{ name: 'Ada Lovelace', logo: loaded.square }, { name: 'Ada Lovelace', logo: loaded.disc }, { name: 'Alan Turing', logo: loaded.disc }], file: null });
+  expect(loaded.logos).toEqual(['svg', 'svg', 'svg']);
+  await expect(page.locator('#logo-status')).toHaveText('No logo for all tags. 3 names have their own logo from the request.');
+  // reordered, each name keeps its logo (the k-th "Ada Lovelace" the k-th one's), and a new name has none
+  await page.locator('#names').fill('Alan Turing\nAda Lovelace\nGrace Hopper\nAda Lovelace');
+  expect(await page.evaluate(() => /** @type {any} */ (window).NameTags.getRequest().names)).toEqual([{ name: 'Alan Turing', logo: loaded.disc }, { name: 'Ada Lovelace', logo: loaded.square }, 'Grace Hopper', { name: 'Ada Lovelace', logo: loaded.disc }]);
+  await page.locator('#names').fill('Alan Turing\nAda Lovelace');
+  await page.locator('#generate').click();
+  await expect(page.locator('#status')).toContainText('Done in');
+  await expect(page.locator('#issues')).toBeHidden();
+});

@@ -37,7 +37,7 @@ const result = submit({ names: ['Ada Lovelace', 'Alan Turing'] }, { onProgress: 
 | Member | Does |
 | --- | --- |
 | `submit(request)` | Runs the request, loads it into the page's inputs, shows the result and resolves with it. An invalid request rejects with a `NameTagsError` and leaves the page showing what it showed. |
-| `getRequest()` | Returns the request the page's inputs currently describe. |
+| `getRequest()` | Returns the request the page's inputs currently describe. A name loaded with its own logo keeps it while it stays in the names box: the k-th line with that name takes the logo of the loaded request's k-th entry with it, so reordering keeps each logo with its name. |
 | `getResult()` | Returns the result on display, or `null`. |
 | `exportSvgText(sheet)` | Returns a sheet's SVG text; `sheet` is 1-based and defaults to the sheet on display. |
 | `stop()` | Stops a running fit; the pending `submit` rejects with an `Error`. |
