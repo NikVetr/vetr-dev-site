@@ -95,3 +95,31 @@ test('headless CLI writes SVG, PNG, project and R bundle, and fails without over
   await expect(execFile(process.execPath, [script, input, output])).rejects.toMatchObject({ code: 1 });
   expect(await fs.readFile(output)).toEqual(before);
 });
+
+test('category and column names written as markup are drawn as text', async ({ page }) => {
+  page.on('pageerror', err => { throw err; });
+  await page.goto('/index.html');
+  const hostile = '<img src=x onerror="window.__xss = 1">';
+  const svg = await page.evaluate(name => {
+    SankeyApp.submit({ type: 'table', text: `A,B\n"${name.replace(/"/g, '""')}",y\nx,y\n`, spec: { format: 'wide', columns: ['A', 'B'] } });
+    return SankeyApp.exportSvgText();
+  }, hostile);
+  expect(await page.locator('#plot').textContent()).toContain(hostile);
+  expect(await page.locator('img[src="x"]').count()).toBe(0);
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+  expect(svg).not.toContain('<img');
+  expect(svg).toContain('&lt;img src=x onerror=');
+});
+
+test('with browser storage blocked the example still draws and the page says the session is not autosaved', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, name, { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } });
+    }
+  });
+  page.on('pageerror', err => { throw err; });
+  await page.goto('/index.html');
+  await expect(page.locator('#notice')).toContainText('not autosaved');
+  expect(await page.evaluate(() => SankeyApp.layout.flows.length)).toBeGreaterThan(0);
+  expect(await page.locator('#plot path').count()).toBeGreaterThan(10);
+});

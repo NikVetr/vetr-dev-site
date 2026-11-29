@@ -4,7 +4,7 @@
   const SK = window.SK;
   const T = SK.transform;
   const $ = (selector) => document.querySelector(selector);
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = SK.render.esc;
   const PREVIEW_ROWS = 6;
 
   const dialog = $('#import-dialog');

@@ -10,7 +10,9 @@
   const FONT_FAMILY = 'Helvetica, Arial, sans-serif';
   const THIN_LINE_WIDTH = 0.6;
   const fmt = (v) => (Math.round(v * 100) / 100).toString();
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Text written into SVG or HTML markup that reads back as the same text; the app, the import
+  // dialog and the table controls use this one copy.
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function fontFor(node, style) {
     const weight = node.font === 2 || node.font === 4 ? 'bold' : 'normal';
@@ -594,6 +596,6 @@
     };
   }
 
-  SK.render = { render, resolveColors, makeMeasure, traceStops, labelPlacement, labelGeometry, liftLabels, labelColor, FONT_FAMILY };
+  SK.render = { render, resolveColors, makeMeasure, traceStops, labelPlacement, labelGeometry, liftLabels, labelColor, esc, FONT_FAMILY };
   if (typeof module !== 'undefined' && module.exports) module.exports = SK;
 })(typeof window !== 'undefined' ? window : globalThis);

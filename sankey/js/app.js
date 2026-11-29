@@ -79,6 +79,7 @@
   let renderQueued = false;
   let notedLabelRoom = 0; // the canvas height last noted as grown for labels
   let saveTimer = null;
+  let storageBlocked = false;
   const history = { stack: [], index: -1 };
 
   function blankState() {
@@ -122,7 +123,7 @@
 
   const round = (v, digits = 6) => Number(Number(v).toPrecision(digits));
   const natural = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = R.esc;
   const fmtValue = (v) => (Number.isInteger(v) ? v.toLocaleString()
     : Math.abs(v) >= 100 ? v.toFixed(1) : Number(v.toPrecision(4)).toString());
   const fmtNodeCount = (v) => {
@@ -3393,6 +3394,7 @@
   }
 
   function scheduleSave() {
+    if (storageBlocked) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
@@ -3583,7 +3585,14 @@
     bindPlotEvents();
     bindPanelResize();
     let restored = false;
-    const saved = localStorage.getItem(STORAGE_KEY);
+    let saved = null;
+    try {
+      saved = localStorage.getItem(STORAGE_KEY);
+    } catch (err) {
+      // Site data is blocked: the session works, but only until the page closes.
+      storageBlocked = true;
+      notify('This browser is blocking site storage, so this session is not autosaved; export a project file to keep it.');
+    }
     if (saved) {
       try {
         importProject(Object.assign({ app: 'polylines-sankey' }, JSON.parse(saved)));

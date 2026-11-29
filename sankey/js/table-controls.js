@@ -4,7 +4,7 @@
   const SK = root.SK = root.SK || {};
   const T = SK.transform;
   const fail = (message) => { throw new SK.layout.SankeyError(message); };
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = SK.render.esc;
   const displayValue = (v) => v === '' ? '(blank)' : v;
 
   // order: every diagram column (wide: source columns; long: stages), shown or not; enabled: those
