@@ -15,7 +15,7 @@ body {
   gap: 0.9rem;
   padding-inline: var(--gutter);
 }
-.header-row h1 {
+.header-row .tool-title {
   grid-area: title;
 }
 .tagline {

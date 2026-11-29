@@ -1728,12 +1728,12 @@ function initMenus() {
   placeLayoutActions();
 }
 
-// Tablet headers cannot fit the align and distribute buttons, so they move into the Shape menu.
+// Tablet headers cannot fit the align and distribute buttons beside the site path, so they move into the Shape menu.
 function placeLayoutActions() {
   const actions = /** @type {HTMLElement} */ (document.querySelector(".layout-actions"));
   const headerNext = /** @type {HTMLElement} */ (actions.nextElementSibling);
   const shapeMenu = /** @type {HTMLElement} */ (document.querySelector("#shape-menu .menu-popover"));
-  const tablet = matchMedia("(min-width: 701px) and (max-width: 1023px)");
+  const tablet = matchMedia("(min-width: 701px) and (max-width: 1099px)");
   const place = () => {
     if (tablet.matches) {
       shapeMenu.append(actions);

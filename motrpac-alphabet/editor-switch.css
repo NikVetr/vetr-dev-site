@@ -17,16 +17,18 @@
 .editor-switch .theme-switch-track { flex: 0 0 auto; inline-size: 44px; block-size: 24px; }
 /* Match the alphabet menu bar, without imposing its extra toolbar row on Mattlab. */
 .app-header { height: 58px; padding: 0 14px; border-bottom: 1px solid var(--line); }
-@media (max-width: 700px) {
-  .app-header { height: 48px; padding: 7px 10px 6px; align-items: flex-start; }
+@media (max-width: 767px) {
+  /* Taller when the site path takes a line of its own above the switch. */
+  .app-header { height: auto; min-height: 48px; padding: 6px 10px; align-items: flex-end; }
 }
 @media (max-height: 600px) and (min-width: 600px) {
   .app-header { height: 48px; padding: 0 10px; align-items: center; }
 }
 .editor-header-start { display: flex; align-items: center; gap: 24px; min-width: 0; }
-.editor-collection-link { font-size: 11px; text-decoration: none; margin-right: 7px; }
-.editor-collection-link:hover { text-decoration: underline; }
-.editor-collection-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* The site path before the switch is set alike in both editors, so the switch stays put, and
+   clears the switch when it wraps above it on a phone. */
+.tool-title:has(> #editor-switch) { row-gap: 6px; }
+.tool-title:has(> #editor-switch) > .site-path { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 
 @media (max-width: 1000px) {
   .editor-header-start .brand { display: none; }
@@ -36,7 +38,6 @@
   .menu-group .menu-popover { left: auto; right: 0; }
 }
 @media (max-width: 590px) {
-  .editor-collection-link { display: none; }
   .app-header .header-actions { gap: 3px; }
 }
 @media (max-width: 400px) {

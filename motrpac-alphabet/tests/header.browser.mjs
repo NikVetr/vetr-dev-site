@@ -10,8 +10,9 @@ const engine = /** @type {'chromium'|'webkit'} */ (process.env.BROWSER_ENGINE ||
 const output = new URL('../../tmp/output/alphabet-header/', import.meta.url);
 await mkdir(output, { recursive: true });
 
-// Above 700 px the header is one line that must fit, short windows included.
-// Phone headers, including short landscape below 701 px, scroll their second part by design.
+// Above 700 px every header action fits without scrolling, short windows included: from 768 px
+// on one line after the site path, below it on a second row. Phone headers, including short
+// landscape below 701 px, scroll their second part by design.
 const fitting = [701, 768, 900, 1024, 1280, 1366, 1440, 1600, 1920, 2560].map((width) => [width, 900]).concat([[844, 390], [1280, 560]]);
 const scrolling = [[320, 700], [390, 844], [667, 375]];
 
@@ -45,7 +46,7 @@ const actions = {
 function headerLayout() {
   const right = /** @type {HTMLElement} */ (document.querySelector('.header-right'));
   const view = right.getBoundingClientRect();
-  const pieces = [...document.querySelectorAll('.menu-bar #editor-switch, .menu-bar summary, .header-right button, .header-right select, .header-right .header-word, .header-right .layout-section-label, #active-letter-label')]
+  const pieces = [...document.querySelectorAll('.menu-bar .site-path a, .menu-bar #editor-switch, .menu-bar summary, .header-right button, .header-right select, .header-right .header-word, .header-right .layout-section-label, #active-letter-label')]
     .filter((node) => !node.closest('.menu-popover'))
     .map((node) => {
       const box = node.getBoundingClientRect();

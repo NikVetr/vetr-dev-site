@@ -52,15 +52,17 @@ try {
       if (!toggleNode || !actionsNode) throw new Error('Mattlab header controls are missing');
       const toggle = toggleNode.getBoundingClientRect();
       const actions = actionsNode.getBoundingClientRect();
+      const path = /** @type {Element} */ (document.querySelector('.site-path')).getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        left: toggle.x,
+        // Right after the site path, or at the start of the line below it on a phone.
+        start: path.x < 35 && (toggle.x - path.right < 16 || (toggle.y >= path.bottom - 1 && toggle.x < 35)),
         overlap: toggle.right > actions.left,
       };
     });
     assert.equal(mattlabLayout.overflow, false, `Mattlab page fits at ${width}px`);
     assert.equal(mattlabLayout.overlap, false, `Mattlab header controls do not overlap at ${width}px`);
-    assert.ok(mattlabLayout.left < 35, 'Switch stays at the start of the Mattlab header');
+    assert.ok(mattlabLayout.start, 'Switch follows the site path at the start of the Mattlab header');
     await page.screenshot({ path: fileURLToPath(new URL(`mattlab-${width}.png`, output)) });
 
     await page.locator('#customHex').fill('#345678');
@@ -78,15 +80,17 @@ try {
     await page.waitForSelector('#shape-layer path');
     assert.equal(await page.locator('#active-letter-label').textContent(), 'B');
     const alphabetLayout = await page.evaluate(() => {
-      const toggle = document.querySelector('#editor-switch');
-      if (!toggle) throw new Error('Alphabet editor switch is missing');
+      const toggleNode = document.querySelector('#editor-switch');
+      if (!toggleNode) throw new Error('Alphabet editor switch is missing');
+      const toggle = toggleNode.getBoundingClientRect();
+      const path = /** @type {Element} */ (document.querySelector('.site-path')).getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        left: toggle.getBoundingClientRect().x,
+        start: path.x < 20 && (toggle.x - path.right < 16 || (toggle.y >= path.bottom - 1 && toggle.x < 20)),
       };
     });
     assert.equal(alphabetLayout.overflow, false, `Alphabet page fits at ${width}px`);
-    assert.ok(alphabetLayout.left < 20, 'Switch stays at the start of the alphabet header');
+    assert.ok(alphabetLayout.start, 'Switch follows the site path at the start of the alphabet header');
     await page.screenshot({ path: fileURLToPath(new URL(`motrpac-${width}.png`, output)) });
 
     // Verify the painted study survives navigation, and Space also works in reverse.

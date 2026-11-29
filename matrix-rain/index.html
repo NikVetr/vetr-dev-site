@@ -6,6 +6,7 @@
     <title>Matrix Rain · vetr.dev</title>
     <link rel="stylesheet" href="../shared/base.css" />
     <link rel="stylesheet" href="../shared/tool-nav.css" />
+    <script src="../shared/tool-nav.js" defer></script>
     <link rel="stylesheet" href="../shared/light-switch.css" />
     <link rel="stylesheet" href="style.css" />
     <script src="../shared/theme.js"></script>
@@ -13,11 +14,13 @@
   <body>
     <header class="site-header">
       <div class="header-row tool-header-row">
-        <h1>Matrix Rain</h1>
+        <div class="tool-title">
+          <nav class="site-path" aria-label="Breadcrumb"><a href="/">vetr.dev</a></nav>
+          <h1>Matrix Rain</h1>
+        </div>
         <p class="tagline">Hide words in falling code and reveal a reflection on CRT glass.</p>
         <div class="tool-header-actions">
-          <a href="../">vetr.dev</a
-          ><button id="theme-toggle" type="button" data-light-switch aria-label="Dark mode"></button>
+          <button id="theme-toggle" type="button" data-light-switch aria-label="Dark mode"></button>
         </div>
       </div>
     </header>

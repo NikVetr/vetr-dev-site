@@ -90,18 +90,6 @@ input:focus-visible {
   flex-shrink: 0;
 }
 
-.menu-popover a {
-  padding: 7px 12px;
-  color: var(--text);
-  text-decoration: none;
-  border-radius: 6px;
-}
-
-.menu-popover a:hover,
-.menu-popover a:focus-visible {
-  background: var(--surface-2);
-}
-
 .menu {
   position: relative;
 }
@@ -1012,10 +1000,10 @@ input:focus-visible {
   }
 }
 
-/* Tablet and small-laptop headers keep one line. The File menu also holds Export, Import and
-   Copy JSON; below 1024 px app.js moves the align tools into the Shape menu. Hidden words
-   stay in the accessible names. */
-@media (min-width: 701px) and (max-width: 1279px) {
+/* Tablet and small-laptop headers keep one line beside the site path. The File menu also holds
+   Export, Import and Copy JSON; below 1100 px app.js moves the align tools into the Shape menu.
+   Hidden words stay in the accessible names. */
+@media (min-width: 701px) and (max-width: 1399px) {
   .header-file-actions {
     display: none;
   }
@@ -1030,7 +1018,7 @@ input:focus-visible {
   }
 }
 
-@media (min-width: 701px) and (max-width: 759px) {
+@media (min-width: 768px) and (max-width: 869px) {
   .global-variants .header-word {
     position: absolute;
     width: 1px;
@@ -1041,17 +1029,30 @@ input:focus-visible {
   }
 }
 
+/* Phone menus open leftward from their summary, so they keep the narrow width that fits. */
 @media (max-width: 700px) {
+  .menu-popover {
+    width: auto;
+  }
+}
+
+/* Phones and narrow tablets: two rows, the second scrolling. */
+@media (max-width: 767px) {
   .app-shell {
-    grid-template-rows: 94px minmax(0, 1fr) 126px;
+    grid-template-rows: auto minmax(0, 1fr) 126px;
   }
 
+  /* The first row grows when the site path needs a line of its own above the switch. */
   .menu-bar {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 36px 38px;
+    grid-template-rows: minmax(36px, auto) 38px;
     gap: 4px;
     padding: 6px 10px;
+  }
+
+  .menu-group {
+    align-items: flex-end;
   }
 
   .header-right {
@@ -1059,10 +1060,6 @@ input:focus-visible {
     align-self: stretch;
   }
 
-  /* Phone menus open leftward from their summary, so they keep the narrow width that fits. */
-  .menu-popover {
-    width: auto;
-  }
 
   .history-controls {
     order: -1;

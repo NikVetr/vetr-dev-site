@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="../../shared/light-switch.css">
   <link rel="stylesheet" href="../editor-switch.css">
+  <link rel="stylesheet" href="../../shared/tool-nav.css">
+  <script src="../../shared/tool-nav.js" defer></script>
   <script type="module" src="../editor-switch.js"></script>
   <meta name="description" content="Paint geometric logo pieces, build character studies, and export SVG, PNG or a character sheet.">
 </head>
@@ -18,14 +20,16 @@
   <div class="app-shell">
     <header class="app-header">
       <div class="editor-header-start">
-        <button id="editor-switch" data-editor="mattlab" type="button">MotRPAC / Mattlab</button>
+        <div class="tool-title">
+          <nav class="site-path" aria-label="Breadcrumb" data-native="app"><a href="/">vetr.dev</a></nav>
+          <button id="editor-switch" data-editor="mattlab" type="button">MotRPAC / Mattlab</button>
+        </div>
       <div class="brand">
         <div class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M3 19 12 4h5l5 8 5-8h5L23 20h-5l-5-8-5 8Z" fill="currentColor"/><path d="m4 20 9 12h5l5-8 5 8h5l-9-15h-5l-5 8-5-8Z" fill="currentColor" opacity=".65"/></svg></div>
         <div><div class="brand-name">Cardinal <span>Studio</span></div><div class="brand-caption">Mattlab logo painter</div></div>
       </div>
       </div>
       <div class="header-actions">
-        <a class="editor-collection-link" href="../../">vetr.dev</a>
         <button class="button ghost" id="saveProject" aria-label="Save editable project" type="button" title="Save an editable project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><span>Save project</span></button>
         <button class="button ghost" id="loadProject" aria-label="Open saved project" type="button" title="Open a saved project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h7l2 2h9l-3 11H3V7Zm0 0V4h7l2 3h7v2"/></svg><span>Open</span></button>
         <input type="file" id="projectFile" accept=".json,application/json" hidden>
