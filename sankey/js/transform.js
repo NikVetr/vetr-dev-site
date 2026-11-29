@@ -423,7 +423,7 @@
     };
   }
 
-  const isSpecial = (name) => name === MISSING || /^Other( \(grouped\))?$/.test(name);
+  const isSpecial = (name) => name === MISSING || /^Other( \(grouped( \d+)?\))?$/.test(name);
 
   // Group small nodes into "Other" (layered only) and order nodes within each set. setOrders (per
   // set, null or node names from the top) puts the listed nodes first, in that order.
@@ -460,7 +460,9 @@
       const small = new Set();
       if (opts.minShare > 0) set.forEach((_, i) => { if (tot[i] < opts.minShare * setTotal) small.add(i); });
       if (opts.topN > 0) rank.slice(opts.topN).forEach((i) => small.add(i));
-      const otherName = set.includes('Other') ? 'Other (grouped)' : 'Other';
+      // A name no real category of this stage has, so the bucket never absorbs one.
+      let otherName = 'Other';
+      for (let k = 1; set.includes(otherName); k++) otherName = k === 1 ? 'Other (grouped)' : `Other (grouped ${k})`;
       const collapse = small.size >= 2;
       const names = [];
       const map = set.map((name, i) => {

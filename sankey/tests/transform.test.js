@@ -93,6 +93,13 @@ test('small nodes are grouped into Other and nodes can be ordered by size', () =
   assert.deepStrictEqual(one.dimnames[0].rows, ['big', 'small1', 'small2']);
 });
 
+test('the group of small nodes never takes the name of a real category', () => {
+  const t = table('a,b,n\nOther,X,100\nOther (grouped),X,100\nc,X,1\nd,Y,1\n');
+  const r = T.build(t, { format: 'wide', columns: ['a', 'b'], weight: 'n' }, { topN: 2 });
+  const totals = Object.fromEntries(r.dimnames[0].rows.map((name, i) => [name, r.matrices[0][i].reduce((x, y) => x + y, 0)]));
+  assert.deepStrictEqual(totals, { Other: 100, 'Other (grouped)': 100, 'Other (grouped 2)': 2 });
+});
+
 test('guesses the table layout from column names and types', () => {
   assert.strictEqual(T.guess(table('source,target,value\nA,B,1\n')).format, 'links');
   assert.deepStrictEqual(T.guess(table('id,year,state\n1,2020,a\n1,2021,b\n2,2020,a\n')),
