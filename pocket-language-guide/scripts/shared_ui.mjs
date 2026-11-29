@@ -6,7 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 const COPIES = [
   ['tool-nav.css', 'collection-nav.css'], ['tool-nav.js', 'collection-nav.js'],
   ['light-switch.css', 'light-switch.css'], ['light-switch.js', 'light-switch.js'],
-  ['run-guard.js', 'run-guard.js'],
+  ['run-guard.js', 'run-guard.js'], ['site-map.js', 'site-map.js'],
 ];
 
 /** @param {{check?: boolean}} [options] */

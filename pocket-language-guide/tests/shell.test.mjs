@@ -15,7 +15,8 @@ const TRACKER_STEMS = /^(beacon|analytics|tracking|tracker|track|telemetry|pixel
 test('shared header styles, switches and the run guard are locally precached and match their source', async () => {
   const { files } = JSON.parse(await readFile('data/shell.json', 'utf8'));
   for (const [source, local, extension] of [['tool-nav', 'collection-nav', 'css'], ['tool-nav', 'collection-nav', 'js'],
-    ['light-switch', 'light-switch', 'css'], ['light-switch', 'light-switch', 'js'], ['run-guard', 'run-guard', 'js']]) {
+    ['light-switch', 'light-switch', 'css'], ['light-switch', 'light-switch', 'js'], ['run-guard', 'run-guard', 'js'],
+    ['site-map', 'site-map', 'js']]) {
     const path = `ui/${local}.${extension}`;
     assert.ok(files.includes(path), `${path} must work offline`);
     assert.deepEqual(await readFile(path), await readFile(`../shared/${source}.${extension}`));

@@ -8,6 +8,7 @@
     <link rel="canonical" href="https://vetr.dev/rating-prediction/" />
     <link rel="stylesheet" href="../shared/base.css" />
     <link rel="stylesheet" href="../shared/tool-nav.css" />
+    <script src="../shared/tool-nav.js" defer></script>
     <link rel="stylesheet" href="../shared/light-switch.css" />
     <link rel="stylesheet" href="../media-ratings/style.css" />
     <script src="../shared/theme.js"></script>
@@ -15,7 +16,10 @@
   <body>
     <header class="site-header">
       <div class="header-row tool-header-row">
-        <h1>Rating Prediction</h1>
+        <div class="tool-title">
+          <nav class="site-path" aria-label="Breadcrumb"><a href="/">vetr.dev</a></nav>
+          <h1>Rating Prediction</h1>
+        </div>
         <nav id="domains" aria-label="Rating categories">
           <button type="button" data-key="expanded"><i aria-hidden="true">&#xe29b;</i>Films</button>
           <button type="button" data-key="tv"><i aria-hidden="true">&#xe195;</i>TV shows</button>
@@ -35,8 +39,7 @@
           <button type="button" data-key="custom" id="custom-domain" hidden><i aria-hidden="true">&#xe247;</i>Imported</button>
         </nav>
         <div class="tool-header-actions">
-          <a href="../">vetr.dev</a
-          ><button id="theme-toggle" data-light-switch type="button" aria-label="Dark mode"></button>
+          <button id="theme-toggle" data-light-switch type="button" aria-label="Dark mode"></button>
         </div>
       </div>
     </header>

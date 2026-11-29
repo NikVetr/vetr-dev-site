@@ -29,6 +29,12 @@ button, select, input, textarea { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.01em; white-space: nowrap; }
+.topbar .tool-title { flex: none; }
+/* Beside a toolbar of two or more rows, the site path sits above the brand rather than taking toolbar width. */
+@media (min-width: 768px) and (max-width: 1799px) {
+  .topbar .tool-title { display: grid; justify-items: start; row-gap: 2px; }
+  .topbar .tool-title::after { content: none; }
+}
 .brand span { color: var(--accent); }
 .actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 /* Toolbar groups alternate light grey and white so each set of related buttons reads as one. */

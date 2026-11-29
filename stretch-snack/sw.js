@@ -1,6 +1,6 @@
 // Cache one complete, versioned shell. An updated worker waits until tabs using
 // the previous version close, keeping UI and catalog versions together.
-const version = 'stretch-snack-19';
+const version = 'stretch-snack-20';
 const shell = [
   './index.html',
   './style.css',
@@ -55,6 +55,8 @@ const shell = [
   '../shared/request.js',
   '../shared/theme.js',
   '../shared/tool-nav.css',
+  '../shared/tool-nav.js',
+  '../shared/site-map.js',
 ].map((path) => new URL(path, self.location.href).href);
 const files = new Set(shell);
 /** @type {ServiceWorkerGlobalScope} */

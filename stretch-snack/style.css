@@ -841,6 +841,21 @@ body:has(dialog[open]) {
   .topbar nav {
     gap: 0;
   }
+  /* Room for the site path on the smallest phones, as in Travel Prompt. */
+  .brand h1 {
+    font-size: 1rem;
+  }
+  #theme-toggle {
+    font-size: 0;
+    width: 2.2rem;
+  }
+  #theme-toggle::after {
+    content: '☀';
+    font-size: 1.1rem;
+  }
+  :root[data-theme="dark"] #theme-toggle::after {
+    content: '☾';
+  }
   .setup .check-list {
     grid-template-columns: 1fr;
   }

@@ -23,6 +23,8 @@
 
   /** @param {HTMLElement} nav */
   async function mountSitePath(nav) {
+    // A page opened from disk (Sankey's command line renders one) has no site to lead to.
+    if (location.protocol === 'file:') return;
     const { sitePath } = await import('./site-map.js');
     const trail = sitePath({ pathname: location.pathname, app: nav.dataset.app, page: nav.dataset.page });
     if (!trail) {

@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Polylines Sankey</title>
   <link rel="stylesheet" href="css/app.css">
+  <!-- Local copies of shared/tool-nav.* and shared/site-map.js: this folder is served alone in its tests. -->
+  <link rel="stylesheet" href="css/tool-nav.css">
+  <script src="js/tool-nav.js" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">polylines <span>Sankey</span></div>
+    <div class="tool-title">
+      <nav class="site-path" aria-label="Breadcrumb" data-app="sankey"><a href="/">vetr.dev</a></nav>
+      <div class="brand">polylines <span>Sankey</span></div>
+    </div>
     <div class="actions">
       <div class="tool-group">
         <label class="btn primary file-button" title="Load flow matrices, a loc table, color matrices or a project file (CSV/TSV/JSON)">

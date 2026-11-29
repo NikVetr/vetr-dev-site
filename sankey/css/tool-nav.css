@@ -1,0 +1,63 @@
+/* Compact native headers, the site path at their top left and the tools' in-page explanations. */
+.tool-header-row { flex-wrap: nowrap; }
+.tool-header-row > :first-child { flex: 1 1 auto; min-width: 0; }
+.tool-header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: .25rem .85rem; }
+.tool-help { max-width: 70ch; margin: 1rem auto; padding: 1rem; color: inherit; font: 14px/1.6 system-ui, sans-serif; }
+.tool-help summary { cursor: pointer; font-weight: 650; }
+.tool-help p { margin: .8rem 0 0; }
+@media print { .tool-help { display: none; } }
+
+/* vetr.dev / group / app / page (shared/tool-nav.js). It takes the header's colour and face,
+   one line at every width: on phones the middle segments fold into the … button. */
+.site-path { display: flex; flex: none; align-items: baseline; gap: 0; font-size: .875rem; font-weight: 400; line-height: 1.4; letter-spacing: normal; text-transform: none; white-space: nowrap; }
+.site-path[hidden] { display: none; }
+.site-path ol { display: flex; align-items: baseline; gap: .4em; margin: 0; padding: 0; list-style: none; }
+.site-path li { display: flex; align-items: baseline; gap: .4em; }
+.site-path-sep { color: color-mix(in srgb, currentColor 55%, transparent); }
+.site-path-end { margin-inline-start: .4em; }
+.site-path a { color: color-mix(in srgb, currentColor 72%, transparent); text-decoration: none; border-radius: .25rem; }
+.site-path a:hover { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.site-path [aria-current="page"] { font-weight: 600; }
+.site-path a:focus-visible, .site-path-menu a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.site-path-more:focus-visible { outline: none; }
+.site-path-more:focus-visible .site-path-more-face { outline: 2px solid currentColor; outline-offset: 2px; }
+.site-path-native { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.site-path-toggle { display: none !important; }
+/* The … button: a small framed face inside a larger target. Open, the face fills and shows ×. */
+.site-path .site-path-more { display: inline-grid; width: auto; place-items: center; min-width: 2rem; min-height: 1.75rem; margin: -.25rem -.2rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1; cursor: pointer; }
+.site-path .site-path-more-face { display: inline-grid; place-items: center; min-width: 1.8em; height: 1.35em; padding: 0 .25em; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: .4rem; background: color-mix(in srgb, currentColor 6%, transparent); }
+.site-path-more:hover .site-path-more-face { background: color-mix(in srgb, currentColor 12%, transparent); }
+.site-path-more[aria-expanded="true"] .site-path-more-face { background: color-mix(in srgb, currentColor 20%, transparent); border-color: currentColor; }
+.site-path-more-open, .site-path-more[aria-expanded="true"] .site-path-more-closed { display: none; }
+.site-path-more[aria-expanded="true"] .site-path-more-open { display: inline; }
+.site-path-menu {
+  position: fixed; inset: auto; margin: 0; padding: .35rem; max-width: calc(100vw - 16px);
+  border: 1px solid color-mix(in srgb, CanvasText 18%, transparent); border-radius: .5rem;
+  background: Canvas; color: CanvasText; box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+  font: .9375rem/1.35 system-ui, sans-serif; white-space: normal;
+}
+.site-path-menu ol { margin: 0; padding: 0; list-style: none; }
+.site-path-menu li + li { padding-inline-start: .9rem; }
+.site-path-menu a { display: block; padding: .5rem .6rem; border-radius: .35rem; color: inherit; text-decoration: none; overflow-wrap: break-word; }
+.site-path-menu a:hover { background: color-mix(in srgb, CanvasText 8%, transparent); text-decoration: underline; }
+@media (max-width: 47.99rem) {
+  .site-path { font-size: .8125rem; }
+  .site-path ol, .site-path li { gap: .3em; }
+  .site-path-end { margin-inline-start: .3em; }
+  .site-path-fold { display: none !important; }
+  .site-path-toggle { display: flex !important; }
+}
+/* data-fold="wide": a dense header folds the middle up to small laptops too. */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .site-path[data-fold="wide"] .site-path-fold { display: none !important; }
+  .site-path[data-fold="wide"] .site-path-toggle { display: flex !important; }
+}
+/* Larger touch targets in the same space (the shared base also floors buttons at 44 px). */
+@media (max-width: 47.99rem), (pointer: coarse) {
+  .site-path a { padding-block: .3rem; margin-block: -.3rem; }
+  .site-path .site-path-more { min-width: 2.75rem; min-height: 44px; margin: -.8rem -.6rem; }
+}
+/* A header title that the path leads into on the same line, the title's other lines below. */
+.tool-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5rem; }
+.tool-title::after { content: ""; flex-basis: 100%; order: 1; }
+.tool-title > :not(.site-path, .site-path + *) { order: 2; }
