@@ -91,7 +91,8 @@ header h1 {
     font-weight: 600;
 }
 
-header > .tool-nav { margin-inline-start: auto; }
+/* The keyboard hint wraps beside the title and tools before it takes a row of its own. */
+#canvas-keyboard-hint { flex: 1 1 18rem; }
 
 /* stack just the labels you mark with .stack */
 label.stack {
@@ -374,7 +375,6 @@ canvas {
 @media (min-width: 761px) and (max-height: 600px) {
   .app { --gap: 6px; }
   .app > header { gap: 4px 10px; }
-  .app > header > .tool-nav { padding-block: 0; }
   .app > header h1 { font-size: 14px; }
   #canvas-keyboard-hint { margin: 0; font-size: 12px; line-height: 1.35; }
   .app > footer { font-size: 12px; line-height: 1.25; }

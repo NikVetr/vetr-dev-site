@@ -9,13 +9,15 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="explorer-nodes.css">
   <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="../shared/tool-nav.css">
+  <script src="../shared/tool-nav.js" defer></script>
   <script defer src="vendor/katex/katex.min.js"></script>
   <script defer src="vendor/elk/elk.bundled.js"></script>
   <script src="../shared/theme.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header><a href="../" class="home" aria-label="vetr.dev home">vetr.dev</a><h1>Stan Studio</h1><span class="subtitle">Explore · simulate · translate</span><nav class="workspace-tools" aria-label="Workspace panels"><button type="button" id="toggle-code" aria-pressed="true" aria-controls="code-panel">Code</button><button type="button" id="toggle-spec" aria-pressed="true" aria-controls="spec-panel">Equations</button><button type="button" id="focus-graph" aria-pressed="false" aria-controls="editors">Focus graph</button></nav><button id="theme-toggle" class="chip" type="button" aria-pressed="false"></button></header>
+  <header><div class="tool-title"><nav class="site-path" aria-label="Breadcrumb"><a href="/">vetr.dev</a></nav><h1>Stan Studio</h1></div><span class="subtitle">Explore · simulate · translate</span><nav class="workspace-tools" aria-label="Workspace panels"><button type="button" id="toggle-code" aria-pressed="true" aria-controls="code-panel">Code</button><button type="button" id="toggle-spec" aria-pressed="true" aria-controls="spec-panel">Equations</button><button type="button" id="focus-graph" aria-pressed="false" aria-controls="editors">Focus graph</button></nav><button id="theme-toggle" class="chip" type="button" aria-pressed="false"></button></header>
   <main>
     <p class="intro">Follow a model from priors to predictions. Explore its dependencies, adjust a prior, or translate it into code. Everything runs on your device.</p>
     <div id="error" role="alert" hidden></div>

@@ -79,11 +79,6 @@ var, .math { font-family: var(--serif); font-style: italic; }
   justify-content: space-between;
   padding: 0.6rem 0;
 }
-.crumbs { display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; align-items: baseline; font-size: 0.95rem; }
-.crumbs a { color: var(--muted); text-decoration: none; }
-.crumbs a:hover { color: var(--text); text-decoration: underline; }
-.crumbs .sep { color: var(--faint); }
-.crumbs [aria-current="page"] { color: var(--text); }
 
 .entry-head { padding: 1.6rem 0 0.4rem; }
 .lede {

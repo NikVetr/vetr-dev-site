@@ -14,7 +14,8 @@ body { margin: 0; }
 @media (max-width: 760px) {
   .demo-header .header-row { flex-wrap: wrap; align-items: center; row-gap: 0; column-gap: 0.4rem; }
   .demo-title { display: contents; }
-  .demo-title h1 { flex: 1; font-size: 1.05rem; }
+  .demo-title .tool-title { flex: 1; }
+  .demo-title h1 { font-size: 1.05rem; }
   .demo-notice { order: 3; flex-basis: 100%; font-size: 0.8rem; }
   .tool-header-actions { gap: 0.3rem; }
   .about-link { display: none; }

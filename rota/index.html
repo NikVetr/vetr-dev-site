@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../shared/tour-guide/tour-guide.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
+  <script src="../shared/tool-nav.js" defer></script>
   <script src="../shared/theme.js"></script>
   <script type="module" src="app.js"></script>
 </head>
@@ -17,7 +18,7 @@
   <header class="site-header">
     <div class="container header-row tool-header-row">
       <div class="title-block">
-        <div class="title-line"><a class="directory-back" href="../" aria-label="Back to vetr.dev" title="Back to vetr.dev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></a>
+        <div class="title-line"><nav class="site-path" aria-label="Breadcrumb"><a href="/">vetr.dev</a></nav>
         <h1>ROTA — Job Scheduler Demo</h1></div>
         <p class="tagline" id="tagline">ROTA runs queues of independent jobs on a few Mac and Linux machines that share a drive. This page simulates a two-machine pool in your browser, so you can type real <code>rota</code> commands and watch a port of its tmux dashboard respond.</p>
       </div>
