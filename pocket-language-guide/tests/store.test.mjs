@@ -135,3 +135,22 @@ test('a deletion deletes the web copy too, so the migration cannot bring it back
   await again.ready();
   assert.equal(again.get('plg.edits.zh-Hans__en'), null);
 });
+
+test('with site data blocked on the web, reads find nothing and every write and delete is refused', async () => {
+  stage({ native: false });
+  const any = /** @type {any} */ (globalThis);
+  Object.defineProperty(any, 'localStorage', {
+    configurable: true,
+    get() { throw new DOMException('Access is denied for this document.', 'SecurityError'); },
+  });
+  try {
+    const store = await load('blocked');
+    await store.ready();
+    assert.equal(store.get('plg.x'), null);
+    assert.deepEqual(store.keys('plg.'), []);
+    await assert.rejects(store.set('plg.x', '1'), { name: 'SecurityError' });
+    await assert.rejects(store.remove('plg.x'), { name: 'SecurityError' });
+  } finally {
+    Object.defineProperty(any, 'localStorage', { configurable: true, writable: true, value: undefined });
+  }
+});

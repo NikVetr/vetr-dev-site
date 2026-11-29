@@ -915,7 +915,8 @@ async function main() {
    * was, and the cards are what the reader was looking at.
    */
   function returnToPlace() {
-    const held = sessionStorage.getItem(PLACE_KEY);
+    let held = null;
+    try { held = sessionStorage.getItem(PLACE_KEY); } catch { /* storage blocked: start at the top */ }
     if (!held) return;
     const place = JSON.parse(held);
     // A language that has since become the reader's own is no longer offered.
@@ -937,12 +938,13 @@ async function main() {
     const cards = /** @type {HTMLElement} */ (document.getElementById('gallery'));
     const all = cardsOf(cards);
     const chosen = all.findIndex((c) => c.classList.contains('chosen'));
-    sessionStorage.setItem(PLACE_KEY, JSON.stringify({
+    const place = JSON.stringify({
       want: pressed?.getAttribute('data-lang') ?? null,
       row: chosen < 0 ? 0 : Math.floor(chosen / columnCount(all)),
       folded: foldedByChoice,
       into: -cards.getBoundingClientRect().top,
-    }));
+    });
+    try { sessionStorage.setItem(PLACE_KEY, place); } catch { /* storage blocked: the place is not kept */ }
   });
 }
 

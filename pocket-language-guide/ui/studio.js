@@ -399,8 +399,8 @@ async function main() {
   // again. Re-running it is an obvious thing to want, the questionnaire being the one
   // control that sets several others at once. The key is removed rather than merely
   // ignored, so anyone already carrying it gets the banner back instead of holding a
-  // value nothing reads.
-  store.remove(BANNER_KEY);
+  // value nothing reads. With storage blocked there is nothing kept to clear.
+  store.remove(BANNER_KEY).catch(() => {});
   $('quiz-open').addEventListener('click', async () => {
     const answers = await openQuiz({
       spec, corpus: ctx.corpus,

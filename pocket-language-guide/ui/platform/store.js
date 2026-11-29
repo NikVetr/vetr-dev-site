@@ -83,10 +83,19 @@ export function ready() {
   return hydrating;
 }
 
-/** @param {string} key @returns {string|null} */
+/**
+ * A stored value, or null. On the web a browser that blocks site data throws on any
+ * touch of `localStorage`; the reader then starts with nothing kept, and every write
+ * rejects, which is what tells them so.
+ * @param {string} key @returns {string|null}
+ */
 export function get(key) {
   if (mirror) return mirror.get(key) ?? null;
-  return localStorage.getItem(key);
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -128,9 +137,13 @@ export function keys(prefix) {
   const want = prefix.startsWith(PREFIX) ? prefix : PREFIX + prefix;
   if (mirror) return [...mirror.keys()].filter((k) => k.startsWith(want));
   /** @type {string[]} */ const out = [];
-  for (let i = 0; i < localStorage.length; i += 1) {
-    const key = localStorage.key(i);
-    if (key?.startsWith(want)) out.push(key);
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith(want)) out.push(key);
+    }
+  } catch {
+    return []; // storage blocked: nothing is kept
   }
   return out;
 }
@@ -145,7 +158,12 @@ export function keys(prefix) {
  * @param {string} key @returns {Promise<void>}
  */
 export function remove(key) {
-  localStorage.removeItem(key);
+  try {
+    localStorage.removeItem(key);
+  } catch (err) {
+    // On the web this was the only copy, so a refused delete is the caller's to report.
+    if (!mirror) return Promise.reject(err);
+  }
   if (mirror) {
     mirror.delete(key);
     return prefs ? prefs.remove({ key }) : Promise.resolve();

@@ -659,6 +659,33 @@ test('a screen of your own holds buttons, and what is on it travels as a file', 
   expect(left).toHaveLength(2);
 });
 
+test('loaded buttons the browser refuses to save are not reported as added', async ({ page }) => {
+  await page.goto(BOARD);
+  await expect(page.locator('.board-cell').first()).toBeVisible();
+  await page.locator('#board-add-bar').click();
+  const box = page.locator('.board-editor');
+  await box.locator('.board-editor-screen input').fill('Allergies');
+  await box.locator('.board-editor-screen button').click();
+  await expect(box.locator('.board-editor-list li')).toHaveCount(1);
+  const saving = page.waitForEvent('download');
+  await box.getByRole('button', { name: 'Save these buttons' }).click();
+  const file = /** @type {string} */ (await (await saving).path());
+
+  // Storage is full from here on: the import shows in the editor, but it is not saved.
+  await page.evaluate(() => {
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'plg.boards') throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      return setItem.call(this, key, value);
+    };
+  });
+  await box.locator('.board-editor-transfer input[type=file]').setInputFiles(file);
+  const status = box.locator('[role=status]');
+  await expect(status).toContainText('The quota has been exceeded.');
+  await expect(status).not.toContainText('Buttons and screens added');
+  await expect(status).toHaveClass(/board-editor-error/);
+});
+
 test('a phrase you write appears on the board and survives a reload', async ({ page }) => {
   await page.goto(BOARD);
   await expect(page.locator('.board-cell').first()).toBeVisible();

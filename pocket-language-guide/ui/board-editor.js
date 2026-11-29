@@ -75,7 +75,7 @@ export function openBoardEditor({ at, pair, owner, listener, listenerDir, state:
   // section 5.3's rule that a late read must not overwrite a fresh edit.
   let state = held;
 
-  /** Save, repaint, and say so if the disk refused. */
+  /** Save, repaint, and say so if the disk refused. Resolves to whether the save landed. */
   const commit = async (/** @type {import('./board-store.js').BoardPersonal} */ next) => {
     state = { data: next, damaged: state.damaged };
     paint();
@@ -83,10 +83,13 @@ export function openBoardEditor({ at, pair, owner, listener, listenerDir, state:
     try {
       await write(next);
       status.textContent = '';
+      status.classList.remove('board-editor-error');
+      return true;
     } catch (err) {
       // The reader believes they have saved. They have not.
       status.textContent = /** @type {Error} */ (err).message;
       status.classList.add('board-editor-error');
+      return false;
     }
   };
 
@@ -140,9 +143,10 @@ export function openBoardEditor({ at, pair, owner, listener, listenerDir, state:
         status.classList.add('board-editor-error');
         return;
       }
-      await commit(graftContents(state.data, got.data, at));
-      status.classList.remove('board-editor-error');
-      status.textContent = t('editor.imported', { count: String(Object.keys(got.data.phrases).length) });
+      // Imported only once it is saved; a refused save leaves its own message standing.
+      if (await commit(graftContents(state.data, got.data, at))) {
+        status.textContent = t('editor.imported', { count: String(Object.keys(got.data.phrases).length) });
+      }
       draw();
     });
     return el('div', { class: 'row board-editor-transfer' }, [out, load, file]);
