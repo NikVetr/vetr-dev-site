@@ -343,6 +343,20 @@ export function normalizeRequest(request) {
   };
 }
 
+/**
+ * The problems with a custom tray, none when a request may use it: the page checks a tray
+ * file with this before it takes the file's place.
+ * @param {unknown} value
+ * @returns {Issue[]}
+ */
+export function trayIssues(value) {
+  /** @type {Issue[]} */
+  const issues = [];
+  if (isObject(value)) readTray(value, issues);
+  else issues.push({ code: 'wrong_type', path: 'tray', message: 'must be a tray object (see the API description for its fields)' });
+  return issues;
+}
+
 /** @param {Record<string, any>} t @param {Issue[]} issues */
 function readTray(t, issues) {
   let ok = true;

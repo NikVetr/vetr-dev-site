@@ -5,7 +5,7 @@
 // The page imports only the light modules; the fonts load in the worker.
 import { createHistory, bindHistoryShortcuts, bindFormHistory, captureForm, restoreForm } from '../shared/history.js';
 import { parseNamesCsv, parseNamesText } from './core/names.js';
-import { DEFAULT_CORNERS, DEFAULT_STYLE, NameTagsError } from './core/request.js';
+import { DEFAULT_CORNERS, DEFAULT_STYLE, NameTagsError, trayIssues } from './core/request.js';
 import { TRAY_PRESETS } from './core/tray.js';
 import { LAYOUT_PRESETS } from './presets.js';
 import { decorationEditor } from './decoration-editor.js';
@@ -257,17 +257,22 @@ el.trayFile.addEventListener('change', async () => {
   const epoch = stateEpoch;
   const file = el.trayFile.files[0];
   if (!file) return;
+  const text = await readFile(file, 'text');
+  if (epoch !== stateEpoch) return;
+  // a file that is not a usable tray is reported, and the tray in use stays
+  let tray = null;
+  /** @type {Issue[]} */
+  let issues;
   try {
-    const text = await readFile(file, 'text');
-    if (epoch !== stateEpoch) return;
-    customTray = JSON.parse(text);
-    trayName = file.name;
-    showIssues([]);
+    tray = JSON.parse(text);
+    issues = trayIssues(tray).map((issue) => ({ ...issue, message: `${file.name}: ${issue.message}` }));
   } catch (error) {
-    if (epoch !== stateEpoch) return;
-    customTray = null;
-    showIssues([{ code: 'invalid_json', path: 'tray', message: `${file.name} is not valid JSON: ${/** @type {Error} */ (error).message}` }]);
+    issues = [{ code: 'invalid_json', path: 'tray', message: `${file.name} is not valid JSON: ${/** @type {Error} */ (error).message}` }];
   }
+  showIssues(issues);
+  if (issues.length) return;
+  customTray = tray;
+  trayName = file.name;
   showInputs();
   history?.commit('Open file');
 });

@@ -282,3 +282,31 @@ test('short-name DNA failure preserves the previous export and explains explicit
   });
   expect(bounds).toBe(true);
 });
+
+test('a tray file that is not a usable tray is reported and the tray in use stays', async ({ page }) => {
+  /** @type {string[]} */
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await open(page);
+  await page.locator('#tray-choice').selectOption('custom');
+  await page.locator('#tray-file').setInputFiles(new URL('../examples/tray-4x3.json', import.meta.url).pathname);
+  const summary = page.locator('#tray-summary');
+  await expect(summary).toContainText('tray-4x3.json: 12 cells');
+  const kept = await summary.textContent();
+  for (const [name, text, problem] of [
+    ['object.json', '{}', 'Tray (page_in): object.json: must be 2 positive numbers'],
+    ['list.json', '[]', 'Tray: list.json: must be a tray object'],
+    ['partial.json', '{"page_in":[6,3],"cell_in":[2,1],"grid":[2]}', 'Tray (grid): partial.json: must be 2 positive integers'],
+    ['broken.json', '{"page_in":', 'Tray: broken.json is not valid JSON'],
+  ]) {
+    await page.locator('#tray-file').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
+    await expect(page.locator('#issues li').first()).toContainText(problem);
+    await expect(page.locator('#tray-file')).toHaveAttribute('aria-invalid', 'true');
+    await expect(summary).toHaveText(/** @type {string} */ (kept));
+  }
+  // later edits still update the summary, and the kept tray still runs
+  await page.locator('#names').fill('Ada Lovelace\nAlan Turing');
+  await expect(page.locator('#name-count')).toHaveText('2 names');
+  expect(await page.evaluate(() => /** @type {any} */ (window).NameTags.getRequest().tray.grid)).toEqual([4, 3]);
+  expect(errors).toEqual([]);
+});
