@@ -438,3 +438,27 @@ test('replay draws on its own clock and leaves the strokes, history and correcti
   }));
   expect(after).toEqual({ timed: false, source: 'curvature' });
 });
+
+test('a second contact while drawing neither restarts, extends nor ends the stroke', async ({ page }) => {
+  await page.goto('./');
+  await page.waitForFunction(() => window.Signature?.getResult());
+  await page.locator('#clear').click();
+  const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await page.locator('#pad').boundingBox());
+  const at = (/** @type {number} */ fx, /** @type {number} */ fy) => [box.x + box.width * fx, box.y + box.height * fy];
+  await page.mouse.move(...at(0.2, 0.5));
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(...at(0.2 + 0.03 * i, 0.5));
+  // a palm lands far away, moves and lifts, as another pointer
+  await page.locator('#pad').evaluate((pad, [x, y]) => {
+    for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+      pad.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: false, clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1, bubbles: true }));
+    }
+  }, at(0.8, 0.9));
+  for (let i = 11; i <= 20; i++) await page.mouse.move(...at(0.2 + 0.03 * i, 0.5));
+  await page.mouse.up();
+  const strokes = await page.evaluate(() => window.Signature.getRequest().strokes);
+  expect(strokes.length).toBe(1);
+  const ys = strokes[0].points.map((/** @type {{ y: number }} */ p) => p.y);
+  expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(1e-6); // nothing from the palm, which was lower down
+  expect(strokes[0].points.length).toBeGreaterThanOrEqual(20); // the moves after the palm lifted count too
+});

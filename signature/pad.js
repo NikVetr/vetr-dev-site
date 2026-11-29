@@ -39,6 +39,7 @@ export class Pad {
     this.view = { s: 1, ox: 0, oy: 0 };
     /** @type {PadPoint[] | null} */
     this.drawing = null;
+    this.pointer = -1; // the pointer drawing this.drawing
     this.base = 0;
     this.drawingSince = false; // whether this.base is set for strokes drawn since the last load, undo or clear
     this.replayStop = /** @type {null | (() => void)} */ (null);
@@ -65,6 +66,9 @@ export class Pad {
   /** @param {PointerEvent} e */
   down(e) {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    // one pointer draws at a time: a second contact (a palm, another finger) is ignored until it ends
+    if (this.drawing) return;
+    this.pointer = e.pointerId;
     this.stopReplay();
     e.preventDefault();
     this.canvas.setPointerCapture(e.pointerId);
@@ -80,7 +84,7 @@ export class Pad {
 
   /** @param {PointerEvent} e */
   move(e) {
-    if (!this.drawing) return;
+    if (!this.drawing || e.pointerId !== this.pointer) return;
     for (const ev of e.getCoalescedEvents?.() ?? [e]) this.add(ev);
     this.draw();
   }
@@ -99,7 +103,7 @@ export class Pad {
 
   /** @param {PointerEvent} e */
   up(e) {
-    if (!this.drawing) return;
+    if (!this.drawing || e.pointerId !== this.pointer) return;
     if (e.type === 'pointerup') this.add(e);
     const stroke = this.drawing;
     this.drawing = null;
