@@ -457,10 +457,9 @@ test('a pinned face count fits its type to the room beside corner tabs', async (
   // while placement gives the columns a corner tab does not cover their line back --
   // so it settled on 0.50 where 0.55 already fitted.
   const faces = (await buildSheet(ctx, spec)).plan.faces.length;
-  const pinned = {
-    ...spec, autoFaces: false, scale: 0, geometry: { ...spec.geometry, faces },
-    head: /** @type {const} */ ({ span: 'left', left: ['page'] }), foot: /** @type {const} */ ({ span: 'left', left: ['page'] }),
-  };
+  /** @type {import('../core/types.js').HeadBand} */
+  const tab = { span: 'left', left: ['page'] };
+  const pinned = { ...spec, autoFaces: false, scale: 0, geometry: { ...spec.geometry, faces }, head: tab, foot: tab };
   const errors = (/** @type {any} */ plan) => plan.warnings.filter((/** @type {any} */ w) => w.severity === 'error');
   const { plan } = await buildSheet(ctx, pinned);
   assert.deepEqual(errors(plan), []);
@@ -1279,6 +1278,26 @@ test('both halves of the row alternation are painted, once the card is not white
   });
   assert.equal(off.shaded, 0, 'at zero the shading is gone');
   assert.equal(off.light, 0, 'and so is the white behind it, or the card shows through one row in two');
+});
+
+test('a corner tab stays over the columns it takes its line from', async () => {
+  // The other columns get the band's height back and start higher, and a long tab
+  // was fitted to the whole width: its colour and type ran over their first rows.
+  const base = await referenceSpec('zh-Hans', 'en');
+  const text = 'Pocket phrases for the road, with every number you might need on the way';
+  const overlap = (/** @type {{x:number,y:number,w:number,h:number}} */ a, /** @type {{x:number,y:number,w:number,h:number}} */ b) => (
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
+  for (const span of /** @type {const} */ (['left', 'right', 'center'])) {
+    const { plan, theme } = await buildSheet(ctx, {
+      ...base, foot: undefined, head: { span, left: ['custom'], text, fill: 'roles.comm' },
+    });
+    assert.equal(plan.geometry.columns, 4);
+    const face = plan.faces[0];
+    const tab = face.rects.find((r) => r.fill === theme.colors.roles.comm && r.h > 2 && r.y < 8);
+    assert.ok(tab, `${span}: the tab is drawn`);
+    const under = face.hits.filter((h) => overlap(tab, h));
+    assert.deepEqual(under.map((h) => h.conceptId), [], `${span}: rows under the tab`);
+  }
 });
 
 test('a wash is painted over coloured paper, not under it', async () => {

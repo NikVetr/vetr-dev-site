@@ -1117,7 +1117,19 @@ export function layout(input) {
       // missing its last number -- where a smaller one still says the right thing.
       // Widths are linear in the size, so one factor fits the line exactly; below the
       // reader's floor the sheet says so rather than printing it without a word.
-      const set = natural > box.width ? size * box.width / natural : size;
+      //
+      // **A tab fits within the columns it is charged to.** `bandColumns` gives every
+      // other column the band's height back, and those columns start higher by it; a
+      // tab fitted to the whole width ran its type and its colour over their first
+      // rows. So a tab that leaves a column uncovered is fitted to the columns it
+      // covers, its colour's padding included, and set smaller where it has to be --
+      // under the floor, the warning says so and a wider span is the remedy.
+      const padX = size * 0.9;
+      const covered = bandColumns(bandSpec, spec.geometry.columns);
+      const room = span === 'full' || covered.size === spec.geometry.columns ? box.width
+        : box.colX(Math.max(...covered)) + box.colWidth - box.colX(Math.min(...covered))
+          - (fillColour ? padX * (span === 'center' ? 2 : 1) : 0);
+      const set = natural > room ? size * room / natural : size;
       bandSmallest = Math.min(bandSmallest, set);
       const gap = set;
       // The corners at the edges, the middle in the middle of what they leave. **Of
@@ -1168,7 +1180,6 @@ export function layout(input) {
       // the right answer for someone who wants one: it is still a colour you can see
       // from the edge, just on both corners at once.
       if (fillColour) {
-        const padX = size * 0.9;
         const ink = placedHead.filter(([parts]) => parts.length);
         if (ink.length) {
           const spans = ink.map(([parts, anchor, align]) => {
