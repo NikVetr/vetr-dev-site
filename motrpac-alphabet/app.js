@@ -117,6 +117,8 @@ const state = {
 };
 
 const els = {};
+/** @type {{get(key: string): string | null, set(key: string, value: string): boolean, available(): boolean} | null} */
+let storage = null;
 const historyState = {
   entries: [],
   index: -1,
@@ -125,7 +127,9 @@ const historyState = {
 
 document.addEventListener("DOMContentLoaded", init);
 
-function init() {
+async function init() {
+  // Blocked or full browser storage must not stop the editor; work then stays in this session.
+  storage = (await import("../shared/storage.js")).localStore;
   cacheElements();
   writeDefs();
   measureTemplates();
@@ -1474,22 +1478,25 @@ function rotatePointAround(point, center, angle) {
 }
 
 function restoreState() {
-  const saved = localStorage.getItem(STORAGE_KEY)
-    || LEGACY_STORAGE_KEYS.map((key) => localStorage.getItem(key)).find(Boolean);
+  const store = /** @type {NonNullable<typeof storage>} */ (storage);
+  const saved = store.get(STORAGE_KEY) || LEGACY_STORAGE_KEYS.map((key) => store.get(key)).find(Boolean);
+  if (!store.available()) {
+    showEditorNotice("This browser is not keeping the alphabet (site storage is blocked). Use Export to save a copy.");
+  }
   if (!saved) {
     state.letters = defaultLetters();
     return;
   }
 
-  const parsed = JSON.parse(saved);
-  if (!parsed || typeof parsed !== "object" || !parsed.letters) {
-    throw new Error("Saved MotRPAC alphabet state is not a valid object.");
+  let parsed;
+  try {
+    parsed = JSON.parse(saved);
+    state.letters = lettersFromPayload(parsed);
+  } catch (error) {
+    state.letters = defaultLetters();
+    showEditorNotice(`The alphabet saved in this browser could not be read (${error instanceof Error ? error.message : error}), so the editor started from the default letters. Your next edit replaces that save.`);
+    return;
   }
-
-  state.letters = makeEmptyLetters();
-  LETTERS.forEach((letter) => {
-    state.letters[letter] = normalizeLetterState(parsed.letters[letter]);
-  });
   if (LETTERS.includes(parsed.activeLetter)) {
     state.activeLetter = parsed.activeLetter;
   }
@@ -1505,6 +1512,23 @@ function restoreState() {
   if (Number.isFinite(parsed.polishStage)) {
     state.polishStage = clamp(Math.floor(parsed.polishStage), 1, 2);
   }
+}
+
+// Builds a complete alphabet from saved or imported JSON without touching the current one, so a
+// malformed file fails before anything is replaced.
+/** @param {any} parsed */
+function lettersFromPayload(parsed) {
+  if (!parsed || typeof parsed !== "object" || !parsed.letters || typeof parsed.letters !== "object") {
+    throw new Error("the file has no letters");
+  }
+  const letters = makeEmptyLetters();
+  LETTERS.forEach((letter) => {
+    letters[letter] = normalizeLetterState(parsed.letters[letter]);
+  });
+  if (LETTERS.every((letter) => letters[letter].variants.every((shapes) => shapes.length === 0))) {
+    throw new Error("the file has no shapes this editor can draw");
+  }
+  return letters;
 }
 
 function normalizeLetterState(rawLetter) {
@@ -1528,7 +1552,7 @@ function normalizeLetterState(rawLetter) {
 
 function normalizeShapes(shapes) {
   return (Array.isArray(shapes) ? shapes : [])
-    .filter((shape) => templates[shape.template])
+    .filter((shape) => shape && typeof shape === "object" && Object.hasOwn(templates, shape.template))
     .map((shape) => ({
       id: shape.id || makeId(),
       template: shape.template,
@@ -2705,12 +2729,21 @@ function curvedLollipopPath(shape) {
   const headLeft = addVector(addVector(templates[shape.template].anchor, startTangent, headJoinOffset), startNormal, halfWidth);
   const headRight = addVector(addVector(templates[shape.template].anchor, startTangent, headJoinOffset), startNormal, -halfWidth);
   const endArc = curvedStemLocalArcCenter(shape, 1);
+  // The stem leaves the head where it meets the head circle; samples inside the head are dropped
+  // so the closing arc starts at that join and stays centred on the anchor.
+  const anchor = templates[shape.template].anchor;
+  /** @param {{x: number, y: number}} point */
+  const outsideHead = (point) => distance(point, anchor) > radius - 1;
+  const leftStem = left.slice(1, -1).filter(outsideHead);
+  const rightStem = right.slice(1, -1).filter(outsideHead);
   return [
     `M ${formatPoint(headLeft)}`,
-    ...left.slice(1).map((point) => `L ${formatPoint(point)}`),
+    ...leftStem.map((point) => `L ${formatPoint(point)}`),
+    `L ${formatPoint(left[left.length - 1])}`,
     arcCommandMatchingCenter(left[left.length - 1], right[right.length - 1], radius, endArc),
-    ...right.slice(0, -1).reverse().map((point) => `L ${formatPoint(point)}`),
-    arcCommandMatchingCenterWithLargeArc(headRight, headLeft, radius, templates[shape.template].anchor, 1),
+    ...rightStem.reverse().map((point) => `L ${formatPoint(point)}`),
+    `L ${formatPoint(headRight)}`,
+    arcCommandMatchingCenterWithLargeArc(headRight, headLeft, radius, anchor, 1),
     "Z"
   ].join(" ");
 }
@@ -2755,7 +2788,7 @@ function curvedStemLocalCenter(shape, t, offset = shape.stemOffset) {
 function curvedStemLocalTangent(shape, t, offset = shape.stemOffset) {
   const controls = curvedStemControlPoints(shape, offset);
   const oneMinusT = 1 - t;
-  return normalizeVector({
+  const derivative = {
     x:
       3 * oneMinusT * oneMinusT * (controls.p1.x - controls.p0.x)
       + 6 * oneMinusT * t * (controls.p2.x - controls.p1.x)
@@ -2764,7 +2797,14 @@ function curvedStemLocalTangent(shape, t, offset = shape.stemOffset) {
       3 * oneMinusT * oneMinusT * (controls.p1.y - controls.p0.y)
       + 6 * oneMinusT * t * (controls.p2.y - controls.p1.y)
       + 3 * t * t * (controls.p3.y - controls.p2.y)
-  });
+  };
+  if (Math.hypot(derivative.x, derivative.y) > 1e-9) {
+    return normalizeVector(derivative);
+  }
+  // Allowed handles can meet in a cusp, where the first derivative vanishes; the curve then
+  // travels along its second derivative (or, for a degenerate curve, along the chord).
+  const second = curvedStemLocalSecondDerivative(shape, t, offset);
+  return Math.hypot(second.x, second.y) > 1e-9 ? normalizeVector(second) : { x: 1, y: 0 };
 }
 
 function curvedStemLocalSecondDerivative(shape, t, offset = shape.stemOffset) {
@@ -5480,10 +5520,27 @@ function statePayload() {
 
 function saveState(label = "Edit", record = true) {
   const payload = statePayload();
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   if (record) {
     recordHistory(label, payload);
   }
+  persistState(JSON.stringify(payload));
+}
+
+/** @param {string} json */
+function persistState(json) {
+  if (!(/** @type {NonNullable<typeof storage>} */ (storage)).set(STORAGE_KEY, json)) {
+    showEditorNotice("This browser could not save the latest change (site storage is blocked or full). Use Export to keep a copy.");
+  }
+}
+
+/** @param {string} message */
+function showEditorNotice(message) {
+  const notice = document.getElementById("editor-notice");
+  if (!notice) {
+    return;
+  }
+  notice.textContent = message;
+  notice.hidden = false;
 }
 
 function initializeHistory(label) {
@@ -5540,7 +5597,7 @@ function applyHistoryEntry(entry) {
   const previousSelectedIds = new Set(state.selectedIds);
   applyPayload(JSON.parse(entry.json));
   restoreSelectionById(previousSelectedIds);
-  localStorage.setItem(STORAGE_KEY, entry.json);
+  persistState(entry.json);
   renderGrid();
   renderAll();
 }
@@ -5689,16 +5746,20 @@ function importJson(event) {
   }
   const reader = new FileReader();
   reader.addEventListener("load", () => {
-    const parsed = JSON.parse(reader.result);
-    if (!parsed.letters) {
-      throw new Error("Imported file does not contain letters.");
+    let letters;
+    try {
+      letters = lettersFromPayload(JSON.parse(String(reader.result)));
+    } catch (error) {
+      showEditorNotice(`${file.name} was not imported: ${error instanceof SyntaxError ? "it is not valid JSON" : error instanceof Error ? error.message : error}. The alphabet is unchanged.`);
+      return;
     }
-    state.letters = makeEmptyLetters();
-    LETTERS.forEach((letter) => {
-      state.letters[letter] = normalizeLetterState(parsed.letters[letter]);
-    });
+    state.letters = letters;
     state.selectedIds.clear();
-    saveState();
+    const notice = document.getElementById("editor-notice");
+    if (notice) {
+      notice.hidden = true;
+    }
+    saveState("Import");
     renderAll();
   });
   reader.readAsText(file);

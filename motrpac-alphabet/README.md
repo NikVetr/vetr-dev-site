@@ -21,6 +21,9 @@ on narrower screens Export, Import and Copy JSON are found in the File menu, and
 below 1,024 px the align and distribute tools move into the Shape menu.
 Export JSON to keep a portable copy of the designs;
 browser storage is not a backup.
+If the browser blocks or fills site storage, the editor keeps working for the
+session and says so above the inspector. A file that cannot be imported is
+rejected with a message and leaves the current alphabet unchanged.
 
 **File → Export Font** previews the selected variant of every nonempty letter
 and downloads a `.ttf` font. Choose logo colours or a single-colour outline font.
@@ -44,7 +47,9 @@ formats; a font contains the finished outlines.
   dialog checks in Chromium, the editor switch, and the header fit (no overlap or
   hidden overflow from 701 to 2,560 px; every control reachable, including by
   keyboard and touch). `BROWSER_ENGINE=webkit node tests/header.browser.mjs`
-  repeats the header check in WebKit. Uses the repository’s existing Playwright install;
+  repeats the header check in WebKit.
+  `tests/robustness.browser.mjs` (part of `test:browser`) covers curved-lollipop
+  heads, cusp curve handles, rejected imports and blocked or corrupt storage. Uses the repository’s existing Playwright install;
   install dependencies in another tool folder or set `PLAYWRIGHT` to its package.
 
 Browser artifacts are written to ignored `tmp/output/alphabet-font/` at the

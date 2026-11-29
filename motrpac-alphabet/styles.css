@@ -751,6 +751,25 @@ input:focus-visible {
   pointer-events: none;
 }
 
+/* Import errors and storage problems: a dashed amber box and a ⚠ mark as well as the colour. */
+.editor-notice {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border: 1px dashed #a36a00;
+  border-radius: 6px;
+  background: #fbf1dc;
+  color: var(--text);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.editor-notice::before {
+  content: "⚠ ";
+  color: #7a5200;
+  font-weight: 700;
+}
+
 .inspector {
   display: flex;
   flex-direction: column;
