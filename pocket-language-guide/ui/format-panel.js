@@ -299,6 +299,10 @@ export function createFormatPanel(input) {
   /** @param {Partial<import('../core/types.js').SheetSpec>} patch */
   const emit = (patch) => {
     spec = { ...spec, ...patch };
+    // The size, fold, phone and reserve controls each act on the card they hold, so a
+    // new card reaches them now rather than after the debounced solve: a fold chosen in
+    // between folds the card just chosen, not the one before it.
+    if (patch.geometry) syncGeometry(spec.geometry);
     input.onChange(patch);
   };
 
@@ -591,6 +595,15 @@ export function createFormatPanel(input) {
   const reserve = reserveControl({ value: spec.geometry, onChange: emit });
   const reserveField = panelField(t('format.reserve'), [reserve.group, reserve.custom]);
 
+  /** @param {import('../core/types.js').Geometry} geometry */
+  const syncGeometry = (geometry) => {
+    size.sync(geometry);
+    reserve.sync(geometry);
+    phone.sync(geometry);
+    fold.sync(geometry);
+    columns.select(geometry.columns);
+  };
+
   // **A lock screen for a level of the language**, beside the phone it is for. Off by
   // default; a level sets one face and the everyday essentials for that level.
   const LOCK_CHOICES = /** @type {const} */ (['', 'beginner', 'intermediate', 'advanced']);
@@ -819,12 +832,8 @@ export function createFormatPanel(input) {
           sampleValues(rows.targetRows, rows.sourceRows, rows.respell, next), next, corpus,
         );
       }
-      size.sync(next.geometry);
-      reserve.sync(next.geometry);
-      phone.sync(next.geometry);
+      syncGeometry(next.geometry);
       lock.select(next.lockScreen?.level ?? '');
-      fold.sync(next.geometry);
-      columns.select(next.geometry.columns);
       faces.select(next.autoFaces ? 0 : next.geometry.faces);
       priority.select(next.priority);
       setFinishable(resolvedFaces ?? next.geometry.faces);

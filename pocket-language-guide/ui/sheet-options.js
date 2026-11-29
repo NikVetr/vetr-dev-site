@@ -117,6 +117,11 @@ async function main() {
   /** @param {Partial<import('../core/types.js').SheetSpec>} patch */
   const set = (patch) => {
     spec = { ...spec, ...patch };
+    // As in the studio's panel: the card controls hold the card they act on.
+    if (patch.geometry) {
+      reserve.sync(spec.geometry);
+      card.sync(spec.geometry);
+    }
     schedule();
   };
 

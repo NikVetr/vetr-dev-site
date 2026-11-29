@@ -411,6 +411,22 @@ test.describe('studio', () => {
       .toHaveAttribute('aria-checked', 'true');
   });
 
+  test('a fold chosen before the solve catches up folds the card just chosen', async ({ page }) => {
+    // The solve is debounced; on a stopped clock both choices land before it runs.
+    await page.clock.install();
+    await page.goto(STUDIO);
+    await expect(page.locator('.face.focused')).toBeVisible();
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.getByRole('radiogroup', { name: 'Card size' }).getByRole('radio', { name: /^6×4in/ }).click();
+    await page.getByRole('radiogroup', { name: 'Fold' }).getByRole('radio', { name: 'Bifold' }).click();
+    await page.clock.resume();
+    // 6×4in folded is 12×4in (864 × 288pt) in six columns, not the 7×5in card folded.
+    await expect.poll(() => page.locator('.face.focused svg').getAttribute('width')).toBe('864pt');
+    await expect(page.locator('.face.focused svg')).toHaveAttribute('height', '288pt');
+    await expect(page.getByRole('radiogroup', { name: 'Card size' }).getByRole('radio', { name: /^6×4in/ }))
+      .toHaveAttribute('aria-checked', 'true');
+  });
+
   test('a CSV round trip merges by concept_id instead of duplicating', async ({ page }) => {
     await page.goto(STUDIO);
     const before = await counts(page);
