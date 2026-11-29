@@ -7,6 +7,7 @@ import { renderSvg } from './core/svg.js';
 import { prepareText } from './core/layout.js';
 import { DEFAULTS, TextInImageError, parseColor } from './core/request.js';
 import { createHistory, bindHistoryShortcuts, bindFormHistory, captureForm, restoreForm } from '../shared/history.js';
+import { createRunGuard } from '../shared/run-guard.js';
 
 /**
  * @typedef {import('./core/index.js').Result} Result
@@ -47,7 +48,9 @@ const state = {
 let replacing = false;
 let running = 0;
 let revision = 0;
-let imageLoad = 0;
+/** Renders: the latest one shows its result; edits made while it worked keep that result out of date. */
+const renders = createRunGuard();
+const imageLoads = createRunGuard();
 let historyReady = false;
 let historyBatch = 0;
 const form = /** @type {HTMLElement} */ (document.querySelector('main'));
@@ -126,10 +129,9 @@ async function decodeImage(source, maxSide = Infinity) {
 async function loadImage(blob, name) {
   const maxSide = el.maxSide.valueAsNumber;
   if (!(maxSide >= 16)) throw new Error('the longest image side must be at least 16 px');
-  const version = revision;
-  const load = ++imageLoad;
+  const load = imageLoads.start();
   const image = await decodeImage(blob, maxSide);
-  if (version !== revision || load !== imageLoad) throw new Error('stopped');
+  if (!load.current) throw new Error('stopped');
   state.image = image;
   state.source = { blob, name };
   showImageInfo();
@@ -198,12 +200,14 @@ function showCharCount() {
 
 /**
  * Runs a request in the worker and shows its result. On success the page
- * takes the request's image, text and settings; on failure it is unchanged.
+ * takes the request's image, text and settings, unless they were edited while it
+ * rendered: then the edits stay and the result is shown out of date. On failure
+ * the page is unchanged. A newer run, Stop or Undo supersedes it.
  * @param {Record<string, any>} request
  * @param {{ fromApi: boolean }} how
  */
 async function run(request, { fromApi }) {
-  const version = revision;
+  const job = renders.start();
   const statusBefore = el.status.textContent;
   running++;
   showBusy();
@@ -211,27 +215,30 @@ async function run(request, { fromApi }) {
   try {
     const background = typeof request?.color?.background === 'string' ? request.color.background : 'black';
     const { result, svg } = await runInWorker(request, background);
-    if (version !== revision) throw new Error('stopped');
-    if (fromApi) {
-      state.image = { ...request.image, data: Uint8ClampedArray.from(request.image.data) };
-      state.source = null;
-      el.text.value = Array.isArray(request.text) ? request.text.join(' ') : request.text;
-      showImageInfo();
+    if (!job.current) throw new Error('stopped');
+    const changed = /** @type {('image' | 'text' | 'settings')[]} */ (job.changed());
+    if (!changed.length) {
+      if (fromApi) {
+        state.image = { ...request.image, data: Uint8ClampedArray.from(request.image.data) };
+        state.source = null;
+        el.text.value = Array.isArray(request.text) ? request.text.join(' ') : request.text;
+        showImageInfo();
+      }
+      state.settings = structuredClone(result.settings);
+      writeForm(state.settings);
       showCharCount();
     }
-    state.settings = structuredClone(result.settings);
-    writeForm(state.settings);
-    showCharCount();
     showResult(result, svg);
     showIssues([]);
-    state.changed.clear();
+    // An API result whose inputs were not loaded matches none of the page's.
+    state.changed = new Set(fromApi && changed.length ? ['image', 'text', 'settings'] : changed);
     state.failed = false;
     showStale();
     el.status.textContent = `Done in ${(Object.values(result.timings_ms).reduce((a, b) => a + b, 0) / 1000).toFixed(1)} s.`;
     checkpoint();
     return result;
   } catch (error) {
-    if (version !== revision) throw error;
+    if (!job.current) throw error;
     if (fromApi) {
       el.status.textContent = statusBefore;
     } else {
@@ -315,6 +322,7 @@ function showStale() {
 
 /** @param {'image' | 'text' | 'settings'} part */
 function markChanged(part) {
+  renders.touch(part);
   state.changed.add(part);
   if (state.result) showStale();
 }
@@ -429,8 +437,7 @@ function snapshotWork() {
 }
 
 async function loadExample() {
-  const version = revision;
-  const load = ++imageLoad;
+  const load = imageLoads.start();
   // Fetch and decode before changing any input, so a failed load leaves the work intact.
   const read = async (/** @type {string} */ url) => {
     const response = await fetch(url);
@@ -444,7 +451,7 @@ async function loadExample() {
   const maxSide = el.maxSide.valueAsNumber;
   if (!(maxSide >= 16)) throw new Error('The longest image side must be at least 16 px.');
   const image = await decodeImage(blob, maxSide);
-  if (version !== revision || load !== imageLoad) throw new Error('stopped');
+  if (!load.current) throw new Error('stopped');
   state.image = image;
   state.source = { blob, name: EXAMPLE.image.split('/').pop() ?? '' };
   el.imageFile.value = '';
@@ -513,7 +520,7 @@ el.loadExample.addEventListener('click', async () => {
   }
 });
 el.clear.addEventListener('click', () => {
-  imageLoad++;
+  imageLoads.cancel();
   if (!state.image && el.text.value === '') return;
   state.image = null;
   state.source = null;
@@ -531,7 +538,8 @@ el.clear.addEventListener('click', () => {
 /** @param {ReturnType<typeof snapshotWork>} before */
 function restoreWork(before) {
   revision++;
-  imageLoad++;
+  renders.cancel();
+  imageLoads.cancel();
   worker.terminate();
   for (const job of pending.values()) job.reject(new Error('stopped'));
   pending.clear();
