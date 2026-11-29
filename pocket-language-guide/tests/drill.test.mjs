@@ -85,13 +85,37 @@ test('folding marks can never reach `right`, whatever the marks are', () => {
   // so `ぜんぶ` and `ぜんぷ` are one fold apart although they are bu and pu and any
   // IME types both; Devanagari's virama is `Mn` too. Measured, that costs 8 of
   // Japanese's 1,600 distinct answers and 8 of Hindi's 1,558 -- and it costs them
-  // only a *generous label on a near miss*, never a pass, because the fold is
-  // consulted only after `right` has already been refused.
+  // only a *generous label on a near miss*, never a pass, because a fold can only
+  // ever lead to `marks`.
   assert.equal(grade('ぜんぶ', 'ぜんぷ'), 'marks');
   assert.notEqual(grade('ぜんぶ', 'ぜんぷ'), 'right');
   for (const [typed, answer] of [['nàlǐ', 'nǎlǐ'], ['ぜんぶ', 'ぜんぷ'], ['אני', 'אֲנִי'], ['toi', 'tôi']]) {
     assert.notEqual(grade(typed, answer), 'right');
   }
+});
+
+test('a long answer with a wrong mark is `marks`, however long it is', () => {
+  // The typo budget is one edit from six code points and two from twelve, and it
+  // used to be spent before the marks were looked at: every pair below graded
+  // `right`. Each is the same letters with different marks.
+  assert.equal(grade('shíjiè', 'shìjiè'), 'marks');
+  assert.equal(grade('cafe au lait', 'café au lait'), 'marks');
+  assert.equal(grade('nǐ hǎo ma', 'nǐ hào ma'), 'marks');
+  assert.equal(grade('wǒ bù zhīdao', 'wǒ bú zhīdào'), 'marks');
+  // A wrong letter carrying a wrong tone is not a typo either: `shìjiā` has a first
+  // tone where the answer has a fourth, so its letters are near and its marks off.
+  assert.equal(grade('shìjiā', 'shìjiè'), 'marks');
+  // A letter slip with a mark slip is `marks`, as a letter slip alone is `right`.
+  assert.equal(grade('cafe au liat', 'café au lait'), 'marks');
+  assert.equal(grade('café au liat', 'café au lait'), 'right');
+  // A letter slip that leaves every mark where it was is still forgiven, at both
+  // budget boundaries: a missing letter at six, a transposition at twelve.
+  assert.equal(grade('shìjè', 'shìjiè'), 'right');
+  assert.equal(grade('wǒ bù zhīdoà', 'wǒ bù zhīdào'), 'right');
+  // A tone moved to the next letter keeps the same marks in the same order, and with
+  // a letter slip beside it the three edits fit nineteen code points' budget; but two
+  // of them are the mark's, so it is not a typo.
+  assert.equal(grade('wǒ bù zhīdàp nǐ haǒ', 'wǒ bù zhīdào nǐ hǎo'), 'marks');
 });
 
 test('Hebrew niqqud fold to the unpointed column, which is the right verdict', () => {

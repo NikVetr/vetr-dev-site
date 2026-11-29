@@ -127,6 +127,9 @@ function foldMarks(value) {
   return value.normalize('NFD').replace(/\p{Mn}/gu, '').normalize('NFC');
 }
 
+/** The non-spacing marks `foldMarks` takes away, in order. @param {string} value */
+const marksOf = (value) => (value.normalize('NFD').match(/\p{Mn}/gu) ?? []).join('');
+
 /**
  * How many edits a typed answer may be away from the expected one.
  *
@@ -211,14 +214,16 @@ function distance(a, b, cap) {
  * -- which is the one prediction the measurement overturned.
  *
  * **The whole thing measured end to end, through this function**, by grading every
- * distinct answer of a pack against every other one: 23,920 answers, which is an
- * upper bound, since no drill draws from a pool of 1,600. **2.64% accept some other
- * answer as `right`** and a further **0.51% accept one only as `marks`**. The `marks`
- * share falls where the argument above says it should -- Vietnamese 4.71%, pinyin
- * 1.64%, Thai 1.09%, against zero for English, Hebrew's unpointed column, Hangul,
- * pIqaD and Latin-script Greek. The `right` share is the typo budget on long phrases,
- * worst in Japanese at 5.13% and lowest in Turkish at 0.87%, and it is the price of
- * not failing a learner for a slip.
+ * distinct `text` and romanisation answer of a language against every other one in
+ * its column (`scripts/measure_grading.mjs`): 80,350 answers in 53 languages, which
+ * is an upper bound, since no drill draws from a pool of 2,000. **6.88% accept some
+ * other answer as `right`** and a further **2.72% accept one only as `marks`**. The
+ * `marks` share falls where the argument above says it should -- Vietnamese 25.3%,
+ * Yoruba 11.4%, Romanian 9.2%, Mandarin 2.1% (all of it pinyin), Thai 1.2% --
+ * against zero for English, Hangul and pIqaD. The `right` share is the typo budget on
+ * long phrases, worst in Korean at 22.0% and lowest in Yoruba at 0.9%, and it is the
+ * price of not failing a learner for a slip. Before the budget left marks alone,
+ * Vietnamese accepted another answer as `right` 23.3% of the time, and the bank 8.88%.
  * @param {string} typed @param {string} answer
  * @returns {Verdict}
  */
@@ -227,11 +232,20 @@ export function grade(typed, answer) {
   const got = normalise(typed);
   if (!got) return 'wrong';
   if (got === want) return 'right';
-  const cap = budget([...want].length);
-  if (cap && distance([...got], [...want], cap) <= cap) return 'right';
   const bare = foldMarks(want);
   const plain = foldMarks(got);
   if (plain === bare) return 'marks';
+  // **The typo budget forgives letters, never marks.** Spent on the unfolded strings
+  // it reached `right` for `shíjiè` against `shìjiè` once the answer was six code
+  // points long. So a slip is `right` only when it leaves the marks alone: the typed
+  // answer carries the answer's marks in the answer's order (`shìjiā` does not: it
+  // has a first tone where the answer has a fourth), and folding them away leaves the
+  // distance where it was, so no edit moved a mark to another letter.
+  const cap = budget([...want].length);
+  if (cap && marksOf(got) === marksOf(want)) {
+    const typos = distance([...got], [...want], cap);
+    if (typos <= cap && distance([...plain], [...bare], cap) === typos) return 'right';
+  }
   const capBare = budget([...bare].length);
   if (capBare && distance([...plain], [...bare], capBare) <= capBare) return 'marks';
   return 'wrong';
