@@ -69,8 +69,8 @@ function loadPlan(k) {
 const theme = () => /** @type {'light' | 'dark'} */ (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 const faceAlpha = () => state.faceAlpha ?? /** @type {Plan} */ (state.plan).colors.faceAlpha;
 
-/** How the page draws now, at a given size. @param {number} size */
-const drawOptions = (size) => ({ style: state.style, faceAlpha: faceAlpha(), numerals: state.numerals, theme: theme(), size, camera: [...state.camera] });
+/** How the page draws now, at a given size. Turning the view replaces state.camera, so these options keep the view they were taken with. @param {number} size */
+const drawOptions = (size) => ({ style: state.style, faceAlpha: faceAlpha(), numerals: state.numerals, theme: theme(), size, camera: state.camera });
 
 /** @param {number} size @param {number} frame */
 function frameList(size, frame) {
