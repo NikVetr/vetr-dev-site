@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { queueProgress, cpuMeters, memoryLines } from '../core/render.js';
 import { createWorld, step, dashboard } from '../core/world.js';
 import { createShell, execute, complete } from '../core/shell.js';
@@ -151,6 +152,29 @@ test('the CLI answers like the real one', () => {
   assert.match(run('rota pool-status').text, /^live_cpu_units=12$/m);
   assert.match(run(submit('a.txt', 'A', 1024)).text, /batch_dir=/);
   assert.match(run(submit('a.txt', 'A', 1024)).text, /^Error: the prior adaptive queue is still registered/m);
+});
+
+test('an unfinished quote or expansion fails the line as Bash does, without hanging', () => {
+  // `echo ${HOME` used to send the parser round forever and freeze the tab, so the
+  // lines run in a child process that a timeout can stop.
+  const lines = ['echo ${HOME', 'echo "${HOME"', 'echo a; echo ${HOME', 'echo $(echo hi', 'echo "$(echo hi"', 'echo ${HOME}x', 'echo "$(echo "(" ")")"'];
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import { createWorld } from ${JSON.stringify(new URL('../core/world.js', import.meta.url).href)};
+    import { createShell, execute } from ${JSON.stringify(new URL('../core/shell.js', import.meta.url).href)};
+    const sh = createShell(createWorld({ epoch: 1795700000 }), 'storage');
+    console.log(JSON.stringify(${JSON.stringify(lines)}.map((line) => execute(sh, line))));
+  `], { encoding: 'utf8', timeout: 10_000 });
+  assert.equal(child.signal, null, 'the shell returned');
+  assert.equal(child.status, 0, child.stderr);
+  const [brace, quotedBrace, list, paren, quotedParen, closed, nested] = JSON.parse(child.stdout);
+  const eof = (/** @type {string} */ ch) => ({ code: 2, lines: [{ text: `bash: unexpected EOF while looking for matching \`${ch}'`, err: true }] });
+  assert.deepEqual({ code: brace.code, lines: brace.lines }, eof('}'));
+  assert.deepEqual({ code: quotedBrace.code, lines: quotedBrace.lines }, eof('"'));
+  assert.deepEqual({ code: list.code, lines: list.lines }, eof('}'), 'nothing on the line runs');
+  assert.deepEqual({ code: paren.code, lines: paren.lines }, eof(')'));
+  assert.deepEqual({ code: quotedParen.code, lines: quotedParen.lines }, eof('"'));
+  assert.deepEqual(closed.lines, [{ text: '/home/user' + 'x', err: false }]);
+  assert.deepEqual(nested.lines, [{ text: '( )', err: false }]);
 });
 
 test('completion knows subcommands, options and batch directories', () => {

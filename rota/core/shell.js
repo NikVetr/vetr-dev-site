@@ -23,22 +23,31 @@ export const prompt = (shell) => `user@${shell.host}:${shell.cwd === HOME ? '~' 
 
 // -- Parsing ---------------------------------------------------------------------------------------
 
-/** Split on an operator outside quotes and $(...). */
+/**
+ * Split on an operator outside quotes, $(...) and ${...}. Like Bash, a quote or expansion
+ * left open fails the whole line before any of it runs.
+ */
 function splitTop(text, ops) {
   const parts = [];
-  let depth = 0, quote = '', start = 0;
+  const open = []; // the closing characters still awaited, innermost last
+  let start = 0;
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
-    if (quote) {
-      if (ch === '\\' && quote === '"') { i++; continue; }
-      if (ch === quote) quote = '';
+    const inner = open[open.length - 1];
+    if (inner === "'") {
+      if (ch === "'") open.pop();
       continue;
     }
     if (ch === '\\') { i++; continue; }
-    if (ch === "'" || ch === '"') { quote = ch; continue; }
-    if (ch === '$' && text[i + 1] === '(') { depth++; i++; continue; }
-    if (ch === ')' && depth) { depth--; continue; }
-    if (depth) continue;
+    if (ch === '$' && (text[i + 1] === '(' || text[i + 1] === '{')) { open.push(text[i + 1] === '(' ? ')' : '}'); i++; continue; }
+    if (inner === '"') {
+      if (ch === '"') open.pop();
+      continue;
+    }
+    if (ch === "'" || ch === '"') { open.push(ch); continue; }
+    if (ch === inner) { open.pop(); continue; }
+    if (ch === '(' && inner === ')') { open.push(')'); continue; }
+    if (inner) continue;
     if (ch === '#' && (i === 0 || /\s/.test(text[i - 1]))) { parts.push({ text: text.slice(start, i), op: null }); return parts; }
     const op = ops.find((o) => text.startsWith(o, i) && !(o === '|' && text[i + 1] === '|') && !(o === '&' && text[i + 1] === '&'));
     if (op) {
@@ -47,7 +56,7 @@ function splitTop(text, ops) {
       start = i + 1;
     }
   }
-  if (quote) throw new SyntaxError(`unexpected EOF while looking for matching \`${quote}'`);
+  if (open.length) throw new SyntaxError(`unexpected EOF while looking for matching \`${open[open.length - 1]}'`);
   parts.push({ text: text.slice(start), op: null });
   return parts;
 }
@@ -110,6 +119,7 @@ function expandDollar(shell, text, i) {
   }
   if (text[i + 1] === '{') {
     const end = text.indexOf('}', i);
+    if (end < 0) throw new SyntaxError("unexpected EOF while looking for matching `}'"); // splitTop rejects this first
     return [shell.vars[text.slice(i + 2, end)] ?? '', end + 1];
   }
   if (text[i + 1] === '?') return [String(shell.status ?? 0), i + 2];
