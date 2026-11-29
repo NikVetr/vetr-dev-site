@@ -498,3 +498,27 @@ test('nodes where same-order substrands would overlap cross on one shared curve 
   assert.ok(layout.nodes.some((x) => x.inFlows.length && x.outFlows.length && !tiled.has(x.id)));
   assert.ok(sink);
 });
+
+test('a node too narrow for a constant-width turn is crossed on the shared curve by traces and hit tests alike', () => {
+  const r = T.build(T.parseTable(wide), { format: 'wide', columns: ['a', 'b', 'c'], weight: 'n' });
+  // computeLayout widens interior nodes for the paths it is given; laid out without them, these
+  // 3 px nodes leave a path no room to turn at constant width.
+  const layout = buildLayout(Object.assign({}, r, { paths: undefined }), {}, { width: 0.01 });
+  assert.strictEqual(SK.paths.consistent(layout, r.paths), true);
+  const subs = SK.paths.substrands(layout, r.paths);
+  const n = layout.nodes.find((x) => x.set === 2 && x.node === 1);
+  assert.ok(n.widthPx < 4);
+  const tiled = SK.paths.tiledNodes(layout, subs, r.paths.map((_, pi) => [pi, -1]));
+  assert.ok(tiled.has(n.id));
+  const through = r.paths.map((p, pi) => (p.nodes[1] === 0 ? pi : -1)).filter((pi) => pi >= 0);
+  through.forEach((pi) => {
+    const direct = SK.paths.tracePolygon(layout, subs, pi);
+    const shared = SK.paths.tracePolygon(layout, subs, pi, { tiled });
+    assert.ok(direct.polygon.every((p) => p.every(Number.isFinite)));
+    // the path that cannot turn takes the shared curve with or without the overlap setting
+    if (subs.nodeRibbons.get(`${n.id}:${pi}:direct`) === null) assert.deepStrictEqual(direct.polygon, shared.polygon);
+  });
+  assert.ok(through.some((pi) => subs.nodeRibbons.get(`${n.id}:${pi}:direct`) === null));
+  const hit = SK.paths.pathAtNode(layout, subs, n, n.X, n.Y);
+  assert.ok(hit && through.includes(hit.path));
+});

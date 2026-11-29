@@ -150,11 +150,16 @@
     return subs.nodeSlots.get(n.id);
   }
 
+  // The cache key of path pi's constant-width ribbon through node n (gathered at centreY, or direct).
+  const ribbonKey = (n, pi, centerY) => `${n.id}:${pi}:${centerY ?? 'direct'}`;
+
   // Constant normal width through the body, with horizontal tangents at the faces: one S-curve
   // from the in-face to the out-face, so substrands start to part as they enter the node; gathered
   // paths bend through their bundle place at the centre instead. Members share the same centreline
   // and curve samples. tiled: instead ease every edge vertically on one shared curve, so
   // substrands that keep their order through the node never overlap, though they thin where steep.
+  // A ribbon that cannot turn within the node takes the shared curve too (cached as null), so
+  // traces and hit tests agree whatever the overlap setting.
   function packedBridge(layout, subs, n, pi, member, a, b, edge, gathered, tiled) {
     // Keep the real slice through each merge band: the bundle envelope can cut across
     // other strands, producing a notch where the trace joins its ribbon.
@@ -169,29 +174,35 @@
     }
     const cuts = member >= 0 && subs.memberCuts[pi] ? subs.memberCuts[pi].slice(member, member + 2) : [0, 1];
     const centerY = gathered ? (gathered[0] + gathered[1]) / 2 : null;
-    if (tiled) {
-      const part = subs.byFlow[f.index].find((p) => p.path === pi);
-      const width = f.w * (part.b - part.a);
+    const part = subs.byFlow[f.index].find((p) => p.path === pi);
+    const width = f.w * (part.b - part.a);
+    const shared = () => {
       const center = [n.X, centerY + width * (cuts[edge] - 0.5)];
       const body = gathered ? S.bridgeCurve(a, center, 25).concat(S.bridgeCurve(center, b, 25).slice(1)) : S.bridgeCurve(a, b, 49);
       return incoming.slice(0, -1).concat(body, outgoing.slice(1));
-    }
+    };
+    if (tiled) return shared();
     if (!subs.nodeRibbons) subs.nodeRibbons = new Map();
-    const key = `${n.id}:${pi}:${gathered ? centerY : 'direct'}`;
+    const key = ribbonKey(n, pi, centerY);
     if (!subs.nodeRibbons.has(key)) {
-      const part = subs.byFlow[f.index].find(p => p.path === pi);
-      const width = f.w * (part.b - part.a);
       const mid = (flow, x) => {
         const [lo, up] = sliceOf(subs, flow.index, pi, -1);
         return SK.layout.pointAtX(lerpEdge(flow, (lo + up) / 2), x);
       };
       const center = [n.X, centerY];
       const legs = gathered ? [[mid(f, a[0]), center], [center, mid(g, b[0])]] : [[mid(f, a[0]), mid(g, b[0])]];
-      const parts = legs.map(([p, q]) => SK.layout.roundedRibbon(p, q, width, 60));
-      const join = (side) => parts.flatMap((r, i) => r[side].slice(i ? 1 : 0));
-      subs.nodeRibbons.set(key, { lower: join('lower'), upper: join('upper') });
+      let ribbon = null;
+      try {
+        const parts = legs.map(([p, q]) => SK.layout.roundedRibbon(p, q, width, 60));
+        const join = (side) => parts.flatMap((r, i) => r[side].slice(i ? 1 : 0));
+        ribbon = { lower: join('lower'), upper: join('upper') };
+      } catch (err) {
+        if (!(err instanceof SK.layout.SankeyError) || !/constant-width/i.test(err.message)) throw err;
+      }
+      subs.nodeRibbons.set(key, ribbon);
     }
     const ribbon = subs.nodeRibbons.get(key);
+    if (!ribbon) return shared();
     const t = cuts[edge];
     const body = ribbon.lower.map((lo, i) => [lo[0] * (1 - t) + ribbon.upper[i][0] * t, lo[1] * (1 - t) + ribbon.upper[i][1] * t]);
     return incoming.slice(0, -1).concat(body, outgoing.slice(1));
@@ -213,13 +224,9 @@
         if (tiled.has(n.id)) continue;
         const gathered = slots && slots.get(n.id).get(pi);
         const edge = (k) => packedBridge(layout, subs, n, pi, mi, last(ps[s - 1][k ? 'up' : 'lo']), first(ps[s][k ? 'up' : 'lo']), k, gathered, false);
-        let lower;
-        let upper;
-        try {
-          lower = edge(0);
-          upper = edge(1);
-        } catch (err) {
-          if (!(err instanceof SK.layout.SankeyError) || !/constant-width/i.test(err.message)) throw err;
+        const lower = edge(0);
+        const upper = edge(1);
+        if (subs.nodeRibbons.get(ribbonKey(n, pi, gathered ? (gathered[0] + gathered[1]) / 2 : null)) === null) {
           tiled.add(n.id);
           continue;
         }
@@ -438,7 +445,7 @@
         const xx = g.startX + g.dir * bandLength(layout, g);
         lower = packedBridge(layout, subs, n, pi, -1, at(f, a, x), at(g, c, xx), 0);
         upper = packedBridge(layout, subs, n, pi, -1, at(f, b, x), at(g, d, xx), 1);
-        body = subs.nodeRibbons.get(`${n.id}:${pi}:direct`);
+        body = subs.nodeRibbons.get(ribbonKey(n, pi, null));
       } else {
         const source = n.outFlows.length > 0;
         const f = layout.flows[source ? first(ks) : last(ks)];
