@@ -9,7 +9,7 @@ import { createFontRegistry } from './fonts.js';
 import { createMeasurer } from './measure.js';
 import { loadCorpus, loadRespellRules } from './pack.js';
 import { buildContent } from './content.js';
-import { layout } from './solve/index.js';
+import { headBands, layout } from './solve/index.js';
 import { isElven } from './elven-frame.js';
 
 /**
@@ -150,7 +150,10 @@ export async function buildSheet(ctx, spec, edits) {
   // the tests green. Nor is the read worth being clever about: `generatedRespellings`
   // has already loaded this exact file on every solve, so this is a second parse of a
   // cached response rather than a round trip.
-  const wants = [spec.head?.left, spec.head?.center, spec.head?.right]
+  // Either band, in either shape: the questionnaire puts the legend in the footer.
+  const bands = headBands(spec);
+  const wants = [bands.top, bands.bottom]
+    .flatMap((band) => [band?.left, band?.center, band?.right])
     .flatMap((at) => (Array.isArray(at) ? at : [at]))
     .includes('legend');
   const legend = wants && ctx.corpus.respellRules.has(`${spec.source}__${spec.accent}`)

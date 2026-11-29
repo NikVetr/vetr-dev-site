@@ -1083,6 +1083,28 @@ test('the legend slot keys the columns that are on, and only those', async () =>
     "while the reader's own half stays in the reader's face");
 });
 
+test("the reader's respelling key prints from the footer as from the header", async () => {
+  // The legend's reader half was fetched only when `head` asked for it, so a footer
+  // legend -- where the questionnaire puts it -- printed the romanisation key alone.
+  const base = await referenceSpec('zh-Hans', 'hi');
+  const fieldSet = /** @type {import('../core/types.js').FieldId[]} */ (['script', 'roman', 'gloss', 'respell', 'numeral']);
+  const edgeRuns = async (/** @type {Partial<import('../core/types.js').SheetSpec>} */ bands, /** @type {'top'|'bottom'} */ edge) => {
+    const { plan } = await buildSheet(ctx, { ...base, fieldSet, head: undefined, foot: undefined, ...bands });
+    const runs = plan.faces[0].runs;
+    const y = edge === 'top' ? Math.min(...runs.map((r) => r.y)) : Math.max(...runs.map((r) => r.y));
+    return runs.filter((r) => Math.abs(r.y - y) < 0.5);
+  };
+  for (const [bands, edge] of /** @type {const} */ ([
+    [{ foot: { span: 'full', center: ['legend'] } }, 'bottom'],
+    [{ head: { span: 'full', center: ['legend'] } }, 'top'],
+    [{ head: { span: 'full', right: ['page'] }, foot: { span: 'full', center: ['legend'] } }, 'bottom'],
+  ])) {
+    const runs = await edgeRuns(bands, edge);
+    assert.match(runs.map((r) => r.text).join(''), /ǎ à = 1 2 3 4/, `${JSON.stringify(bands)}: romanisation key`);
+    assert.ok(runs.some((r) => /देवनागरी/.test(r.text)), `${JSON.stringify(bands)}: the reader's own key`);
+  }
+});
+
 test('the logo slot draws the mark as paths and takes its width from the band', async () => {
   // The mark is the one head part that is not type: it goes on the face as path
   // marks, and the parts beside it are set as if a word of its width stood there.
