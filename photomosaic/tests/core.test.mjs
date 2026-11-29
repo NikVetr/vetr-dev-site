@@ -150,6 +150,11 @@ test('more cells than photos with maxUses, and a set number of columns', () => {
   assert.equal(result.uses.reduce((a, b) => a + b, 0), 120);
   const auto = submit(request({ maxUses: 2 }));
   assert.deepEqual([auto.grid.rows, auto.grid.columns], [7, 9]); // R's rule for 72 uses
+  // reuse beyond the cell count changes nothing (it once allocated a slot per allowed use)
+  const one = submit(request({ columns: 1, maxUses: 1e9 }));
+  assert.equal(one.grid.cells, 1);
+  assert.deepEqual(one.assignment, submit(request({ columns: 1 })).assignment);
+  assert.deepEqual(submit(request({ columns: 12, maxUses: 1000 })).assignment, submit(request({ columns: 12, maxUses: 120 })).assignment);
 });
 
 test('the CIELAB metric is a labelled alternative', () => {

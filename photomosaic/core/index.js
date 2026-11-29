@@ -74,7 +74,8 @@ export function submit(request, hooks = {}) {
   order.forEach((photo, k) => shuffled.set(p.means.subarray(4 * photo, 4 * photo + 4), 4 * k));
   const cellF = features(cells, p.metric);
   const photoF = features(shuffled, p.metric);
-  const slots = n * p.maxUses; // slot j is the shuffled photo j mod n
+  // no photo can fill more cells than there are, so reuse beyond the cell count adds only slots
+  const slots = n * Math.min(p.maxUses, cellCount); // slot j is the shuffled photo j mod n
   const slotsOf = solveAssignment(cellCount, slots, (i, row) => {
     for (let j = 0; j < slots; j++) row[j] = cost(cellF, i, photoF, j % n);
   }, (rowsDone) => hooks.onProgress?.({ rowsDone, rows: cellCount }));
