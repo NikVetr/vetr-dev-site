@@ -6,6 +6,7 @@ import { escapeHtml as esc } from '../shared/dom.js';
 import { categoryColour, categoryText, formatScore, labelPlacement, renderSeating, renderTraceSvg, scoreSteps, seatingGeometry, tableLabel } from './core/chart.js';
 import { scoreAssignment, violations } from './core/objective.js';
 import { buildProblem } from './core/request.js';
+import { createRunGuard } from '../shared/run-guard.js';
 
 /**
  * @typedef {import('./core/index.js').Result} Result
@@ -36,6 +37,8 @@ let run = null;
 let pos = 0; // the state on view: after `pos` accepted moves
 let final = false; // on view as the result, after the replay returned to it
 let playing = false;
+/** Play loops: Pause, a newer Play, or loading or clearing a replay supersedes the loop running. */
+const plays = createRunGuard();
 /** @type {Geometry | null} */
 let geo = null;
 /** @type {null | { finish: () => void }} */
@@ -54,6 +57,7 @@ const speedText = () => `${speed()} move${speed() === 1 ? '' : 's'} a second`;
  */
 export function loadReplay(result, request, { autoplay = false } = {}) {
   pause();
+  tween?.finish(); // a move still on its way belongs to the old replay
   const traj = result.trajectory;
   const problem = buildProblem(request);
   const tableIndex = new Map(result.tables.map((t, i) => [t.id, i]));
@@ -369,19 +373,23 @@ export async function play() {
     pos = 0;
     final = false;
   }
+  const loop = plays.start();
   playing = true;
   draw();
-  while (playing && run) {
+  while (run) {
     const N = run.seats.length - 1;
     const period = 1000 / speed();
     if (pos < N) {
       const started = performance.now();
       await go(pos + 1);
-      if (!playing) break;
+      if (!loop.current) return;
       await wait(Math.max(0, period - (performance.now() - started)));
+      if (!loop.current) return;
     } else {
       playing = false;
       await go(run.bestIndex, { final: true });
+      if (!loop.current) return;
+      break;
     }
   }
   playing = false;
@@ -389,6 +397,7 @@ export async function play() {
 }
 
 export function pause() {
+  plays.cancel();
   playing = false;
   if (run) draw();
 }
@@ -482,4 +491,4 @@ document.addEventListener('themechange', () => { if (run && !tween) draw(); });
 export const replayState = () => (run ? { move: pos, moves: run.seats.length - 1, iteration: run.iteration[pos], best: final, playing } : null);
 
 /** Release the old static replay before a round plan takes over the chart. */
-export function clearReplay() { pause(); run=null; geo=null; traceKey=''; }
+export function clearReplay() { pause(); tween?.finish(); run=null; geo=null; traceKey=''; }
