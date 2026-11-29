@@ -169,6 +169,22 @@ const bindRuneScroll = () => {
   update();
 };
 
+// Amp settings are a convenience: with browser storage blocked they last for this page only.
+const readSetting = (key) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const writeSetting = (key, value) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // not remembered
+  }
+};
+
 const renderAmpRig = () => {
   const mount = document.getElementById("ampRig");
   const current = currentNav();
@@ -177,8 +193,8 @@ const renderAmpRig = () => {
     0,
     songs.findIndex((song) => song.pages?.includes(pageKey))
   );
-  const followPage = localStorage.getItem("ml-metal-follow-page-track") !== "false";
-  const storedSongIndex = Number(localStorage.getItem("ml-metal-song-index"));
+  const followPage = readSetting("ml-metal-follow-page-track") !== "false";
+  const storedSongIndex = Number(readSetting("ml-metal-song-index"));
   const initialSongIndex =
     followPage || !Number.isInteger(storedSongIndex) || storedSongIndex < 0 || storedSongIndex >= songs.length
       ? pageSongIndex
@@ -270,7 +286,7 @@ const renderAmpRig = () => {
   const applyMode = (mode) => {
     document.body.dataset.mode = mode;
     mount.querySelectorAll(".stomp").forEach((button) => button.classList.toggle("is-active", button.dataset.mode === mode));
-    localStorage.setItem("ml-metal-mode", mode);
+    writeSetting("ml-metal-mode", mode);
   };
 
   const applyRange = () => {
@@ -320,7 +336,7 @@ const renderAmpRig = () => {
     if (trackSelect) {
       trackSelect.value = String(activeSongIndex);
     }
-    localStorage.setItem("ml-metal-song-index", String(activeSongIndex));
+    writeSetting("ml-metal-song-index", String(activeSongIndex));
 
     if (shouldPlay) {
       audio.play().catch(() => updatePlayButton());
@@ -361,12 +377,12 @@ const renderAmpRig = () => {
     }
   });
   document.getElementById("followPageTrack")?.addEventListener("change", (event) => {
-    localStorage.setItem("ml-metal-follow-page-track", String(event.target.checked));
+    writeSetting("ml-metal-follow-page-track", String(event.target.checked));
     if (event.target.checked) {
       setSong(pageSongIndex, Boolean(audio && !audio.paused));
     }
   });
-  applyMode(localStorage.getItem("ml-metal-mode") || "clean");
+  applyMode(readSetting("ml-metal-mode") || "clean");
   applyRange();
   if (audio && volume) {
     audio.volume = Number(volume.value) / 100;

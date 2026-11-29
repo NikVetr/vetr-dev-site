@@ -489,11 +489,16 @@ const scrollToSection = (section) => {
   return true;
 };
 
+// Commands and their output are plain text: typed markup shows as typed.
 const renderTerminalHistory = (state, output) => {
-  output.innerHTML = state.history
-    .slice(-16)
-    .map((entry) => `<div class="terminal-line terminal-line-${entry.type}">${entry.text}</div>`)
-    .join("");
+  output.replaceChildren(
+    ...state.history.slice(-16).map((entry) => {
+      const line = document.createElement("div");
+      line.className = `terminal-line terminal-line-${entry.type}`;
+      line.textContent = entry.text;
+      return line;
+    })
+  );
   output.scrollTop = output.scrollHeight;
 };
 
