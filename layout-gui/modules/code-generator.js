@@ -43,6 +43,10 @@ function syncExtraOptionVisibility() {
     const wrapper = incLabelsEl.closest('label') || incLabelsEl;
     wrapper.style.display = cfg.labels ? '' : 'none';
   }
+
+  // CSV has no comment line to carry the link in
+  const urlWrapper = incURLEl.closest('label') || incURLEl;
+  urlWrapper.style.display = cfg.url === false ? 'none' : '';
 }
 
 export function generateCode() {

@@ -69,19 +69,6 @@ function normalizedRects(state) {
   });
 }
 
-/* ascii layout helper (used in patchwork and exports) */
-function asciiLayout(state, fillChar = '#') {
-  const rows = Array.from({ length: state.rows }, () => Array(state.cols).fill(fillChar));
-  state.rects.forEach((r0, i) => {
-    const r = norm(r0);
-    const tag = String.fromCharCode('A'.charCodeAt(0) + i);
-    for (let rr = r.r0; rr < r.r1; rr++)
-      for (let cc = r.c0; cc < r.c1; cc++)
-        rows[rr][cc] = tag;
-  });
-  return rows.map(r => r.join('')).join('\n');
-}
-
 /* hint for a download filename (purely advisory; UI can read it) */
 export function filenameHint(state, ext = 'R') {
   const base = (state.renderer || 'layout');
@@ -152,23 +139,30 @@ function spanHW(state, G, r, c) {
   return { h, w, id };
 }
 
-/* tags: 'A','B','C',… (extend to digits/lowercase if >26) */
+/* One character per panel for the text mosaics (patchwork, subplot_mosaic, Plots.jl's
+   @layout, the JSON and YAML picture): A–Z, a–z, then further letters, so every panel
+   has a tag that is a single character and an identifier in each language. */
+const LATIN_TAGS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+/** @type {string[] | null} */
+let letterTags = null;
+/** @param {number} n */
 function tagChars(n) {
-  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const a = 'abcdefghijklmnopqrstuvwxyz';
-  const d = '0123456789';
-  const pool = A + a + d;
-  if (n > pool.length) {
-    // fallback: base-36-like multi-char tokens if users go wild
-    return Array.from({ length: n }, (_, i) => i.toString(36));
+  if (n <= LATIN_TAGS.length) return [...LATIN_TAGS.slice(0, n)];
+  if (!letterTags) {
+    letterTags = [...LATIN_TAGS];
+    for (let code = 0xc0; code < 0xd800; code++) {
+      const ch = String.fromCharCode(code);
+      if (/^[\p{Lu}\p{Ll}\p{Lo}]$/u.test(ch)) letterTags.push(ch);
+    }
   }
-  return pool.slice(0, n).split('');
+  if (n > letterTags.length) throw new Error(`A text layout can tag at most ${letterTags.length} panels.`);
+  return letterTags.slice(0, n);
 }
 
-/* build an ASCII mosaic (rows joined with '\n'); '#' = blank */
-function asciiMosaic(state) {
+/* text mosaic: one tag per cell, rows joined with '\n'; `blank` marks empty cells */
+function asciiMosaic(state, blank = '#') {
   const tags = tagChars(state.rects.length);
-  const rows = Array.from({ length: state.rows }, () => Array(state.cols).fill('#'));
+  const rows = Array.from({ length: state.rows }, () => Array(state.cols).fill(blank));
   state.rects.forEach((r0, i) => {
     const r = norm(r0), t = tags[i];
     for (let rr = r.r0; rr < r.r1; rr++)
@@ -193,6 +187,34 @@ function tokensInReadingOrder(ascii, blank = '#') {
   return order;
 }
 
+/** ASCII identifiers from panel names, for backends with a variable per panel (ax_…, p_…):
+   other characters become _, and a suffix keeps names that come out alike apart.
+   @param {{ rects: object[], aliases: (string | null)[], labelMode: string }} state */
+function identifiers(state) {
+  const seen = new Set();
+  return state.rects.map((_, i) => {
+    const base = panelName(state, i).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40);
+    let id = base;
+    for (let k = 2; seen.has(id); k++) id = `${base}_${k}`;
+    seen.add(id);
+    return id;
+  });
+}
+
+/* text for a one-line comment: a line break would end the comment and make the rest code */
+const oneLine = (/** @type {unknown} */ s) => String(s).replace(/[\x00-\x1f\x7f\u0085\u2028\u2029]+/g, ' ');
+
+/* a CSV field (RFC 4180): quoted when it holds a comma, quote or line break */
+const csvField = (/** @type {unknown} */ v) => /[",\r\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+
+/* text set in LaTeX, with its special characters escaped */
+/** @type {Record<string, string>} */
+const LATEX_SPECIALS = { '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', '#': '\\#', '$': '\\$', '%': '\\%', '&': '\\&', '_': '\\_', '^': '\\textasciicircum{}', '~': '\\textasciitilde{}' };
+const latexText = (/** @type {unknown} */ s) => oneLine(s).replace(/[\\{}#$%&_^~]/g, ch => LATEX_SPECIALS[ch]);
+
+/* a Wolfram Language string literal */
+const wlString = (/** @type {unknown} */ s) => `"${String(s).replace(/[\\"]/g, '\\$&')}"`;
+
 /* ---------- main factory ---------- */
 
 /* default: include full setup, omit URL */
@@ -203,10 +225,14 @@ export const f = (x, d = 4) => +x.toFixed(d) // round
 
 export const fmt = (n, k = 6) => +n.toFixed(k); // trim long floats
 
-export function urlHeader(state) {
+/* the layout's editor link as a comment in the output's language: '#' (R, Python, Julia,
+   YAML), '%' (MATLAB, LaTeX) or '(*' (Wolfram, with the URL characters that could end
+   the comment percent-encoded) */
+export function urlHeader(state, comment = '#') {
     if (!state.incURL) return '';
     const url = 'https://vetr.dev/layout-gui/#' + encodeLayout(state);
-    return `# ${url}\n\n`;
+    if (comment === '(*') return `(* ${url.replace(/[()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())} *)\n\n`;
+    return `${comment} ${url}\n\n`;
 }
 
 
@@ -248,7 +274,7 @@ function rectCommentHeader(state, i) {
     ? String(state.aliases[i]).trim()
     : '';
   const nm = alias || panelName(state, i) || String(id);
-  return (String(nm) === String(id)) ? `# ${id}` : `# ${id} ${nm}`;
+  return (String(nm) === String(id)) ? `# ${id}` : `# ${id} ${oneLine(nm)}`;
 }
 
 // parse CSS hsl()/hsla() and return hex (ignore alpha; we add transparency via adjustcolor in R)
@@ -493,7 +519,7 @@ function buildExampleBlockParfigR(state, style = 'base_r') {
         f(1 - r.r0 / R)           // y-max
       ].join(', ');
       const sep = (i < arr.length - 1) ? ',' : '';
-      return `  c(${row})${sep}  # ${panelName(state, i)}`;
+      return `  c(${row})${sep}  # ${oneLine(panelName(state, i))}`;
     })
     .join('\n');
 
@@ -618,9 +644,10 @@ export const FEATURE_SUPPORT = {
   tabularx: { example: false, labels: false },
 
   // Other / CSV / JSON / YAML
-  csv_inds:   { example: false, labels: false },
-  csv_dims:   { example: false, labels: false },
-  csv_coords: { example: false, labels: false },
+  // CSV has no comment syntax, so these carry no URL line
+  csv_inds:   { example: false, labels: false, url: false },
+  csv_dims:   { example: false, labels: false, url: false },
+  csv_coords: { example: false, labels: false, url: false },
   json:       { example: false, labels: false },
   yaml:       { example: false, labels: false }
 };
@@ -846,29 +873,15 @@ function gc_R_cowplot(state) {
 }
 
 function gc_R_patchwork(state) {
-    const TAGS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const tags = state.rects.map((_, i) => TAGS[i]); // A, B, C …
+    const tags = tagChars(state.rects.length); // A, B, C …
 
-    /* ---- ASCII layout ( # = blank ) ------------------------- */
-    const asciiRows = Array.from({
-            length: state.rows
-        },
-        () => Array(state.cols).fill('#'));
+    /* ---- helper blocks ( # = blank ) ------------------------ */
+    const designTxt = ['design <- "', asciiMosaic(state), '"'].join('\n');
 
-    state.rects.forEach((r0, i) => {
-        const r = norm(r0),
-            t = tags[i];
-        for (let rr = r.r0; rr < r.r1; rr++)
-            for (let cc = r.c0; cc < r.c1; cc++)
-                asciiRows[rr][cc] = t;
-    });
-    const ascii = asciiRows.map(r => r.join('')).join('\n');
-
-    /* ---- helper blocks -------------------------------------- */
-    const designTxt = ['design <- "', ascii, '"'].join('\n');
-
+    // wrap_plots() places plots whose names are the design's single characters by name;
+    // tags past z are other letters, quoted with backticks
     const plotList = state.rects.map((_, i) =>
-        `  ${tags[i]} = plots[[${i + 1}]]`).join(',\n');
+        `  ${/^[A-Za-z]$/.test(tags[i]) ? tags[i] : '`' + tags[i] + '`'} = plots[[${i + 1}]]`).join(',\n');
 
     const fullScript = [
         'library(patchwork)',
@@ -910,7 +923,7 @@ function gc_R_parfig(state) {
   /* 1 — placeholder list (only needed when Setup is ON) */
   const plotList = state.rects
     .map((_, i, arr) =>
-      `  NULL${i < arr.length - 1 ? ',' : ''}  # ${panelName(state, i)}`)
+      `  NULL${i < arr.length - 1 ? ',' : ''}  # ${oneLine(panelName(state, i))}`)
     .join('\n');
 
   /* 2 — coords matrix (always returned) */
@@ -923,7 +936,7 @@ function gc_R_parfig(state) {
         f(1 - r.r1 / state.rows),     // y-min (flip)
         f(1 - r.r0 / state.rows)      // y-max
       ].join(', ');
-      return `  c(${row})${i < arr.length - 1 ? ',' : ''}  # ${panelName(state, i)}`;
+      return `  c(${row})${i < arr.length - 1 ? ',' : ''}  # ${oneLine(panelName(state, i))}`;
     })
     .join('\n');
 
@@ -962,10 +975,10 @@ function gc_Python_mpl(state) {
     const cols = state.cols;
 
     /* helper → one ax_… line per rectangle -------------------- */
+    const ids = identifiers(state); // from the alias or numeric index
     const axLine = i => {
-        const nm = panelName(state, i); // alias or numeric index
         const r = norm(state.rects[i]);
-        return `ax_${nm} = fig.add_subplot(gs[${r.r0}:${r.r1}, ${r.c0}:${r.c1}])`;
+        return `ax_${ids[i]} = fig.add_subplot(gs[${r.r0}:${r.r1}, ${r.c0}:${r.c1}])`;
     };
 
     /* 1 ) lines that are always variable ---------------------- */
@@ -1015,8 +1028,9 @@ function gc_Python_mpl_mosaic(state) {
 
 function gc_Python_mpl_axes(state) {
     // absolute axes with fig.add_axes([left,bottom,width,height])
+    const ids = identifiers(state);
     const rects = normalizedRects(state).map(r => ({
-        name: panelName(state, r.id - 1).replace(/\W+/g, '_'),
+        name: ids[r.id - 1],
         left: r.fx0,
         right: r.fx1,
         top: r.fy0,
@@ -1057,8 +1071,7 @@ function gc_Python_plotly(state) {
         specs[r.r0][r.c0] = {
             rowspan: r.r1 - r.r0,
             colspan: r.c1 - r.c0,
-            type: 'xy',
-            subplot: panelName(state, i)
+            type: 'xy'
         };
     });
 
@@ -1066,8 +1079,14 @@ function gc_Python_plotly(state) {
         v === null ?
         'None' :
         '{ ' + Object.entries(v)
-        .map(([k, x]) => `'${k}': ${x}`)
+        .map(([k, x]) => `'${k}': ${typeof x === 'string' ? `'${x}'` : x}`)
         .join(', ') + ' }';
+
+    /* each panel's top-left cell, which fig.add_trace(..., row, col) addresses */
+    const cellsPy = state.rects.map((r0, i) => {
+        const r = norm(r0);
+        return `# ${oneLine(panelName(state, i))}: row=${r.r0 + 1}, col=${r.c0 + 1}`;
+    }).join('\n');
 
     const specsPy = specs
         .map(r => '    [' + r.map(pyVal).join(', ') + ']')
@@ -1081,6 +1100,7 @@ function gc_Python_plotly(state) {
         specsPy,
         '    ]',
         ')',
+        cellsPy,
         state.incSetup ? '\n# Example: fig.add_trace(trace, row=1, col=1)' : '',
         state.incSetup ? 'fig.show()' : ''
     ].join('\n');
@@ -1105,10 +1125,11 @@ function gc_Python_bokeh(state) {
         },
         () => Array(state.cols).fill('None'));
     const plots = [];
+    const ids = identifiers(state);
 
     state.rects.forEach((r0, i) => {
         const r = norm(r0);
-        const id = `p_${panelName(state, i)}`;
+        const id = `p_${ids[i]}`;
         plots.push(
             `${id} = figure(plot_width=${(r.c1 - r.c0) * CELL}, ` +
             `plot_height=${(r.r1 - r.r0) * CELL})`
@@ -1147,10 +1168,10 @@ function gc_Julia_makie(state) {
         C = state.cols; // grid size (always needed)
 
     /* ---- axis definitions (always vary) -------------------- */
+    const ids = identifiers(state);
     const axes = state.rects.map((r0, i) => {
-        const r = norm(r0),
-            n = panelName(state, i);
-        return `ax_${n} = Axis(g[${r.r0+1}:${r.r1}, ${r.c0+1}:${r.c1}])`;
+        const r = norm(r0);
+        return `ax_${ids[i]} = Axis(g[${r.r0+1}:${r.r1}, ${r.c0+1}:${r.c1}])`;
     }).join('\n') || '# (no rectangles)';
 
     /* ---- placeholder loop: **always** emitted -------------- */
@@ -1181,30 +1202,34 @@ g = f.layout
 }
 
 function gc_Julia_plots(state) {
-    const ascii = asciiMosaic(state); // '#' = blank
-    const tokens = tokensInReadingOrder(ascii, '#'); // e.g., ['A','B','C']
-    const hasBlanks = ascii.includes('#');
+    // Plots.jl's @layout gives every symbol its own cell and `_` an empty one; repeating a
+    // symbol does not merge cells, so a panel spanning cells cannot be written there.
+    if (hasSpans(state)) {
+        return urlHeader(state) + [
+            '# Plots.jl @layout gives each symbol a single cell, so it cannot hold panels',
+            '# that span several cells. The Makie output can.',
+            'error("this layout has panels spanning several cells; use the Makie output instead")'
+        ].join('\n');
+    }
+    const ascii = asciiMosaic(state, '_');
+    const tokens = tokensInReadingOrder(ascii, '_'); // the order Plots fills the cells in
+    const names = Object.fromEntries(tagChars(state.rects.length).map((t, i) => [t, panelName(state, i)]));
+    const layoutTxt = '[' + ascii.split('\n').map(row => [...row].join(' ')).join('; ') + ']';
 
-    // Build @layout text: rows like [ A B ; A C ]
-    const layoutRows = ascii.split('\n').map(row => row.split('').join(' '));
-    const layoutTxt = '[ ' + layoutRows.join(' ; ') + ' ]';
-
-    // plots vector in the same order tokens appear in @layout
-    // add a dummy blank if '#' appears
     const plotDecls = [
         'using Plots',
         state.incSetup ? 'default(size=(900,700))' : null,
         '',
         `layout_spec = @layout ${layoutTxt}`,
-        hasBlanks ? 'blank = plot(framestyle=:none, grid=false, axis=false)' : null,
         '',
-        '# your actual plots in order of the tokens below:',
-        `# tokens: ${tokens.join(', ')}${hasBlanks ? ', #' : ''}`,
-        `plots = [${tokens.map(t => `plot()  # ${t}`).join(', ')}${hasBlanks ? ', blank  # #' : ''}]`,
+        '# your actual plots, in the order of the symbols in the layout:',
+        'plots = [',
+        ...tokens.map(t => `    plot(),  # ${t}: ${oneLine(names[t])}`),
+        ']',
         '',
         'plt = plot(plots..., layout=layout_spec)',
         state.incSetup ? 'display(plt)' : null
-    ].filter(Boolean).join('\n');
+    ].filter(v => v !== null).join('\n');
 
     return urlHeader(state) + plotDecls;
 }
@@ -1228,21 +1253,22 @@ function gc_MATLAB_tiled(state) {
         );
     }
 
+    const ids = identifiers(state);
     state.rects.forEach((r0, i) => {
         const r = norm(r0);
-        const nm = panelName(state, i).replace(/\W+/g, '_') || `r${i+1}`;
+        const nm = ids[i];
         const rspan = r.r1 - r.r0;
         const cspan = r.c1 - r.c0;
         const tileIndex = (r.r0 * C) + r.c0 + 1; // MATLAB is 1-based
         lines.push(
-            `% ${i+1} ${panelName(state, i)}`,
+            `% ${i+1} ${oneLine(panelName(state, i))}`,
             `nexttile(${tileIndex}, [${rspan} ${cspan}]);`,
             `ax_${nm} = gca;`,
             state.incSetup ? `% plot(ax_${nm}, ...);` : ''
         );
     });
 
-    return urlHeader(state) + lines.join('\n');
+    return urlHeader(state, '%') + lines.join('\n');
 }
 
 /* ────────────────────  Mathematica  ──────────────────── */
@@ -1282,7 +1308,7 @@ function gc_Wolfram_mma_grid(state) {
                 cells.push('SpanFromLeft');
             } else {
                 const label = panelName(state, id - 1);
-                cells.push(`Style["${label}", Bold]`);
+                cells.push(`Style[${wlString(label)}, Bold]`);
             }
         }
         wlines.push('  {' + cells.join(', ') + '}' + (r < state.rows - 1 ? ',' : ''));
@@ -1291,36 +1317,36 @@ function gc_Wolfram_mma_grid(state) {
     wlines.push('');
     wlines.push('Grid[rowMajor, Frame -> All, Spacings -> {0, 0}]');
 
-    return urlHeader(state) + wlines.join('\n');
+    return urlHeader(state, '(*') + wlines.join('\n');
 }
 
 
 /* ────────────────────  Other  ──────────────────── */
 function gc_Other_csv_inds(state) {
   const M = designMatrix(state);
-  const csvBody = M.map(r => r.join(',')).join('\n');
-  return urlHeader(state) + csvBody;
+  return M.map(r => r.join(',')).join('\n');
 }
 
 function gc_Other_csv_dims(state) {
     const rows = rectsUnitBL(state);
     const header = 'idx,name,x,y,w,h';
-    const body = rows.map(r => `${r.idx},${r.name},${r.x},${r.y},${r.w},${r.h}`).join('\n');
-    return urlHeader(state) + header + '\n' + body;
+    const body = rows.map(r => `${r.idx},${csvField(r.name)},${r.x},${r.y},${r.w},${r.h}`).join('\n');
+    return header + '\n' + body;
 }
 
 function gc_Other_csv_coords(state) {
     const rows = rectsUnitBL(state);
     const header = 'idx,name,x1,x2,x3,x4,y1,y2,y3,y4';
     const line = r => [
-        r.idx, r.name, r.x1, r.x2, r.x3, r.x4, r.y1, r.y2, r.y3, r.y4
+        r.idx, csvField(r.name), r.x1, r.x2, r.x3, r.x4, r.y1, r.y2, r.y3, r.y4
     ].join(',');
     const body = rows.map(line).join('\n');
-    return urlHeader(state) + header + '\n' + body;
+    return header + '\n' + body;
 }
 
 function gc_Other_json(state) {
     const payload = {
+        ...(state.incURL ? { url: 'https://vetr.dev/layout-gui/#' + encodeLayout(state) } : {}),
         rows: state.rows,
         cols: state.cols,
         rects: normalizedRects(state).map(r => ({
@@ -1337,10 +1363,9 @@ function gc_Other_json(state) {
             fw: r.fw,
             fh: r.fh
         })),
-        ascii: asciiLayout(state)
+        ascii: asciiMosaic(state)
     };
-    const s = JSON.stringify(payload, null, 2);
-    return (state.incURL ? urlHeader(state) : '') + s;
+    return JSON.stringify(payload, null, 2);
 }
 
 function gc_Other_yaml(state) {
@@ -1352,7 +1377,7 @@ function gc_Other_yaml(state) {
     lines.push('rects:');
     normalizedRects(state).forEach(r => {
         lines.push(`  - id: ${r.id}`);
-        lines.push(`    name: "${panelName(state, r.id - 1)}"`);
+        lines.push(`    name: ${JSON.stringify(panelName(state, r.id - 1))}`); // a YAML double-quoted scalar
         lines.push(`    r0: ${r.r0}`);
         lines.push(`    r1: ${r.r1}`);
         lines.push(`    c0: ${r.c0}`);
@@ -1365,7 +1390,7 @@ function gc_Other_yaml(state) {
         lines.push(`    fh: ${r.fh}`);
     });
     lines.push('ascii: |');
-    asciiLayout(state).split('\n').forEach(row => lines.push(`  ${row}`));
+    asciiMosaic(state).split('\n').forEach(row => lines.push(`  ${row}`));
     return lines.join('\n');
 }
 
@@ -1384,14 +1409,14 @@ function gc_LATEX_textpos(state) {
     const blocks = rows.map(r => {
         // width = w·textwidth, height = h·textheight, placed at (x·textwidth, y·textheight)
         return [
-            `% ${r.idx} ${r.name}`,
+            `% ${r.idx} ${oneLine(r.name)}`,
             `\\begin{textblock*}{${r.w}\\textwidth}(${r.x}\\textwidth,${r.y}\\textheight)`,
-            `  \\fbox{\\parbox[t][${r.h}\\textheight][t]{${r.w}\\textwidth}{\\centering \\textbf{${r.name}}}}`,
+            `  \\fbox{\\parbox[t][${r.h}\\textheight][t]{${r.w}\\textwidth}{\\centering \\textbf{${latexText(r.name)}}}}`,
             `\\end{textblock*}`
         ].join('\n');
     }).join('\n\n');
 
-    return urlHeader(state) + setup + blocks;
+    return urlHeader(state, '%') + setup + blocks;
 }
 
 function gc_LATEX_tikz(state) {
@@ -1409,18 +1434,18 @@ function gc_LATEX_tikz(state) {
             // anchor at page.south west + (x,y) in fractions of page size
             const pos = `($ (current page.south west) + (${r.x}\\paperwidth, ${r.y}\\paperheight) $)`;
             return [
-                `  % ${r.idx} ${r.name}`,
+                `  % ${r.idx} ${oneLine(r.name)}`,
                 `  \\node[anchor=south west,`,
                 `        inner sep=0,`,
                 `        minimum width=${r.w}\\paperwidth,`,
                 `        minimum height=${r.h}\\paperheight,`,
-                `        draw] at ${pos} {\\centering \\textbf{${r.name}}};`
+                `        draw] at ${pos} {\\centering \\textbf{${latexText(r.name)}}};`
             ].join('\n');
         }),
-        '\\end{tikzpicture>'
+        '\\end{tikzpicture}'
     ].join('\n');
 
-    return urlHeader(state) + setup + body;
+    return urlHeader(state, '%') + setup + body;
 }
 
 function gc_LATEX_tabularx(state) {
@@ -1462,27 +1487,18 @@ function gc_LATEX_tabularx(state) {
                     h,
                     w
                 } = spanHW(state, G, r, c);
-                // compose the cell with nested multirow+multicolumn
+                // \multicolumn must be the cell's outermost command, with \multirow inside it
                 const label = nameOfId(id);
-                const cell = `\\multirow{${h}}{*}{\\multicolumn{${w}}{c}{\\fbox{${label}}}}`;
-                rowCells.push(cell);
+                rowCells.push(`\\multicolumn{${w}}{c}{\\multirow{${h}}{*}{\\fbox{${latexText(label)}}}}`);
                 c += w;
             } else {
-                // covered by a span originating to the left or above; skip it
-                c += 1;
-                // BUT we must emit nothing for this cell—tabularx needs a placeholder.
-                // We’ll fix alignment by inserting empty cells when not consumed by a multicolumn.
-                // To avoid extra &'s, we’ll mark it and prune later.
-                rowCells.push('__SKIP__');
+                // under a panel that starts in a row above: an empty cell as wide as the panel
+                const { w } = spanHW(state, G, r, c);
+                rowCells.push(w > 1 ? `\\multicolumn{${w}}{c}{}` : '');
+                c += w;
             }
         }
-        // remove placeholders that were actually spanned horizontally
-        const pruned = [];
-        for (let i = 0; i < rowCells.length; i++) {
-            if (rowCells[i] === '__SKIP__') continue;
-            pruned.push(rowCells[i]);
-        }
-        lines.push(pruned.join(' & ') + ' \\\\');
+        lines.push(rowCells.join(' & ') + ' \\\\');
         if (r < R - 1) lines.push(midRule);
     }
 
@@ -1490,5 +1506,5 @@ function gc_LATEX_tabularx(state) {
     lines.push('\\end{tabularx}');
 
     const body = lines.join('\n');
-    return urlHeader(state) + setup + body;
+    return urlHeader(state, '%') + setup + body;
 }

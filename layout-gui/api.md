@@ -22,5 +22,14 @@ The renderer defaults to R `layout`. Other renderer keys are `grid`, `gridExtra`
 `bokeh`, `makie`, `plots`, `tiled`, `mma_grid`, `csv_inds`, `csv_dims`,
 `csv_coords`, `json`, `yaml`, `textpos`, `tikz` and `tabularx`.
 Each renderer uses the same options and output format as its editor tab.
+Panel names are escaped for each language: variable names (`ax_…`, `p_…`) keep
+ASCII letters and digits, turn other characters into `_` and add a number to
+names that come out alike; strings, LaTeX text and CSV fields are quoted or
+escaped, and comments stay on one line. The editor link is a comment in the
+output's language, a `url` field in JSON, and absent from CSV, which has no
+comments. Text layouts (patchwork, `mpl_mosaic`, Plots.jl, and the JSON and YAML
+`ascii` picture) tag panels A–Z, a–z, then further letters. Plots.jl's `@layout`
+gives each symbol one cell, so for a layout with panels spanning cells that
+output is an `error()` pointing to the Makie output.
 Errors carry a code, message and issues with field paths. CLI exit codes are 1
 for input or generator errors and 2 for usage or file errors.
