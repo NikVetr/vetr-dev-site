@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CrosswordError, gridWord, parseEntries, renderPuzzleSvg, renderSvg, submit, TERMS } from '../core/index.js';
-import { adjacency, articulationPoints, findNExtra, findWords, fillAdjElements, numberWords, removableWords, trimState } from '../core/grid.js';
+import { adjacency, articulationPoints, findNExtra, findWords, fillAdjElements, isWholeRun, numberWords, removableWords, trimState } from '../core/grid.js';
 import { mulberry32 } from '../../shared/rng.js';
 import { countInducedCycles, nearestDistances, preparePicture, scoreTerms } from '../core/score.js';
 import { generateXword, swapWord } from '../core/search.js';
@@ -197,6 +197,68 @@ test('the stray-word check flags runs that are not words', () => {
   const longer = layout(6, [['cats', 0, 0, 'across'], ['so', 0, 4, 'down']]);
   longer.state.cells[4] = 's';
   assert.ok(findNExtra(longer.state, longer.words).reduce((a, b) => a + b, 0) > 0);
+});
+
+/**
+ * The entries of a result crossword that are not whole runs of its grid, as
+ * "<number><a|d> <answer>", and the runs of its grid that are no entry, as
+ * "run <dir> <row> <col> <length>".
+ * @param {ReturnType<typeof submit>['crosswords'][number]['orig']} cw
+ */
+function runMismatches(cw) {
+  const at = (/** @type {number} */ r, /** @type {number} */ c) => cw.grid[r]?.[c] ?? '';
+  const entries = new Set(cw.entries.map((e) => `${e.dir} ${e.row} ${e.col} ${e.length}`));
+  /** @type {string[]} */
+  const runs = [];
+  for (const [dir, dr, dc] of /** @type {const} */ ([['across', 0, 1], ['down', 1, 0]])) {
+    for (let r = 0; r < cw.rows; r++) {
+      for (let c = 0; c < cw.cols; c++) {
+        if (at(r, c) === '' || at(r - dr, c - dc) !== '') continue;
+        let n = 0;
+        while (at(r + dr * n, c + dc * n) !== '') n++;
+        if (n > 1) runs.push(`${dir} ${r} ${c} ${n}`);
+      }
+    }
+  }
+  const runSet = new Set(runs);
+  return [
+    ...cw.entries.filter((e) => !runSet.has(`${e.dir} ${e.row} ${e.col} ${e.length}`)).map((e) => `${e.number}${e.dir[0]} ${e.answer}`),
+    ...runs.filter((run) => !entries.has(run)).map((run) => `run ${run}`),
+  ];
+}
+
+test('an answer must be a whole run, not part of a longer one', () => {
+  // CAT over the middle of SCATTER: every run is a word, so the stray-word check passes
+  const inside = layout(9, [['scatter', 1, 1, 'across'], ['cat', 1, 2, 'across']]);
+  assert.equal(findNExtra(inside.state, inside.words).reduce((a, b) => a + b, 0), 0);
+  assert.deepEqual(inside.state.locs.map((l) => isWholeRun(inside.state, /** @type {Cell[]} */ (l))), [true, false]);
+  // a crossing letter that lengthens CAT to CATS, and words ending at the canvas edge
+  const longer = layout(6, [['cat', 1, 0, 'across'], ['so', 1, 3, 'down']]);
+  assert.deepEqual(longer.state.locs.map((l) => isWholeRun(longer.state, /** @type {Cell[]} */ (l))), [false, true]);
+  const edge = layout(3, [['cat', 0, 0, 'across'], ['cot', 0, 0, 'down']]);
+  assert.ok(edge.state.locs.every((l) => isWholeRun(edge.state, /** @type {Cell[]} */ (l))));
+
+  // Scored on area alone, CAT inside SCATTER (one row, 1 x 7) beats any crossing, and
+  // under R's rule every seed gave it. Now CAT must cross SCATTER.
+  const objective = { weights: { area: 10, areaRatio: 0, hvRatio: 0, nConnections: 0, nCycles: 0, circularity: 0 } };
+  for (const seed of [1, 2, 3]) {
+    const { orig, refined } = submit({ entries: [{ answer: 'scatter' }, { answer: 'cat' }], objective, search: { seed, nIter: 5 } }).crosswords[0];
+    for (const cw of [orig, refined]) {
+      assert.deepEqual(cw.entries.map((e) => e.dir), ['across', 'down'], `seed ${seed}`);
+      assert.deepEqual(runMismatches(cw), []);
+    }
+  }
+});
+
+test('every clue is a whole run and every run a clue, over 20 seeds of answers inside answers', () => {
+  // Under R's rule 19 and 20 of these 20 seeds clued an answer inside another (CAT in SCATTER, RAIN in RAINBOW).
+  const lists = [['scatter', 'cat', 'tree', 'rest', 'sea'], ['rain', 'rainbow', 'bow', 'snow', 'snowflake', 'flake', 'own', 'win', 'wind', 'windvane']];
+  for (const answers of lists) {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { orig, refined } = submit({ entries: answers.map((answer) => ({ answer })), search: { seed, nIter: 10, maxAttemptsXword: 20 } }).crosswords[0];
+      assert.deepEqual([...runMismatches(orig), ...runMismatches(refined)], [], `${answers[0]}, seed ${seed}`);
+    }
+  }
 });
 
 test('swap proposals leave a consistent, connected crossword', () => {

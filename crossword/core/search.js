@@ -1,8 +1,9 @@
 // Search: greedy generation, swap proposals and the MCMC refinement. Ported from
-// R/search.R of the R generator, with the same moves and acceptance rule; only the
-// random-number generator differs.
+// R/search.R of the R generator, with the same moves and acceptance rule; the
+// random-number generator differs, and placements must keep answers whole runs
+// (see addXword).
 
-import { cloneState, emptyState, findNExtra, placeWord, removableWords } from './grid.js';
+import { cloneState, emptyState, findNExtra, isWholeRun, placeWord, removableWords } from './grid.js';
 import { scoreTerms, totalScore } from './score.js';
 
 /**
@@ -91,9 +92,12 @@ function compatibility(state, chars, r, c, k, across) {
 
 /**
  * Tries to add one random unplaced word through a matching letter (`add_xword`).
- * Every placement through a matching letter that creates no stray words is scored,
- * and one is drawn with probability proportional to exp(-score). A cell that allows
- * both directions is tried across only, as in R.
+ * Every placement through a matching letter that creates no stray words and keeps
+ * every answer a whole run is scored, and one is drawn with probability proportional
+ * to exp(-score). A cell that allows both directions is tried across only, as in R.
+ * R checks only for stray words, so it also accepts a word laid over part of a longer
+ * answer (CAT inside SCATTER) or one whose letters lengthen another answer's run. An
+ * answer that was not a whole run before (from `init`) does not block placements.
  * @param {State} state changed in place on success
  * @param {Word[]} words @param {boolean[]} used @param {Objective} objective @param {() => number} rng
  * @returns {boolean} whether a word was placed
@@ -114,6 +118,7 @@ function addXword(state, words, used, objective, rng) {
         const cells = chars.map((_, i) => /** @type {Cell} */ (across ? [r, c - k + i] : [r - k + i, c]));
         const trial = cloneState(state);
         placeWord(trial, w, words[w], cells);
+        if (!isWholeRun(trial, cells) || state.locs.some((l) => l && isWholeRun(state, l) && !isWholeRun(trial, l))) continue;
         if (findNExtra(trial, words).reduce((a, b) => a + b, 0) !== 0) continue;
         candidates.push({ cells, score: stateScore(trial, objective) });
       }

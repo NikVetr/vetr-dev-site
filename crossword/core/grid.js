@@ -93,6 +93,22 @@ export function direction(cells) {
 }
 
 /**
+ * Whether a placed word is a whole run of the grid: the cells just before its first
+ * letter and just after its last, along its line, are empty or off the canvas. CAT
+ * laid over the middle of SCATTER is not, and neither is CAT once another word's
+ * letter lengthens its row to CATS; such a word would be clued without being an
+ * entry of the grid. `findNExtra` cannot tell, since every run is still a word.
+ * @param {State} state @param {Cell[]} cells
+ */
+export function isWholeRun({ rows, cols, cells: grid }, cells) {
+  const [dr, dc] = direction(cells) === 'across' ? [0, 1] : [1, 0];
+  const [r0, c0] = cells[0];
+  const [r1, c1] = cells[cells.length - 1];
+  const empty = (/** @type {number} */ r, /** @type {number} */ c) => r < 0 || c < 0 || r >= rows || c >= cols || grid[r * cols + c] === '';
+  return empty(r0 - dr, c0 - dc) && empty(r1 + dr, c1 + dc);
+}
+
+/**
  * The grid with its empty rows and columns removed, and each word's cells moved to
  * match (`trim_matrix`).
  * @param {State} state
