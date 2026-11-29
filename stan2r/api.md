@@ -36,7 +36,7 @@ Unknown fields are rejected. Posterior draws must contain every model parameter 
   compiler: "stanc 2.38.0",
   syntax: {compiler: "stanc 2.38.0", detected: "undetermined", migrated: false,
            description: "No version-specific syntax identified. Exact authoring version is unknown."},
-  translator: "Stan2R e4f4b15"
+  translator: "Stan2R 473b82f"
 }
 ```
 

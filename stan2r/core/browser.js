@@ -73,7 +73,7 @@ async function convert(request) {
   const extra = await webR.evalRString('paste(.stan2r_result$warnings, collapse="\\n")');
   await webR.evalRVoid('rm(.stan2r_result)');
   await webR.flush();
-  return { code, mode: request.mode, warnings: [...warnings, ...(extra ? [extra] : [])], compiler: syntax.compiler, syntax, translator: 'Stan2R e4f4b15' };
+  return { code, mode: request.mode, warnings: [...warnings, ...(extra ? [extra] : [])], compiler: syntax.compiler, syntax, translator: 'Stan2R 473b82f' };
 }
 
 /** @param {Parameters<typeof validateRequest>[0]} request */
