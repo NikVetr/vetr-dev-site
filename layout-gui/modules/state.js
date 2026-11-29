@@ -70,15 +70,20 @@ export const state = {
 };
 
 /* ---------- history ---------- */
-export const history = () => {
-    state.past.push(JSON.stringify({
-        rows: state.rows,
-        cols: state.cols,
-        rects: state.rects,
-        aliases : state.aliases,
-        colours: state.colours,
-        pool: state.pool
-    }));
+/* The undoable part of the state, as text. Edits that only learn whether they changed anything
+   after mutating take it first and hand it to history(). */
+export const snapshot = () => JSON.stringify({
+    rows: state.rows,
+    cols: state.cols,
+    rects: state.rects,
+    aliases : state.aliases,
+    colours: state.colours,
+    pool: state.pool
+});
+
+/* Record the state before an edit (by default the current state, so call it before mutating). */
+export const history = (before = snapshot()) => {
+    state.past.push(before);
     if (state.past.length > 100) state.past.shift();
     state.future.length = 0;
 };

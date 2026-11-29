@@ -35,6 +35,7 @@ import {
 import {
     state,
     history,
+    snapshot,
     applySnap,
     PALETTE
 } from './state.js';
@@ -688,6 +689,7 @@ canvas.addEventListener('wheel', (e) => {
     //console.log('wheel:', { idx, sticky: state.stickyFocus, hover: state.focus, shiftKey: e.shiftKey, deltaY: e.deltaY, dir });
 
     let changed = false;
+    const before = snapshot(); // the directional edits below learn whether they changed anything only after mutating
     const hoverKind = edgeKind(x, y, R, 10); // 'edgeN'|'edgeS'|'edgeW'|'edgeE'|'cornerNE'... or null
     const wantDirectional = state.modActive || !!hoverKind;
 
@@ -753,7 +755,7 @@ canvas.addEventListener('wheel', (e) => {
                 }
                 }
 
-                if (changedLocal) { state.rects = plan; history(); update(); syncURL(); }
+                if (changedLocal) { state.rects = plan; history(before); update(); syncURL(); }
                 return;
             } else {
                 // Non-power: already independent single-axis ticks
@@ -763,7 +765,7 @@ canvas.addEventListener('wheel', (e) => {
                 } else if (dir > 0) { // shrink
                 for (const s of sidesFor) changed = contractRect(idx, s) || changed;
                 }
-                if (changed) { history(); update(); syncURL(); }
+                if (changed) { history(before); update(); syncURL(); }
                 return;
             }
         } else if (anchorSide) {
@@ -802,7 +804,7 @@ canvas.addEventListener('wheel', (e) => {
             }
         }
 
-        if (changedLocal) { history(); update(); syncURL(); }
+        if (changedLocal) { history(before); update(); syncURL(); }
         return; // handled directionally
     }
 
@@ -1253,28 +1255,14 @@ clearBtn.onclick = () => {
 
 undoBtn.onclick = () => {
     if (!state.past.length) return;
-    state.future.push(JSON.stringify({
-        rows: state.rows,
-        cols: state.cols,
-        rects: state.rects,
-        aliases: state.aliases,
-        colours: state.colours,
-        pool: state.pool
-    }));
+    state.future.push(snapshot());
     applySnap(state.past.pop());
     resizeCanvas();
 };
 
 redoBtn.onclick = () => {
     if (!state.future.length) return;
-    state.past.push(JSON.stringify({
-        rows: state.rows,
-        cols: state.cols,
-        rects: state.rects,
-        aliases: state.aliases,
-        colours: state.colours,
-        pool: state.pool
-    }));
+    state.past.push(snapshot());
     applySnap(state.future.pop());
     resizeCanvas();
 };
@@ -1424,6 +1412,7 @@ canvas.addEventListener('keydown', e => {
     const inv = state.invActive;
     const pwr = state.pwrActive;
     let changed = false;
+    const before = snapshot(); // the arrow keys below mutate first and then report a change
 
     // --- Cmd/Ctrl + Enter: expand to maximum
     if ((e.key === 'Enter' || e.key === 'NumpadEnter') && mod) {
@@ -1612,7 +1601,7 @@ canvas.addEventListener('keydown', e => {
 
     if (changed) {
         e.preventDefault(); // stop page scroll / key repeat side-effects
-        history();
+        history(before);
         update();
         syncURL();
     }
