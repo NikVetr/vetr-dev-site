@@ -132,6 +132,39 @@ print(json.dumps(out))`;
     }
 });
 
+// Bokeh 3 removed figure(plot_width, plot_height), and gridplot cannot span cells.
+const bokehCells = (/** @type {any} */ request) => request.rects.map((/** @type {any} */ r) =>
+    [Math.min(r.r0, r.r1), Math.min(r.c0, r.c1), Math.abs(r.r1 - r.r0), Math.abs(r.c1 - r.c0)]);
+test('Bokeh figures are sized with width and height and placed with their spans', () => {
+    for (const o of outputs.filter(o => o.renderer === 'bokeh')) {
+        assert.doesNotMatch(o.code, /plot_width|plot_height/, label(o));
+        const cells = [...o.code.matchAll(/^ {4}\((\w+), (\d+), (\d+), (\d+), (\d+)\),$/gm)].map(m => m.slice(2).map(Number));
+        assert.deepEqual(cells, bokehCells(o.request), label(o));
+    }
+});
+
+// PYTHON may name an interpreter that has bokeh, when the default python3 does not.
+const python = process.env.PYTHON ?? 'python3';
+const hasBokeh = spawnSync(python, ['-c', 'import bokeh'], { encoding: 'utf8' }).status === 0;
+test('Bokeh builds the grid the code describes', { skip: !hasBokeh && `${python} has no bokeh` }, () => {
+    const bokeh = outputs.filter(o => o.renderer === 'bokeh' && o.request.incSetup !== false);
+    const script = `
+import json, sys
+import bokeh.plotting
+shown = []
+bokeh.plotting.show = shown.append
+out = []
+for code in json.load(sys.stdin):
+    shown.clear()
+    exec(code, {})
+    out.append([[r, c, rs, cs, f.width, f.height] for f, r, c, rs, cs in shown[0].children])
+print(json.dumps(out))`;
+    const run = spawnSync(python, ['-I', '-c', script], { input: JSON.stringify(bokeh.map(o => o.code)), encoding: 'utf8', env: UTF8 });
+    assert.equal(run.status, 0, run.stderr);
+    JSON.parse(run.stdout).forEach((/** @type {number[][]} */ grid, /** @type {number} */ i) => assert.deepEqual(grid,
+        bokehCells(bokeh[i].request).map(([r, c, rs, cs]) => [r, c, rs, cs, cs * 250, rs * 250]), label(bokeh[i])));
+});
+
 test('R outputs parse, and patchwork names one area per panel', { skip: !installed('Rscript') }, () => {
     const r = of('r');
     const script = String.raw`x <- paste(readLines(file("stdin"), encoding = "UTF-8", warn = FALSE), collapse = "\n")

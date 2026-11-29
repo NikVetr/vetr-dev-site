@@ -1113,52 +1113,38 @@ function gc_Python_plotly(state) {
 }
 
 /* 3) BOKEH -------------------------------------------- */
+// A GridBox places each figure at its cell with its row and column span (gridplot's nested
+// lists cannot span cells, and its width/height would give every figure the same size). The
+// fixed track sizes keep empty rows and columns from collapsing.
 function gc_Python_bokeh(state) {
-    /* ---- constants ------------------------------------------ */
     const CELL = 250; // base cell size [px]
-    const W = state.cols * CELL;
-    const H = state.rows * CELL;
-
-    /* ---- 1) build plot stubs + grid[][] --------------------- */
-    const grid = Array.from({
-            length: state.rows
-        },
-        () => Array(state.cols).fill('None'));
     const plots = [];
+    const cells = [];
     const ids = identifiers(state);
 
     state.rects.forEach((r0, i) => {
         const r = norm(r0);
         const id = `p_${ids[i]}`;
-        plots.push(
-            `${id} = figure(plot_width=${(r.c1 - r.c0) * CELL}, ` +
-            `plot_height=${(r.r1 - r.r0) * CELL})`
-        );
-        grid[r.r0][r.c0] = id; // top-left anchor
+        plots.push(`${id} = figure(width=${(r.c1 - r.c0) * CELL}, height=${(r.r1 - r.r0) * CELL})`);
+        cells.push(`    (${id}, ${r.r0}, ${r.c0}, ${r.r1 - r.r0}, ${r.c1 - r.c0}),`);
     });
 
-    const gridPy = grid
-        .map(r => '    [' + r.join(', ') + ']')
-        .join(',\n');
-
-    /* ---- 2) variable section (always changes) --------------- */
     const varPart = [
         plots.join('\n'),
         '',
-        'grid = gridplot([',
-        gridPy,
-        `], width=${W}, height=${H}, sizing_mode='fixed')`,
+        '# (figure, row, column, rows spanned, columns spanned)',
+        'grid = GridBox(children=[',
+        ...cells,
+        `], rows='${CELL}px', cols='${CELL}px')`,
         state.incSetup ? '\nshow(grid)' : ''
     ].join('\n');
 
-    /* ---- 3) optional imports -------------------------------- */
     const setup = [
         'from bokeh.plotting import figure, show',
-        'from bokeh.layouts  import gridplot',
+        'from bokeh.models   import GridBox',
         ''
     ].join('\n');
 
-    /* ---- 4) final output ------------------------------------ */
     return urlHeader(state) + (state.incSetup ? setup + varPart : varPart);
 }
 
