@@ -12,6 +12,7 @@ import {
 import { clamp } from "../core/util.js";
 import { random as sharedRandom, createRandom } from "../core/random.js";
 import { nelderMeadAsync } from "./nelderMead.js";
+import { createPopulationSearch } from "./populationSearch.js";
 import { decodePalette, objectiveInfo, objectiveValue, prepareData } from "./objective.js";
 import { aggregateDistances } from "../core/means.js";
 import { coordsFromHexForDistanceMetric, coordsFromXyzForDistanceMetric, distanceBetweenCoords } from "../core/distance.js";
@@ -372,19 +373,26 @@ function generateStartWithInfo(dim, prep, runIndex = 0) {
   return { params, info };
 }
 
-export async function optimizePalette(palette, config, { onProgress, onVerbose, shouldStop } = {}) {
+export async function optimizePalette(palette, config, { onProgress, onVerbose, shouldStop, yieldBudgetMs = 10 } = {}) {
   const colorSpace = config.colorSpace;
   const channels = channelOrder[colorSpace];
   const prep = prepareData(palette, colorSpace, config);
   prep.random = createRandom(config.seed);
-  const strategy = config.searchStrategy || "random";
-  if (!["random", "adaptive", "hybrid"].includes(strategy)) throw new Error(`Unknown search strategy: ${strategy}`);
+  const strategy = config.searchStrategy || "hybrid";
+  if (!["random", "adaptive", "hybrid", "population"].includes(strategy)) throw new Error(`Unknown search strategy: ${strategy}`);
   const conditioningHexes = prep.currHex || [];
   const dim = (prep.nOptimized ?? config.nColsToAdd) * channels.length;
   if (dim <= 0) {
     throw new Error("Nothing to optimize: set Colors to add above 0 or mark at least one input color for tweaking.");
   }
   let best = { value: Infinity, par: null, newHex: [], newRaw: [] };
+  // Population search spends a nominal evaluation budget on each restart: 30% evolving, the rest polishing.
+  const nominalEvaluations = config.maxEvaluationsPerRun ?? Math.max(dim + 6, 2 * (config.nmIterations || 200) + dim + 1);
+  const explorationBudget = Math.max(4, Math.floor(nominalEvaluations * 0.3));
+  if (strategy === "population" && !(Number.isInteger(nominalEvaluations) && nominalEvaluations >= dim + 1 + explorationBudget)) {
+    throw new Error("Search budget must cover the population's exploration and the local simplex.");
+  }
+  let population = null;
   let evaluations = 0;
   let lastRestartYield = performance.now();
   const trajectorySteps = Math.max(
@@ -412,7 +420,7 @@ export async function optimizePalette(palette, config, { onProgress, onVerbose, 
       break;
     }
     // Short restarts must also let timers/STOP run, even if no solver slice expires.
-    if (performance.now() - lastRestartYield >= 10) {
+    if (performance.now() - lastRestartYield >= yieldBudgetMs) {
       await new Promise((resolve) => setTimeout(resolve, 0));
       lastRestartYield = performance.now();
       if (shouldStop?.()) {
@@ -442,6 +450,34 @@ export async function optimizePalette(palette, config, { onProgress, onVerbose, 
           if (!(error instanceof GamutProjectionError)) throw error;
         }
       }
+    }
+    if (strategy === "population") {
+      if (!population) {
+        const members = [{ x: startState.params, fx: startState.info.value }];
+        const size = Math.min(32, Math.max(4, 4 * dim), explorationBudget);
+        while (members.length < size) {
+          if (shouldStop?.()) break;
+          const candidate = generateStartWithInfo(dim, prep, 1);
+          members.push({ x: candidate.params, fx: candidate.info.value });
+          startEvaluations++;
+        }
+        if (members.length < size) {
+          evaluations += startEvaluations;
+          best.cancelled = true;
+          break;
+        }
+        population = createPopulationSearch(members, prep.random);
+      } else population.insert({ x: startState.params, fx: startState.info.value }, true);
+      const explored = await population.advance(p => objectiveValue(p, prep),
+        Math.max(0, explorationBudget - startEvaluations), shouldStop, yieldBudgetMs);
+      startEvaluations += explored.evaluations;
+      if (explored.cancelled) {
+        evaluations += startEvaluations;
+        best.cancelled = true;
+        break;
+      }
+      startState.params = explored.x;
+      startState.info = objectiveInfo(explored.x, prep);
     }
     evaluations += startEvaluations;
     const start = startState.params;
@@ -473,18 +509,17 @@ export async function optimizePalette(palette, config, { onProgress, onVerbose, 
         space: prep.colorSpace,
       });
     }
-    const res = await nelderMeadAsync(
-      (p) => objectiveValue(p, prep),
-      start,
-      { maxIterations: config.nmIterations, step: 1.2, trace: true, shouldStop, adaptive: strategy !== "random",
-        maxEvaluations: config.maxEvaluationsPerRun == null ? Infinity : config.maxEvaluationsPerRun - startEvaluations }
-    );
+    const res = await nelderMeadAsync((p) => objectiveValue(p, prep), start, {
+      maxIterations: config.nmIterations, step: 1.2, trace: true, shouldStop, adaptive: strategy !== "random", yieldBudgetMs,
+      maxEvaluations: config.maxEvaluationsPerRun == null && strategy !== "population" ? Infinity : nominalEvaluations - startEvaluations,
+    });
     evaluations += res.evaluations;
     if (res.cancelled) {
       best.cancelled = true;
       best.meta = { ...(best.meta || {}), reason: "cancelled" };
       break;
     }
+    population?.insert({ x: res.x, fx: res.fx });
     const endInfo = objectiveInfo(res.x, prep);
     const trajectory = onProgress ? buildTrajectory(res.trace, start, res.x, prep, trajectorySteps) : null;
     const endDetails = attachMeta(
@@ -572,6 +607,7 @@ export async function optimizePalette(palette, config, { onProgress, onVerbose, 
         bestHex: best.newHex || [],
         bestRaw: best.newRaw || best.optimizerRaw || [],
         optimizedRows: best.optimizedRows || [],
+        checkpoint: { ...best, evaluations },
       });
     }
   }
@@ -598,6 +634,7 @@ export async function optimizePalette(palette, config, { onProgress, onVerbose, 
       });
     }
   }
+  if (best.cancelled) best.meta = { ...(best.meta || {}), reason: "cancelled" };
   return { ...best, evaluations };
 }
 
@@ -633,6 +670,7 @@ function sameParams(a, b) {
 
 function downsampleRows(rows, maxRows) {
   if (!Array.isArray(rows) || rows.length <= maxRows) return rows || [];
+  if (maxRows === 1) return [rows[0]];
   if (maxRows <= 2) return [rows[0], rows[rows.length - 1]];
   const out = [];
   const last = rows.length - 1;

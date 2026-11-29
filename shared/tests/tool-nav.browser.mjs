@@ -122,11 +122,8 @@ test('the site map lists every landing card, in its group and order, at an addre
 });
 
 test('each mapped page carries the path element, and Sankey serves current copies', async () => {
-  // Palette Town's summary page holds uncommitted work of Nik's; it gets the path with that work.
-  const held = new Set(['/color-optimization/scientific-summary.html']);
   for (const app of APPS) {
     for (const path of [app.path, ...(app.pages ?? []).map((page) => page.path)]) {
-      if (held.has(path)) continue;
       const html = await read(fileOf(path));
       assert.equal(html.match(/<nav class="site-path" aria-label="Breadcrumb"/g)?.length, 1, path);
       assert.match(html, /tool-nav\.js"|collection-nav\.js"/, `${path} loads the path script`);

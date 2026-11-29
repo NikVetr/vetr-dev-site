@@ -6,7 +6,7 @@ import { contrastColor, deltaE2000 } from "./core/metrics.js";
 import { discriminabilityLabel, metricJnd } from "./core/resolvability.js";
 import { defaultPForMean } from "./core/means.js";
 import { computeBoundsFromCurrent, computeBoundsFromRawValues } from "./optimizer/bounds.js";
-import { optimizePalette } from "./optimizer/optimizePalette.js";
+import { optimizePaletteInWorker } from "./optimizer/workerClient.js";
 import { getUIRefs } from "./ui/domRefs.js";
 import { getWidths, parsePalette, readConfig, readConstraintConfig } from "./ui/configRead.js";
 import { copyResults, setResults } from "./ui/resultsBox.js";
@@ -81,14 +81,18 @@ function setRunButtonState(mode = "idle") {
 function requestStopOptimization() {
   if (!state.running || !optimizationCancelRef) return;
   optimizationCancelRef.cancelled = true;
+  optimizationCancelRef.controller.abort();
   setRunButtonState("stopping");
   const pct = Math.round(((state.bestScores?.length || 0) / Math.max(1, state.lastRuns || 1)) * 100);
-  setStatus("stopping after current optimizer checkpoint…", pct, ui, state);
+  setStatus("stopping; retaining completed results…", pct, ui, state);
 }
 
 function cancelCurrentOptimization() {
   optimizationRuns.cancel();
-  if (optimizationCancelRef) optimizationCancelRef.cancelled = true;
+  if (optimizationCancelRef) {
+    optimizationCancelRef.cancelled = true;
+    optimizationCancelRef.controller.abort();
+  }
   optimizationCancelRef = null;
   state.running = false;
   setRunButtonState("idle");
@@ -133,7 +137,7 @@ function captureHistorySnapshot() {
       colorsToAdd: ui?.colorsToAdd?.value || "",
       optimRuns: ui?.optimRuns?.value || "",
       nmIters: ui?.nmIters?.value || "",
-      searchStrategy: ui?.searchStrategy?.value || "random",
+      searchStrategy: ui?.searchStrategy?.value || "hybrid",
       pathSteps: ui?.pathSteps?.value || "",
       constraintTopology: ui?.constraintTopology?.value || "contiguous",
       aestheticMode: ui?.aestheticMode?.value || "none",
@@ -222,7 +226,7 @@ function applyHistorySnapshot(snapshot) {
   if (ui.colorsToAdd) ui.colorsToAdd.value = snapUi.colorsToAdd || ui.colorsToAdd.value;
   if (ui.optimRuns) ui.optimRuns.value = snapUi.optimRuns || ui.optimRuns.value;
   if (ui.nmIters) ui.nmIters.value = snapUi.nmIters || ui.nmIters.value;
-  if (ui.searchStrategy) ui.searchStrategy.value = snapUi.searchStrategy || "random";
+  if (ui.searchStrategy) ui.searchStrategy.value = snapUi.searchStrategy || "hybrid";
   if (ui.pathSteps) ui.pathSteps.value = snapUi.pathSteps || ui.pathSteps.value;
   clampPathSteps();
   if (ui.constraintTopology) ui.constraintTopology.value = snapUi.constraintTopology || "contiguous";
@@ -478,7 +482,7 @@ function setDefaultValues() {
   ui.colorsToAdd.value = "3";
   ui.optimRuns.value = "100";
   ui.nmIters.value = "260";
-  ui.searchStrategy.value = "random";
+  ui.searchStrategy.value = "hybrid";
   if (ui.pathSteps) ui.pathSteps.value = "48";
   clampPathSteps();
   applyConstraintWidthDefaults(ui.colorSpace.value);
@@ -1942,7 +1946,7 @@ function optimizationRequestKey(paletteForOpt, { colorwheelSpace, trajectoryStep
 async function runOptimization() {
   if (state.running) return;
   const run = optimizationRuns.start();
-  const cancelRef = { cancelled: false };
+  const cancelRef = { cancelled: false, controller: new AbortController() };
   optimizationCancelRef = cancelRef;
   const isSameRun = () => run.current;
   const shouldContinueRun = () => isSameRun() && !cancelRef.cancelled;
@@ -1994,8 +1998,8 @@ async function runOptimization() {
     });
   };
   try {
-    const best = await optimizePalette(paletteForOpt, config, {
-      shouldStop: () => !shouldContinueRun(),
+    const best = await optimizePaletteInWorker(paletteForOpt, config, {
+      signal: cancelRef.controller.signal,
       onProgress: ({ run, pct, bestScore, startHex, endHex, startRaw, endRaw, trajectory, bestHex, bestRaw, optimizedRows }) => {
         if (!shouldContinueRun()) return;
         state.bestScores.push(bestScore);

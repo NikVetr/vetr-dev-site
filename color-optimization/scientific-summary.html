@@ -6,10 +6,13 @@
   <title>Scientific summary · Palette Town</title>
   <link rel="icon" href="assets/palette-town_favicon2.png">
   <link rel="stylesheet" href="scientific-summary.css">
+  <link rel="stylesheet" href="../shared/tool-nav.css">
+  <script src="../shared/tool-nav.js" defer></script>
 </head>
 <body class="science-page">
   <article class="research-note" aria-labelledby="science-title">
     <header class="note-header">
+      <nav class="site-path" aria-label="Breadcrumb"><a href="/">vetr.dev</a></nav>
       <p class="note-kicker">Palette Town <span>Application research note · September 2026</span></p>
       <h1 id="science-title">Designing distinguishable<br>color palettes</h1>
       <p class="note-deck">A practical guide to perceptual color spaces, simulated color vision, and constrained palette optimization.</p>
@@ -67,7 +70,8 @@
       <p>The default harmonic mean emphasizes small distances: for positive distances, A = n / ∑(1/d); any zero pair makes it zero. Choosing the minimum emphasizes the weakest pair within each vision state. The weighted sum across states still permits tradeoffs. Negative-order Lehmer means are not monotone: increasing one distance can lower the aggregate.</p>
       <h3>Search and retain the best candidate</h3>
       <p>Multiple seeded starts are refined by Nelder–Mead, a derivative-free method that moves a small set of trial points using reflection, expansion and contraction.<sup><a href="#science-ref-7" aria-label="Reference 7">7</a></sup> Each restart ends at its iteration limit or when both objective spread and parameter spread are small. The app ranks completed runs by the penalized score. More restarts explore more starting regions; they do not prove global optimality. STOP retains the best completed restart.</p>
-      <p>The default <em>Classic random restarts</em> uses fixed search coefficients. <em>Adaptive random restarts</em> scales these coefficients with the number of optimized parameters.<sup><a href="#science-ref-9" aria-label="Reference 9">9</a></sup> <em>Hybrid color exploration</em> also tests replacements of individual colors in the current best palette before local refinement, retaining a fresh random start every third run. Tweak rows retain their input identities. These alternatives can improve exploration, but no strategy performed best across all benchmark settings. Select a seed and compare strategies under the same budget; verbose output distinguishes convergence from an exhausted budget.</p>
+      <p>The default <em>Hybrid color exploration</em> tests individual color replacements in the current best palette before local refinement, retaining a fresh random start every third run. It uses dimension-adaptive Nelder–Mead coefficients.<sup><a href="#science-ref-9" aria-label="Reference 9">9</a></sup> <em>Classic</em> and <em>Adaptive random restarts</em> remain available for comparison. <em>Population search + polish</em> evolves a group of candidate palettes through differential mutation and crossover, then locally refines its best member.<sup><a href="#science-ref-10" aria-label="Reference 10">10</a></sup> Tweak rows retain their input identities, and source-anchored candidates remain available.</p>
+      <p>In the project's benchmark, Hybrid scored higher than Classic in every tested case, which is why it replaced Classic as the default in November 2026; a seed used before then gives the earlier colors only with Classic selected. Population search helped tightly constrained and disconnected searches but was less reliable elsewhere. Compare strategies under the same evaluation or time budget; verbose output reports actual effort and stopping reasons. Computation runs in a browser worker so controls remain responsive, and STOP retains the last completed result received by the interface.</p>
     </section>
 
     <section aria-labelledby="science-results">
@@ -116,6 +120,7 @@
         <li id="science-ref-7">Nelder JA, Mead R. A simplex method for function minimization. <cite>The Computer Journal.</cite> 1965;7(4):308–313. <a href="https://doi.org/10.1093/comjnl/7.4.308" target="_blank" rel="noopener">doi:10.1093/comjnl/7.4.308</a>.</li>
         <li id="science-ref-8">World Wide Web Consortium. <cite>Understanding Success Criterion 1.4.1: Use of Color.</cite> WCAG 2.2 supporting documentation. <a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html" target="_blank" rel="noopener">W3C guidance</a>. Accessed September 5, 2026.</li>
         <li id="science-ref-9">Gao F, Han L. Implementing the Nelder–Mead simplex algorithm with adaptive parameters. <cite>Computational Optimization and Applications.</cite> 2012;51:259–277. <a href="https://doi.org/10.1007/s10589-010-9329-3" target="_blank" rel="noopener">doi:10.1007/s10589-010-9329-3</a>.</li>
+        <li id="science-ref-10">Storn R, Price K. Differential evolution—a simple and efficient heuristic for global optimization over continuous spaces. <cite>Journal of Global Optimization.</cite> 1997;11:341–359. <a href="https://doi.org/10.1023/A:1008202821328" target="_blank" rel="noopener">doi:10.1023/A:1008202821328</a>.</li>
       </ol>
     </section>
     <footer class="note-footer">Palette Town · Scientific summary <a href="index.html">Return to the app ↗</a></footer>

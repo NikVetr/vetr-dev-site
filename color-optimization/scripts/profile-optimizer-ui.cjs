@@ -32,16 +32,28 @@ const { profileModules, replaceOnce } = require('./profile-modules.cjs');
         await page.fill('#seed-input', '2026');
         await page.fill('#optim-runs', String(runs));
         await page.fill('#nm-iters', '260');
-        if (await page.locator('#search-strategy').count()) await page.selectOption('#search-strategy', 'random');
+        if (await page.locator('#search-strategy').count()) await page.selectOption('#search-strategy', 'hybrid');
         await page.evaluate(() => {
           window.__uiHooks.equalWeights();
           window.__uiStudy = { drawCalls: 0, drawMs: 0, start: performance.now() };
+          window.__uiStudy.delays = [];
+          let previous = performance.now();
+          window.__uiTimer = setInterval(() => {
+            const now = performance.now();
+            window.__uiStudy.delays.push(Math.max(0, now - previous - 5));
+            previous = now;
+          }, 5);
           document.querySelector('#run-btn').click();
         });
         await page.waitForFunction(() => document.querySelector('#status-state').textContent === 'Finished', null, { timeout: 90000 });
-        const data = await page.evaluate(() => ({ drawCalls: window.__uiStudy.drawCalls, drawMs: window.__uiStudy.drawMs,
+        const data = await page.evaluate(() => {
+          clearInterval(window.__uiTimer);
+          const delays = window.__uiStudy.delays.sort((a, b) => a - b);
+          return { drawCalls: window.__uiStudy.drawCalls, drawMs: window.__uiStudy.drawMs,
           elapsedMs: performance.now() - window.__uiStudy.start, score: window.__uiHooks.state.runRanking[0].score,
-          hex: window.__uiHooks.state.newColors }));
+          timerDelayP95: delays[Math.min(delays.length - 1, Math.floor(delays.length * 0.95))],
+          timerDelayMax: Math.max(...delays), hex: window.__uiHooks.state.newColors };
+        });
         results.push({ variant, runs, ...data });
         console.log(JSON.stringify(results.at(-1)));
         await page.close();

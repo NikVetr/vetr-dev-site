@@ -4,6 +4,9 @@
 .research-note a { color: #146279; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .research-note a:focus-visible, .science-toolbar a:focus-visible, .science-toolbar button:focus-visible, .science-help:focus-visible { outline: 3px solid #197b9b; outline-offset: 4px; }
 .note-header { border-top: 4px solid #243746; padding-top: 16px; }
+.note-header .site-path { margin: 0 0 18px; font-family: Arial, sans-serif; }
+/* The app's dialog shows the note without the page's path. */
+.science-dialog .site-path { display: none; }
 .research-note .note-kicker { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 25px; font: 700 11px/1.5 Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 .note-kicker span { font-weight: 400; text-align: right; }
 .research-note h1 { margin: 0 0 18px; font: 400 clamp(32px, 4vw, 47px)/1.12 Georgia, serif; letter-spacing: -.035em; color: #182e3d; }

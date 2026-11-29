@@ -1,7 +1,6 @@
 import test from "node:test";
 import { strict as assert } from "node:assert";
 
-import { setRandomSeed } from "../core/random.js";
 import { normalizeWithRange } from "../core/colorSpaces.js";
 import { hardConstraintRegionIndex } from "../core/hardConstraints.js";
 import { nelderMead } from "../optimizer/nelderMead.js";
@@ -21,9 +20,9 @@ test("nelderMead can return best-point trace samples", () => {
 });
 
 test("optimizePalette reports sampled restart trajectories", async () => {
-  setRandomSeed(2026);
   const progress = [];
   await optimizePalette(["#680B00", "#003B48", "#1BB600"], {
+    seed: 2026,
     colorSpace: "oklab",
     constrain: true,
     widths: [0.65, 0, 0],
@@ -51,9 +50,9 @@ test("optimizePalette reports sampled restart trajectories", async () => {
 });
 
 test("optimizePalette caps restart trajectory samples from config", async () => {
-  setRandomSeed(2027);
   const progress = [];
   await optimizePalette(["#680B00", "#003B48", "#1BB600"], {
+    seed: 2027,
     colorSpace: "oklab",
     constrain: true,
     widths: [0.65, 0, 0],
@@ -77,6 +76,7 @@ test("optimizePalette caps restart trajectory samples from config", async () => 
 
 test("optimizePalette preserves optimizer-space raw coordinates for diagnostics", async () => {
   const config = {
+    seed: 2028,
     colorSpace: "oklab",
     constrain: true,
     widths: [0.65, 0.65, 0.65],
@@ -94,7 +94,6 @@ test("optimizePalette preserves optimizer-space raw coordinates for diagnostics"
   const prep = prepareData(palette, "oklab", config);
   const progress = [];
 
-  setRandomSeed(2028);
   const best = await optimizePalette(palette, config, {
     onProgress: (info) => progress.push(info),
   });
@@ -116,6 +115,7 @@ test("optimizePalette preserves optimizer-space raw coordinates for diagnostics"
 
 test("custom hard constraint trajectories stay inside displayed point windows", async () => {
   const config = {
+    seed: 2029,
     colorSpace: "oklab",
     constrain: true,
     widths: [0, 0, 0],
@@ -135,7 +135,6 @@ test("custom hard constraint trajectories stay inside displayed point windows", 
   const prep = prepareData([], "oklab", config);
   const progress = [];
 
-  setRandomSeed(2029);
   await optimizePalette([], config, {
     onProgress: (info) => progress.push(info),
   });
@@ -155,10 +154,10 @@ test("custom hard constraint trajectories stay inside displayed point windows", 
 });
 
 test("optimizePalette stops after cancellation predicate is set", async () => {
-  setRandomSeed(2030);
   const progress = [];
   let cancelled = false;
   const best = await optimizePalette(["#680B00", "#003B48", "#1BB600"], {
+    seed: 2030,
     colorSpace: "oklab",
     constrain: true,
     widths: [0.65, 0, 0],
