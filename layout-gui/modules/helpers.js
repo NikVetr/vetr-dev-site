@@ -1,4 +1,4 @@
-import { norm, panelName, encodeLayout } from './geometry.js';
+import { norm, panelName, encodeLayout, decodeLayout } from './geometry.js';
 import { state, history, PALETTE } from './state.js';
 import { canvas, rowsEl, colsEl, aspectEl } from './dom.js';
 import { cursor } from './controls.js';
@@ -194,7 +194,6 @@ export const col = i => `hsl(${(i * 137.508) % 360} 70% 75%)`;
 
 /* State serialisation */
 export { b36, norm } from './geometry.js';
-export const i36 = s => parseInt(s, 36);
 
 /* serialise current state → string */
 export const encodeState = () => encodeLayout(state);
@@ -202,30 +201,14 @@ export const encodeState = () => encodeLayout(state);
 /* parse string in location.hash → patch state (returns true/false) */
 export function decodeState(str) {
     try {
-        const [grid, rectPart = '', aliasPart = ''] = str.split('|');
-        const [rowsB36, colsB36, aspectB36] = grid.split('.');
-        
-        const rows = i36(rowsB36);
-        const cols = i36(colsB36);
-        if (!rows || !cols) return false; // malformed
-
-        const aspect = aspectB36 ? i36(aspectB36) / 1000 : null;
-
-        const rects = rectPart ?
-            rectPart.split(';').map(s => ({
-                r0: i36(s[0]),
-                c0: i36(s[1]),
-                r1: i36(s[2]),
-                c1: i36(s[3])
-            })) : [];
+        const layout = decodeLayout(str);
+        if (!layout) return false; // malformed
+        const { rows, cols, aspect, rects, aliases } = layout;
 
         /* rebuild colour arrays  */
        state.pool    = [...PALETTE];
        state.colours = rects.map(_ => state.pool.shift());
 
-        const aliases = aliasPart ?
-            aliasPart.split(',').map(decodeURIComponent) : [];
-        
         Object.assign(state, { rows, cols, rects, aliases, aspect });
         
         /* reflect widgets that mirror state */

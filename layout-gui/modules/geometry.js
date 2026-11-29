@@ -25,7 +25,8 @@ export function panelName(state, i) {
 export const b36 = n => n.toString(36);
 
 export function encodeLayout(state) {
-    /* rows.cols|r0c0r1c1;r0c0r1c1;…|alias1,alias2…  (all base-36) */
+    /* rows.cols|r0c0r1c1;r0c0r1c1;…|alias1,alias2…  (all base-36). A rectangle with a
+       coordinate of 36 or more, two base-36 digits, is written with dots: r0.c0.r1.c1. */
 
     const gridPart =
         b36(state.rows) + '.' + b36(state.cols) +
@@ -34,7 +35,8 @@ export function encodeLayout(state) {
     const rects = state.rects
         .map(r => {
             const n = norm(r);
-            return b36(n.r0) + b36(n.c0) + b36(n.r1) + b36(n.c1); // 4 chars / rect
+            const digits = [n.r0, n.c0, n.r1, n.c1].map(b36);
+            return digits.join(digits.every(d => d.length === 1) ? '' : '.');
         })
         .join(';');
 
@@ -47,4 +49,28 @@ export function encodeLayout(state) {
         rects + '|' +
         aliases // may be empty
     );
+}
+
+const i36 = s => typeof s === 'string' && /^[0-9a-z]+$/.test(s) ? parseInt(s, 36) : NaN;
+
+/* One rectangle of a link: four base-36 digits, or r0.c0.r1.c1 (see encodeLayout). */
+function decodeRect(s) {
+    const parts = s.includes('.') ? s.split('.') : s.length === 4 ? [...s] : [];
+    const [r0, c0, r1, c1] = parts.map(i36);
+    return parts.length === 4 && [r0, c0, r1, c1].every(Number.isInteger) ? { r0, c0, r1, c1 } : null;
+}
+
+/* The inverse of encodeLayout: { rows, cols, aspect, rects, aliases }, or null when the
+   text is not a layout. */
+export function decodeLayout(str) {
+    const [grid, rectPart = '', aliasPart = ''] = str.split('|');
+    const [rowsB36, colsB36, aspectB36] = grid.split('.');
+    const rows = i36(rowsB36);
+    const cols = i36(colsB36);
+    if (!rows || !cols) return null;
+    const aspect = aspectB36 ? i36(aspectB36) / 1000 : null;
+    const rects = rectPart ? rectPart.split(';').map(decodeRect) : [];
+    if (rects.includes(null)) return null;
+    const aliases = aliasPart ? aliasPart.split(',').map(decodeURIComponent) : [];
+    return { rows, cols, aspect, rects, aliases };
 }
