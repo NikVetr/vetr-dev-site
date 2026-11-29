@@ -1274,7 +1274,9 @@ exportBtn.onclick = () => {
         rects: state.rects,
         aliases: state.aliases,
         colours: state.colours,
-        pool: state.pool
+        pool: state.pool,
+        aspect: state.aspect,
+        labelMode: state.labelMode
     }, null, 2)], {
         type: 'application/json'
     });
@@ -1292,6 +1294,48 @@ darkEl.onchange = () => {
 };
 
 
+/* Check a project file (this editor's export, an API request or the JSON code output) and fill
+   in what it leaves out: colours from the palette, empty names. Throws an Error that says what
+   is wrong, before anything is changed. */
+function readProject(o) {
+    const fail = (/** @type {string} */ msg) => { throw new Error(msg); };
+    if (!o || typeof o !== 'object' || Array.isArray(o)) fail('the file does not hold a layout.');
+    const positive = v => Number.isSafeInteger(v) && v >= 1;
+    if (!positive(o.rows) || !positive(o.cols)) fail('rows and cols must be positive whole numbers.');
+    if (!Array.isArray(o.rects)) fail('rects must be a list of panels.');
+    const within = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
+    const rects = o.rects.map((r, i) => {
+        if (!r || !within(r.r0, o.rows) || !within(r.r1, o.rows) || !within(r.c0, o.cols) || !within(r.c1, o.cols)) {
+            fail(`panel ${i + 1} needs whole-number corners r0, c0, r1 and c1 within the grid.`);
+        }
+        const n = norm(r);
+        if (n.r0 === n.r1 || n.c0 === n.c1) fail(`panel ${i + 1} has no area.`);
+        return n;
+    });
+    rects.forEach((a, i) => rects.slice(0, i).forEach((b, j) => {
+        if (a.r0 < b.r1 && b.r0 < a.r1 && a.c0 < b.c1 && b.c0 < a.c1) fail(`panels ${j + 1} and ${i + 1} overlap.`);
+    }));
+    // Names and colours reach the legend, so a file must hold plain strings and colours written
+    // in a CSS colour format.
+    const listOf = (v, test) => v === undefined || (Array.isArray(v) && v.every(test));
+    if (!listOf(o.colours, isCssColor) || !listOf(o.pool, isCssColor)) fail('colours must be a list of CSS colours such as #a1b2c3.');
+    if (!listOf(o.aliases, a => a == null || typeof a === 'string')) fail('panel names must be text.');
+    if (o.aspect != null && !(Number.isFinite(o.aspect) && o.aspect > 0)) fail('aspect must be a positive number.');
+    if (o.labelMode !== undefined && o.labelMode !== 'alpha' && o.labelMode !== 'num') fail('labelMode must be "alpha" or "num".');
+    const given = o.colours ?? [];
+    const pool = o.pool ? [...o.pool] : PALETTE.filter(c => !given.includes(c));
+    return {
+        rows: o.rows,
+        cols: o.cols,
+        rects,
+        aliases: rects.map((_, i) => o.aliases?.[i] ?? ''),
+        colours: rects.map((_, i) => given[i] ?? pool.shift() ?? '#cccccc'),
+        pool,
+        aspect: o.aspect,
+        labelMode: o.labelMode
+    };
+}
+
 importBtn.onclick = () => {
     const inp = Object.assign(document.createElement('input'), {
         type: 'file',
@@ -1302,35 +1346,30 @@ importBtn.onclick = () => {
         if (!f) return;
         const fr = new FileReader();
         fr.onload = () => {
+            let project;
             try {
-                const o = JSON.parse(fr.result);
-                if (o.rows && o.cols && Array.isArray(o.rects)) {
-                    // Names and colours reach the legend, so a file must hold plain strings
-                    // and colours written in a CSS colour format.
-                    const colourList = (/** @type {unknown} */ v) => v === undefined || (Array.isArray(v) && v.every(isCssColor));
-                    if (!colourList(o.colours) || !colourList(o.pool)) {
-                        alert('Import failed: colours must be a list of CSS colours such as #a1b2c3.');
-                        return;
-                    }
-                    if (o.aliases && !(Array.isArray(o.aliases) && o.aliases.every((/** @type {unknown} */ a) => a == null || typeof a === 'string'))) {
-                        alert('Import failed: panel names must be text.');
-                        return;
-                    }
-                    history();
-                    Object.assign(state, {
-                        rows: o.rows,
-                        cols: o.cols,
-                        rects: o.rects.map(norm),
-                        colours: o.colours,
-                        pool: o.pool,
-                        aliases: o.aliases || []
-                    });
-                    rowsEl.value = o.rows;
-                    colsEl.value = o.cols;
-                    update();
-                    syncURL();
-                }
-            } catch (_) {}
+                project = readProject(JSON.parse(String(fr.result)));
+            } catch (err) {
+                alert('Import failed: ' + (err instanceof SyntaxError ? 'the file is not JSON.' : err.message));
+                return;
+            }
+            const { aspect, labelMode, ...layout } = project;
+            history();
+            Object.assign(state, layout);
+            if (aspect !== undefined) {
+                state.aspect = aspect;
+                aspectEl.value = aspect ?? '';
+                if (aspect) squareEl.checked = state.square = false; // as when typing an aspect
+            }
+            if (labelMode) {
+                state.labelMode = labelMode;
+                labelSwitch.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.mode === labelMode));
+            }
+            rowsEl.value = state.rows;
+            colsEl.value = state.cols;
+            resizeCanvas();
+            update();
+            syncURL();
         };
         fr.readAsText(f);
     };
