@@ -10,7 +10,8 @@ module.exports = defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: process.env.COLOR_TEST_URL || 'http://localhost:8080',
+    // The site root is served so ../shared modules load as they do on vetr.dev.
+    baseURL: process.env.COLOR_TEST_URL || 'http://localhost:8080/color-optimization/',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     viewport: { width: 1920, height: 1080 },
@@ -22,8 +23,8 @@ module.exports = defineConfig({
     },
   ],
   webServer: {
-    command: `node node_modules/http-server/bin/http-server . -p ${process.env.COLOR_TEST_PORT || 8080} -c-1`,
-    url: process.env.COLOR_TEST_URL || 'http://localhost:8080',
+    command: `node node_modules/http-server/bin/http-server .. -p ${process.env.COLOR_TEST_PORT || 8080} -c-1`,
+    url: process.env.COLOR_TEST_URL || 'http://localhost:8080/color-optimization/',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
   },

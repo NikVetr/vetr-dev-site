@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 test('scientific note opens, navigates citations and closes without editing the palette', async ({ page }, testInfo) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.fill('#palette-input', '#4477AA, #CC6677');
   const trigger = page.getByRole('button', { name: 'Open scientific summary' });
   await trigger.click();
@@ -30,7 +30,7 @@ test('scientific note opens, navigates citations and closes without editing the 
 
 test('note remains within the mobile viewport and keyboard focus stays in the dialog', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Open scientific summary' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('.research-note')).toBeVisible();
@@ -49,7 +49,7 @@ test('note remains within the mobile viewport and keyboard focus stays in the di
 });
 
 test('standalone note includes complete references and reproducible figures', async ({ page }, testInfo) => {
-  await page.goto('/scientific-summary.html');
+  await page.goto('scientific-summary.html');
   await expect(page.getByRole('heading', { name: 'Abstract', exact: true })).toBeVisible();
   await expect(page.locator('.note-bibliography li')).toHaveCount(9);
   expect(await page.locator('a[href^="#"]').evaluateAll((links) => links.every((a) => document.querySelector(a.getAttribute('href'))))).toBe(true);
@@ -58,7 +58,7 @@ test('standalone note includes complete references and reproducible figures', as
   for (let i = 0; i < 5; i++) {
     await page.locator('figure').nth(i).screenshot({ path: testInfo.outputPath(`figure-${i + 1}.png`) });
   }
-  const response = await page.request.get('/assets/scientific-summary/example.json');
+  const response = await page.request.get('assets/scientific-summary/example.json');
   const example = await response.json();
   expect(example.added).toHaveLength(3);
   expect(Object.values(example.config.colorblindWeights)).toEqual([0.25, 0.25, 0.25, 0.25]);
@@ -67,7 +67,7 @@ test('standalone note includes complete references and reproducible figures', as
 });
 
 test('failed note loading gives a visible error and can be retried', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.route('**/scientific-summary.html', (route) => route.fulfill({ status: 503, body: 'Unavailable' }));
   await page.getByRole('button', { name: 'Open scientific summary' }).click();
   await expect(page.getByRole('alert')).toContainText('could not be loaded');

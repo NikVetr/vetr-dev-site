@@ -5,7 +5,7 @@ test.setTimeout(120000);
 
 test.describe('Gamut Clipping Detail Screenshots', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('http://localhost:8080');
+    await page.goto('./');
     await page.waitForSelector('#panels', { timeout: 10000 });
     await page.waitForTimeout(1000);
   });

@@ -18,7 +18,7 @@ const { profileModules, replaceOnce } = require('./profile-modules.cjs');
             return measuredNelderMead(p => { window.__solverCalls++; return fn(p); }, start, opts);
           }`;
       });
-      await page.goto(process.argv[2] || 'http://localhost:18081');
+      await page.goto(process.argv[2] || 'http://localhost:18081/color-optimization/');
       await page.waitForSelector('#panels canvas');
       const rows = await page.evaluate(async (variant) => {
         const { optimizePalette } = await import('./optimizer/optimizePalette.js');

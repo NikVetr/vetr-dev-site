@@ -7,12 +7,15 @@ function replaceOnce(source, needle, replacement) {
   return source.replace(needle, replacement);
 }
 
+// The site root is served; modules outside color-optimization/ (../shared) are never replaced.
 async function profileModules(page, baselineRoot, transform) {
   await page.route('**/*.js', async (route) => {
     const response = await route.fetch();
-    const path = new URL(route.request().url()).pathname;
+    const sitePath = new URL(route.request().url()).pathname;
+    const inApp = sitePath.startsWith('/color-optimization/');
+    const path = inApp ? sitePath.slice('/color-optimization'.length) : sitePath;
     let source;
-    if (baselineRoot) {
+    if (baselineRoot && inApp) {
       const root = resolve(baselineRoot);
       const file = resolve(root, `.${path}`);
       assert.ok(file.startsWith(root + sep));

@@ -20,7 +20,7 @@ async function main() {
       await route.fulfill({ response, body: await response.text() +
         '\nwindow.__scientificExample = { state, get ui() { return ui; }, config: () => readConfig(ui, state), normalizeWeights: () => normalizeAndUpdateWeights() };' });
     });
-    await page.goto(process.argv[2] || 'http://localhost:18081');
+    await page.goto(process.argv[2] || 'http://localhost:18081/color-optimization/');
     await page.waitForFunction(() => window.__scientificExample?.ui?.panelMap?.none?.wheelMeta);
     await page.fill('#palette-input', '#4477AA, #CC6677');
     await page.uncheck('#bg-enabled');

@@ -55,17 +55,17 @@ A separate comparison used a 300 ms wall-time target for each strategy, with the
 
 ## Reproduce
 
-From `color-optimization/`, serve the app in one terminal:
+From `color-optimization/`, serve the site root in one terminal (the app imports `../shared/`):
 
 ```sh
-node node_modules/http-server/bin/http-server . -p 18081 -c-1 -s
+node node_modules/http-server/bin/http-server .. -p 18081 -c-1 -s
 ```
 
 In another terminal, run the current implementation:
 
 ```sh
-node scripts/profile-optimizer.cjs http://localhost:18081 /tmp/color-engine.json
-node scripts/profile-optimizer-ui.cjs http://localhost:18081 /tmp/color-ui.json
+node scripts/profile-optimizer.cjs http://localhost:18081/color-optimization/ /tmp/color-engine.json
+node scripts/profile-optimizer-ui.cjs http://localhost:18081/color-optimization/ /tmp/color-ui.json
 node scripts/benchmark-search.mjs /tmp/color-search.json 121
 node scripts/benchmark-search.mjs /tmp/color-search-wall.json 121 300
 ```

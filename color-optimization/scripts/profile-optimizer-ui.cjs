@@ -25,7 +25,7 @@ const { profileModules, replaceOnce } = require('./profile-modules.cjs');
             } };`;
           return source;
         });
-        await page.goto(process.argv[2] || 'http://localhost:18081');
+        await page.goto(process.argv[2] || 'http://localhost:18081/color-optimization/');
         await page.waitForFunction(() => window.__uiHooks && document.querySelector('#panels canvas'));
         await page.fill('#palette-input', '#4477AA, #CC6677');
         await page.uncheck('#bg-enabled');

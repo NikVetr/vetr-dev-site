@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
       window.__colorTest = { state, get ui() { return ui; },
         redraw: () => { redrawMainColorWheels(); drawStatusMini(state, ui, currentVizOpts()); } };` });
   });
-  await page.goto('/');
+  await page.goto('./');
   await page.waitForFunction(() => window.__colorTest?.ui?.panelMap?.none?.wheelMeta);
 });
 
@@ -68,8 +68,8 @@ test('default optimization preserves feasible paths and top-layer stars', async 
   await finishRun(page);
   const result = await page.evaluate(async () => {
     const { state } = window.__colorTest;
-    const { normalizeWithRange } = await import('/core/colorSpaces.js');
-    const { normSatisfiesHardConstraints } = await import('/core/hardConstraints.js');
+    const { normalizeWithRange } = await import('./core/colorSpaces.js');
+    const { normSatisfiesHardConstraints } = await import('./core/hardConstraints.js');
     return { colors: state.newColors, trails: state.nmTrails.length,
       feasible: state.rawNewColors.every((raw) => normSatisfiesHardConstraints(
         normalizeWithRange(raw, state.bounds.ranges, 'oklab'), state.bounds.constraintSets, 'contiguous')) };
@@ -139,8 +139,8 @@ test('drawing after a colorspace switch replaces stale custom constraints', asyn
   await finishRun(page);
   expect(await page.evaluate(async () => {
     const { state } = window.__colorTest;
-    const { normalizeWithRange } = await import('/core/colorSpaces.js');
-    const { normSatisfiesHardConstraints } = await import('/core/hardConstraints.js');
+    const { normalizeWithRange } = await import('./core/colorSpaces.js');
+    const { normSatisfiesHardConstraints } = await import('./core/hardConstraints.js');
     return state.rawNewColors.every((raw) => normSatisfiesHardConstraints(
       normalizeWithRange(raw, state.bounds.ranges, 'lab'), state.bounds.constraintSets, 'custom'));
   })).toBe(true);
