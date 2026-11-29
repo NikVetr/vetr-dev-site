@@ -324,3 +324,31 @@ test('clicking a channel bar adds a complete color at the clicked value', async 
   ['l', 'a', 'b'].forEach((ch) => expect(Number.isFinite(vals[ch])).toBe(true));
   await expect(page.locator('#palette-input')).not.toHaveValue('#000000');
 });
+
+test('deleting colors keeps tweak selections, constraints and output roles with their colors', async ({ page }) => {
+  await page.fill('#palette-input', '#4477AA, #CC6677, #228833');
+  await page.evaluate(() => { window.__colorTest.state.deleteCallbacks.onToggleTweak(1); window.__colorTest.state.deleteCallbacks.onToggleTweak(2); });
+  await page.evaluate(() => { window.__colorTest.state.perInputConstraints.widths.l = [0.1, 0.2, 0.3]; });
+  await configureRun(page, 1, 2, 30);
+  await finishRun(page);
+  const roles = () => page.evaluate(() => window.__colorTest.state.optimizedColorRoles.map((role) => `${role.kind}${role.inputIndex ?? ''}`));
+  expect(await roles()).toEqual(['tweak1', 'tweak2', 'add']);
+
+  // Delete input 0 by clicking its wheel marker.
+  const point = await page.evaluate(() => {
+    const refs = window.__colorTest.ui.panelMap.none;
+    const p = refs.wheelPoints.find((pt) => pt.role === 'input' && pt.index === 0);
+    const rect = refs.canvas.getBoundingClientRect();
+    const scale = rect.width / (refs.canvas.width / devicePixelRatio);
+    return { x: rect.left + p.x * scale, y: rect.top + p.y * scale };
+  });
+  await page.mouse.click(point.x, point.y);
+  await expect(page.locator('#palette-input')).toHaveValue('#CC6677, #228833');
+  expect(await page.evaluate(() => window.__colorTest.state.tweakInputIndices)).toEqual([0, 1]);
+  expect(await page.evaluate(() => window.__colorTest.state.perInputConstraints.widths.l)).toEqual([0.2, 0.3]);
+  expect(await roles()).toEqual(['tweak0', 'tweak1', 'add']);
+
+  await page.evaluate(() => window.__colorTest.state.deleteCallbacks.onDeleteOutput(0));
+  expect(await roles()).toEqual(['tweak1', 'add']);
+  expect(await page.evaluate(() => window.__colorTest.state.newColors.length)).toBe(2);
+});

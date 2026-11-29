@@ -126,10 +126,39 @@ function removePaletteIndex(ui, state, idx) {
   setPaletteHexes(ui, hexes, state);
 }
 
+// Every per-input record shifts with the deleted input, so tweaks, constraints and output roles keep their colors.
+function removeInputColor(ui, state, idx) {
+  if (state.rawInputOverride?.space && Array.isArray(state.rawInputOverride.values)) {
+    state.rawInputOverride.values.splice(idx, 1);
+    if (!state.rawInputOverride.values.length) state.rawInputOverride = null;
+    else state.keepInputOverride = true;
+    syncRawInputField(ui, state);
+  }
+  const shift = (inputIdx) => inputIdx > idx ? inputIdx - 1 : inputIdx;
+  if (Array.isArray(state.tweakInputIndices)) {
+    state.tweakInputIndices = state.tweakInputIndices.filter((tweakIdx) => tweakIdx !== idx).map(shift);
+  }
+  const per = state.perInputConstraints;
+  if (per) {
+    Object.values(per.widths || {}).forEach((widths) => Array.isArray(widths) && widths.splice(idx, 1));
+    if (Array.isArray(per.modes)) per.modes.splice(idx, 1);
+  }
+  if (Array.isArray(state.optimizedColorRoles)) {
+    state.optimizedColorRoles = state.optimizedColorRoles.map((role) => {
+      if (role?.kind !== "tweak" || !Number.isFinite(role.inputIndex)) return role;
+      // A tweak whose source is gone remains as an added color.
+      if (role.inputIndex === idx) return { kind: "add" };
+      return { ...role, inputIndex: shift(role.inputIndex), pointIndex: Number.isFinite(role.pointIndex) ? shift(role.pointIndex) : role.pointIndex };
+    });
+  }
+  removePaletteIndex(ui, state, idx);
+}
+
 function removeOutputColor(ui, state, idx, plotOrder) {
   if (!state.newColors || idx < 0 || idx >= state.newColors.length) return;
   state.newColors.splice(idx, 1);
   if (state.rawNewColors) state.rawNewColors.splice(idx, 1);
+  if (state.optimizedColorRoles?.length > idx) state.optimizedColorRoles.splice(idx, 1);
   setResults(state.newColors, ui, state.currentColors);
   const viz = currentVizOpts(ui);
   refreshSwatches(ui, state, plotOrder, ui.colorwheelSpace.value, ui.colorSpace.value, ui.gamutMode?.value, viz);
@@ -1316,20 +1345,7 @@ export function attachVisualizationInteractions(ui, state, plotOrder) {
 
   // Store delete callbacks on state for use in refreshSwatches
   state.deleteCallbacks = {
-    onDeleteInput: (idx) => {
-      if (state.rawInputOverride?.space && Array.isArray(state.rawInputOverride.values)) {
-        state.rawInputOverride.values.splice(idx, 1);
-        if (!state.rawInputOverride.values.length) state.rawInputOverride = null;
-        else state.keepInputOverride = true;
-        syncRawInputField(ui, state);
-      }
-      if (Array.isArray(state.tweakInputIndices)) {
-        state.tweakInputIndices = state.tweakInputIndices
-          .filter((tweakIdx) => tweakIdx !== idx)
-          .map((tweakIdx) => tweakIdx > idx ? tweakIdx - 1 : tweakIdx);
-      }
-      removePaletteIndex(ui, state, idx);
-    },
+    onDeleteInput: (idx) => removeInputColor(ui, state, idx),
     onDeleteOutput: (idx) => {
       removeOutputColor(ui, state, idx, plotOrder);
     },
@@ -1584,13 +1600,7 @@ export function attachVisualizationInteractions(ui, state, plotOrder) {
 
     if (drag.mode === "color") {
       if (!drag.moved) {
-        if (state.rawInputOverride?.space === meta?.wheelSpace && Array.isArray(state.rawInputOverride.values)) {
-          state.rawInputOverride.values.splice(drag.index, 1);
-          if (!state.rawInputOverride.values.length) state.rawInputOverride = null;
-          else state.keepInputOverride = true;
-          syncRawInputField(ui, state);
-        }
-        removePaletteIndex(ui, state, drag.index);
+        removeInputColor(ui, state, drag.index);
       } else {
         commitHistory();
       }
