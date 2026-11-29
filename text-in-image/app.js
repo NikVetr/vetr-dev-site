@@ -202,7 +202,7 @@ function showCharCount() {
  * Runs a request in the worker and shows its result. On success the page
  * takes the request's image, text and settings, unless they were edited while it
  * rendered: then the edits stay and the result is shown out of date. On failure
- * the page is unchanged. A newer run, Stop or Undo supersedes it.
+ * the page is unchanged. A newer run, or Undo, supersedes it.
  * @param {Record<string, any>} request
  * @param {{ fromApi: boolean }} how
  */
