@@ -79,6 +79,9 @@ var, .math { font-family: var(--serif); font-style: italic; }
   justify-content: space-between;
   padding: 0.6rem 0;
 }
+/* A long page name in the site path keeps its line; the theme switch moves below it, at the right. */
+.header-row.tool-header-row { flex-wrap: wrap; }
+.header-row .tool-header-actions { margin-inline-start: auto; }
 
 .entry-head { padding: 1.6rem 0 0.4rem; }
 .lede {

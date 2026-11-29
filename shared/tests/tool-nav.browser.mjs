@@ -160,7 +160,7 @@ function pathLayout(page) {
     const nav = /** @type {HTMLElement} */ (document.querySelector('nav.site-path'));
     const header = /** @type {HTMLElement} */ (nav.closest('header, .page-title, .menu-bar, .topbar'));
     const shown = (/** @type {Element} */ el) => { const box = el.getBoundingClientRect(); return box.width > 1 && box.height > 1 && getComputedStyle(el).visibility !== 'hidden'; };
-    const controls = [...header.querySelectorAll('a, button, select, input, summary, h1')].filter((el) => shown(el) && !el.closest('[popover], .site-path-native, [aria-hidden="true"]'));
+    const controls = [...header.querySelectorAll('a, button, select, input, summary, h1, [aria-current]')].filter((el) => shown(el) && !el.closest('[popover], .site-path-native, [aria-hidden="true"]'));
     const ours = controls.filter((el) => nav.contains(el)), theirs = controls.filter((el) => !nav.contains(el));
     // What is drawn, not the larger touch targets that reach into the margins around the path.
     const drawnBox = (/** @type {Element} */ el) => {
