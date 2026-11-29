@@ -215,6 +215,14 @@ test('helix: base pairs run from strand 1 towards strand 2, also with grooves', 
   assert.ok(away > 0, 'R\'s rule would point some the other way');
 });
 
+test('helix: more base pairs than strand points still draws every pair it counts', () => {
+  // 240 pairs on 50 points gave each pair one point, so the 44 counted pairs drew nothing
+  const res = submit({ helix: { turns: 10, points: 50, basePairsPerTurn: 24 } });
+  assert.equal(res.geometry.basePairs.length, 44);
+  assert.ok(res.geometry.basePairs.every((b) => b.points === 2 && Math.hypot(b.to[0] - b.from[0], b.to[1] - b.from[1]) > 0));
+  assert.match(res.svg, /id="base-pairs"/);
+});
+
 test('the three styles share one canvas and draw what they say', () => {
   for (const mode of ['helix', 'braid']) {
     const svgs = ['filled', 'outline', 'strokes'].map((style) => submit({ mode, output: { style } }));

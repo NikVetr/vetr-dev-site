@@ -304,7 +304,9 @@ export function dnaShape(o) {
     ...runs1.map((ii) => piece(ii, x1, y1, lwd1)),
     ...sets2.flatMap((ss) => splitAtGaps(ss, x2).map((ii) => piece(ii, x2, y2, lwd2))),
   ];
-  const nbp = nStrand / bp.length;
+  // R samples each base pair with nStrand / (base pairs) points, which collapses a pair to one
+  // point (drawing nothing) once there are more pairs than strand points; two keep both ends
+  const nbp = Math.max(2, nStrand / bp.length);
   const bpPieces = bp.map((b) => {
     const lw = seqLength(b.lwd0, b.lwd1 - (b.lwd1 - b.lwd0) * o.propDist, nbp);
     const [lo, hi] = extent(lw);
