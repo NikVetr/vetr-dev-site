@@ -52,7 +52,10 @@ export async function expectIncludedNot(page, from) {
  * is the right answer for a single toggle and the wrong one for a burst: a spec that
  * clicked two hundred checkboxes read an intermediate count, and then compared a
  * later reading against it and found the sheet had *shrunk*. Two equal readings a
- * beat apart mean the debounced re-solve has caught up.
+ * beat apart, with no solve running at either (`#status[data-busy]`), mean the
+ * debounced re-solve has caught up. The busy check matters since the solve moved to a
+ * worker: under load it outlasts the beat, and two readings of the old count were
+ * taken as settled while it ran.
  * @param {import('@playwright/test').Page} page
  * @returns {Promise<{included:number, total:number}>}
  */
@@ -60,8 +63,9 @@ export async function settledCounts(page) {
   let last = -1;
   await expect.poll(async () => {
     const { included } = await counts(page);
-    const stable = included === last;
-    last = included;
+    const idle = await page.locator('#status').getAttribute('data-busy') !== '1';
+    const stable = idle && included === last;
+    last = idle ? included : -1;
     return stable;
   }, { timeout: 120_000, intervals: [700, 700, 700, 1500] }).toBe(true);
   return counts(page);
