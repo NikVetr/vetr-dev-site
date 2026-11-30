@@ -61,7 +61,7 @@
 .tutorial-panel .tour-grip, .tutorial-panel .tour-grip:hover { border-color: transparent; background: none; padding: 0 6px; min-height: 30px; }
 .tutorial-panel .tour-grip:focus-visible { border-color: var(--tut-accent); }
 .tutorial-panel .tour-snap { min-height: 30px; padding: 2px 8px; font-size: 13px; }
-.tutorial-title { margin: 0 0 4px; font-size: 16px; line-height: 1.3; font-weight: 700; }
+.tutorial-title { margin: 0 0 4px; font-family: inherit; font-size: 16px; line-height: 1.3; font-weight: 700; letter-spacing: normal; color: inherit; }
 .tutorial-title[hidden] { display: none; }
 .tutorial-text p { margin: 0 0 6px; }
 .tutorial-text kbd, .tutorial-text code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 3px; border: 1px solid var(--tut-line); border-radius: 4px; }

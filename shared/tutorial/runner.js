@@ -69,22 +69,34 @@ export async function createTutorial({ guide: character, name, steps }) {
     return t instanceof HTMLElement && t.getClientRects().length ? t : null;
   };
 
-  /** The panel docks in a corner clear of the target (bottom right first, then top right, bottom left, top left), with
-   * the perched guide standing on it, or under it at the top of the screen. */
-  function dock(glide = true) {
+  /** The panel docks in a corner clear of the target, and of as few of the page's controls as it can (bottom right
+   * first, then top right, bottom left, top left), with the perched guide standing on it, or under it at the top of
+   * the screen. Scrolling and resizing keep its corner while that stays clear of the target. */
+  let corner = -1;
+  function dock(glide = true, keep = false) {
     const el = targetOf(steps[index]);
     const W = document.documentElement.clientWidth, H = innerHeight, w = panel.offsetWidth, h = panel.offsetHeight;
     const c = perch.offsetHeight + 4;
     const t = el?.getBoundingClientRect();
     const spots = [[W - w - MARGIN, H - h - MARGIN], [W - w - MARGIN, MARGIN], [MARGIN, H - h - MARGIN], [MARGIN, MARGIN]];
-    const clear = ([x, y]) => !t || x >= t.right || x + w <= t.left || y - c >= t.bottom || y + h + c <= t.top;
-    const [x, y] = spots.find(clear) ?? spots[0];
+    const box = ([x, y]) => ({ left: x, right: x + w, top: y - c, bottom: y + h + c });
+    const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const clear = spots.map((s) => !t || !meets(box(s), t));
+    if (!(keep && corner >= 0 && clear[corner])) {
+      const controls = [...document.querySelectorAll('button, input, select, textarea, a[href], summary')]
+        .filter((x) => !layer.contains(x)).map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.height);
+      const covered = spots.map((s) => controls.filter((r) => meets(box(s), r)).length);
+      corner = [0, 1, 2, 3].sort((a, b) => Number(clear[b]) - Number(clear[a]) || covered[a] - covered[b] || a - b)[0];
+    }
+    const [x, y] = spots[corner];
     side = y + h / 2 > H / 2 ? 'below' : 'above';
     const target = t ? new DOMRect(t.left, t.top, t.width, t.height) : null;
     tour.moveTo(x + w / 2 - perch.offsetWidth / 2, side === 'below' ? y - c : y + h + 4, { avoid: target, glide });
   }
   let docking = 0;
-  const redock = () => { if (active && !docking) docking = requestAnimationFrame(() => { docking = 0; dock(false); }); };
+  const redock = () => { if (active && !docking) docking = requestAnimationFrame(() => { docking = 0; dock(false, true); }); };
+  // The panel grows when a step is done; it stays whole on screen.
+  const resized = new ResizeObserver(redock);
 
   /** The guide's part in a step: hello on the first, then point at the target, after a demonstration if asked. The
    * perched guide follows the same cue in its own way: waving, pointing towards the target, or acknowledging. */
@@ -130,15 +142,17 @@ export async function createTutorial({ guide: character, name, steps }) {
     const within = (/** @type {Event} */ e) => (want.at ? [...document.querySelectorAll(want.at)] : el ? [el] : [])
       .some((x) => x.contains(/** @type {Node} */ (e.target)));
     const events = want.on ? [want.on] : want.when && !want.watch ? ['input', 'change', 'click'] : [];
+    // With both `on` and `watch`, the visitor's action comes first, then the result it waits for.
+    let acted = !want.on;
     for (const type of events) {
-      const fn = (/** @type {Event} */ e) => { if (!want.on || within(e)) check(); };
+      const fn = (/** @type {Event} */ e) => { if (!want.on || within(e)) { acted = true; check(); } };
       document.addEventListener(type, fn, true);
       unwatch.push(() => document.removeEventListener(type, fn, true));
     }
     if (want.watch) {
       const node = document.querySelector(want.watch);
       if (!node) throw new Error(`Tutorial step ${index + 1}: nothing matches watch "${want.watch}"`);
-      const observer = new MutationObserver(() => { if (want.when()) markDone(); });
+      const observer = new MutationObserver(() => { if (acted && want.when()) markDone(); });
       observer.observe(node, { attributes: true, childList: true, subtree: true, characterData: true });
       unwatch.push(() => observer.disconnect());
     }
@@ -178,6 +192,7 @@ export async function createTutorial({ guide: character, name, steps }) {
     tour.show();
     addEventListener('resize', redock);
     addEventListener('scroll', redock, true);
+    resized.observe(panel);
     go(at);
     panel.focus({ preventScroll: true });
   }
@@ -190,6 +205,7 @@ export async function createTutorial({ guide: character, name, steps }) {
     unwatch = [];
     removeEventListener('resize', redock);
     removeEventListener('scroll', redock, true);
+    resized.disconnect();
     coachShown.disconnect();
     const c = coach;
     coach = null;

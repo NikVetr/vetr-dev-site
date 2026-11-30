@@ -1,0 +1,158 @@
+// node --test shared/tests/tutorial.browser.mjs   (BROWSER_ENGINE=webkit for WebKit; PLAYWRIGHT=<path>)
+// The site's tutorials (shared/tutorial/): the first-visit offer is shown once per app while Tutorials is on, retreats
+// when the visitor starts using the app, and returns when Tutorials is turned off and on again on the landing page;
+// nothing of the guide rigs loads until the offer or a tutorial shows; and Travel Prompt's tutorial runs end to end
+// with the keyboard, waiting for each task, with its guide hidden from assistive technology and at rest when idle.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { openPage } from '../../scripts/landing-art/browser.mjs';
+
+const engine = /** @type {'chromium' | 'webkit'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
+const offered = (/** @type {any} */ page) => page.evaluate(() => JSON.parse(localStorage.getItem('vetr:tutorials-offered') ?? '[]'));
+const rigLoaded = (/** @type {any} */ page) => page.evaluate(() => document.querySelectorAll('script[src*="/guide-rig/"]').length);
+
+test('the offer: once per app while Tutorials is on, gone when the visitor gets busy, back after the switch', async () => {
+  const app = await openPage('travel-prompt/', { engine });
+  const { page } = app;
+  try {
+    // Under automation an offer needs Tutorials explicitly on; without it nothing of the rig loads.
+    assert.equal(await page.locator('.tutorial-offer').count(), 0);
+    assert.equal(await rigLoaded(page), 0, 'no rig without an offer');
+
+    await page.evaluate(() => localStorage.setItem('vetr:tutorials', 'on'));
+    await page.reload();
+    const bubble = page.locator('.tutorial-offer-bubble');
+    await bubble.waitFor({ state: 'visible' });
+    assert.equal(await page.locator('.tutorial-offer').getAttribute('aria-label'), 'Tutorial for Travel Prompt');
+    assert.equal(await page.locator('.tutorial-offer-head').getAttribute('aria-hidden'), 'true');
+    assert.deepEqual(await offered(page), ['travel-prompt']);
+    // Pipsqueak (Everyday tools) peeks in; once it holds still, no frame is scheduled.
+    await page.waitForFunction(() => /** @type {any} */ (window).GuideRig?.scheduledPlayers === 0);
+    assert.ok(await rigLoaded(page) > 0);
+    assert.equal(await page.evaluate(() => document.querySelectorAll('script[src*="/guide-rig/monte.js"], script[src*="/guide-rig/carlo.js"]').length), 0, 'only Pipsqueak loads');
+
+    // Typing in the app sends it away without starting the tutorial.
+    await page.locator('#place').click();
+    await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.tutorial-panel').count(), 0);
+
+    // Offered once: a returning visitor is not asked again.
+    await page.reload();
+    await page.waitForTimeout(1500);
+    assert.equal(await page.locator('.tutorial-offer').count(), 0);
+
+    // Turning Tutorials off and on again on the landing page lets the app offer once more.
+    const root = new URL('/', page.url()).href;
+    await page.goto(root);
+    const toggle = page.locator('#tutorials-toggle');
+    assert.equal(await toggle.getAttribute('role'), 'switch');
+    assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+    await toggle.click();
+    assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+    await page.goto(`${root}travel-prompt/`);
+    await page.waitForTimeout(1500);
+    assert.equal(await page.locator('.tutorial-offer').count(), 0, 'Tutorials off: no offer');
+    await page.goto(root);
+    await page.locator('label[for="tutorials-toggle"]').click();
+    assert.equal(await toggle.getAttribute('aria-checked'), 'true');
+    assert.deepEqual(await offered(page), []);
+    await page.goto(`${root}travel-prompt/`);
+    await bubble.waitFor({ state: 'visible' });
+
+    // No retreats; Yes starts the tutorial, from the keyboard too.
+    await page.locator('.tutorial-offer [data-answer="no"]').focus();
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-answer')), 'yes');
+    await page.keyboard.press('Enter');
+    await page.locator('.tutorial-panel').waitFor({ state: 'visible' });
+    await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.tour-panel-step').innerText(), 'Step 1 of 5');
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('the offer under reduced motion: the head and bubble appear at once and leave on No', async () => {
+  const app = await openPage('crossword/', { engine });
+  const { page } = app;
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => localStorage.setItem('vetr:tutorials', 'on'));
+    await page.reload();
+    await page.locator('.tutorial-offer-bubble').waitFor({ state: 'visible' });
+    // Carlo (Art) is already in place: nothing animated to get there.
+    assert.equal(await page.evaluate(() => /** @type {any} */ (window).GuideRig.scheduledPlayers), 0);
+    assert.ok(await page.evaluate(() => document.querySelector('script[src*="/guide-rig/carlo.js"]') !== null));
+    await page.locator('.tutorial-offer [data-answer="no"]').click();
+    await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.tutorial-panel').count(), 0);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guide that is decorative', async () => {
+  const app = await openPage('travel-prompt/?tutorial', { engine });
+  const { page } = app;
+  try {
+    const state = () => page.evaluate(() => /** @type {any} */ (window).vetrTutorial.state());
+    const panel = page.locator('.tutorial-panel');
+    await panel.waitFor({ state: 'visible' });
+    assert.equal(await panel.getAttribute('role'), 'dialog');
+    assert.equal(await panel.getAttribute('aria-label'), 'Tutorial: Travel Prompt');
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('tutorial-panel')), true, 'the panel takes focus');
+    // Step 1 is already done: Find a table is the open request.
+    await page.locator('.tutorial-done', { hasText: 'Find a table is selected.' }).waitFor();
+    assert.equal(await page.locator('[data-tour="next"]').evaluate((b) => b.classList.contains('primary')), true);
+
+    // Next with the arrow key; the step waits for a place.
+    await page.keyboard.press('ArrowRight');
+    assert.equal((await state()).step, 1);
+    assert.equal((await state()).done, false);
+    assert.equal(await page.locator('.tutorial-done').innerText(), '');
+    await page.locator('#place').fill('Lisbon, Alfama');
+    await page.locator('.tutorial-done', { hasText: 'The place is in your brief.' }).waitFor();
+
+    // The guide: drawn by the rig, hidden from assistive technology, and never in the way of a click.
+    await page.waitForFunction(() => document.querySelector('.guide-coach canvas') !== null);
+    assert.equal(await page.locator('.guide-coach').getAttribute('aria-hidden'), 'true');
+    assert.equal(await page.locator('.tutorial-perch').getAttribute('aria-hidden'), 'true');
+    assert.equal(await page.locator('.guide-coach').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+    assert.ok(['target', 'panel'].includes((await state()).guide));
+
+    await page.locator('[data-tour="next"]').click();
+    await page.locator('#budget').fill('30 EUR');
+    await page.locator('.tutorial-done', { hasText: 'Added.' }).waitFor();
+    // Back keeps what was done.
+    await page.locator('[data-tour="back"]').click();
+    assert.equal((await state()).step, 1);
+    await page.locator('[data-tour="next"]').click();
+    await page.locator('[data-tour="next"]').click();
+    assert.equal((await state()).step, 3);
+    await page.locator('#results').fill('6');
+    await page.locator('.tutorial-done', { hasText: 'that many' }).waitFor();
+    assert.match(await page.locator('#prompt').inputValue(), /Lisbon, Alfama/);
+
+    await page.locator('[data-tour="next"]').click();
+    assert.equal(await page.locator('[data-tour="next"]').isDisabled(), true, 'no Next on the last step');
+    assert.equal(await page.locator('[data-tour="end"]').innerText(), 'Done');
+    await page.locator('#copy').click();
+    await page.locator('.tutorial-done', { hasText: 'Copied.' }).waitFor();
+
+    // At rest the guide schedules no frames.
+    await page.waitForFunction(() => /** @type {any} */ (window).GuideRig.scheduledPlayers === 0, null, { timeout: 10000 });
+
+    // Restart goes back to step 1; Escape in the panel ends it and returns focus to where it was.
+    await page.locator('[data-tour="replay"]').click();
+    assert.equal((await state()).step, 0);
+    await panel.focus();
+    await page.keyboard.press('Escape');
+    await page.locator('.tutorial-layer').waitFor({ state: 'hidden' });
+    assert.equal((await state()).active, false);
+    await page.locator('.guide-coach').waitFor({ state: 'detached' });
+
+    // The header's Tutorial button starts it again.
+    await page.locator('[data-tutorial-start]').click();
+    await panel.waitFor({ state: 'visible' });
+    assert.equal((await state()).step, 0);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});

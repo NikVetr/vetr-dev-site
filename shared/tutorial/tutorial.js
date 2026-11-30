@@ -10,7 +10,8 @@ import { markOffered, offered, offersAllowed } from './settings.js';
  * @typedef {object} TutorialDone what the visitor does to complete a step
  * @property {'click' | 'input' | 'change'} [on] an event inside `at`, or inside the step's target
  * @property {string} [at] a selector for where `on` counts
- * @property {string} [watch] re-check `when` whenever this element changes (for results that arrive later)
+ * @property {string} [watch] re-check `when` whenever this element changes (for results that arrive later); with
+ *   `on`, only once the visitor has done that
  * @property {() => boolean} [when] the step is done when this is true; without `on` or `watch` it is checked at the
  *   start of the step and after every click, input and change
  *
