@@ -1,6 +1,8 @@
 // Loads the vendored guide rigs (../guide-rig/) on demand: nothing of them loads until a tour, a tutorial or the
 // first-visit offer shows its guide. They are classic scripts that define globals (GuideRig, GuideRigDefinitions,
-// GuideBehaviors, GuideBarrier), inserted in order and each fetched once per page.
+// GuideBehaviors, GuideBarrier), inserted in order and each fetched once per page. Guides move unless the site's
+// Animations setting, or the device with nothing chosen, asks for reduced motion (../motion.js).
+import { rigMotion } from '../motion.js';
 
 const BASE = new URL('../guide-rig/', import.meta.url);
 /** @type {Map<string, Promise<void>>} */
@@ -82,7 +84,7 @@ export function mountGuide(boxElement, character) {
     host.className = 'tour-rig';
     Object.assign(host.style, { position: 'absolute', left: `${(size - canvas) / 2}px`, top: `${(size * 228 - canvas * 218) / 240}px`, pointerEvents: 'none' });
     boxElement.prepend(host);
-    player = new rig.GuideRig.Player(host, { character: tourDefinition(rig, character), size: canvas, motion: 'auto' });
+    player = new rig.GuideRig.Player(host, { character: tourDefinition(rig, character), size: canvas, motion: rigMotion() });
     host.setAttribute('aria-hidden', 'true');   // the box carries the guide's name, if any
     pending?.();
   }, (error) => { console.error(error); });

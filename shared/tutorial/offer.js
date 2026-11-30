@@ -5,6 +5,7 @@
 // and paws, with the panel itself just past the screen edge. Under reduced motion the head appears and leaves without
 // moving. The bubble's text and buttons are ordinary page content; the head is hidden from assistive technology.
 import { loadRig } from './rig.js';
+import { rigMotion } from '../motion.js';
 import { stylesheets } from './styles.js';
 
 // The part of the 240-unit scene that shows: the head and paws, left of the panel's edge at x = 126.
@@ -73,7 +74,7 @@ export async function showOffer({ guide, name }) {
         const host = document.createElement('div');
         Object.assign(host.style, { position: 'absolute', left: `${-CROP.left * k}px`, top: `${-CROP.top * k}px` });
         head.append(host);
-        player = new rig.GuideRig.Player(host, { character: rig.GuideBarrier.createDefinition(guide, 'left'), size: SCENE, pose: 'hidden', motion: 'auto' });
+        player = new rig.GuideRig.Player(host, { character: rig.GuideBarrier.createDefinition(guide, 'left'), size: SCENE, pose: 'hidden', motion: rigMotion() });
         host.setAttribute('aria-hidden', 'true');
         await player.playAction('peek');
       } catch (error) {

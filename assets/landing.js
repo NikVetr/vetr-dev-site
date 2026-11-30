@@ -4,6 +4,7 @@ import { landingLayouts } from './landing-order.js';
 import { mountMosaic } from '../shared/mosaic.js';
 import { lightSwitch } from '../shared/light-switch.js';
 import { setTutorials, tutorialsOn } from '../shared/tutorial/settings.js';
+import { deviceReducesMotion as reducedMotion, motionChoice, setMotionChoice } from '../shared/motion.js';
 //
 // Card pictures: each .card-art[data-art=name] is filled with assets/cards/<name>.svg (drawn
 // by scripts/landing-art/ from the tool itself) when it comes near the viewport. The SVG is
@@ -16,17 +17,12 @@ import { setTutorials, tutorialsOn } from '../shared/tutorial/settings.js';
 // On phones/touch screens, the card nearest the viewport centre plays automatically.
 // Reduced motion defaults to authored stills; the compact bar can explicitly opt in.
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = matchMedia('(max-width: 47.99rem), (hover: none) and (pointer: coarse)');
 const motionControl = document.querySelector('#preview-motion');
 if (!(motionControl instanceof HTMLButtonElement)) throw new Error('Missing preview motion control');
 const motionButton = motionControl;
-/** @type {'on' | 'off' | null} */
-let motionPreference = null;
-try {
-  const saved = localStorage.getItem('vetr-preview-motion');
-  if (saved === 'on' || saved === 'off') motionPreference = saved;
-} catch { /* Storage may be unavailable. */ }
+/** In memory too, so the choice holds on this page when storage is blocked. */
+let motionPreference = motionChoice();
 const motionEnabled = () => motionPreference === null ? !reducedMotion.matches : motionPreference === 'on';
 let pageActive = true;
 const canPlay = () => motionEnabled() && pageActive && !document.hidden;
@@ -38,7 +34,7 @@ const motionSwitch = lightSwitch({
   ],
   flip: () => {
     motionPreference = motionEnabled() ? 'off' : 'on';
-    try { localStorage.setItem('vetr-preview-motion', motionPreference); } catch { /* Keep the in-memory choice. */ }
+    setMotionChoice(motionPreference);
     updatePlayback();
   },
 });
@@ -138,7 +134,7 @@ function updatePlayback() {
   motionSwitch.show();
   motionButton.title = reducedMotion.matches && motionPreference === null
     ? 'Animations default off because your device requests reduced motion. Turn on to override.'
-    : 'Play or pause panel animations';
+    : 'Play or pause the panel animations and the tutorial guides';
 }
 for (const state of cards) {
   nearViewport.observe(state.art);

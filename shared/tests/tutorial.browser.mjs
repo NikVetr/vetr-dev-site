@@ -89,6 +89,19 @@ test('the offer under reduced motion: the head and bubble appear at once and lea
   } finally { await app.close(); }
 });
 
+test('the site\'s Animations switch overrides the device: on, the guide peeks in animated under reduced motion', async () => {
+  const app = await openPage('crossword/', { engine });
+  const { page } = app;
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => { localStorage.setItem('vetr:tutorials', 'on'); localStorage.setItem('vetr-preview-motion', 'on'); });
+    await page.reload();
+    await page.waitForFunction(() => /** @type {any} */ (window).GuideRig?.scheduledPlayers > 0, null, { timeout: 5000 });
+    await page.locator('.tutorial-offer-bubble').waitFor({ state: 'visible' });
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
 test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guide that is decorative', async () => {
   const app = await openPage('travel-prompt/?tutorial', { engine });
   const { page } = app;

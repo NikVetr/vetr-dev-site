@@ -14,10 +14,10 @@
 // (a small acknowledgement), `wave` (hello) and `leap` (while travelling). The rig suspends itself while the tab is
 // hidden, and under reduced motion every gesture settles at once. The tour's own logic sees only these pose names.
 import { mountGuide } from '../tutorial/rig.js';
+import { motionEnabled } from '../motion.js';
 
 const GAP = 8;
 const EASE = 'cubic-bezier(0.45, 0, 0.25, 1)';
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** @typedef {{left: number, top: number, width: number, height: number}} Area */
 /** @typedef {{x: number, y: number}} Point */
@@ -135,7 +135,7 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
     unit.style.transform = translate(p);
     panel.style.transform = translate(o);
     const d = Math.hypot(p.x - from.x, p.y - from.y);
-    if (!glide || reduced.matches || d < 1) { showPose(rest); return; }
+    if (!glide || !motionEnabled() || d < 1) { showPose(rest); return; }
     const timing = { duration: Math.min(900, 350 + 0.45 * d), easing: EASE };
     if (d >= 1) {
       const run = moving = unit.animate([{ transform: translate(from) }, { transform: translate(p) }], timing);
@@ -249,13 +249,13 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
       unit.hidden = false;
       fresh = true;
       drawn?.again();   // greet again
-      if (!reduced.matches) unit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      if (!!motionEnabled()) unit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     },
     /** Eases out, then hides (at once under reduced motion); resolves when done, or when shown again first. */
     hide() {
       moving?.cancel();
       if (unit.hidden || leaving) return leaving?.finished.then(() => {}, () => {}) ?? Promise.resolve();
-      if (reduced.matches) { unit.hidden = true; return Promise.resolve(); }
+      if (!motionEnabled()) { unit.hidden = true; return Promise.resolve(); }
       const fade = leaving = unit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
       return fade.finished.then(() => {
         unit.hidden = true;
