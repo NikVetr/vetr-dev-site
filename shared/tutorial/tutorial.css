@@ -68,9 +68,3 @@
 .tutorial-done { margin: 6px 0 0; color: var(--tut-ok); font-weight: 600; }
 .tutorial-done:empty { display: none; }
 .tutorial-panel .tour-panel-nav { margin-top: 10px; }
-/* The guide: on the panel's edge, or standing beside the target where the page has room; a light rim in the dark
-   theme. Both are decorative and let clicks through. */
-.tutorial-perch, .tutorial-stand { width: 72px; height: 72px; pointer-events: none; }
-.tutorial-stand { position: absolute; }
-.tutorial-stand[hidden] { display: none; }
-:root[data-theme="dark"] :is(.tutorial-perch, .tutorial-stand) .tour-rig canvas { filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.85)); }

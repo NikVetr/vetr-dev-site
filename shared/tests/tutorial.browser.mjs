@@ -124,14 +124,13 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guid
     await page.locator('#place').fill('Lisbon, Alfama');
     await page.locator('.tutorial-done', { hasText: 'The place is in your brief.' }).waitFor();
 
-    // The guide: drawn by the rig, hidden from assistive technology, and never in the way of a click. Where it stands
-    // (beside the target, on the panel, or out of sight) is checked by shared/tests/guide-placement.browser.mjs.
-    await page.waitForFunction(() => document.querySelectorAll('.tutorial-layer .tour-rig canvas').length === 2);
-    for (const part of ['.tutorial-stand', '.tutorial-perch']) {
-      assert.equal(await page.locator(part).getAttribute('aria-hidden'), 'true');
-      assert.equal(await page.locator(part).evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
-    }
-    assert.ok(['target', 'panel', null].includes((await state()).guide));
+    // The guide peeks from behind the panel: drawn by the rig, hidden from assistive technology, and never in the way
+    // of a click. Which edge, and that it covers nothing it should not, is checked by guide-placement.browser.mjs.
+    await page.waitForFunction(() => document.querySelector('.tutorial-layer .tour-peek:not([hidden]) canvas') !== null);
+    const peekHost = page.locator('.tutorial-layer .tour-peek:not([hidden])');
+    assert.equal(await peekHost.getAttribute('aria-hidden'), 'true');
+    assert.equal(await peekHost.evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+    assert.ok(['top', 'right', 'bottom', 'left'].includes((await state()).peek));
 
     await page.locator('[data-tour="next"]').click();
     await page.locator('#budget').fill('30 EUR');
@@ -162,7 +161,7 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guid
     await page.keyboard.press('Escape');
     await page.locator('.tutorial-layer').waitFor({ state: 'hidden' });
     assert.equal((await state()).active, false);
-    assert.equal(await page.locator('.tutorial-stand').isHidden(), true);
+    assert.equal(await page.locator('.tutorial-layer .tour-peek:not([hidden])').count(), 0);
 
     // The header's Tutorial button starts it again.
     await page.locator('[data-tutorial-start]').click();

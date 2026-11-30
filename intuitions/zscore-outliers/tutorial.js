@@ -11,12 +11,10 @@ tutorial({
     {
       target: '#density-plot', title: 'Two groups, two rules',
       text: '<p>Groups A and B are pooled, then every value more than <var>z</var> standard deviations from the pooled mean is removed. Darker fill is what gets removed. Solid lines are the pooled cutoffs; dashed lines are each group’s own.</p>',
-      action: 'present',
     },
     {
       target: '#meanDifference-range', title: 'Pull the groups apart', reveal: ['#density-plot'],
       text: '<p>Drag <b>Mean difference</b> to 3 SD or more, or type it in the box beside its name.</p>',
-      action: 'drag',
       done: { on: 'input', at: '#meanDifference-range, #meanDifference-number', when: () => value('meanDifference-number') >= 3 },
       reaction: 'The gap between the groups widens the pooled SD, so the pooled cutoffs move out.',
     },
@@ -27,7 +25,6 @@ tutorial({
     {
       target: '#proportionA-range', title: 'Make B a small group', reveal: ['#readout'],
       text: '<p>Set <b>Share of the data in A</b> to 95%. Then read the line above again.</p>',
-      action: 'drag',
       done: { on: 'input', at: '#proportionA-range, #proportionA-number', when: () => value('proportionA-number') >= 95 },
       reaction: 'A small group far from the majority loses several times its share to the pooled cutoff.',
     },
@@ -40,7 +37,6 @@ tutorial({
     {
       target: '#reset', title: 'Start again',
       text: '<p><b>Reset</b> returns every control to its first value. The notes below the figures explain the method.</p>',
-      action: 'tap',
       done: { on: 'click', at: '#reset' },
       reaction: 'Back to the start.',
     },

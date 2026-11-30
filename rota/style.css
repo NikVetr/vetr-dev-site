@@ -227,16 +227,12 @@
 
 /* ---------- The guide ---------- */
 
-/* Monte and the tour panel travel as one unit (shared/tour-guide/tour-guide.css), in page coordinates, so they stay
-   on the window the tour is about as the page scrolls. */
+/* The tour panel, with Monte peeking from behind it, travels as one unit (shared/tour-guide/tour-guide.css), in page
+   coordinates, so it stays beside the window the tour is about as the page scrolls. Folded, only its header shows. */
 .guide { position: absolute; left: 0; top: 0; z-index: 20; width: 0; height: 0; pointer-events: none; }
 .guide[hidden] { display: none; }
-.cat { display: block; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.cat:hover { background: none; }
-/* A light rim keeps the black fur clear of the dark window bars it sits on, in both themes. */
-.cat .tour-rig { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
-.cat:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.guide.folded .bubble { visibility: hidden; }
+.guide.folded .bubble > :not(.tour-panel-head) { display: none; }
+.guide.folded .tour-panel-head { margin-bottom: -4px; }
 .bubble-min { flex: none; padding: 0 0.5rem; line-height: 1.4; color: var(--muted); }
 .bubble {
   width: min(340px, calc(100vw - 16px));

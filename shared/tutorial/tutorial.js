@@ -16,12 +16,12 @@ import { markOffered, offered, offersAllowed } from './settings.js';
  *   start of the step and after every click, input and change
  *
  * @typedef {object} TutorialStep
- * @property {string | (() => Element | null)} [target] what the step is about; the guide points at it
+ * @property {string | (() => Element | null)} [target] what the step is about; the guide peeks from the panel's edge
+ *   facing it and looks at it
  * @property {string[]} [reveal] selectors for anything else the step asks the reader to look at; the panel keeps
  *   clear of them and of the target, which are scrolled into view first
  * @property {string} [title]
  * @property {string} text the instruction, as HTML
- * @property {'point' | 'present' | 'tap' | 'press' | 'drag' | 'scroll'} [action] the guide's gesture (default point)
  * @property {TutorialDone} [done] omit for a step that only explains
  * @property {string} [reaction] said once the step is done (default "Done.")
  */
@@ -98,7 +98,6 @@ function check(step, i) {
   const where = `Tutorial step ${i + 1}`;
   if (typeof step.text !== 'string' || !step.text) throw new TypeError(`${where} needs its text`);
   if (step.reveal && !(Array.isArray(step.reveal) && step.reveal.every((r) => typeof r === 'string'))) throw new TypeError(`${where}: reveal must be a list of selectors`);
-  if (step.action && !['point', 'present', 'tap', 'press', 'drag', 'scroll'].includes(step.action)) throw new TypeError(`${where}: unknown action "${step.action}"`);
   const d = step.done;
   if (!d) return;
   if (d.on && !['click', 'input', 'change'].includes(d.on)) throw new TypeError(`${where}: done.on must be click, input or change`);

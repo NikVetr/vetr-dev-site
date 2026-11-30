@@ -1,0 +1,219 @@
+// The guide behind the tour panel: its head and paws over one edge of the panel, its body hidden behind it. Each edge
+// is the rig's barrier scene for that edge (shared/guide-rig/barrier-scenes.js: `peek`, and `retract` to duck back),
+// placed so that the scene's own panel edge lies exactly on the real panel's edge. The scene paints its panel over
+// the body and then the paws over the edge; here that panel paint erases instead (canvas `destination-out`), so the
+// real panel, under the canvas, shows through where the body was, and the paws still show over its edge. Changing
+// edge, the guide ducks back behind the panel and comes out at the new edge; that is its only movement between
+// steps. While it peeks it looks at the step's target, and its eyes follow the mouse; nothing moves while the pointer
+// is still or the tab is hidden. With motion off the guide changes edge at once and its eyes rest on the target.
+import { loadRig } from './rig.js';
+import { motionEnabled, rigMotion } from '../motion.js';
+
+export const EDGES = /** @type {const} */ (['top', 'right', 'bottom', 'left']);
+/** @typedef {'top' | 'right' | 'bottom' | 'left'} Edge */
+/** @typedef {{left: number, top: number, right: number, bottom: number}} Box */
+/** @typedef {{edge: Edge, x: number, y: number}} Spot where a scene's canvas sits, relative to the panel's corner */
+/**
+ * @typedef {object} EdgeGeometry in CSS pixels, relative to the scene canvas's top-left corner
+ * @property {Box} panel the scene's own panel, which is laid over the real one
+ * @property {Box} out what shows past the panel's edge at the peek: head and paws
+ * @property {Box} over what shows over the panel at the peek: the paws' grip
+ * @property {number} angle the character's rotation in the scene, in degrees (for its gaze)
+ * @property {number} size the canvas's side
+ */
+
+const SIZE = 192;   // CSS px for the 240-unit scene
+
+/** Paints the scene with its panel cut out of the canvas instead of painted, leaving its paws over the edge. */
+function cutout(/** @type {CanvasRenderingContext2D} */ ctx, /** @type {{x: number, y: number, width: number, height: number}} */ p) {
+  const panelFill = new WeakSet();
+  const skip = new Set(['#89a293', 'rgba(255, 255, 255, 0.68)', '#d7e1d8']);   // the panel's rim and the scene's floor line
+  /** @type {Map<PropertyKey, Function>} */
+  const bound = new Map();
+  return new Proxy(ctx, {
+    get(target, key) {
+      if (key === 'createLinearGradient') return (/** @type {number[]} */ ...a) => {
+        const g = target.createLinearGradient(a[0], a[1], a[2], a[3]);
+        if (a[0] === p.x && a[1] === p.y && a[2] === p.x + p.width && a[3] === p.y + p.height) panelFill.add(g);
+        return g;
+      };
+      if (key === 'fill') return (/** @type {any[]} */ ...a) => {
+        if (!panelFill.has(/** @type {any} */ (target.fillStyle))) return Reflect.apply(target.fill, target, a);
+        target.save();
+        target.globalCompositeOperation = 'destination-out';
+        target.shadowColor = 'transparent';
+        Reflect.apply(target.fill, target, a);
+        target.restore();
+      };
+      if (key === 'stroke') return (/** @type {any[]} */ ...a) => { if (!skip.has(String(target.strokeStyle))) Reflect.apply(target.stroke, target, a); };
+      const value = Reflect.get(target, key, target);
+      if (typeof value !== 'function') return value;
+      if (!bound.has(key)) bound.set(key, value.bind(target));
+      return bound.get(key);
+    },
+    set(target, key, value) { return Reflect.set(target, key, value, target); },
+  });
+}
+
+/** The scene for an edge, drawn behind the real panel. */
+function behindPanel(/** @type {any} */ scene) {
+  const p = scene.barrier.panel;
+  return { ...scene, draw: (/** @type {CanvasRenderingContext2D} */ ctx, /** @type {any} */ state, /** @type {any} */ images) => scene.draw(cutout(ctx, p), state, images) };
+}
+
+/** What a scene shows at its peek, measured from its pixels. @returns {EdgeGeometry} */
+function measure(/** @type {any} */ scene) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 240;
+  const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+  behindPanel(scene).draw(ctx, scene.states.peek, {});
+  const data = ctx.getImageData(0, 0, 240, 240).data;
+  const p = scene.barrier.panel, k = SIZE / 240;
+  const out = { left: 240, top: 240, right: 0, bottom: 0 }, over = { left: 240, top: 240, right: 0, bottom: 0 };
+  for (let y = 0; y < 240; y++) for (let x = 0; x < 240; x++) {
+    if (data[(y * 240 + x) * 4 + 3] < 24) continue;
+    const inside = x >= p.x && x < p.x + p.width && y >= p.y && y < p.y + p.height;
+    const b = inside ? over : out;
+    b.left = Math.min(b.left, x); b.top = Math.min(b.top, y); b.right = Math.max(b.right, x + 1); b.bottom = Math.max(b.bottom, y + 1);
+  }
+  const px = (/** @type {Box} */ b) => (b.right > b.left ? { left: b.left * k, top: b.top * k, right: b.right * k, bottom: b.bottom * k } : { left: 0, top: 0, right: 0, bottom: 0 });
+  return { panel: px({ left: p.x, top: p.y, right: p.x + p.width, bottom: p.y + p.height }), out: px(out), over: px(over),
+    angle: scene.inspect(scene.states.peek).actor.angle, size: SIZE };
+}
+
+/**
+ * The guide behind a panel. `container` moves with the panel and has its origin at the panel's top-left corner.
+ * @param {HTMLElement} container @param {'pipsqueak' | 'monte' | 'carlo'} character
+ * @param {{onReady?: () => void}} [options] onReady: the geometry is known (the rig has loaded)
+ */
+export function createPeekGuide(container, character, { onReady } = {}) {
+  /** @type {Record<string, EdgeGeometry> | null} */
+  let geometry = null;
+  /** @type {Map<Edge, {host: HTMLElement, player: any}>} */
+  const players = new Map();
+  /** @type {any} */
+  let rig = null;
+  let current = /** @type {Spot | null} */ (null);   // where it peeks, or is about to
+  let peeking = false;                               // out and still, so its eyes may move
+  let serial = 0;
+  let aim = /** @type {{x: number, y: number} | null} */ (null);   // what it looks at, in container coordinates
+  let pointer = /** @type {{x: number, y: number} | null} */ (null);
+  let frame = 0;
+  let gaze = { x: 0, y: 0 };
+
+  const ready = loadRig(character, 'barrier').then((globals) => {
+    rig = globals;
+    geometry = Object.fromEntries(EDGES.map((edge) => [edge, measure(rig.GuideBarrier.createDefinition(character, edge))]));
+    onReady?.();
+    return geometry;
+  }, (error) => { console.error(error); return null; });
+
+  function playerFor(/** @type {Edge} */ edge) {
+    let entry = players.get(edge);
+    if (!entry) {
+      const host = document.createElement('div');
+      host.className = 'tour-peek';
+      host.dataset.edge = edge;
+      host.setAttribute('aria-hidden', 'true');
+      host.hidden = true;
+      container.append(host);
+      const player = new rig.GuideRig.Player(host, { character: behindPanel(rig.GuideBarrier.createDefinition(character, edge)), size: SIZE, pose: 'hidden', motion: rigMotion() });
+      host.setAttribute('aria-hidden', 'true');
+      entry = { host, player };
+      players.set(edge, entry);
+    }
+    entry.player.setMotion(rigMotion());
+    return entry;
+  }
+
+  /** The head's place in container coordinates: the middle of what shows past the edge. */
+  function headAt() {
+    if (!current || !geometry) return null;
+    const o = geometry[current.edge].out;
+    return { x: current.x + (o.left + o.right) / 2, y: current.y + (o.top + o.bottom) / 2 };
+  }
+  /** Turns a direction on screen into the character's own gaze, which rotates with it in the scene. */
+  function look(/** @type {{x: number, y: number} | null} */ point, duration = 250) {
+    const head = headAt();
+    if (!peeking || !current || !head || !point || !geometry) return;
+    const dx = point.x - head.x, dy = point.y - head.y, d = Math.hypot(dx, dy);
+    if (d < 1) return;
+    const a = -geometry[current.edge].angle * Math.PI / 180;
+    const reach = Math.min(1, d / 120);
+    const next = { x: ((dx * Math.cos(a) - dy * Math.sin(a)) / d) * reach, y: ((dx * Math.sin(a) + dy * Math.cos(a)) / d) * reach };
+    if (Math.abs(next.x - gaze.x) < 0.05 && Math.abs(next.y - gaze.y) < 0.05) return;   // not a visible change
+    gaze = next;
+    players.get(current.edge)?.player.setGaze(next.x, next.y, { duration });
+  }
+
+  // The eyes follow a mouse or pen: at most one gaze change per frame, none while the pointer is still.
+  const follow = (/** @type {PointerEvent} */ e) => {
+    if (e.pointerType === 'touch' || !motionEnabled()) return;
+    pointer = { x: e.clientX, y: e.clientY };
+    if (!frame) frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!pointer || document.hidden) return;
+      const box = container.getBoundingClientRect();
+      look({ x: pointer.x - box.left, y: pointer.y - box.top }, 120);
+    });
+  };
+
+  return {
+    ready,
+    get geometry() { return geometry; },
+    /** Where it peeks now (or is about to), or null. */
+    get spot() { return current; },
+    /** The visible guide, in container coordinates: past the edge and over the panel. */
+    boxes() {
+      if (!current || !geometry) return null;
+      const g = geometry[current.edge], at = (/** @type {Box} */ b) => ({ left: b.left + current.x, top: b.top + current.y, right: b.right + current.x, bottom: b.bottom + current.y });
+      return { out: at(g.out), over: at(g.over) };
+    },
+    /**
+     * Peeks from a spot, looking at `target` (container coordinates), or ducks away with `spot` null. A new edge or
+     * place means ducking back behind the panel first.
+     * @param {Spot | null} spot @param {{x: number, y: number} | null} target
+     */
+    async show(spot, target) {
+      // A new target (a new step) takes the eyes back from the mouse; the same one asked again leaves them be.
+      const moved = !aim || !target || Math.hypot(target.x - aim.x, target.y - aim.y) > 24;
+      aim = target;
+      if (moved) pointer = null;
+      const same = spot && current && spot.edge === current.edge && Math.abs(spot.x - current.x) < 12 && Math.abs(spot.y - current.y) < 12;
+      if (same) { if (!pointer) look(aim); return; }
+      const mine = ++serial;
+      const was = current;
+      current = spot;
+      peeking = false;
+      gaze = { x: 0, y: 0 };
+      await ready;
+      if (!rig || mine !== serial) return;
+      if (was) {
+        const old = players.get(was.edge);
+        if (old) { await old.player.playAction('retract'); if (mine === serial) old.host.hidden = true; }
+        if (mine !== serial) return;
+      }
+      if (!spot) return;
+      const { host, player } = playerFor(spot.edge);
+      Object.assign(host.style, { left: `${spot.x}px`, top: `${spot.y}px` });
+      host.hidden = false;
+      player.scrubAction('peek', 0, { from: 'hidden' });
+      const result = await player.playAction('peek');
+      if (mine !== serial || result.status !== 'completed') return;
+      peeking = true;
+      look(aim);
+    },
+    /** Starts or stops following the pointer (with the tour). @param {boolean} on */
+    track(on) {
+      if (on) addEventListener('pointermove', follow, { passive: true });
+      else { removeEventListener('pointermove', follow); cancelAnimationFrame(frame); frame = 0; }
+    },
+    /** Hides at once (the tour has ended). */
+    reset() {
+      serial++;
+      current = null;
+      peeking = false;
+      for (const { host, player } of players.values()) { host.hidden = true; player.scrubAction('peek', 0, { from: 'hidden' }); }
+    },
+  };
+}

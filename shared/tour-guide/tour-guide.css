@@ -1,10 +1,9 @@
-/* The guide character and its panel (shared/tour-guide/tour-guide.js), which travel as one unit. Each demo gives the
-   unit's container, the character's size and the panel's colours and width; this sheet places the parts and styles
-   the panel's header, grip and buttons. The glide between steps is a Web Animation on the unit, so under reduced
-   motion nothing here moves. */
+/* The tour panel and the guide who peeks from behind it (shared/tour-guide/tour-guide.js), which travel as one unit.
+   Each tour gives the unit's container and the panel's colours and width; this sheet places the parts and styles the
+   panel's header, grip and buttons. The glide between steps is a Web Animation on the unit, so with motion off
+   nothing here moves. */
 .tour-unit { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .tour-unit[hidden] { display: none; }
-.tour-character { position: absolute; left: 0; top: 0; pointer-events: auto; }
 .tour-panel { position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; }
 .tour-panel:focus { outline: none; }
 .tour-panel:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -24,5 +23,9 @@
 .tour-panel-pair { display: flex; gap: 6px; }
 .tour-panel-ends { margin-left: auto; }
 
-/* The character: its guide rig's canvas, larger than the box so that reaching paws have room, drawn over the box. */
-.tour-rig, .tour-rig canvas { pointer-events: none; user-select: none; -webkit-user-select: none; }
+/* The guide: a canvas over the panel, transparent where the panel shows, its head and paws over the panel's edge.
+   It never takes a click; a light rim keeps dark fur clear of a dark page. */
+.tour-unit > .tour-peek { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.tour-unit > .tour-peek[hidden] { display: none; }
+.tour-peek canvas { pointer-events: none; }
+:root[data-theme="dark"] .tour-peek canvas { filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.8)); }

@@ -155,12 +155,17 @@ try {
   await tourPage.evaluate(() => window.AgentBarDemo.tour.start());
   await bubble.waitFor();
   await settle();
-  assert.equal((await tour()).pose, 'wave', 'Monte waves hello');
+  // Monte peeks from behind the panel, from one of its edges (shared/tests/guide-placement.browser.mjs checks which,
+  // and that he covers nothing he should not).
+  const peekBox = () => tourPage.evaluate(() => { const g = window.AgentBarDemo.tour.geometry().guide; return g && g.out; });
+  await tourPage.waitForFunction(() => window.AgentBarDemo.tour.state().peek !== null && !window.GuideRig?.scheduledPlayers);
+  assert.ok(['top', 'right', 'bottom', 'left'].includes((await tour()).peek), 'Monte peeks from an edge of the panel');
+  assert.equal(await tourPage.locator('.tour-peek:not([hidden])').getAttribute('aria-hidden'), 'true', 'Monte is hidden from assistive technology');
   assert.equal(await tourPage.locator('[data-tour="back"]').isDisabled(), true, 'no Back on the first step');
   const first = await where();
-  const dogAt0 = await tourPage.locator('.tour-guide').boundingBox();
-  // Next: Monte and the panel glide as one unit, along one path without jumps, to the review button.
-  const glide = await sampleGlide(tourPage, '.tour-guide', '.tour-bubble', () => tourPage.locator('[data-tour="next"]').click());
+  const peek0 = await peekBox();
+  // Next: the panel, with Monte behind it, glides along one path without jumps to the review button.
+  const glide = await sampleGlide(tourPage, '.tour-grip', '.tour-bubble', () => tourPage.locator('[data-tour="next"]').click());
   assert.ok(glide.frames > 10 && glide.distance > 200, `a real move (${glide.frames} frames, ${Math.round(glide.distance)} px)`);
   assert.ok(glide.spread <= 3, `the panel keeps its place beside Monte (drifts ${glide.spread.toFixed(1)} px)`);
   assert.ok(glide.monotonic, 'one path, without doubling back');
@@ -174,11 +179,10 @@ try {
     const overlaps = (d) => p.x < t.x + t.width + d && t.x < p.x + p.width + d && p.y < t.y + t.height + d && t.y < p.y + p.height + d;
     return overlaps(80) && !overlaps(0);
   };
-  const dogAt = await tourPage.locator('.tour-guide').boundingBox();
-  assert.deepEqual([Math.round(dogAt.x), Math.round(dogAt.y)], [Math.round(glide.end.x), Math.round(glide.end.y)], 'it stops where the glide ended');
+  const gripAt = await tourPage.locator('.tour-grip').boundingBox();
+  assert.deepEqual([Math.round(gripAt.x), Math.round(gripAt.y)], [Math.round(glide.end.x), Math.round(glide.end.y)], 'it stops where the glide ended');
   assert.ok(await beside(), 'beside the review button');
   assert.equal((await tour()).step, 1);
-  assert.equal((await tour()).pose, 'point', 'a step that waits for the visitor points');
   assert.notDeepEqual(await where(), first, 'the panel moved to the next step');
   const glideEnd = await where();
   await tourPage.locator('[data-tour="back"]').click();
@@ -194,8 +198,13 @@ try {
   await tourPage.mouse.up();
   const dropped = await where();
   assert.ok(Math.abs(dropped[0] - first[0] - 400) <= 2 && Math.abs(dropped[1] - first[1] - 250) <= 2, `dragged to ${dropped} from ${first}`);
-  const carried = await tourPage.locator('.tour-guide').boundingBox();
-  assert.ok(Math.abs(carried.x - dogAt0.x - 400) <= 2 && Math.abs(carried.y - dogAt0.y - 250) <= 2, 'Monte moves with the panel');
+  // Monte goes with the panel: where he still has room, at the same place on it.
+  await tourPage.waitForFunction(() => !window.GuideRig?.scheduledPlayers);
+  const carried = await peekBox();
+  if (carried && peek0 && Math.abs(carried.left - peek0.left - 400) > 2) {
+    const p = await bubble.boundingBox();
+    assert.ok(carried.right >= p.x - 2 && carried.left <= p.x + p.width + 2 && carried.bottom >= p.y - 2 && carried.top <= p.y + p.height + 2, 'Monte peeks from the moved panel');
+  } else if (carried && peek0) assert.ok(Math.abs(carried.top - peek0.top - 250) <= 2, 'Monte moves with the panel');
   assert.equal((await tour()).pinned, true);
   await tourPage.locator('[data-tour="next"]').click();
   await settle();

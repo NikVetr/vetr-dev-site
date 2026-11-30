@@ -1,14 +1,15 @@
-// The guided tour: Monte, the black-and-white cat from the site's footer, leaps to the next thing to try with the tour
-// panel beside it (one unit, shared/tour-guide/), points at it from the panel's edge, suggests the command, and
-// acknowledges it when it is done. The panel keeps clear of the window it is about where the screen allows, and Monte
-// covers no text or control (shared/tutorial/placement.js); where it has no room, the panel goes alone. The leap shows where to look next; with reduced motion the unit is placed at once. The visitor can drag it
-// aside, or move it with the arrow keys on the panel's grip. The tour can be skipped, replayed and driven from the
-// keyboard. Monte is drawn by the site's guide rig (shared/guide-rig/).
+// The guided tour: Monte, the black-and-white cat from the site's footer, peeks from behind the tour panel (one unit,
+// shared/tour-guide/), which glides beside the window each step is about, suggests the command, and notices when it is
+// done. Monte peeks from the panel's edge facing that window and looks at it; the panel keeps clear of the window
+// where the screen allows, and Monte covers no text or control (shared/tutorial/placement.js), staying out of sight
+// where no edge has room. With motion off the panel is placed at once. The visitor can drag it aside, move it with the
+// arrow keys on the panel's grip, or fold it to its header. The tour can be skipped, replayed and driven from the
+// keyboard.
 import { ANALYSIS } from '../core/scenario.js';
 import { latest, PILOT_SUBMIT, PREPARE, SUBMIT_A, SUBMIT_B, SUBMIT_C, ETA } from './commands.js';
 import { lease } from '../core/sim.js';
-import { createTourGuide, poseFor } from '../../shared/tour-guide/tour-guide.js';
-import { arrangeBeside, box, obstacles, panelContents } from '../../shared/tutorial/placement.js';
+import { createTourGuide } from '../../shared/tour-guide/tour-guide.js';
+import { arrangeBeside, box, obstacles, panelContents, peekSpot } from '../../shared/tutorial/placement.js';
 
 /** The steps, in the brief's order. `done(e, world)` sees each run and simulation event. */
 function steps(app) {
@@ -69,12 +70,11 @@ function steps(app) {
 
 export function createTour(root, app) {
   const phoneView = matchMedia('(max-width: 759px)');
-  root.innerHTML = `<div class="tour-unit"><button type="button" class="cat" aria-label="Monte, the tour guide: show or fold the tour" aria-expanded="true"></button><div class="bubble"></div></div>`;
-  const cat = /** @type {HTMLElement} */ (root.querySelector('.cat'));
+  root.innerHTML = '<div class="tour-unit"><div class="bubble"></div></div>';
   const guide = createTourGuide(/** @type {HTMLElement} */ (root.querySelector('.tour-unit')), {
-    character: cat, guide: 'monte', panel: /** @type {HTMLElement} */ (root.querySelector('.bubble')), area: viewArea,
-    sides: () => (phoneView.matches ? ['below', 'above'] : ['right', 'left', 'below', 'above']),
+    guide: 'monte', panel: /** @type {HTMLElement} */ (root.querySelector('.bubble')), area: viewArea,
     onBack: () => go(index - 1), onNext: () => go(index + 1), onEnd: () => stop(), onReplay: () => start(0),
+    onGuideReady: () => { if (active) place(false); }, onMoved: () => { if (active) place(false); },
   });
   const bubble = guide.panel;
   guide.body.innerHTML = '<h2 class="bubble-title"></h2><div class="bubble-text"></div><div class="bubble-commands"></div><p class="bubble-reaction"></p>';
@@ -88,11 +88,12 @@ export function createTour(root, app) {
   }
   /** Where the page will have scrolled to once the target is in view (the scroll may still be under way). */
   function finalScroll() {
-    const r = targetRect();
+    const r = targetRect(), h = innerHeight;
     let top = scrollY;
-    if (r && r.top < 0) top += r.top;
-    else if (r && r.bottom > innerHeight) top += Math.min(r.top, r.bottom - innerHeight);
-    return Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
+    // As scrollIntoView({block: 'nearest'}) does it: nothing if the window is in view, or fills the view already.
+    if (r && r.top < 0 && r.bottom <= h) top += r.height > h ? r.bottom - h : r.top;
+    else if (r && r.bottom > h && r.top >= 0) top += r.height > h ? r.top : r.bottom - h;
+    return Math.max(0, Math.min(top, document.documentElement.scrollHeight - h));
   }
   /** The phone's sticky tabs, which Monte and the panel stay below. */
   const tabsFloor = () => {
@@ -105,9 +106,10 @@ export function createTour(root, app) {
     const top = finalScroll(), floor = tabsFloor();
     return { left: scrollX, top: top + floor, width: document.documentElement.clientWidth, height: innerHeight - floor };
   }
-  /** Monte, with the panel, leaps beside the step's window (or, under reduced motion, appears there): measured as the
-   * screen will be once the window has scrolled into view. */
-  let last = /** @type {{panel: import('../../shared/tutorial/placement.js').Box, perch: {x: number, y: number} | null} | null} */ (null);
+  /** The panel glides beside the step's window (or, with motion off, appears there) with Monte peeking from behind
+   * it: measured as the screen will be once the window has scrolled into view. */
+  let lastCheck = 0;
+  let last = /** @type {{panel: import('../../shared/tutorial/placement.js').Box, spot: import('../../shared/tutorial/peek.js').Spot | null} | null} */ (null);
   function place(glide) {
     const top = finalScroll(), dy = scrollY - top;
     const moved = (/** @type {{left: number, top: number, right: number, bottom: number}} */ b) => ({ left: b.left, right: b.right, top: b.top + dy, bottom: b.bottom + dy });
@@ -115,20 +117,22 @@ export function createTour(root, app) {
     const r = targetRect();
     const { text, controls } = obstacles({ exclude: [root], region: box(0, -dy, W, innerHeight) });
     const target = r && r.width ? moved(r) : null;
-    const size = cat.offsetWidth || 72;
-    const arranged = last = arrangeBeside({ target, w: bubble.offsetWidth, h: bubble.offsetHeight, size, blocked: [...text, ...controls].map(moved),
-      inside: panelContents(bubble), bounds: box(0, floor, W, innerHeight - floor), prefer: last?.perch, previous: last });
-    const p = arranged.panel, at = arranged.perch ?? { x: bubble.offsetWidth - size - 10, y: 22 - size };
-    guide.moveTo(p.left + at.x + scrollX, p.top + at.y + top, { panelAt: { x: p.left + scrollX, y: p.top + top }, alone: !arranged.perch, glide,
+    const blocked = [...text, ...controls].map(moved), inside = panelContents(bubble), bounds = box(0, floor, W, innerHeight - floor);
+    const geometry = root.classList.contains('folded') ? null : guide.geometry;   // folded to its header, Monte ducks away
+    const arranged = last = arrangeBeside({ target, w: bubble.offsetWidth, h: bubble.offsetHeight, geometry, blocked, inside, bounds, previous: last });
+    const p = arranged.panel;
+    // Dragged aside, the panel stays put; Monte peeks from wherever it is.
+    const pr = bubble.getBoundingClientRect();
+    const spot = guide.pinned ? (geometry ? peekSpot({ geometry, panel: box(pr.left, pr.top, pr.width, pr.height), target: r && r.width ? r : null, blocked: [...text, ...controls], inside,
+      bounds: box(0, floor, W, innerHeight - floor), prefer: guide.spot }) : null) : arranged.spot;
+    guide.moveTo(p.left + scrollX, p.top + top, { spot, glide,
       target: target ? new DOMRect(target.left + scrollX, target.top + top, target.right - target.left, target.bottom - target.top) : null });
   }
-  /** For tests: Monte's box (if shown), the panel and the step's target, on screen now. */
+  /** For tests: the visible guide (past the panel's edge and over it), the panel and the step's target, on screen. */
   function geometry() {
     const r = targetRect();
-    return { guide: cat.style.visibility === 'hidden' ? null : cat.getBoundingClientRect().toJSON(), panel: bubble.getBoundingClientRect().toJSON(), target: r?.toJSON() ?? null, reveal: [] };
+    return { guide: guide.guideBoxes(), panel: bubble.getBoundingClientRect().toJSON(), target: r?.toJSON() ?? null, reveal: [] };
   }
-  /** Monte's pose between leaps: waves at the start and end, points while a step waits, pleased once it is done. */
-  const restPose = () => poseFor({ done: solved.has(index), first: index === 0, last: index === list.length - 1, task: !!list[index].done });
 
   function render(animate = true) {
     const s = list[index];
@@ -159,14 +163,20 @@ export function createTour(root, app) {
     }
     const reaction = root.querySelector('.bubble-reaction');
     reaction.innerHTML = solved.has(index) && s.reaction ? `<span aria-hidden="true">✓ </span>${typeof s.reaction === 'function' ? s.reaction() : s.reaction}` : '';
-    guide.pose(restPose());
     app.show(s.target);
     requestAnimationFrame(() => place(animate));
   }
 
+  /** Folded, the panel shows only its header, with the button that opens it again. */
   const fold = (folded) => {
+    if (root.classList.contains('folded') === folded) return;
     root.classList.toggle('folded', folded);
-    for (const el of [cat, root.querySelector('[data-min]')]) el.setAttribute('aria-expanded', String(!folded));
+    const button = root.querySelector('[data-min]');
+    button.setAttribute('aria-expanded', String(!folded));
+    button.textContent = folded ? '+' : '–';
+    button.setAttribute('aria-label', folded ? 'Open the tour' : 'Fold the tour away');
+    button.title = button.getAttribute('aria-label');
+    if (active) requestAnimationFrame(() => place(false));
   };
   function go(i) {
     index = Math.max(0, Math.min(list.length - 1, i));
@@ -188,8 +198,7 @@ export function createTour(root, app) {
     guide.hide().then(() => { if (!active) root.hidden = true; });
   }
 
-  root.querySelector('[data-min]').addEventListener('click', () => fold(true));
-  cat.addEventListener('click', () => fold(!root.classList.contains('folded')));
+  root.querySelector('[data-min]').addEventListener('click', () => fold(!root.classList.contains('folded')));
   bubble.addEventListener('keydown', (e) => {
     if (/** @type {HTMLElement} */ (e.target).closest('input')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); } else if (e.key === 'Escape') { e.preventDefault(); stop(); }
@@ -199,10 +208,13 @@ export function createTour(root, app) {
   return {
     start, stop, go, geometry,
     get active() { return active; }, get index() { return index; }, get length() { return list.length; },
-    get pose() { return guide.currentPose; }, get pinned() { return guide.pinned; }, get side() { return guide.side; },
+    get peek() { return guide.spot?.edge ?? null; }, get pinned() { return guide.pinned; },
     /** Let the current step see an event; react if it completes the step. */
     notify(event) {
       if (!active) return;
+      // The terminals and dashboard change as the simulation runs; Monte checks his edge is still clear, twice a
+      // second at most.
+      if (event.type === 'tick' && performance.now() - lastCheck > 500 && !guide.pinned) { lastCheck = performance.now(); place(false); }
       const s = list[index];
       if (!s.done || solved.has(index) || !s.done(event)) return;
       solved.add(index);

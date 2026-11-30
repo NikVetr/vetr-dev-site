@@ -1,7 +1,8 @@
 // node --test shared/tests/guide-placement.browser.mjs   (BROWSER_ENGINE=webkit for WebKit; PLAYWRIGHT=<path>)
-// For every step of the app tutorials and the Agent Bar and ROTA tours, at a desktop and a phone width: the guide covers
-// no visible text, no control and not the step's target (text under the panel is hidden by it, so it does not count),
-// nor the panel's own words and buttons; and the panel covers neither the target nor the step's reveal regions. Where
+// For every step of the app tutorials and the Agent Bar and ROTA tours, at a desktop and a phone width: the guide,
+// peeking from behind the panel, covers no visible text, no control, not the step's target nor its reveal regions with
+// what shows past the panel's edge (text under the panel is hidden by it, so it does not count), and none of the
+// panel's own words and buttons with its paws; and the panel covers neither the target nor the reveal regions. Where
 // a phone leaves no way to keep the panel off the target, the step is named in EXCEPTIONS with the reason; a named
 // exception that does not happen in this browser is reported, so the list can be pruned.
 import test from 'node:test';
@@ -43,7 +44,9 @@ for (const tour of TOURS) {
         for (let i = 0; i < total; i++) {
           await page.evaluate(([api, step]) => { const t = api.split('.').reduce((o, k) => o[k], /** @type {any} */ (window)); return t.go(step); }, /** @type {[string, number]} */ ([tour.api, i]));
           await page.waitForTimeout(450);
-          await page.waitForFunction((layer) => !document.querySelector(layer).getAnimations({ subtree: true }).length, tour.layer);
+          // The panel has landed and the guide has stopped moving (ducked, come out and turned its eyes).
+          await page.waitForFunction((layer) => !document.querySelector(layer).getAnimations({ subtree: true }).length
+            && !(/** @type {any} */ (window).GuideRig?.scheduledPlayers), tour.layer, { timeout: 10000 });
           await page.waitForTimeout(250);
           const found = await page.evaluate(async ([api, layer]) => {
             const t = api.split('.').reduce((o, k) => o[k], /** @type {any} */ (window));
@@ -55,17 +58,20 @@ for (const tour of TOURS) {
             const own = obstacles({ root: panelEl, region: panelEl.getBoundingClientRect() });
             const cut = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
             const under = (a) => a.left >= g.panel.left - 0.5 && a.right <= g.panel.right + 0.5 && a.top >= g.panel.top - 0.5 && a.bottom <= g.panel.bottom + 0.5;
-            const shows = (o) => meets(o, g.guide) && !under(cut(o, g.guide));   // the panel hides what is under it
+            const shows = (box) => (o) => meets(o, box) && !under(cut(o, box));   // the panel hides what is under it
             const out = [];
             if (g.guide) {
-              if (text.some(shows)) out.push('guide over text');
-              if (controls.some(shows)) out.push('guide over a control');
-              if (g.target && shows(g.target)) out.push('guide over the target');
-              if ([...own.text, ...own.controls].some((o) => meets(o, g.guide))) out.push('guide over the panel’s words');
+              const past = g.guide.out, over = g.guide.over;
+              if (text.some(shows(past))) out.push('guide over text');
+              if (controls.some(shows(past))) out.push('guide over a control');
+              if (g.target && shows(past)(g.target)) out.push('guide over the target');
+              if (g.reveal.some(shows(past))) out.push('guide over a reveal region');
+              if (over.right > over.left && [...own.text, ...own.controls].some((o) => meets(o, over))) out.push('guide over the panel’s words');
             }
             if (g.target && meets(g.panel, g.target)) out.push('panel over the target');
             if (g.reveal.some((r) => meets(g.panel, r))) out.push('panel over a reveal region');
-            return { out, guide: g.guide ? 'shown' : 'hidden' };
+            const st = typeof t.state === 'function' ? await t.state() : null;
+            return { out, guide: g.guide ? `peeks from the ${st?.peek ?? t.peek} edge` : 'hidden' };
           }, /** @type {[string, string]} */ ([tour.api, tour.layer]));
           const key = `${tour.name}@${size.width} step ${i + 1}`;
           const named = EXCEPTIONS[key];

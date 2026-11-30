@@ -34,7 +34,6 @@ tutorial({
     {
       target: '#copy', title: 'Send it to your assistant',
       text: '<p>Click <b>Copy prompt</b> and paste the brief into ChatGPT, Claude, Gemini or another assistant. On a phone, <b>Share…</b> sends it straight to an app.</p>',
-      action: 'tap',
       done: { on: 'click', at: '#copy, #share' },
       reaction: 'Copied. Saved profiles, in Travelers & preferences, keep your preferences for next time.',
     },

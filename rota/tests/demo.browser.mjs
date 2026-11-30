@@ -47,18 +47,16 @@ test('the tour moves to each target, reacts, and steps by Back, Next and keyboar
   const app = await openPage('rota/?tour=1', { engine });
   const { page } = app;
   try {
-    const tour = () => page.evaluate(() => { const t = /** @type {any} */ (window).RotaDemo.tour; return { index: t.index, pose: t.pose, active: t.active }; });
+    const tour = () => page.evaluate(() => { const t = /** @type {any} */ (window).RotaDemo.tour; return { index: t.index, peek: t.peek, active: t.active }; });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('.bubble').waitFor();
     assert.equal(await page.locator('[data-tour="back"]').isDisabled(), true, 'no Back on the first step');
-    assert.equal((await tour()).pose, 'wave', 'Monte waves hello');
+    assert.ok(['top', 'right', 'bottom', 'left'].includes((await tour()).peek), 'Monte peeks from an edge of the panel');
     await page.locator('[data-tour="next"]').click();
     assert.equal(await page.locator('.bubble-title').textContent(), 'An idle pool');
-    assert.equal((await tour()).pose, 'point', 'a step that waits for the visitor points');
     await page.locator('.bubble .suggest').click();
     await page.keyboard.press('Enter');
     await page.locator('.bubble-reaction', { hasText: 'state=ACTIVE' }).waitFor();
-    assert.equal((await tour()).pose, 'happy');
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0, 'no flight under reduced motion');
     await page.locator('.bubble').focus();
     await page.keyboard.press('ArrowRight');
@@ -96,17 +94,17 @@ test('Monte and the panel glide as one unit, along one path without jumps, to th
     await settle();
     assert.equal(await page.locator('.bubble-title').textContent(), 'A second queue');
     // From the pool view up to the dashboard: the panel stays on the same side.
-    const glide = await sampleGlide(page, '.cat', '.bubble', () => page.locator('[data-tour="next"]').click());
+    const glide = await sampleGlide(page, '.tour-grip', '.bubble', () => page.locator('[data-tour="next"]').click());
     assert.ok(glide.frames > 10 && glide.distance > 150, `a real move (${glide.frames} frames, ${Math.round(glide.distance)} px)`);
     assert.ok(glide.spread <= 3, `the panel keeps its place beside Monte (drifts ${glide.spread.toFixed(1)} px)`);
     assert.ok(glide.monotonic, 'one path, without doubling back');
     assert.ok(glide.largest <= 0.1 * glide.distance + 2, `no jumps (${glide.largest.toFixed(1)} px of ${Math.round(glide.distance)} in one frame)`);
     await settle();
-    const cat = await page.locator('.cat').boundingBox();
-    assert.deepEqual([Math.round(cat.x), Math.round(cat.y)], [Math.round(glide.end.x), Math.round(glide.end.y)], 'it stops where the glide ended');
+    const grip = await page.locator('.tour-grip').boundingBox();
+    assert.deepEqual([Math.round(grip.x), Math.round(grip.y)], [Math.round(glide.end.x), Math.round(glide.end.y)], 'it stops where the glide ended');
     assert.ok(await beside(page, '#win-monitor'), 'the panel sits beside the dashboard');
     // Across the page, from the dashboard to the storage window, the panel changes side smoothly as it goes.
-    const across = await sampleGlide(page, '.cat', '.bubble', () => page.evaluate(() => /** @type {any} */ (window).RotaDemo.tour.go(3)));
+    const across = await sampleGlide(page, '.tour-grip', '.bubble', () => page.evaluate(() => /** @type {any} */ (window).RotaDemo.tour.go(3)));
     assert.ok(across.monotonic && across.largest <= 0.1 * across.distance + 2, `one smooth path (${across.largest.toFixed(1)} of ${Math.round(across.distance)})`);
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
@@ -124,13 +122,14 @@ test('the tour guide glides between steps, drags aside with its panel by mouse, 
     await page.locator('[data-tour="next"]').click();
     await settle();
     const before = await where();
-    // To the dashboard: Monte leaps and the panel glides.
+    // To the dashboard: the panel glides, with Monte behind it.
     await page.locator('[data-tour="next"]').click();
     await page.waitForFunction(() => document.querySelector('.tour-unit').getAnimations().length > 0);
-    assert.equal(await page.evaluate(() => /** @type {any} */ (window).RotaDemo.tour.pose), 'leap', 'Monte is mid-leap');
     await settle();
+    await page.waitForFunction(() => !(/** @type {any} */ (window).GuideRig?.scheduledPlayers));
+    const peekBox = () => page.evaluate(() => { const g = /** @type {any} */ (window).RotaDemo.tour.geometry().guide; return g && g.out; });
     const home = await where();
-    const catHome = await page.locator('.cat').boundingBox();
+    const peekHome = await peekBox();
     assert.notDeepEqual(home, before, 'the panel moved to the next step');
     // Dragged by its header, it stays where it was put for the following steps.
     const head = await page.locator('.tour-panel-head').boundingBox();
@@ -141,8 +140,13 @@ test('the tour guide glides between steps, drags aside with its panel by mouse, 
     await page.mouse.up();
     const dropped = await where();
     assert.ok(Math.abs(dropped[0] - home[0] - dx) <= 2 && Math.abs(dropped[1] - home[1] - dy) <= 2, `dragged to ${dropped} from ${home}`);
-    const carried = await page.locator('.cat').boundingBox();
-    assert.ok(Math.abs(carried.x - catHome.x - dx) <= 2 && Math.abs(carried.y - catHome.y - dy) <= 2, 'Monte moves with the panel');
+    // Monte goes with the panel: where he still has room, at the same place on it.
+    await page.waitForFunction(() => !(/** @type {any} */ (window).GuideRig?.scheduledPlayers));
+    const carried = await peekBox();
+    if (carried && peekHome && Math.abs(carried.left - peekHome.left - dx) > 2) {
+      const p = await bubble.boundingBox();
+      assert.ok(carried.right >= p.x - 2 && carried.left <= p.x + p.width + 2 && carried.bottom >= p.y - 2 && carried.top <= p.y + p.height + 2, 'Monte peeks from the moved panel');
+    } else if (carried && peekHome) assert.ok(Math.abs(carried.top - peekHome.top - dy) <= 2, 'Monte moves with the panel');
     await page.locator('[data-tour="next"]').click();
     await settle();
     assert.equal(await page.locator('.bubble-title').textContent(), 'A first project');

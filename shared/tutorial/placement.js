@@ -1,8 +1,8 @@
-// Where a guide may stand: never over visible text, a control, the step's target or the panel's own words and
-// buttons. Tours and tutorials measure what is on screen (each line of text through a Range, and every control),
-// then look for room: beside the target in an empty margin, gutter or blank stretch of a card, or failing that on the
-// edge of the panel. When neither has room the guide hides; the panel carries the instructions anyway. Everything here
-// is in viewport coordinates.
+// Where a tour's panel and its guide may go. The guide peeks from behind the panel and never covers visible text, a
+// control, the step's target or what the step asks the reader to look at, nor the panel's own words and buttons; the
+// panel keeps clear of the target and those regions. Tours and tutorials measure what is on screen (each line of text
+// through a Range, and every control) and look for an edge of the panel with room; with none, the guide hides and the
+// panel carries the instructions anyway. Everything here is in viewport coordinates unless it says otherwise.
 
 /** @typedef {{left: number, top: number, right: number, bottom: number}} Box */
 
@@ -44,58 +44,64 @@ export function obstacles({ root = document.body, exclude = [], region = box(0, 
   return out;
 }
 
-/** The first box from `candidates` (in order) that lies inside `bounds` and meets none of `blocked`. */
-function firstFree(/** @type {Box[]} */ candidates, /** @type {Box[]} */ blocked, /** @type {Box} */ bounds) {
-  return candidates.find((c) => c.left >= bounds.left && c.top >= bounds.top && c.right <= bounds.right && c.bottom <= bounds.bottom
-    && !blocked.some((b) => meets(c, b))) ?? null;
+/** @typedef {import('./peek.js').Spot} Spot */
+/** @typedef {import('./peek.js').EdgeGeometry} EdgeGeometry */
+
+const CORNER = 16;   // the scene's panel stays this far inside the real panel's corners
+
+/** The panel's edges in the order a guide should try them: the one facing `toward` first, the opposite last. */
+function edgesToward(/** @type {Box} */ panel, /** @type {{x: number, y: number}} */ toward) {
+  const cx = (panel.left + panel.right) / 2, cy = (panel.top + panel.bottom) / 2;
+  const dx = (toward.x - cx) / Math.max(1, (panel.right - panel.left) / 2), dy = (toward.y - cy) / Math.max(1, (panel.bottom - panel.top) / 2);
+  const h = dx < 0 ? 'left' : 'right', v = dy < 0 ? 'top' : 'bottom';
+  const flip = /** @type {Record<string, 'top' | 'right' | 'bottom' | 'left'>} */ ({ left: 'right', right: 'left', top: 'bottom', bottom: 'top' });
+  return /** @type {('top' | 'right' | 'bottom' | 'left')[]} */ (Math.abs(dx) >= Math.abs(dy) ? [h, v, flip[v], flip[h]] : [v, h, flip[h], flip[v]]);
 }
 
 /**
- * Room for a guide of `size` beside `target`: rings of positions around it, nearest first.
- * @param {Box} target @param {number} size @param {Box[]} blocked @param {Box} bounds
+ * Where the guide peeks from behind the panel: the edge facing the target first, at the place along it nearest the
+ * target, where its head and paws past the edge cover no text, control, target or reveal region and stay on screen,
+ * and its paws on the panel cover none of the panel's words or buttons. Other edges follow; null if none has room.
+ * @param {{geometry: Record<string, EdgeGeometry>, panel: Box, target?: Box | null, reveal?: Box[], blocked: Box[],
+ *   inside: Box[], bounds: Box, prefer?: Spot | null}} options panel, target, blocked and bounds on screen; inside:
+ *   the panel's own words and buttons, relative to its corner; prefer: the last spot, kept while it still works
+ * @returns {Spot | null} the scene canvas's corner, relative to the panel's
  */
-export function spotBeside(target, size, blocked, bounds) {
-  const near = blocked.filter((b) => meets(b, grow(target, 260 + size)));
-  /** @type {(Box & {d: number})[]} */
-  const candidates = [];
-  const step = size / 3;
-  for (const d of [6, 18, 36, 64, 100, 150, 210]) {
-    for (let y = target.top - size + step; y <= target.bottom - step; y += step) {
-      candidates.push({ ...box(target.right + d, y, size, size), d }, { ...box(target.left - d - size, y, size, size), d });
-    }
-    for (let x = target.left - size + step; x <= target.right - step; x += step) {
-      candidates.push({ ...box(x, target.bottom + d, size, size), d }, { ...box(x, target.top - d - size, size, size), d });
-    }
-  }
-  const cx = (target.left + target.right) / 2, cy = (target.top + target.bottom) / 2;
-  const far = (/** @type {Box & {d: number}} */ c) => c.d * 4 + Math.hypot((c.left + c.right) / 2 - cx, (c.top + c.bottom) / 2 - cy);
-  candidates.sort((a, b) => far(a) - far(b));
-  return firstFree(candidates, near, bounds);
-}
-
-/**
- * Room for a guide of `size` on the panel's edge, its feet or head just over the panel's top or bottom border, where
- * the panel has no words or buttons. `inside` are the panel's own text and controls, relative to its top-left corner.
- * `prefer` (relative to the panel) is tried first, so the guide stays put from step to step.
- * @param {Box} panel @param {number} size @param {Box[]} blocked @param {Box[]} inside @param {Box} bounds
- * @param {{x: number, y: number} | null} [prefer]
- * @returns {{x: number, y: number} | null} relative to the panel's top-left corner
- */
-export function spotOnPanel(panel, size, blocked, inside, bounds, prefer = null) {
+export function peekSpot({ geometry, panel, target = null, reveal = [], blocked, inside, bounds, prefer = null }) {
   const w = panel.right - panel.left, h = panel.bottom - panel.top;
-  /** @type {{x: number, y: number}[]} */
-  const offsets = prefer ? [prefer] : [];
-  for (const overlap of [22, 12]) {
-    for (let x = w - size - 10; x >= 10; x -= 16) offsets.push({ x, y: overlap - size }, { x, y: h - overlap });
+  const toward = target ? { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 } : { x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2 };
+  const avoid = [...blocked, ...(target ? [grow(target, 4)] : []), ...reveal];
+  const works = (/** @type {Spot} */ s) => {
+    const g = geometry[s.edge];
+    const out = { left: panel.left + s.x + g.out.left, top: panel.top + s.y + g.out.top, right: panel.left + s.x + g.out.right, bottom: panel.top + s.y + g.out.bottom };
+    const over = { left: s.x + g.over.left, top: s.y + g.over.top, right: s.x + g.over.right, bottom: s.y + g.over.bottom };
+    return out.left >= bounds.left && out.top >= bounds.top && out.right <= bounds.right && out.bottom <= bounds.bottom
+      // A pixel to spare: the panel lands on whole pixels.
+      && !avoid.some((b) => meets(grow(out, 1), b)) && !inside.some((b) => meets(grow(over, 1), b));
+  };
+  const order = edgesToward(panel, toward);
+  if (prefer && prefer.edge === order[0] && works(prefer)) return prefer;
+  for (const edge of order) {
+    const g = geometry[edge];
+    const pw = g.panel.right - g.panel.left, ph = g.panel.bottom - g.panel.top;
+    /** @type {Spot[]} */
+    const spots = [];
+    if (edge === 'top' || edge === 'bottom') {
+      if (ph > h || pw > w - 2 * CORNER) continue;
+      const y = edge === 'top' ? -g.panel.top : h - g.panel.bottom;
+      for (let x = CORNER - g.panel.left; x <= w - CORNER - g.panel.right; x += 8) spots.push({ edge, x, y });
+    } else {
+      if (pw > w || ph > h - 2 * CORNER) continue;
+      const x = edge === 'left' ? -g.panel.left : w - g.panel.right;
+      for (let y = CORNER - g.panel.top; y <= h - CORNER - g.panel.bottom; y += 8) spots.push({ edge, x, y });
+    }
+    // Nearest the target along the edge first.
+    const head = (/** @type {Spot} */ s) => ({ x: panel.left + s.x + (g.out.left + g.out.right) / 2, y: panel.top + s.y + (g.out.top + g.out.bottom) / 2 });
+    spots.sort((a, b) => Math.hypot(head(a).x - toward.x, head(a).y - toward.y) - Math.hypot(head(b).x - toward.x, head(b).y - toward.y));
+    const found = spots.find(works);
+    if (found) return found;
   }
-  const own = inside.map((b) => ({ left: b.left + panel.left, top: b.top + panel.top, right: b.right + panel.left, bottom: b.bottom + panel.top }));
-  // Over the panel the guide may cover only blank panel; past its edge, nothing on the page.
-  return offsets.find((o) => {
-    const b = box(panel.left + o.x, panel.top + o.y, size, size);
-    const past = o.y < 0 ? { ...b, bottom: Math.min(b.bottom, panel.top) } : { ...b, top: Math.max(b.top, panel.bottom) };
-    return b.left >= bounds.left && b.top >= bounds.top && b.right <= bounds.right && b.bottom <= bounds.bottom
-      && !own.some((x) => meets(b, x)) && !blocked.some((x) => meets(past, x));
-  }) ?? null;
+  return null;
 }
 
 /** The panel's own words and buttons, relative to its top-left corner. @param {HTMLElement} panel */
@@ -105,52 +111,49 @@ export function panelContents(panel) {
   return [...text, ...controls].map((r) => ({ left: r.left - p.left, top: r.top - p.top, right: r.right - p.left, bottom: r.bottom - p.top }));
 }
 
-/** Which of the rig's eight directions points from `from` towards `to`. @param {Box} from @param {Box} to */
-export function directionTo(from, to) {
-  const dx = (to.left + to.right) / 2 - (from.left + from.right) / 2, dy = (to.top + to.bottom) / 2 - (from.top + from.bottom) * 0.5;
-  return ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'][(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
-}
-
 /**
- * A place for a tour's panel beside its target, clear of the target and of `reveal`, with the guide on the panel's
- * edge where it covers nothing: below, right, above or left of the target, aligned three ways, the first with room
- * for the guide; failing that the first clear of the target, without the guide; failing that, the nearest.
- * @param {{target: Box | null, reveal?: Box[], w: number, h: number, size: number, blocked: Box[], inside: Box[],
- *   bounds: Box, prefer?: {x: number, y: number} | null, gap?: number,
- *   previous?: {panel: Box, perch: {x: number, y: number} | null} | null}} options blocked: page text and controls;
- *   previous: the last arrangement, kept while it still works, so the unit does not hop as the page changes
- * @returns {{panel: Box, perch: {x: number, y: number} | null}}
+ * A place for a tour's panel beside its target, clear of the target and of `reveal`, with room for the guide to peek
+ * from behind it: below, right, above or left of the target, aligned three ways, the first with room for the guide;
+ * failing that the first clear of the target, without the guide; failing that, the nearest. Without the guide's
+ * geometry yet (the rig still loading), the first clear place.
+ * @param {{target: Box | null, reveal?: Box[], w: number, h: number, geometry: Record<string, EdgeGeometry> | null,
+ *   blocked: Box[], inside: Box[], bounds: Box, gap?: number, previous?: {panel: Box, spot: Spot | null} | null}} options
+ *   blocked: page text and controls; previous: the last arrangement, kept while it still works, so the unit does not
+ *   hop as the page changes
+ * @returns {{panel: Box, spot: Spot | null}}
  */
-export function arrangeBeside({ target, reveal = [], w, h, size, blocked, inside, bounds, prefer = null, gap = 12, previous = null }) {
+export function arrangeBeside({ target, reveal = [], w, h, geometry, blocked, inside, bounds, gap = 12, previous = null }) {
   const fit = (/** @type {number} */ x, /** @type {number} */ y) => box(
     Math.max(bounds.left + 8, Math.min(x, bounds.right - 8 - w)), Math.max(bounds.top + 8, Math.min(y, bounds.bottom - 8 - h)), w, h);
+  const spotFor = (/** @type {Box} */ panel, /** @type {Spot | null} */ prefer = null) => (geometry ? peekSpot({ geometry, panel, target, reveal, blocked, inside, bounds, prefer }) : null);
   if (!target) {
     const panel = fit(bounds.left + 16, bounds.bottom - h - 16);
-    return { panel, perch: spotOnPanel(panel, size, blocked, inside, bounds, prefer) };
+    return { panel, spot: spotFor(panel, previous?.spot) };
   }
   const keep = union([target, ...reveal]);
-  const lift = size - 12;   // room above a panel for the guide on its edge
-  if (previous?.perch) {
+  const room = 64;   // for the guide's head past the panel's edge
+  if (previous?.spot) {
     const p = box(previous.panel.left, previous.panel.top, w, h);
     const inBounds = p.left >= bounds.left && p.top >= bounds.top && p.right <= bounds.right && p.bottom <= bounds.bottom;
-    if (inBounds && !meets(p, keep) && meets(grow(keep, lift + 3 * gap), p)) {
-      const perch = spotOnPanel(p, size, [...blocked, target], inside, bounds, previous.perch);
-      if (perch && perch.x === previous.perch.x && perch.y === previous.perch.y) return { panel: p, perch };
+    if (inBounds && !meets(p, keep) && meets(grow(keep, room + 3 * gap), p)) {
+      const spot = spotFor(p, previous.spot);
+      if (spot && spot.edge === previous.spot.edge && spot.x === previous.spot.x && spot.y === previous.spot.y) return { panel: p, spot };
     }
   }
   const xs = [keep.left, (keep.left + keep.right - w) / 2, keep.right - w];
   const ys = [keep.top, (keep.top + keep.bottom - h) / 2, keep.bottom - h];
   const panels = [
-    ...xs.flatMap((x) => [fit(x, keep.bottom + gap + lift), fit(x, keep.bottom + gap)]),
-    ...ys.flatMap((y) => [fit(keep.right + gap, y), fit(keep.right + gap, y + lift)]),
-    ...xs.flatMap((x) => [fit(x, keep.top - gap - h)]),
-    ...ys.flatMap((y) => [fit(keep.left - gap - w, y), fit(keep.left - gap - w, y + lift)]),
+    ...xs.flatMap((x) => [fit(x, keep.bottom + gap), fit(x, keep.bottom + gap + room)]),
+    ...ys.flatMap((y) => [fit(keep.right + gap, y), fit(keep.right + gap + room, y)]),
+    ...xs.flatMap((x) => [fit(x, keep.top - gap - h), fit(x, keep.top - gap - room - h)]),
+    ...ys.flatMap((y) => [fit(keep.left - gap - w, y), fit(keep.left - gap - room - w, y)]),
   ];
   const clear = panels.filter((p) => !meets(p, keep));
-  const withTarget = [...blocked, target];
-  for (const panel of clear) {
-    const perch = spotOnPanel(panel, size, withTarget, inside, bounds, prefer);
-    if (perch) return { panel, perch };
+  if (geometry) {
+    for (const panel of clear) {
+      const spot = spotFor(panel);
+      if (spot) return { panel, spot };
+    }
   }
-  return { panel: clear[0] ?? panels[0], perch: null };
+  return { panel: clear[0] ?? panels[0], spot: null };
 }

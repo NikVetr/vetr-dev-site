@@ -11,7 +11,6 @@ tutorial({
     {
       target: '#load-example', title: 'Answers and clues',
       text: '<p>Each line is a clue, a colon and its answer, such as <code>Feline friend : cat</code>. Click <b>Load example</b> for a ready list, or type your own: at least a few lines.</p>',
-      action: 'tap',
       done: { when: () => entries() >= 3 },
       reaction: 'Those are the words to lay out.',
     },
@@ -24,7 +23,6 @@ tutorial({
     {
       target: '#generate', title: 'Generate',
       text: '<p>Click <b>Generate</b>. The words are placed one by one, then the layout is refined; the progress shows as it runs.</p>',
-      action: 'press',
       done: { on: 'click', at: '#generate', watch: '#status', when: () => shown('result') && /^Done/.test(document.getElementById('status')?.textContent ?? '') },
       reaction: 'Your crossword is ready.',
     },
