@@ -8,7 +8,7 @@ import { loadRig } from './rig.js';
 import { stylesheets } from './styles.js';
 
 // The part of the 240-unit scene that shows: the head and paws, left of the panel's edge at x = 126.
-const CROP = { left: 48, top: 72, width: 79, height: 132 };
+const CROP = { left: 48, top: 72, width: 78, height: 132 };
 const SCENE = 220;   // px for the 240-unit scene
 
 /**
