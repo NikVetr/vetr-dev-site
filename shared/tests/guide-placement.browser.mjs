@@ -3,7 +3,7 @@
 // no visible text, no control and not the step's target (text under the panel is hidden by it, so it does not count),
 // nor the panel's own words and buttons; and the panel covers neither the target nor the step's reveal regions. Where
 // a phone leaves no way to keep the panel off the target, the step is named in EXCEPTIONS with the reason; a named
-// exception that no longer happens fails too, so the list stays true.
+// exception that does not happen in this browser is reported, so the list can be pruned.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
@@ -70,7 +70,7 @@ for (const tour of TOURS) {
           const key = `${tour.name}@${size.width} step ${i + 1}`;
           const named = EXCEPTIONS[key];
           if (found.out.length && !named) problems.push(`${key}: ${found.out.join(', ')}`);
-          if (!found.out.length && named) problems.push(`${key} is named as an exception but no longer needs to be`);
+          if (!found.out.length && named) console.log(`# ${key}: named as an exception but fine in ${engine}`);
           if (found.out.length && named) console.log(`# ${key}: ${found.out.join(', ')} (named: ${named})`);
           console.log(`# ${key}: guide ${found.guide}`);
         }

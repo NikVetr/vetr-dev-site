@@ -63,6 +63,7 @@ test('the tour moves to each target, reacts, and steps by Back, Next and keyboar
     await page.locator('.bubble').focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('.bubble-title').textContent(), 'The dashboard');
+    await page.waitForFunction(() => !document.querySelector('.tour-unit').getAnimations({ subtree: true }).length);
     assert.ok(await beside(page, '#win-monitor'), 'the panel sits beside the dashboard window');
     await page.locator('[data-tour="back"]').click();
     assert.equal(await page.locator('.bubble-title').textContent(), 'An idle pool');
@@ -133,15 +134,15 @@ test('the tour guide glides between steps, drags aside with its panel by mouse, 
     assert.notDeepEqual(home, before, 'the panel moved to the next step');
     // Dragged by its header, it stays where it was put for the following steps.
     const head = await page.locator('.tour-panel-head').boundingBox();
-    const dx = home[0] > 500 ? -300 : 300;   // towards the side with room
+    const dx = home[0] > 500 ? -300 : 300, dy = home[1] > 400 ? -200 : 200;   // towards the sides with room
     await page.mouse.move(head.x + 40, head.y + head.height / 2);
     await page.mouse.down();
-    await page.mouse.move(head.x + 40 + dx, head.y + head.height / 2 + 200, { steps: 6 });
+    await page.mouse.move(head.x + 40 + dx, head.y + head.height / 2 + dy, { steps: 6 });
     await page.mouse.up();
     const dropped = await where();
-    assert.ok(Math.abs(dropped[0] - home[0] - dx) <= 2 && Math.abs(dropped[1] - home[1] - 200) <= 2, `dragged to ${dropped} from ${home}`);
+    assert.ok(Math.abs(dropped[0] - home[0] - dx) <= 2 && Math.abs(dropped[1] - home[1] - dy) <= 2, `dragged to ${dropped} from ${home}`);
     const carried = await page.locator('.cat').boundingBox();
-    assert.ok(Math.abs(carried.x - catHome.x - dx) <= 2 && Math.abs(carried.y - catHome.y - 200) <= 2, 'Monte moves with the panel');
+    assert.ok(Math.abs(carried.x - catHome.x - dx) <= 2 && Math.abs(carried.y - catHome.y - dy) <= 2, 'Monte moves with the panel');
     await page.locator('[data-tour="next"]').click();
     await settle();
     assert.equal(await page.locator('.bubble-title').textContent(), 'A first project');
