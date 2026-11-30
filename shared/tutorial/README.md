@@ -1,0 +1,72 @@
+# Tutorials
+
+Each app can have a short tutorial led by the guide of its section on the landing page: Pipsqueak for Everyday tools, Monte for Academic tools and Carlo for Art (from the app's group in `shared/site-map.js`). The guides are the vendored rigs in `shared/guide-rig/`.
+
+- **The offer.** A visitor with **Tutorials** on (the landing page's switch, on by default) is offered each app's tutorial once: the guide's head and paws peek in from the right edge of the screen beside a bubble, "Tutorial? Yes / No". Yes starts it. No, or starting to use the app (typing, clicking or tapping elsewhere, scrolling with the wheel or a finger), sends the guide back behind the edge. Tab moves focus to the bubble without dismissing it; it is first in the tab order after any skip link. Under reduced motion the head appears and leaves without moving.
+- **Once per app.** Showing the offer records the app in `vetr:tutorials-offered`, so it does not come back on its own. Turning Tutorials off stops offers (`vetr:tutorials` = `off`); turning it on again clears the record, so each app offers once more. Under automation (`navigator.webdriver`), offers appear only when `vetr:tutorials` is set to `on`, so tests and the landing-art builder see the plain app.
+- **Starting it any time.** Any element with `data-tutorial-start` starts the tutorial, whatever the setting; the three apps put a small **Tutorial** button in their header beside the theme switch. `?tutorial` in the address starts it on arrival.
+- **The tutorial.** The panel from `shared/tour-guide/` holds every word: a step counter, title, instruction and, once the visitor has done the step, a ✓ line. Back, Next, Restart and End (Done on the last step) are buttons; ← and → step and Esc ends while focus is in the panel; the panel takes focus when the tutorial starts and gives it back when it ends. It docks in a corner of the screen clear of the step's target and of as many controls as it can, and can be dragged by its header (or moved with the arrow keys on its grip) until **Snap back**. The guide stands beside the target and points at it through the rig's coach (`guide-coach.js`), which keeps clear of the page's controls and hides when there is no room; then the guide stands on the panel instead and points towards the target from there. The guide is decorative: hidden from assistive technology and never in the way of a click. Nothing advances by itself.
+- **Cost.** An app loads only `tutorial.js` and `settings.js` (and the site map) until the offer or the tutorial shows. Then the rig loads: the player, one character, and the barrier scenes for the offer or the behaviors and coach for the tutorial, about 30 to 40 KB gzipped, plus the two stylesheets. A guide at rest schedules no frames; the rig pauses while the tab is hidden or the guide is off screen.
+
+The Agent Bar and ROTA demo tours use the same pieces: their own steps in `ui/tour.js` and `js/tour.js`, Monte travelling with the panel as one unit (`createTourGuide` with a character), and `offerTutorial()` for the first visit.
+
+## Adding a tutorial
+
+Write `tutorial.js` in the app's folder and load it from the page as a module, after the app's own script. Add a start button where the app keeps its secondary actions.
+
+```html
+<script type="module" src="tutorial.js"></script>
+…
+<button type="button" class="chip" data-tutorial-start title="Start the tutorial">Tutorial</button>
+```
+
+```js
+import { tutorial } from '../shared/tutorial/tutorial.js';
+
+tutorial({
+  app: 'crossword',              // the app's key in shared/site-map.js, which also picks the guide
+  // page: 'zscore-outliers',    // a page inside the app with its own tutorial, offered separately
+  steps: [
+    { target: '#load-example', title: 'Answers and clues',
+      text: '<p>Click <b>Load example</b>, or type your own lines.</p>',
+      action: 'tap',
+      done: { when: () => document.getElementById('entries').value.trim() !== '' },
+      reaction: 'Those are the words to lay out.' },
+    { target: '#generate', title: 'Generate', text: '<p>Click <b>Generate</b>.</p>',
+      done: { on: 'click', at: '#generate', watch: '#status', when: () => /^Done/.test(document.getElementById('status').textContent) } },
+    { target: '#grid-filled', title: 'Your crossword', text: '<p>Here it is.</p>' },
+  ],
+});
+```
+
+Four to seven steps that do something real (enter input, run, see the result, export) suit a first tutorial. Write the text for someone who cannot see the guide: name the control in bold as it is labelled on the page.
+
+## Step format
+
+| Field | Meaning |
+| --- | --- |
+| `target` | A selector (or a function returning an element) for what the step is about. The page scrolls it into view if needed, the panel docks clear of it and the guide points at it. Leave it out for a step about the whole page. |
+| `title` | Optional heading in the panel. |
+| `text` | The instruction, as HTML written by the app (never visitor input). |
+| `action` | The guide's gesture: `point` (the default), `present` (an open paw beside the target), or a demonstration before pointing: `tap`, `press`, `drag`, `scroll`. The demonstration is an illustration near the guide; it never touches the page. |
+| `done` | What the visitor does to complete the step; leave it out for a step that only explains. See below. |
+| `reaction` | The ✓ line once the step is done (default "Done."). |
+
+`done` takes these fields:
+
+- `on`: `'click'`, `'input'` or `'change'`, an event inside `at` (a selector) or, without `at`, inside the target.
+- `when`: a function that is true once the step is done, checked after the app has handled the event. Without `on` or `watch`, it is checked when the step starts (so a step already done shows as done) and after every click, input and change on the page.
+- `watch`: a selector; `when` is checked again whenever that element changes (attributes, children or text), for results that arrive later, such as a worker's. With `on` as well, only after the visitor has acted, so an earlier result does not count.
+
+`tutorial()` checks the steps when the page loads and throws on a missing `text`, an unknown `action`, or a `done` without `on` or `when`; the error stays in the tutorial's own module, so the app keeps working.
+
+## Files
+
+- `tutorial.js`: `tutorial({app, page, steps})` for an app, `offerTutorial({app, page, start})` for a page with its own tour (the demos), `guideFor(app)`. It sets `window.vetrTutorial` (`start(step)`, `go(step)`, `stop()`, `state()`) for scripts and tests.
+- `settings.js`: the Tutorials setting and the record of offers, through `shared/storage.js`. The landing page's switch uses it.
+- `offer.js`: the first-visit offer (the barrier scene's `left` edge, cropped to the head and paws, with the panel just past the screen edge).
+- `runner.js`: the tutorial: panel, docking, the coach, the perched guide, steps and completion.
+- `rig.js`: loads the rig's scripts on demand, in order and once each, and adds the character's own `leap` pose to its tutorial definition for the tours.
+- `styles.js`, `tutorial.css`: the offer's and panel's own colours, type and buttons, light and dark, with each guide's accent; linked on first use.
+
+`shared/tests/tutorial.browser.mjs` checks the offer (once per app, retreat on activity, the landing switch, reduced motion, nothing loaded without an offer) and Travel Prompt's tutorial end to end; run it with `node --test` (`BROWSER_ENGINE=webkit` for WebKit).

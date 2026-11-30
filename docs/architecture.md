@@ -6,7 +6,21 @@ Applications keep their native headers, each starting with the site path. `share
 
 The landing page and Wanderwart use the same `shared/light-switch.js` and stylesheet. The landing theme switch plugs into `shared/theme.js`; motion retains its own persisted preference, defaulting to reduced-motion settings until the visitor explicitly chooses on or off. Wanderwart's shell/native builders synchronize local copies of the shared component and header styles, preserving a standalone module graph and offline cache. Bundle tests verify byte parity and exercise local pages with external requests blocked.
 
-The Agent Bar and ROTA demos share `shared/tour-guide/` for their guided tours: the panel that glides between targets, drags by pointer, touch or keyboard, and steps with Back and Next. Each demo supplies its own steps and character. Its `guide/manifest.js` maps pose names to swappable SVG files, following `shared/tour-guide/POSES.md`; a missing pose falls back to `idle`.
+Tours and tutorials share one system. The guides are the vendored rigs in `shared/guide-rig/` (Canvas characters, tutorial gestures, a coach that points at page elements, edge entrances), loaded on demand by `shared/tutorial/rig.js`. `shared/tour-guide/` is the panel (steps with Back and Next, drags by pointer, touch or keyboard) and the guide that travels with it as one unit; its tour logic names only the poses `idle`, `point`, `happy`, `wave` and `leap`, which it maps to rig gestures, pointing towards the step's target. The Agent Bar and ROTA demos supply their own steps and use the whole unit, with Monte. App tutorials (`shared/tutorial/`) are data: each app's `tutorial.js` lists steps for `runner.js`, which docks the panel clear of the target and puts the guide beside the target through the coach, or on the panel where the page leaves no room. The guide follows the app's group in `shared/site-map.js` (Everyday: Pipsqueak, Academic: Monte, Art: Carlo). The landing page's Tutorials switch and the record of which apps have offered their tutorial live in `shared/tutorial/settings.js`; an app loads only that and `tutorial.js` until its offer or tutorial shows.
+
+```mermaid
+flowchart LR
+  steps["app tutorial.js (steps)"] --> entry["tutorial/tutorial.js"]
+  demo["demo ui/tour.js"] --> entry
+  entry -->|first visit, Tutorials on| offer["offer.js (barrier peek)"]
+  entry -->|Yes, Tutorial button, ?tutorial| runner["runner.js"]
+  demo --> unit["tour-guide (panel + guide)"]
+  runner --> unit
+  runner --> coach["guide-rig coach"]
+  offer --> rig["rig.js → shared/guide-rig/"]
+  unit --> rig
+  coach --> rig
+```
 
 `shared/history.js` owns bounded Undo/Redo stacks and keyboard routing for the newer tools. App adapters copy editable values and keep immutable results and image assets by reference; restore cancels pending work before replacing page state. Form changes checkpoint at the end of a gesture, while focused text and number inputs retain native Undo. Signature keeps its pad-specific history, and b64 and the benchmark retain their existing implementations. The teaching pages use their canonical request/load interface, including explicit seeds, so a restored simulation uses the same parameters. Playback and worker progress do not create history entries.
 
