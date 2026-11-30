@@ -78,6 +78,7 @@ export async function createTutorial({ guide: character, name, steps }) {
     const W = document.documentElement.clientWidth, H = innerHeight, w = panel.offsetWidth, h = panel.offsetHeight;
     const c = perch.offsetHeight + 4;
     const t = el?.getBoundingClientRect();
+    /** @type {[number, number][]} */
     const spots = [[W - w - MARGIN, H - h - MARGIN], [W - w - MARGIN, MARGIN], [MARGIN, H - h - MARGIN], [MARGIN, MARGIN]];
     const box = ([x, y]) => ({ left: x, right: x + w, top: y - c, bottom: y + h + c });
     const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;

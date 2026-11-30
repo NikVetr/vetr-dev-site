@@ -45,8 +45,9 @@ const motionSwitch = lightSwitch({
 
 // Tutorials: whether each app offers its tutorial, with its guide peeking in from the edge of the screen. Turning it
 // back on lets every app offer once more.
-const tutorialsButton = document.querySelector('#tutorials-toggle');
-if (!(tutorialsButton instanceof HTMLButtonElement)) throw new Error('Missing tutorials control');
+const tutorialsControl = document.querySelector('#tutorials-toggle');
+if (!(tutorialsControl instanceof HTMLButtonElement)) throw new Error('Missing tutorials control');
+const tutorialsButton = tutorialsControl;
 const tutorialsSwitch = lightSwitch({
   button: tutorialsButton, label: 'Tutorials', dark: tutorialsOn,
   marks: [
