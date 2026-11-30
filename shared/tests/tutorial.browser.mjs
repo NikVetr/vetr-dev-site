@@ -170,3 +170,46 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guid
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+test('Monte retracts during the Agent Bar panel’s vertical glide and peeks after landing', async () => {
+  const app = await openPage('agent-bar/?tour', { engine, width: 1280, height: 860 });
+  const { page } = app;
+  try {
+    await page.evaluate(() => {
+      window.AgentBarDemo.pause();
+      window.AgentBarDemo.tour.go(3);
+    });
+    const unit = page.locator('#tour .tour-unit');
+    const visible = unit.locator('.tour-peek:not([hidden])');
+    await visible.waitFor();
+    await page.waitForFunction(() => !document.querySelector('#tour .tour-unit').getAnimations().length && !window.GuideRig.scheduledPlayers);
+    const departure = await visible.getAttribute('data-edge');
+    await page.locator('[data-tour="next"]').click();
+    // Hold the actual panel animation partway through. The guide runs on its own canvas clock.
+    const travel = await page.waitForFunction(() => {
+      const glide = document.querySelector('#tour .tour-unit').getAnimations()[0];
+      if (!glide) return false;
+      const frames = glide.effect.getKeyframes();
+      const dy = Math.abs(new DOMMatrix(frames[0].transform).m42 - new DOMMatrix(frames.at(-1).transform).m42);
+      glide.pause();
+      return dy;
+    });
+    assert.ok(await travel.jsonValue() > 100, 'step 5 moves the panel vertically');
+    assert.equal(await visible.getAttribute('data-edge'), departure);
+    assert.match(await visible.getAttribute('aria-label'), /Hide behind/);
+    await visible.waitFor({ state: 'hidden' });
+    await page.waitForTimeout(550); // Agent Bar rechecks placement every 500 ms, including during a glide.
+    assert.equal(await visible.count(), 0);
+    await unit.evaluate((el) => el.getAnimations()[0].finish());
+    await visible.waitFor();
+    assert.match(await visible.getAttribute('aria-label'), /Peek/);
+
+    // Reverse course while the entrance is running, then immediately return to step 5.
+    await page.locator('[data-tour="back"]').click();
+    await page.locator('[data-tour="next"]').click();
+    await page.waitForFunction(() => !document.querySelector('#tour .tour-unit').getAnimations().length && !window.GuideRig.scheduledPlayers);
+    assert.equal(await visible.count(), 1);
+    assert.equal(await visible.getAttribute('data-edge'), await page.evaluate(() => window.AgentBarDemo.tour.state().peek));
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});

@@ -3,8 +3,8 @@
 // placed so that the scene's own panel edge lies exactly on the real panel's edge. The scene paints its panel over
 // the body and then the paws over the edge; here that panel paint erases instead (canvas `destination-out`), so the
 // real panel, under the canvas, shows through where the body was, and the paws still show over its edge. Changing
-// edge, the guide ducks back behind the panel and comes out at the new edge; that is its only movement between
-// steps. While it peeks it looks at the step's target, and its eyes follow the mouse; nothing moves while the pointer
+// edge, the guide ducks back behind the panel and comes out at the new edge. The tour also requests a retreat
+// during panel travel and a new peek at arrival. While it peeks it looks at the step's target, and its eyes follow the mouse; nothing moves while the pointer
 // is still or the tab is hidden. With motion off the guide changes edge at once and its eyes rest on the target.
 import { loadRig } from './rig.js';
 import { motionEnabled, rigMotion } from '../motion.js';
@@ -94,6 +94,8 @@ export function createPeekGuide(container, character, { onReady } = {}) {
   /** @type {any} */
   let rig = null;
   let current = /** @type {Spot | null} */ (null);   // where it peeks, or is about to
+  let visible = /** @type {Spot | null} */ (null);
+  let retracting = /** @type {Promise<void> | null} */ (null);
   let peeking = false;                               // out and still, so its eyes may move
   let serial = 0;
   let aim = /** @type {{x: number, y: number} | null} */ (null);   // what it looks at, in container coordinates
@@ -172,8 +174,11 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     get spot() { return current; },
     /** The visible guide, in container coordinates: past the edge and over the panel. */
     boxes() {
-      if (!current || !geometry) return null;
-      const g = geometry[current.edge], at = (/** @type {Box} */ b) => ({ left: b.left + current.x, top: b.top + current.y, right: b.right + current.x, bottom: b.bottom + current.y });
+      if (!visible || !geometry) return null;
+      const host = players.get(visible.edge).host;
+      const canvas = host.getBoundingClientRect(), panel = container.getBoundingClientRect();
+      const x = canvas.left - panel.left, y = canvas.top - panel.top;
+      const g = geometry[visible.edge], at = (/** @type {Box} */ b) => ({ left: b.left + x, top: b.top + y, right: b.right + x, bottom: b.bottom + y });
       return { out: at(g.out), over: at(g.over) };
     },
     /**
@@ -181,28 +186,38 @@ export function createPeekGuide(container, character, { onReady } = {}) {
      * place means ducking back behind the panel first.
      * @param {Spot | null} spot @param {{x: number, y: number} | null} target
      */
-    async show(spot, target) {
+    async show(spot, target, retractDuration = 360) {
       // A new target (a new step) takes the eyes back from the mouse; the same one asked again leaves them be.
       const moved = !aim || !target || Math.hypot(target.x - aim.x, target.y - aim.y) > 24;
       aim = target;
       if (moved) pointer = null;
-      const same = spot && current && spot.edge === current.edge && Math.abs(spot.x - current.x) < 12 && Math.abs(spot.y - current.y) < 12;
+      const same = spot === current || (spot && current && spot.edge === current.edge && spot.x === current.x && spot.y === current.y);
       if (same) { if (!pointer) look(aim); return; }
       const mine = ++serial;
-      const was = current;
       current = spot;
       peeking = false;
       gaze = { x: 0, y: 0 };
-      await ready;
-      if (!rig || mine !== serial) return;
-      if (was) {
-        const old = players.get(was.edge);
-        if (old) { await old.player.playAction('retract'); if (mine === serial) old.host.hidden = true; }
-        if (mine !== serial) return;
+      // Retargeting during a retreat changes only the next entrance. Finish hiding the host actually on screen.
+      if (visible && !retracting) {
+        const old = playerFor(visible.edge);
+        const retreat = old.player.playAction('retract', { duration: retractDuration }).then(() => {
+          if (retracting !== retreat) return;
+          old.host.hidden = true;
+          visible = null;
+          retracting = null;
+        });
+        retracting = retreat;
       }
-      if (!spot) return;
+      await retracting;
+      if (!spot || mine !== serial) return;
+      await ready;
+      if (!geometry || mine !== serial) return;
       const { host, player } = playerFor(spot.edge);
-      Object.assign(host.style, { left: `${spot.x}px`, top: `${spot.y}px` });
+      const rim = geometry[spot.edge].panel;
+      // Let CSS carry the old edge with the live panel even when new step text changes its height during retreat.
+      host.style.left = spot.edge === 'right' ? `calc(100% - ${rim.right}px)` : `${spot.x}px`;
+      host.style.top = spot.edge === 'bottom' ? `calc(100% - ${rim.bottom}px)` : `${spot.y}px`;
+      visible = spot;
       host.hidden = false;
       player.scrubAction('peek', 0, { from: 'hidden' });
       const result = await player.playAction('peek');
@@ -218,7 +233,8 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     /** Hides at once (the tour has ended). */
     reset() {
       serial++;
-      current = null;
+      current = visible = null;
+      retracting = null;
       peeking = false;
       for (const { host, player } of players.values()) { host.hidden = true; player.scrubAction('peek', 0, { from: 'hidden' }); }
     },

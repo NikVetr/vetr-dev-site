@@ -41,6 +41,7 @@ for (const tour of TOURS) {
         }, tour.api);
         /** @type {string[]} */
         const problems = [];
+        const edges = new Set();
         for (let i = 0; i < total; i++) {
           await page.evaluate(([api, step]) => { const t = api.split('.').reduce((o, k) => o[k], /** @type {any} */ (window)); return t.go(step); }, /** @type {[string, number]} */ ([tour.api, i]));
           await page.waitForTimeout(450);
@@ -60,7 +61,13 @@ for (const tour of TOURS) {
             const under = (a) => a.left >= g.panel.left - 0.5 && a.right <= g.panel.right + 0.5 && a.top >= g.panel.top - 0.5 && a.bottom <= g.panel.bottom + 0.5;
             const shows = (box) => (o) => meets(o, box) && !under(cut(o, box));   // the panel hides what is under it
             const out = [];
+            const hosts = root.querySelectorAll('.tour-peek:not([hidden])');
+            if (hosts.length !== Number(!!g.guide)) out.push('visible guide count disagrees with geometry');
             if (g.guide) {
+              const edge = hosts[0]?.dataset.edge;
+              const gap = { top: g.panel.top - g.guide.out.bottom, bottom: g.guide.out.top - g.panel.bottom,
+                left: g.panel.left - g.guide.out.right, right: g.guide.out.left - g.panel.right }[edge];
+              if (Math.abs(gap) > 2) out.push(`guide detached from the ${edge} edge by ${gap}px`);
               const past = g.guide.out, over = g.guide.over;
               if (text.some(shows(past))) out.push('guide over text');
               if (controls.some(shows(past))) out.push('guide over a control');
@@ -70,15 +77,18 @@ for (const tour of TOURS) {
             }
             if (g.target && meets(g.panel, g.target)) out.push('panel over the target');
             if (g.reveal.some((r) => meets(g.panel, r))) out.push('panel over a reveal region');
-            const st = typeof t.state === 'function' ? await t.state() : null;
-            return { out, guide: g.guide ? `peeks from the ${st?.peek ?? t.peek} edge` : 'hidden' };
+            return { out, edge: hosts[0]?.dataset.edge };
           }, /** @type {[string, string]} */ ([tour.api, tour.layer]));
           const key = `${tour.name}@${size.width} step ${i + 1}`;
           const named = EXCEPTIONS[key];
           if (found.out.length && !named) problems.push(`${key}: ${found.out.join(', ')}`);
           if (!found.out.length && named) console.log(`# ${key}: named as an exception but fine in ${engine}`);
           if (found.out.length && named) console.log(`# ${key}: ${found.out.join(', ')} (named: ${named})`);
-          console.log(`# ${key}: guide ${found.guide}`);
+          if (found.edge) edges.add(found.edge);
+          console.log(`# ${key}: guide ${found.edge ? 'peeks from the ' + found.edge + ' edge' : 'hidden'}`);
+        }
+        if (tour.name === 'agent-bar' && size.width === 1280) {
+          assert.ok(edges.has('left') && edges.has('right'), 'Monte uses both side edges during the desktop tour');
         }
         assert.deepEqual(problems, []);
         assert.deepEqual(app.errors, []);

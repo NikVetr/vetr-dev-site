@@ -64,14 +64,23 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
   /** @type {{x: number, y: number, area: Area, spot: Spot | null, target: DOMRect | null} | null} */
   let home = null;               // the tour's place for the panel, and how it was asked for
   let pinned = /** @type {Point|null} */ (null); // where the visitor put the panel, from the area's corner
+  let handlingGrip = false;
+  let settled = 0;
   let fresh = true;              // just shown: the first placement does not glide
   let moving = /** @type {Animation|null} */ (null);
+  let leaving = /** @type {Animation|null} */ (null);
   /** @type {ReturnType<typeof createPeekGuide> | null} */
   let peek = null;
 
   /** Keeps the panel inside the area. */
   function within(/** @type {Point} */ p, /** @type {Area} */ a) {
     return { x: clamp(p.x, a.left + GAP, a.left + a.width - GAP - panel.offsetWidth), y: clamp(p.y, a.top + GAP, a.top + a.height - GAP - panel.offsetHeight) };
+  }
+  function showAtRest() {
+    if (!home || moving || handlingGrip || unit.hidden || leaving) return;
+    const { spot, target } = home;
+    const look = target ? { x: target.x + target.width / 2 - at.x, y: target.y + target.height / 2 - at.y } : null;
+    peek?.show(spot, look);
   }
   /** Moves the panel, and the guide behind it, to `p`, gliding along one eased path unless told not to. */
   function go(/** @type {Point} */ p, /** @type {boolean} */ glide) {
@@ -84,16 +93,30 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     unit.style.transform = translate(p);
     const d = Math.hypot(p.x - from.x, p.y - from.y);
     if (!glide || !motionEnabled() || d < 1) return;
-    const run = moving = unit.animate([{ transform: translate(from) }, { transform: translate(p) }], { duration: Math.min(900, 350 + 0.45 * d), easing: EASE });
-    run.finished.then(() => { if (moving === run) moving = null; }, () => {});
+    const duration = Math.min(900, 350 + 0.45 * d);
+    peek?.show(null, null, Math.min(360, duration * 0.7));
+    const run = moving = unit.animate([{ transform: translate(from) }, { transform: translate(p) }], { duration, easing: EASE });
+    run.finished.then(() => {
+      if (moving !== run) return;
+      moving = null;
+      showAtRest();
+    }, () => {});
   }
   function pin(/** @type {Point} */ p) {
+    clearTimeout(settled);
+    if (!handlingGrip) peek?.show(null, null);
+    handlingGrip = true;
     const a = area();
     const q = within(p, a);
     pinned = { x: q.x - a.left, y: q.y - a.top };
     go(q, false);
     snap.hidden = false;
     unit.classList.add('tour-pinned');
+  }
+
+  function releaseGrip() {
+    handlingGrip = false;
+    onMoved?.();
   }
 
   // Dragging by the panel's header moves the panel and its guide; buttons in it other than the grip keep their clicks.
@@ -114,14 +137,13 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
       head.removeEventListener('pointermove', move);
       head.removeEventListener('pointerup', done);
       head.removeEventListener('pointercancel', done);
-      if (moved) onMoved?.();
+      if (moved) releaseGrip();
     };
     head.addEventListener('pointermove', move);
     head.addEventListener('pointerup', done);
     head.addEventListener('pointercancel', done);
   });
   // The keyboard's way to move it: arrows on the grip (the tour's own arrow keys do not see these).
-  let settled = 0;
   grip.addEventListener('keydown', (event) => {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (!d) return;
@@ -129,8 +151,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     event.stopPropagation();
     const step = event.shiftKey ? 64 : 16;
     pin({ x: at.x + d[0] * step, y: at.y + d[1] * step });
-    clearTimeout(settled);
-    settled = window.setTimeout(() => onMoved?.(), 250);
+    settled = window.setTimeout(releaseGrip, 250);
   });
   snap.addEventListener('click', () => {
     pinned = null;
@@ -145,7 +166,6 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
   end.addEventListener('click', onEnd);
   replay.addEventListener('click', onReplay);
 
-  let leaving = /** @type {Animation|null} */ (null);
   const guide = {
     unit, panel,
     /** The step's content goes here. */
@@ -177,8 +197,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
       const p = pinned ? within({ x: a.left + pinned.x, y: a.top + pinned.y }, a) : { x, y };
       go(p, glide && !fresh);
       fresh = false;
-      const look = target ? { x: target.x + target.width / 2 - p.x, y: target.y + target.height / 2 - p.y } : null;
-      peek?.show(spot, look);
+      showAtRest();
     },
     /** Shows the panel, easing in (at once with motion off); the guide's drawing loads with the first. */
     show() {
@@ -194,6 +213,9 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     /** Eases out, then hides (at once with motion off); resolves when done, or when shown again first. */
     hide() {
       moving?.cancel();
+      moving = null;
+      clearTimeout(settled);
+      handlingGrip = false;
       peek?.track(false);
       if (unit.hidden || leaving) return leaving?.finished.then(() => {}, () => {}) ?? Promise.resolve();
       const gone = () => { unit.hidden = true; peek?.reset(); };

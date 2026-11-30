@@ -2,9 +2,9 @@
    Each tour gives the unit's container and the panel's colours and width; this sheet places the parts and styles the
    panel's header, grip and buttons. The glide between steps is a Web Animation on the unit, so with motion off
    nothing here moves. */
-.tour-unit { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.tour-unit { position: absolute; left: 0; top: 0; width: max-content; }
 .tour-unit[hidden] { display: none; }
-.tour-panel { position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; }
+.tour-panel { position: relative; box-sizing: border-box; pointer-events: auto; }
 .tour-panel:focus { outline: none; }
 .tour-panel:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 

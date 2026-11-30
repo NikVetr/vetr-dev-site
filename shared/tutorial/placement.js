@@ -47,7 +47,7 @@ export function obstacles({ root = document.body, exclude = [], region = box(0, 
 /** @typedef {import('./peek.js').Spot} Spot */
 /** @typedef {import('./peek.js').EdgeGeometry} EdgeGeometry */
 
-const CORNER = 16;   // the scene's panel stays this far inside the real panel's corners
+const CORNER = 16;   // keep the visible head and paws clear of the panel's rounded corners
 
 /** The panel's edges in the order a guide should try them: the one facing `toward` first, the opposite last. */
 function edgesToward(/** @type {Box} */ panel, /** @type {{x: number, y: number}} */ toward) {
@@ -80,21 +80,23 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
       && !avoid.some((b) => meets(grow(out, 1), b)) && !inside.some((b) => meets(grow(over, 1), b));
   };
   const order = edgesToward(panel, toward);
-  if (prefer && prefer.edge === order[0] && works(prefer)) return prefer;
   for (const edge of order) {
     const g = geometry[edge];
-    const pw = g.panel.right - g.panel.left, ph = g.panel.bottom - g.panel.top;
-    /** @type {Spot[]} */
-    const spots = [];
-    if (edge === 'top' || edge === 'bottom') {
-      if (ph > h || pw > w - 2 * CORNER) continue;
-      const y = edge === 'top' ? -g.panel.top : h - g.panel.bottom;
-      for (let x = CORNER - g.panel.left; x <= w - CORNER - g.panel.right; x += 8) spots.push({ edge, x, y });
-    } else {
-      if (pw > w || ph > h - 2 * CORNER) continue;
-      const x = edge === 'left' ? -g.panel.left : w - g.panel.right;
-      for (let y = CORNER - g.panel.top; y <= h - CORNER - g.panel.bottom; y += 8) spots.push({ edge, x, y });
+    const horizontal = edge === 'top' || edge === 'bottom';
+    // Fit the visible artwork along the edge. The rig's transparent scenery can extend past either corner.
+    const lo = horizontal ? 'left' : 'top', hi = horizontal ? 'right' : 'bottom';
+    const start = CORNER - Math.min(g.out[lo], g.over[lo]);
+    const end = (horizontal ? w : h) - CORNER - Math.max(g.out[hi], g.over[hi]);
+    if (start > end) continue;
+    const normal = { top: -g.panel.top, bottom: h - g.panel.bottom, left: -g.panel.left, right: w - g.panel.right }[edge];
+    const at = (/** @type {number} */ offset) => ({ edge, x: horizontal ? offset : normal, y: horizontal ? normal : offset });
+    if (prefer?.edge === edge) {
+      const offset = horizontal ? prefer.x : prefer.y;
+      const anchored = at(offset);
+      if (offset >= start && offset <= end && works(anchored)) return anchored;
     }
+    const spots = [at(end)];
+    for (let offset = start; offset < end; offset += 8) spots.push(at(offset));
     // Nearest the target along the edge first.
     const head = (/** @type {Spot} */ s) => ({ x: panel.left + s.x + (g.out.left + g.out.right) / 2, y: panel.top + s.y + (g.out.top + g.out.bottom) / 2 });
     spots.sort((a, b) => Math.hypot(head(a).x - toward.x, head(a).y - toward.y) - Math.hypot(head(b).x - toward.x, head(b).y - toward.y));
@@ -113,9 +115,8 @@ export function panelContents(panel) {
 
 /**
  * A place for a tour's panel beside its target, clear of the target and of `reveal`, with room for the guide to peek
- * from behind it: below, right, above or left of the target, aligned three ways, the first with room for the guide;
- * failing that the first clear of the target, without the guide; failing that, the nearest. Without the guide's
- * geometry yet (the rig still loading), the first clear place.
+ * from behind it. Prefer a target-facing edge, then the head position nearest the target. If the guide has no
+ * room or its geometry is still loading, use the first clear panel position when available.
  * @param {{target: Box | null, reveal?: Box[], w: number, h: number, geometry: Record<string, EdgeGeometry> | null,
  *   blocked: Box[], inside: Box[], bounds: Box, gap?: number, previous?: {panel: Box, spot: Spot | null} | null}} options
  *   blocked: page text and controls; previous: the last arrangement, kept while it still works, so the unit does not
@@ -150,10 +151,23 @@ export function arrangeBeside({ target, reveal = [], w, h, geometry, blocked, in
   ];
   const clear = panels.filter((p) => !meets(p, keep));
   if (geometry) {
+    const toward = { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 };
+    let best = null, bestDistance = Infinity;
     for (const panel of clear) {
       const spot = spotFor(panel);
-      if (spot) return { panel, spot };
+      if (!spot) continue;
+      const head = geometry[spot.edge].out;
+      const x = panel.left + spot.x + (head.left + head.right) / 2;
+      const y = panel.top + spot.y + (head.top + head.bottom) / 2;
+      const distance = Math.hypot(Math.max(target.left - x, 0, x - target.right), Math.max(target.top - y, 0, y - target.bottom));
+      // Use proximity to break ties between clear placements, so a side peek beside a control can win.
+      const facing = spot.edge === edgesToward(panel, toward)[0];
+      if (!best || (facing && !best.facing) || (facing === best.facing && distance < bestDistance)) {
+        best = { panel, spot, facing };
+        bestDistance = distance;
+      }
     }
+    if (best) return { panel: best.panel, spot: best.spot };
   }
   return { panel: clear[0] ?? panels[0], spot: null };
 }
