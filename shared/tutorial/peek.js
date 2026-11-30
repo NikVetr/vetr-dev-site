@@ -146,16 +146,23 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     players.get(current.edge)?.player.setGaze(next.x, next.y, { duration });
   }
 
-  // The eyes follow a mouse or pen: at most one gaze change per frame, none while the pointer is still.
+  // The eyes follow a mouse or pen: at most one gaze change per frame and about a dozen a second, each drawn once, and
+  // none while the pointer is still or the tab is hidden.
+  let lastLook = 0, trailing = 0;
+  const lookAtPointer = () => {
+    frame = 0;
+    if (!pointer || document.hidden) return;
+    lastLook = performance.now();
+    const box = container.getBoundingClientRect();
+    look({ x: pointer.x - box.left, y: pointer.y - box.top }, 0);
+  };
   const follow = (/** @type {PointerEvent} */ e) => {
     if (e.pointerType === 'touch' || !motionEnabled()) return;
     pointer = { x: e.clientX, y: e.clientY };
-    if (!frame) frame = requestAnimationFrame(() => {
-      frame = 0;
-      if (!pointer || document.hidden) return;
-      const box = container.getBoundingClientRect();
-      look({ x: pointer.x - box.left, y: pointer.y - box.top }, 120);
-    });
+    if (frame || trailing) return;
+    const wait = 80 - (performance.now() - lastLook);
+    if (wait > 0) trailing = window.setTimeout(() => { trailing = 0; frame = requestAnimationFrame(lookAtPointer); }, wait);
+    else frame = requestAnimationFrame(lookAtPointer);
   };
 
   return {
@@ -206,7 +213,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     /** Starts or stops following the pointer (with the tour). @param {boolean} on */
     track(on) {
       if (on) addEventListener('pointermove', follow, { passive: true });
-      else { removeEventListener('pointermove', follow); cancelAnimationFrame(frame); frame = 0; }
+      else { removeEventListener('pointermove', follow); cancelAnimationFrame(frame); clearTimeout(trailing); frame = trailing = 0; }
     },
     /** Hides at once (the tour has ended). */
     reset() {
