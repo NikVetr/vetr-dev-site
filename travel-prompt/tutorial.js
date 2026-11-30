@@ -26,7 +26,7 @@ tutorial({
       reaction: 'Added.',
     },
     {
-      target: '#prompt', title: 'Your brief',
+      target: '#prompt', title: 'Your brief', reveal: ['#results'],
       text: '<p>Everything you enter is written into this brief as you type. Move the <b>Results</b> slider above it to ask for more or fewer recommendations.</p>',
       done: { on: 'input', at: '#results' },
       reaction: 'The brief now asks for that many.',

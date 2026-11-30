@@ -1,6 +1,6 @@
 # Guide rigs: vendored runtime
 
-Pipsqueak, Monte and Carlo, drawn as live Canvas geometry, from Nik's guide-rig package, revision 45 (player 2.3.1, behaviors 1.1.0, coach 1.1.0, barrier scenes 1.5.0). These are unchanged copies of the package's runtime files. The package's README, preview studios, tests, exports and design references stay out of the site. The push-and-pull card scene (`tutorial-scenes.js`) is left out because no tour uses it.
+Pipsqueak, Monte and Carlo, drawn as live Canvas geometry, from Nik's guide-rig package, revision 45 (player 2.3.1, behaviors 1.1.0, barrier scenes 1.5.0). These are unchanged copies of the package's runtime files. The package's README, preview studios, tests, exports and design references stay out of the site. The push-and-pull card scene (`tutorial-scenes.js`) is left out because no tour uses it, and so is the website coach (`guide-coach.js`): it tries eight spots touching the target and avoids controls but not text, so `shared/tutorial/placement.js` places the guides instead, with the same gestures.
 
 Do not edit these files by hand. To update, copy the new revision's runtime files over these, check their hashes against its `PACKAGE-CONTENTS.json`, and update the table. `shared/tutorial/rig.js` loads them on demand; see `shared/tutorial/README.md`.
 
@@ -13,7 +13,6 @@ Do not edit these files by hand. To update, copy the new revision's runtime file
 | `monte.js` | 39273 | 13442 | `d3555f71d4a89a7090eaa158672b3646ad5e9062fdc657c762f1d6d5825399c8` |
 | `carlo.js` | 36677 | 12533 | `7f14adf07cf1c8b0c42b1052867d89ab8b478ac5126db27c5e03f1472baacb17` |
 | `guide-behaviors.js` (29 tutorial actions) | 33825 | 9762 | `028591760885975772ed40b60a72a7fd1f03aeaee3b9eafce041556f096fbd99` |
-| `guide-coach.js` (points at page elements) | 16453 | 4553 | `333f54421e4e92294106c08999998a7334f3bf74b5eea61519a7193324fab372` |
 | `barrier-scenes.js` (edge entrances) | 35533 | 10397 | `78e80eaefc3213a46a668a4fe51e6823d02bfa0bd9dedc4f83eea42143df283c` |
 
-All nine come to 240645 bytes (73018 gzip). A page loads only what it shows: the player, one character (with `cat-head.js` for a cat) and the behaviors for a tour; the coach for a tutorial; the barrier scenes for the first-visit offer.
+All eight come to 224192 bytes (69145 gzip together). A page loads only what it shows: the player and one character (with `cat-head.js` for a cat), with the behaviors for a tour or tutorial and the barrier scenes for the first-visit offer.

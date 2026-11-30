@@ -250,8 +250,8 @@ resume();
     };
   },
   tour: {
-    start: (i) => app.tour.start(i ?? 0), stop: () => app.tour.stop(), go: (i) => app.tour.go(i),
-    get index() { return app.tour.index; }, get active() { return app.tour.active; }, get pose() { return app.tour.pose; }, get pinned() { return app.tour.pinned; },
+    start: (i) => app.tour.start(i ?? 0), stop: () => app.tour.stop(), go: (i) => app.tour.go(i), geometry: () => app.tour.geometry(),
+    get index() { return app.tour.index; }, get length() { return app.tour.length; }, get active() { return app.tour.active; }, get pose() { return app.tour.pose; }, get pinned() { return app.tour.pinned; },
   },
   get world() { return app.world; },
 };

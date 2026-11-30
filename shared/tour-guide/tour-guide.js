@@ -13,7 +13,7 @@
 // drawn in the character's box with its tutorial gestures: `idle`, `point` (towards the step's target), `happy`
 // (a small acknowledgement), `wave` (hello) and `leap` (while travelling). The rig suspends itself while the tab is
 // hidden, and under reduced motion every gesture settles at once. The tour's own logic sees only these pose names.
-import { loadRig, tourDefinition } from '../tutorial/rig.js';
+import { mountGuide } from '../tutorial/rig.js';
 
 const GAP = 8;
 const EASE = 'cubic-bezier(0.45, 0, 0.25, 1)';
@@ -71,34 +71,16 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
   let off = { x: 0, y: 0 };      // the panel's offset from the character
   const sidesNow = () => (typeof sides === 'function' ? sides() : sides);
   let side = sidesNow()[0];
-  /** @type {{x: number, y: number, area?: Area, avoid?: DOMRect|null, target?: DOMRect|null}|null} */
+  /** @type {{x: number, y: number, area?: Area, avoid?: DOMRect|null, target?: DOMRect|null, panelAt?: Point|null, alone?: boolean}|null} */
   let home = null;               // the tour's place for the character, and how it was asked for
   let pinned = /** @type {Point|null} */ (null); // where the visitor put the unit, from the area's corner
   let fresh = true;              // just shown: the first placement does not glide
-  let moving = /** @type {Animation|null} */ (null), sliding = /** @type {Animation|null} */ (null);
+  let moving = /** @type {Animation|null} */ (null);
   let rest = 'idle', pose = 'idle';
-  /** @type {any} */
-  let player = null;             // the rig, once loaded
-  let rig = /** @type {Promise<void>|null} */ (null);
-  let cue = '';                  // the rig gesture last asked for
+  /** @type {ReturnType<typeof mountGuide> | null} */
+  let drawn = null;              // the rig in the character's box, from the first show
   let aim = /** @type {DOMRect|null} */ (null); // what `point` points at, in area coordinates
 
-  /** Draws the guide in its box at the size of the box's old pose art: the tutorial scene draws the character at
-   * 0.76 of its canvas, standing on y = 218 of 240, where the pose art stood on y = 228. */
-  function loadGuide() {
-    if (rig || !character || !rigName) return;
-    rig = loadRig(rigName, 'behaviors').then((globals) => {
-      const box = character.offsetWidth || 72, canvas = box / 0.76;
-      const host = document.createElement('div');
-      host.className = 'tour-rig';
-      Object.assign(host.style, { position: 'absolute', left: `${(box - canvas) / 2}px`, top: `${(box * 228 - canvas * 218) / 240}px`, pointerEvents: 'none' });
-      character.prepend(host);
-      player = new globals.GuideRig.Player(host, { character: tourDefinition(globals, rigName), size: canvas, motion: 'auto' });
-      host.setAttribute('aria-hidden', 'true');   // the character's box carries its name
-      cue = '';
-      showPose(pose);
-    }, (error) => { console.error(error); });
-  }
   /** Which way the guide points from where it stands now: one of the rig's eight directions. */
   function direction() {
     if (!aim || !character) return 'right';
@@ -107,12 +89,7 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
   }
   function showPose(/** @type {string} */ name) {
     pose = name;
-    if (!player) return;
-    const next = name === 'point' ? `point-${direction()}` : name;
-    if (next === cue) return;
-    cue = next;
-    if (name === 'idle' || name === 'leap') player.setPose(name, { duration: name === 'leap' ? 220 : 400 });
-    else player.playAction({ happy: 'acknowledge', wave: 'greet' }[name] ?? next);
+    drawn?.show(name, direction());
   }
   const size = () => ({ w: character?.offsetWidth ?? 0, h: character?.offsetHeight ?? 0 });
   /** The panel's offset from the character on a side. */
@@ -149,18 +126,17 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
     p = { x: Math.round(p.x), y: Math.round(p.y) };
     o = { x: Math.round(o.x), y: Math.round(o.y) };
     if (p.x === at.x && p.y === at.y && o.x === off.x && o.y === off.y) return;
-    const from = shown(unit), fromOff = shown(panel);
+    // The panel glides from where it is; the guide takes its new place on the panel at once.
+    const was = shown(unit), wasOff = shown(panel), from = { x: was.x + wasOff.x - o.x, y: was.y + wasOff.y - o.y };
     moving?.cancel();
-    sliding?.cancel();
-    moving = sliding = null;
+    moving = null;
     at = p;
     off = o;
     unit.style.transform = translate(p);
     panel.style.transform = translate(o);
-    const d = Math.hypot(p.x - from.x, p.y - from.y), dOff = Math.hypot(o.x - fromOff.x, o.y - fromOff.y);
-    if (!glide || reduced.matches || (d < 1 && dOff < 1)) { showPose(rest); return; }
-    const timing = { duration: Math.min(900, 350 + 0.45 * Math.max(d, dOff)), easing: EASE };
-    if (dOff >= 1) sliding = panel.animate([{ transform: translate(fromOff) }, { transform: translate(o) }], timing);
+    const d = Math.hypot(p.x - from.x, p.y - from.y);
+    if (!glide || reduced.matches || d < 1) { showPose(rest); return; }
+    const timing = { duration: Math.min(900, 350 + 0.45 * d), easing: EASE };
     if (d >= 1) {
       const run = moving = unit.animate([{ transform: translate(from) }, { transform: translate(p) }], timing);
       if (d > 24) showPose('leap');
@@ -212,7 +188,7 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
     pinned = null;
     snap.hidden = true;
     unit.classList.remove('tour-pinned');
-    if (home) guide.moveTo(home.x, home.y, { area: home.area, avoid: home.avoid, target: home.target });
+    if (home) guide.moveTo(home.x, home.y, { area: home.area, avoid: home.avoid, target: home.target, panelAt: home.panelAt, alone: home.alone });
     grip.focus({ preventScroll: true });
   });
   back.addEventListener('click', onBack);
@@ -241,17 +217,21 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
     },
     /**
      * Where the character should stand (its box's top-left corner), or without one, where the panel goes; the panel
-     * hangs beside the character. While the visitor has the unit pinned, it stays at their place on screen instead.
+     * hangs beside the character, or where the tour puts it. While the visitor has the unit pinned, it stays at their
+     * place on screen instead.
      * @param {number} x @param {number} y
-     * @param {{area?: Area, avoid?: DOMRect|null, target?: DOMRect|null, glide?: boolean}} [options] area: the
-     *   visible box (default `area()`); avoid: the target, which the panel keeps clear of when it changes side;
-     *   target: what the guide points at (default `avoid`)
+     * @param {{area?: Area, avoid?: DOMRect|null, target?: DOMRect|null, glide?: boolean, panelAt?: Point|null,
+     *   alone?: boolean}} [options] area: the visible box (default `area()`); avoid: the target, which the panel keeps
+     *   clear of when it changes side; target: what the guide points at (default `avoid`); panelAt: the panel's
+     *   top-left corner, chosen by the tour (shared/tutorial/placement.js), instead of a side; alone: the panel
+     *   without its guide, where the guide has no room
      */
-    moveTo(x, y, { area: a = area(), avoid = null, target = avoid, glide = true } = {}) {
-      home = { x, y, area: a, avoid, target };
+    moveTo(x, y, { area: a = area(), avoid = null, target = avoid, glide = true, panelAt = null, alone = false } = {}) {
+      home = { x, y, area: a, avoid, target, panelAt, alone };
       aim = target;
+      if (character) character.style.visibility = alone ? 'hidden' : '';
       const p = pinned ? within({ x: a.left + pinned.x, y: a.top + pinned.y }, a) : { x, y };
-      go(p, layout(p, a, avoid), glide && !fresh);
+      go(p, panelAt && !pinned ? { x: panelAt.x - x, y: panelAt.y - y } : panelAt ? off : layout(p, a, avoid), glide && !fresh);
       fresh = false;
       if (!moving) showPose(rest);   // the target may have moved while the guide stayed
     },
@@ -262,19 +242,18 @@ export function createTourGuide(unit, { character, guide: rigName, panel, area, 
     },
     /** Eases in (at once under reduced motion). */
     show() {
-      loadGuide();
+      if (character && rigName && !drawn) drawn = mountGuide(character, rigName);
       leaving?.cancel();
       leaving = null;
       if (!unit.hidden) return;
       unit.hidden = false;
       fresh = true;
-      cue = '';   // greet again
+      drawn?.again();   // greet again
       if (!reduced.matches) unit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     },
     /** Eases out, then hides (at once under reduced motion); resolves when done, or when shown again first. */
     hide() {
       moving?.cancel();
-      sliding?.cancel();
       if (unit.hidden || leaving) return leaving?.finished.then(() => {}, () => {}) ?? Promise.resolve();
       if (reduced.matches) { unit.hidden = true; return Promise.resolve(); }
       const fade = leaving = unit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });

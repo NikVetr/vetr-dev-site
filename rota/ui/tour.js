@@ -1,12 +1,14 @@
 // The guided tour: Monte, the black-and-white cat from the site's footer, leaps to the next thing to try with the tour
-// panel beside it (one unit, shared/tour-guide/), points at it, suggests the command, and acknowledges it when it is
-// done. The leap shows where to look next; with reduced motion the unit is placed at once. The visitor can drag it
+// panel beside it (one unit, shared/tour-guide/), points at it from the panel's edge, suggests the command, and
+// acknowledges it when it is done. The panel keeps clear of the window it is about where the screen allows, and Monte
+// covers no text or control (shared/tutorial/placement.js); where it has no room, the panel goes alone. The leap shows where to look next; with reduced motion the unit is placed at once. The visitor can drag it
 // aside, or move it with the arrow keys on the panel's grip. The tour can be skipped, replayed and driven from the
 // keyboard. Monte is drawn by the site's guide rig (shared/guide-rig/).
 import { ANALYSIS } from '../core/scenario.js';
 import { latest, PILOT_SUBMIT, PREPARE, SUBMIT_A, SUBMIT_B, SUBMIT_C, ETA } from './commands.js';
 import { lease } from '../core/sim.js';
 import { createTourGuide, poseFor } from '../../shared/tour-guide/tour-guide.js';
+import { arrangeBeside, box, obstacles, panelContents } from '../../shared/tutorial/placement.js';
 
 /** The steps, in the brief's order. `done(e, world)` sees each run and simulation event. */
 function steps(app) {
@@ -84,39 +86,46 @@ export function createTour(root, app) {
     const el = document.querySelector(list[index].target);
     return el?.getBoundingClientRect();
   }
-  /** The viewport in page coordinates, as it will be once the target has scrolled into view, less the phone's
-   * sticky tabs: where Monte and the panel stay. */
-  function viewArea() {
+  /** Where the page will have scrolled to once the target is in view (the scroll may still be under way). */
+  function finalScroll() {
     const r = targetRect();
     let top = scrollY;
     if (r && r.top < 0) top += r.top;
     else if (r && r.bottom > innerHeight) top += Math.min(r.top, r.bottom - innerHeight);
-    top = Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
+    return Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
+  }
+  /** The phone's sticky tabs, which Monte and the panel stay below. */
+  const tabsFloor = () => {
     const tabs = phoneView.matches && document.querySelector('.tabs')?.getBoundingClientRect();
-    const floor = tabs ? Math.max(tabs.height, tabs.bottom + scrollY - top) : 0;
+    return tabs ? Math.max(tabs.height, tabs.bottom) : 0;
+  };
+  /** The viewport in page coordinates, as it will be once the target has scrolled into view, less the phone's
+   * sticky tabs: where Monte and the panel stay. */
+  function viewArea() {
+    const top = finalScroll(), floor = tabsFloor();
     return { left: scrollX, top: top + floor, width: document.documentElement.clientWidth, height: innerHeight - floor };
   }
-  /** Where Monte sits for the current step, in page coordinates: on the target's top edge, beside a small target,
-   * or, on a phone, under a short one (the dashboard) when there is room, so that the panel below leaves it in view. */
-  function perch() {
-    const r = targetRect();
-    if (!r) return { x: 16 + scrollX, y: 16 + scrollY };
-    const size = 72;
-    // Beside a small target, such as the cable button, so as not to hide it.
-    if (r.height < 60) return { x: Math.max(8, r.left - size - 2) + scrollX, y: Math.max(8, r.top - 20) + scrollY };
-    const x = Math.min(window.innerWidth - size - 8, Math.max(8, r.right - size - 12));
-    const a = viewArea();
-    if (phoneView.matches && r.height < innerHeight * 0.55 && r.bottom + scrollY + size + bubble.offsetHeight + 8 < a.top + a.height) return { x: x + scrollX, y: r.bottom - 14 + scrollY };
-    // On a phone Monte sits on the window bar, clear of the tabs above it.
-    const y = Math.max(8, phoneView.matches ? r.top - size + 40 : r.top - size + 22);
-    return { x: x + scrollX, y: y + scrollY };
-  }
-  /** Monte, with the panel beside it, leaps to the step's window (or, under reduced motion, appears there). The
-   * windows are large, so the panel keeps its side until the screen edge turns it, whatever window it covers. */
+  /** Monte, with the panel, leaps beside the step's window (or, under reduced motion, appears there): measured as the
+   * screen will be once the window has scrolled into view. */
+  let last = /** @type {{panel: import('../../shared/tutorial/placement.js').Box, perch: {x: number, y: number} | null} | null} */ (null);
   function place(glide) {
-    const { x, y } = perch();
+    const top = finalScroll(), dy = scrollY - top;
+    const moved = (/** @type {{left: number, top: number, right: number, bottom: number}} */ b) => ({ left: b.left, right: b.right, top: b.top + dy, bottom: b.bottom + dy });
+    const W = document.documentElement.clientWidth, floor = tabsFloor();
     const r = targetRect();
-    guide.moveTo(x, y, { glide, target: r ? new DOMRect(r.left + scrollX, r.top + scrollY, r.width, r.height) : null });
+    const { text, controls } = obstacles({ exclude: [root], region: box(0, -dy, W, innerHeight) });
+    const target = r && r.width ? moved(r) : null;
+    const size = cat.offsetWidth || 72;
+    const arranged = last = arrangeBeside({ target, w: bubble.offsetWidth, h: bubble.offsetHeight, size, blocked: [...text, ...controls].map(moved),
+      inside: panelContents(bubble), bounds: box(0, floor, W, innerHeight - floor), prefer: last?.perch, previous: last });
+    const p = arranged.panel, at = arranged.perch ?? { x: bubble.offsetWidth - size - 10, y: 22 - size };
+    guide.moveTo(p.left + at.x + scrollX, p.top + at.y + top, { panelAt: { x: p.left + scrollX, y: p.top + top }, alone: !arranged.perch, glide,
+      target: target ? new DOMRect(target.left + scrollX, target.top + top, target.right - target.left, target.bottom - target.top) : null });
+  }
+  /** For tests: Monte's box (if shown), the panel and the step's target, on screen now. */
+  function geometry() {
+    const r = targetRect();
+    return { guide: cat.style.visibility === 'hidden' ? null : cat.getBoundingClientRect().toJSON(), panel: bubble.getBoundingClientRect().toJSON(), target: r?.toJSON() ?? null, reveal: [] };
   }
   /** Monte's pose between leaps: waves at the start and end, points while a step waits, pleased once it is done. */
   const restPose = () => poseFor({ done: solved.has(index), first: index === 0, last: index === list.length - 1, task: !!list[index].done });
@@ -188,7 +197,7 @@ export function createTour(root, app) {
   addEventListener('resize', () => { if (active) place(false); });
 
   return {
-    start, stop, go,
+    start, stop, go, geometry,
     get active() { return active; }, get index() { return index; }, get length() { return list.length; },
     get pose() { return guide.currentPose; }, get pinned() { return guide.pinned; }, get side() { return guide.side; },
     /** Let the current step see an event; react if it completes the step. */

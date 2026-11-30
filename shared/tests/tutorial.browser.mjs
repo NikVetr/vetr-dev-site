@@ -111,12 +111,14 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guid
     await page.locator('#place').fill('Lisbon, Alfama');
     await page.locator('.tutorial-done', { hasText: 'The place is in your brief.' }).waitFor();
 
-    // The guide: drawn by the rig, hidden from assistive technology, and never in the way of a click.
-    await page.waitForFunction(() => document.querySelector('.guide-coach canvas') !== null);
-    assert.equal(await page.locator('.guide-coach').getAttribute('aria-hidden'), 'true');
-    assert.equal(await page.locator('.tutorial-perch').getAttribute('aria-hidden'), 'true');
-    assert.equal(await page.locator('.guide-coach').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
-    assert.ok(['target', 'panel'].includes((await state()).guide));
+    // The guide: drawn by the rig, hidden from assistive technology, and never in the way of a click. Where it stands
+    // (beside the target, on the panel, or out of sight) is checked by shared/tests/guide-placement.browser.mjs.
+    await page.waitForFunction(() => document.querySelectorAll('.tutorial-layer .tour-rig canvas').length === 2);
+    for (const part of ['.tutorial-stand', '.tutorial-perch']) {
+      assert.equal(await page.locator(part).getAttribute('aria-hidden'), 'true');
+      assert.equal(await page.locator(part).evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+    }
+    assert.ok(['target', 'panel', null].includes((await state()).guide));
 
     await page.locator('[data-tour="next"]').click();
     await page.locator('#budget').fill('30 EUR');
@@ -147,7 +149,7 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guid
     await page.keyboard.press('Escape');
     await page.locator('.tutorial-layer').waitFor({ state: 'hidden' });
     assert.equal((await state()).active, false);
-    await page.locator('.guide-coach').waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.tutorial-stand').isHidden(), true);
 
     // The header's Tutorial button starts it again.
     await page.locator('[data-tutorial-start]').click();

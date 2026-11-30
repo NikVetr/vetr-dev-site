@@ -4,6 +4,14 @@ import assert from 'node:assert/strict';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
 import { sampleGlide } from '../../shared/tour-guide/glide-check.mjs';
 
+/** Whether the tour panel sits beside a window: within reach of it, not over it. (Monte stands on the panel's edge,
+ * or stays out of sight where it would cover text or a control; shared/tests/guide-placement.browser.mjs checks that.) */
+const beside = (/** @type {any} */ page, /** @type {string} */ selector) => page.evaluate((sel) => {
+  const p = document.querySelector('.bubble').getBoundingClientRect(), t = document.querySelector(sel).getBoundingClientRect();
+  const overlaps = (d) => p.left < t.right + d && t.left < p.right + d && p.top < t.bottom + d && t.top < p.bottom + d;
+  return overlaps(80) && !overlaps(0);
+}, selector);
+
 const engine = process.env.BROWSER_ENGINE ?? 'chromium';
 const SUBMIT_A = 'rota submit --model_dir /srv/cluster/projects/my-analysis --queue a.txt --project my-analysis --run_name A --cpu_units_per_job 1 --memory_mib_per_job 1024';
 
@@ -55,12 +63,7 @@ test('the tour moves to each target, reacts, and steps by Back, Next and keyboar
     await page.locator('.bubble').focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('.bubble-title').textContent(), 'The dashboard');
-    const near = await page.evaluate(() => {
-      const cat = document.querySelector('.cat')?.getBoundingClientRect();
-      const target = document.getElementById('win-monitor')?.getBoundingClientRect();
-      return !!cat && !!target && cat.bottom > target.top - 10 && cat.top < target.top + 60 && cat.right <= target.right + 4;
-    });
-    assert.ok(near, 'Monte perches on the dashboard window');
+    assert.ok(await beside(page, '#win-monitor'), 'the panel sits beside the dashboard window');
     await page.locator('[data-tour="back"]').click();
     assert.equal(await page.locator('.bubble-title').textContent(), 'An idle pool');
     // The last step: Next is off; Replay and Done take over.
@@ -98,9 +101,9 @@ test('Monte and the panel glide as one unit, along one path without jumps, to th
     assert.ok(glide.monotonic, 'one path, without doubling back');
     assert.ok(glide.largest <= 0.1 * glide.distance + 2, `no jumps (${glide.largest.toFixed(1)} px of ${Math.round(glide.distance)} in one frame)`);
     await settle();
-    const cat = await page.locator('.cat').boundingBox(), win = await page.locator('#win-monitor').boundingBox();
+    const cat = await page.locator('.cat').boundingBox();
     assert.deepEqual([Math.round(cat.x), Math.round(cat.y)], [Math.round(glide.end.x), Math.round(glide.end.y)], 'it stops where the glide ended');
-    assert.ok(cat.y + cat.height > win.y && cat.y < win.y + 60 && cat.x + cat.width <= win.x + win.width, 'Monte perches on the dashboard');
+    assert.ok(await beside(page, '#win-monitor'), 'the panel sits beside the dashboard');
     // Across the page, from the dashboard to the storage window, the panel changes side smoothly as it goes.
     const across = await sampleGlide(page, '.cat', '.bubble', () => page.evaluate(() => /** @type {any} */ (window).RotaDemo.tour.go(3)));
     assert.ok(across.monotonic && across.largest <= 0.1 * across.distance + 2, `one smooth path (${across.largest.toFixed(1)} of ${Math.round(across.distance)})`);
@@ -130,14 +133,15 @@ test('the tour guide glides between steps, drags aside with its panel by mouse, 
     assert.notDeepEqual(home, before, 'the panel moved to the next step');
     // Dragged by its header, it stays where it was put for the following steps.
     const head = await page.locator('.tour-panel-head').boundingBox();
+    const dx = home[0] > 500 ? -300 : 300;   // towards the side with room
     await page.mouse.move(head.x + 40, head.y + head.height / 2);
     await page.mouse.down();
-    await page.mouse.move(head.x + 40 - 300, head.y + head.height / 2 + 200, { steps: 6 });
+    await page.mouse.move(head.x + 40 + dx, head.y + head.height / 2 + 200, { steps: 6 });
     await page.mouse.up();
     const dropped = await where();
-    assert.ok(Math.abs(dropped[0] - home[0] + 300) <= 2 && Math.abs(dropped[1] - home[1] - 200) <= 2, `dragged to ${dropped} from ${home}`);
+    assert.ok(Math.abs(dropped[0] - home[0] - dx) <= 2 && Math.abs(dropped[1] - home[1] - 200) <= 2, `dragged to ${dropped} from ${home}`);
     const carried = await page.locator('.cat').boundingBox();
-    assert.ok(Math.abs(carried.x - catHome.x + 300) <= 2 && Math.abs(carried.y - catHome.y - 200) <= 2, 'Monte moves with the panel');
+    assert.ok(Math.abs(carried.x - catHome.x - dx) <= 2 && Math.abs(carried.y - catHome.y - 200) <= 2, 'Monte moves with the panel');
     await page.locator('[data-tour="next"]').click();
     await settle();
     assert.equal(await page.locator('.bubble-title').textContent(), 'A first project');
@@ -164,8 +168,7 @@ test('the tour guide glides between steps, drags aside with its panel by mouse, 
     await settle();
     assert.equal(await page.evaluate(() => /** @type {any} */ (window).RotaDemo.tour.pinned), false);
     assert.notDeepEqual(await where(), [dropped[0] + 16, dropped[1] + 16]);
-    const cat = await page.locator('.cat').boundingBox(), win = await page.locator('#win-storage').boundingBox();
-    assert.ok(cat.y + cat.height > win.y && cat.y < win.y + 60 && cat.x + cat.width <= win.x + win.width + 4, 'Monte is back on the storage window');
+    assert.ok(await beside(page, '#win-storage'), 'the panel is back beside the storage window');
     // Ending eases the panel out before the guide hides.
     await page.locator('[data-tour="end"]').click();
     await page.locator('#guide').waitFor({ state: 'hidden' });

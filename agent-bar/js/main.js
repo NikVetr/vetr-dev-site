@@ -559,7 +559,7 @@ function summary() {
   /** Set a provider's weekly or 5-hour limit, in percent used. */
   setQuota(provider, key, percent) { const l = sim.limitOf(provider, key); if (!l) throw new Error(`No ${provider} limit ${key}`); l.percent = percent; l.left = 100 - percent; render(); return summary(); },
   send(from, to, body) { if (!sim.byKey(from) || !sim.byKey(to)) throw new Error('send needs two open chat keys'); sim.send(from, to, body); render(); return summary(); },
-  tour: { start: () => tour.start(), stop: () => tour.stop(), next: () => tour.next(), state: () => tour.state() },
+  tour: { start: () => tour.start(), stop: () => tour.stop(), next: () => tour.next(), state: () => tour.state(), geometry: () => tour.geometry(), go: (i) => tour.go(i) },
   on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   sim,
 };

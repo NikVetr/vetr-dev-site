@@ -1,9 +1,11 @@
 // The guided tour: Monte, the black-and-white cat from the wallpaper photo and the guide of the site's Academic tools,
-// leaps to the next thing to try with its panel beside it (one unit, shared/tour-guide/), points at it, says what it
-// does and acknowledges it when the visitor does it. The leap shows where to look; with reduced motion the unit is
+// leaps to the next thing to try with its panel beside it (one unit, shared/tour-guide/), points at it from the
+// panel's edge, says what it does and acknowledges it when the visitor does it. The panel keeps clear of the target and
+// Monte covers no text or control (shared/tutorial/placement.js); where it has no room, the panel goes alone. The leap shows where to look; with reduced motion the unit is
 // placed at once. The visitor can drag it aside, or move it with the arrow keys on the panel's grip. Keys: ← → step,
 // Esc ends (when no menu is open), T starts or ends it. Monte is drawn by the site's guide rig (shared/guide-rig/).
 import { createTourGuide, poseFor } from '../../shared/tour-guide/tour-guide.js';
+import { arrangeBeside, box, obstacles, panelContents } from '../../shared/tutorial/placement.js';
 
 /** @param {{stage: HTMLElement, screen: HTMLElement, ui: any, sim: any, on: (fn: (kind: string, detail: any) => void) => () => void, openMenu: Function, closeMenus: Function}} deps */
 export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus }) {
@@ -73,25 +75,27 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     place(target);
   }
   /** Monte leaps to the target with the panel beside it (or, with reduced motion, appears there); the ring marks it. */
+  let last = /** @type {{panel: import('../../shared/tutorial/placement.js').Box, perch: {x: number, y: number} | null} | null} */ (null);
   function place(target, glide = true) {
     const s = stage.getBoundingClientRect();
     const r = target?.getBoundingClientRect();
-    if (!r || !r.width) {
-      ring.hidden = true;
-      guide.moveTo(24, 60, { glide });
-      return;
-    }
-    ring.hidden = false;
-    Object.assign(ring.style, { left: `${r.left - s.left - 4}px`, top: `${r.top - s.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
-    const size = cat.offsetWidth || 72;
-    // Beside the target, pointing at it: below it when there is room, and left of it near the right edge.
-    const left = r.left - s.left > s.width * 0.6;
-    let x = left ? r.left - s.left - size + 6 : r.right - s.left - 6;
-    let y = r.bottom - s.top + 2;
-    if (y + size > s.height) y = r.top - s.top - size;
-    x = Math.max(0, Math.min(s.width - size, x));
-    y = Math.max(0, Math.min(Math.max(0, s.height - size), y));
-    guide.moveTo(x, y, { avoid: new DOMRect(r.left - s.left, r.top - s.top, r.width, r.height), glide });
+    const has = !!(r && r.width);
+    ring.hidden = !has;
+    if (has) Object.assign(ring.style, { left: `${r.left - s.left - 4}px`, top: `${r.top - s.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
+    const panel = guide.panel, size = cat.offsetWidth || 72;
+    const bounds = box(Math.max(0, s.left), Math.max(0, s.top), Math.min(innerWidth, s.right) - Math.max(0, s.left), Math.min(innerHeight, s.bottom) - Math.max(0, s.top));
+    const { text, controls } = obstacles({ exclude: [root] });
+    const arranged = last = arrangeBeside({ target: has ? r : null, w: panel.offsetWidth, h: panel.offsetHeight, size, blocked: [...text, ...controls],
+      inside: panelContents(panel), bounds, prefer: last?.perch, previous: last });
+    const p = arranged.panel, at = arranged.perch ?? { x: panel.offsetWidth - size - 10, y: 22 - size };
+    const local = has ? new DOMRect(r.left - s.left, r.top - s.top, r.width, r.height) : null;
+    guide.moveTo(p.left + at.x - s.left, p.top + at.y - s.top, { panelAt: { x: p.left - s.left, y: p.top - s.top }, alone: !arranged.perch, avoid: local, glide });
+  }
+  /** For tests: Monte's box (if shown), the panel and the step's target, on screen now. */
+  function geometry() {
+    const target = index >= 0 ? steps[index].target() : null;
+    return { guide: cat.style.visibility === 'hidden' ? null : cat.getBoundingClientRect().toJSON(), panel: guide.panel.getBoundingClientRect().toJSON(),
+      target: target?.getBoundingClientRect().toJSON() ?? null, reveal: [] };
   }
 
   function go(next) {
@@ -140,8 +144,9 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
   });
 
   return {
-    start, stop, next: () => go(index + 1), active: () => index >= 0,
+    start, stop, go, next: () => go(index + 1), active: () => index >= 0,
     state: () => ({ active: index >= 0, step: index, tried: cheered, pose: guide.currentPose, pinned: guide.pinned, side: guide.side }),
+    geometry,
     onChange: (fn) => changes.add(fn),
   };
 }

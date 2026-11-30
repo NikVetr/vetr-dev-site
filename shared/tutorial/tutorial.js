@@ -17,6 +17,8 @@ import { markOffered, offered, offersAllowed } from './settings.js';
  *
  * @typedef {object} TutorialStep
  * @property {string | (() => Element | null)} [target] what the step is about; the guide points at it
+ * @property {string[]} [reveal] selectors for anything else the step asks the reader to look at; the panel keeps
+ *   clear of them and of the target, which are scrolled into view first
  * @property {string} [title]
  * @property {string} text the instruction, as HTML
  * @property {'point' | 'present' | 'tap' | 'press' | 'drag' | 'scroll'} [action] the guide's gesture (default point)
@@ -83,6 +85,7 @@ export function tutorial({ app, page, steps }) {
     stop: async () => (await runner)?.stop(),
     go: async (/** @type {number} */ i) => (await load()).go(i),
     state: async () => (await runner)?.state() ?? { active: false },
+    geometry: async () => (await runner)?.geometry(),
   };
   if (new URLSearchParams(location.search).has('tutorial')) {
     markOffered(page ? `${app}/${page}` : app);
@@ -94,6 +97,7 @@ export function tutorial({ app, page, steps }) {
 function check(step, i) {
   const where = `Tutorial step ${i + 1}`;
   if (typeof step.text !== 'string' || !step.text) throw new TypeError(`${where} needs its text`);
+  if (step.reveal && !(Array.isArray(step.reveal) && step.reveal.every((r) => typeof r === 'string'))) throw new TypeError(`${where}: reveal must be a list of selectors`);
   if (step.action && !['point', 'present', 'tap', 'press', 'drag', 'scroll'].includes(step.action)) throw new TypeError(`${where}: unknown action "${step.action}"`);
   const d = step.done;
   if (!d) return;

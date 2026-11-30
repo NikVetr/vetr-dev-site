@@ -2,7 +2,7 @@
 // dock, nothing new for the first seconds), the review shortcut brings its chat's window forward maximized with that
 // chat showing, the same chat's dropdown row sends it back, each top-bar part opens its tab, History's search, Show
 // context and arrows work, a Codex chat's `agent-bar send` reaches the QC chat at its next turn, and the tour starts,
-// follows the visitor and ends; Pipsqueak and its panel step with Back and Next, glide as one unit, drag aside (mouse,
+// follows the visitor and ends; Monte and its panel step with Back and Next, glide as one unit, drag aside (mouse,
 // touch, keyboard) and snap back, and under reduced motion nothing moves. Run with the site served on a port:
 //   PLAYWRIGHT=<path to playwright> node agent-bar/tests/demo.browser.mjs [http://127.0.0.1:8717] [chromium|webkit]
 import assert from 'node:assert/strict';
@@ -155,21 +155,28 @@ try {
   await tourPage.evaluate(() => window.AgentBarDemo.tour.start());
   await bubble.waitFor();
   await settle();
-  assert.equal((await tour()).pose, 'wave', 'Pipsqueak waves hello');
+  assert.equal((await tour()).pose, 'wave', 'Monte waves hello');
   assert.equal(await tourPage.locator('[data-tour="back"]').isDisabled(), true, 'no Back on the first step');
   const first = await where();
   const dogAt0 = await tourPage.locator('.tour-guide').boundingBox();
-  // Next: Pipsqueak and the panel glide as one unit, along one path without jumps, to the review button.
+  // Next: Monte and the panel glide as one unit, along one path without jumps, to the review button.
   const glide = await sampleGlide(tourPage, '.tour-guide', '.tour-bubble', () => tourPage.locator('[data-tour="next"]').click());
   assert.ok(glide.frames > 10 && glide.distance > 200, `a real move (${glide.frames} frames, ${Math.round(glide.distance)} px)`);
-  assert.ok(glide.spread <= 3, `the panel keeps its place beside Pipsqueak (drifts ${glide.spread.toFixed(1)} px)`);
+  assert.ok(glide.spread <= 3, `the panel keeps its place beside Monte (drifts ${glide.spread.toFixed(1)} px)`);
   assert.ok(glide.monotonic, 'one path, without doubling back');
   assert.ok(glide.largest <= 0.1 * glide.distance + 2, `no jumps (${glide.largest.toFixed(1)} px of ${Math.round(glide.distance)} in one frame)`);
   await settle();
-  const near = (a, b) => a.x < b.x + b.width + 12 && b.x < a.x + a.width + 12 && a.y < b.y + b.height + 12 && b.y < a.y + a.height + 12;
+  // Beside the target: the panel within reach of it but not over it (Monte stands on the panel's edge, or stays out of
+  // sight where it would cover text or a control; shared/tests/guide-placement.browser.mjs checks that).
+  const button = () => tourPage.locator('.tracker-quick [data-act="shortcut"][data-key^="claude:5b1c"]').boundingBox();
+  const beside = async () => {
+    const p = await bubble.boundingBox(), t = await button();
+    const overlaps = (d) => p.x < t.x + t.width + d && t.x < p.x + p.width + d && p.y < t.y + t.height + d && t.y < p.y + p.height + d;
+    return overlaps(80) && !overlaps(0);
+  };
   const dogAt = await tourPage.locator('.tour-guide').boundingBox();
   assert.deepEqual([Math.round(dogAt.x), Math.round(dogAt.y)], [Math.round(glide.end.x), Math.round(glide.end.y)], 'it stops where the glide ended');
-  assert.ok(near(dogAt, await tourPage.locator('.tracker-quick [data-act="shortcut"][data-key^="claude:5b1c"]').boundingBox()), 'beside the review button');
+  assert.ok(await beside(), 'beside the review button');
   assert.equal((await tour()).step, 1);
   assert.equal((await tour()).pose, 'point', 'a step that waits for the visitor points');
   assert.notDeepEqual(await where(), first, 'the panel moved to the next step');
@@ -188,7 +195,7 @@ try {
   const dropped = await where();
   assert.ok(Math.abs(dropped[0] - first[0] - 400) <= 2 && Math.abs(dropped[1] - first[1] - 250) <= 2, `dragged to ${dropped} from ${first}`);
   const carried = await tourPage.locator('.tour-guide').boundingBox();
-  assert.ok(Math.abs(carried.x - dogAt0.x - 400) <= 2 && Math.abs(carried.y - dogAt0.y - 250) <= 2, 'Pipsqueak moves with the panel');
+  assert.ok(Math.abs(carried.x - dogAt0.x - 400) <= 2 && Math.abs(carried.y - dogAt0.y - 250) <= 2, 'Monte moves with the panel');
   assert.equal((await tour()).pinned, true);
   await tourPage.locator('[data-tour="next"]').click();
   await settle();
@@ -200,13 +207,13 @@ try {
   await tourPage.keyboard.press('Shift+ArrowUp');
   assert.deepEqual(await where(), [dropped[0] - 16, dropped[1] - 64]);
   assert.equal((await tour()).step, 1);
-  // Snap back returns the whole unit to the review button, the panel where it was beside Pipsqueak.
+  // Snap back returns the whole unit to the review button, the panel where it was beside Monte.
   await tourPage.locator('.tour-snap').click();
   await settle();
   assert.equal((await tour()).pinned, false);
   assert.equal(await tourPage.locator('.tour-snap').isHidden(), true);
   assert.deepEqual(await where(), glideEnd, 'the panel is back in its place');
-  assert.ok(near(await tourPage.locator('.tour-guide').boundingBox(), await tourPage.locator('.tracker-quick [data-act="shortcut"][data-key^="claude:5b1c"]').boundingBox()), 'Pipsqueak is back at the review button');
+  assert.ok(await beside(), 'Monte and the panel are back at the review button');
   // The last step: Next is off; Replay and Done take over.
   for (let i = 0; i < 12; i++) await tourPage.evaluate(() => window.AgentBarDemo.tour.next());
   await tourPage.waitForFunction(() => window.AgentBarDemo.tour.state().step === 11);
@@ -218,16 +225,16 @@ try {
   await tourPage.locator('[data-tour="end"]').click();
   await bubble.waitFor({ state: 'hidden' });
   assert.equal((await tour()).active, false);
-  // Under reduced motion the panel and Pipsqueak are placed at once.
+  // Under reduced motion the panel and Monte are placed at once.
   await tourPage.emulateMedia({ reducedMotion: 'reduce' });
   await tourPage.keyboard.press('t');
   await bubble.waitFor();
   await tourPage.keyboard.press('ArrowRight');
   assert.equal((await tour()).step, 1);
-  // Once Pipsqueak is at the review button, nothing is still on its way there: the unit jumped.
+  // Once the panel is at the review button, nothing is still on its way there: the unit jumped.
   await tourPage.waitForFunction(() => {
-    const d = document.querySelector('.tour-guide').getBoundingClientRect(), t = document.querySelector('.tracker-quick [data-act="shortcut"][data-key^="claude:5b1c"]').getBoundingClientRect();
-    return d.left < t.right + 12 && t.left < d.right + 12 && d.top < t.bottom + 12 && t.top < d.bottom + 12;
+    const d = document.querySelector('.tour-bubble').getBoundingClientRect(), t = document.querySelector('.tracker-quick [data-act="shortcut"][data-key^="claude:5b1c"]').getBoundingClientRect();
+    return d.left < t.right + 80 && t.left < d.right + 80 && d.top < t.bottom + 80 && t.top < d.bottom + 80;
   });
   assert.equal(await tourPage.evaluate(() => document.getAnimations().length), 0, 'nothing animates under reduced motion');
   await tourPage.keyboard.press('Escape');
