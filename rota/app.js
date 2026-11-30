@@ -8,6 +8,7 @@ import { createPoolView } from './ui/poolview.js';
 import { createPalette } from './ui/palette.js';
 import { createTour } from './ui/tour.js';
 import { localStore } from '../shared/storage.js';
+import { offerTutorial } from '../shared/tutorial/tutorial.js';
 
 const TICK_MS = 250;
 const BANNERS = {
@@ -218,10 +219,11 @@ boot();
 selectTab(tabs[0]);
 app.tour = createTour(document.getElementById('guide'), app);
 document.getElementById('tour-button').addEventListener('click', () => app.tour.start(0));
-const tourSeen = localStore.get('rota-demo:tour') === 'seen';
-localStore.set('rota-demo:tour', 'seen');
+// ?tour=1 starts the tour; otherwise a first visit with Tutorials on gets the site's offer (shared/tutorial/): Monte
+// peeks in from the edge of the screen and asks. ?tour=0 leaves both out.
 const params = new URLSearchParams(location.search);
-if (params.get('tour') !== '0' && (!tourSeen || params.get('tour') === '1')) app.tour.start(0);
+if (params.get('tour') === '1') app.tour.start(0);
+else if (params.get('tour') !== '0') offerTutorial({ app: 'rota', start: () => app.tour.start(0) });
 resume();
 
 /** For tests and scripts: read and set the simulation. */

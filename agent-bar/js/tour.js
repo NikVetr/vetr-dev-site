@@ -1,21 +1,19 @@
-// The guided tour: Pipsqueak, an Italian greyhound in a green turtleneck (after the dogs in the wallpaper photo), runs
-// to the next thing to try with its panel beside it (one unit, shared/tour-guide/), says what it does and cheers when
-// the visitor does it. The run shows where to look; with reduced motion the unit is placed at once. The visitor can
-// drag it aside, or move it with the arrow keys on the panel's grip. Keys: ← → step, Esc ends (when no menu is open),
-// T starts or ends it. Pipsqueak's poses are image files listed in ../guide/manifest.js.
+// The guided tour: Monte, the black-and-white cat from the wallpaper photo and the guide of the site's Academic tools,
+// leaps to the next thing to try with its panel beside it (one unit, shared/tour-guide/), points at it, says what it
+// does and acknowledges it when the visitor does it. The leap shows where to look; with reduced motion the unit is
+// placed at once. The visitor can drag it aside, or move it with the arrow keys on the panel's grip. Keys: ← → step,
+// Esc ends (when no menu is open), T starts or ends it. Monte is drawn by the site's guide rig (shared/guide-rig/).
 import { createTourGuide, poseFor } from '../../shared/tour-guide/tour-guide.js';
-import PIPSQUEAK from '../guide/manifest.js';
 
 /** @param {{stage: HTMLElement, screen: HTMLElement, ui: any, sim: any, on: (fn: (kind: string, detail: any) => void) => () => void, openMenu: Function, closeMenus: Function}} deps */
 export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus }) {
   const root = /** @type {HTMLElement} */ (document.getElementById('tour'));
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const q = (selector) => /** @type {HTMLElement|null} */ (screen.querySelector(selector));
   const key = (name) => sim.state.rows.find((r) => r.name === name)?.key;
   const shortcut = (name) => q(`[data-act="shortcut"][data-key="${CSS.escape(key(name) ?? '')}"]`);
   const winOf = (name) => sim.byKey(key(name))?.window;
 
-  /** Each step: where Pipsqueak goes, what it says, what counts as having tried it, and what it says then. */
+  /** Each step: where Monte goes, what it says, what counts as having tried it, and what it says then. */
   const steps = [
     { target: () => q('.tracker-bar-chats'), text: 'This is a pretend Ubuntu desktop with Agent Bar in its top bar. <b>✳ 3 / 5</b> means three of the five open Claude chats need review; ⌘ is Codex. Click the counts to open the dropdown.',
       done: (k, d) => k === 'open' && d.view === 'conversations', already: () => ui.open === 'menu' && ui.view === 'conversations',
@@ -51,16 +49,16 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
 
   let index = -1, cheered = false;
   const changes = new Set();
-  root.innerHTML = `<div class="tour-ring" hidden></div><div class="tour-unit"><div class="tour-guide" role="img" aria-label="${PIPSQUEAK.label}"></div><div class="tour-bubble"></div></div>`;
+  root.innerHTML = '<div class="tour-ring" hidden></div><div class="tour-unit"><div class="tour-guide" role="img" aria-label="Monte, the tour guide"></div><div class="tour-bubble"></div></div>';
   const ring = /** @type {HTMLElement} */ (root.querySelector('.tour-ring'));
-  const dog = /** @type {HTMLElement} */ (root.querySelector('.tour-guide'));
+  const cat = /** @type {HTMLElement} */ (root.querySelector('.tour-guide'));
   const guide = createTourGuide(/** @type {HTMLElement} */ (root.querySelector('.tour-unit')), {
-    character: dog, panel: /** @type {HTMLElement} */ (root.querySelector('.tour-bubble')), art: PIPSQUEAK,
+    character: cat, guide: 'monte', panel: /** @type {HTMLElement} */ (root.querySelector('.tour-bubble')),
     area: () => { const s = stage.getBoundingClientRect(); return { left: 0, top: 0, width: s.width, height: s.height }; },
     sides: ['below', 'above', 'right', 'left'],
     onBack: () => go(index - 1), onNext: () => go(index + 1), onEnd: () => stop(), onReplay: () => go(0),
   });
-  /** What Pipsqueak does between runs: waves at the start and end, points while a step waits, cheers when it is done. */
+  /** What Monte does between leaps: waves at the start and end, points while a step waits, acknowledges a step done. */
   const restPose = () => poseFor({ done: cheered, first: index === 0, last: !!steps[index].last, task: !steps[index].last });
 
   function show() {
@@ -74,7 +72,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     guide.pose(restPose());
     place(target);
   }
-  /** Pipsqueak runs to the target with the panel beside it (or, with reduced motion, appears there); the ring marks it. */
+  /** Monte leaps to the target with the panel beside it (or, with reduced motion, appears there); the ring marks it. */
   function place(target, glide = true) {
     const s = stage.getBoundingClientRect();
     const r = target?.getBoundingClientRect();
@@ -85,15 +83,14 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     }
     ring.hidden = false;
     Object.assign(ring.style, { left: `${r.left - s.left - 4}px`, top: `${r.top - s.top - 4}px`, width: `${r.width + 8}px`, height: `${r.height + 8}px` });
-    const size = dog.offsetWidth || 96;
-    // Beside the target, nose towards it: below it when there is room, and left of it near the right edge.
-    const flip = r.left - s.left > s.width * 0.6;
-    let x = flip ? r.left - s.left - size + 6 : r.right - s.left - 6;
+    const size = cat.offsetWidth || 72;
+    // Beside the target, pointing at it: below it when there is room, and left of it near the right edge.
+    const left = r.left - s.left > s.width * 0.6;
+    let x = left ? r.left - s.left - size + 6 : r.right - s.left - 6;
     let y = r.bottom - s.top + 2;
     if (y + size > s.height) y = r.top - s.top - size;
     x = Math.max(0, Math.min(s.width - size, x));
     y = Math.max(0, Math.min(Math.max(0, s.height - size), y));
-    dog.classList.toggle('flip', flip && PIPSQUEAK.mirror);
     guide.moveTo(x, y, { avoid: new DOMRect(r.left - s.left, r.top - s.top, r.width, r.height), glide });
   }
 
@@ -127,17 +124,12 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     const step = steps[index];
     if (!cheered && step.done(kind, detail)) {
       cheered = true;
-      if (!reduce.matches) {
-        dog.classList.remove('cheer');
-        void dog.offsetWidth;
-        dog.classList.add('cheer');
-      }
       show();
       // Then on to the next thing to try, after a moment to read the remark.
       setTimeout(() => { if (steps[index] === step && cheered) go(index + 1); }, step.cheer ? 2600 : 500);
     } else if (!cheered && ['open', 'close', 'focused', 'returned'].includes(kind)) requestAnimationFrame(() => place(step.target()));
   });
-  // Targets move as the desktop changes: keep Pipsqueak and the ring on them, twice a second while the tour runs.
+  // Targets move as the desktop changes: keep Monte and the ring on them, twice a second while the tour runs.
   let follow = 0;
   addEventListener('resize', () => { if (index >= 0) place(steps[index].target(), false); });
   document.addEventListener('keydown', (event) => {

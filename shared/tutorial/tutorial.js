@@ -1,0 +1,103 @@
+// An app's tutorial: the first-visit offer and the tutorial itself, from a list of steps (see README.md). The guide
+// follows the app's section of the directory: Pipsqueak for Everyday tools, Monte for Academic tools and Carlo for
+// Art. This module is all an app loads until a visitor sees the offer or asks for the tutorial; the rig, the runner
+// and their styles load then. Any element with `data-tutorial-start` starts the tutorial, and `?tutorial` in the
+// address starts it on arrival. Scripts and tests drive it through `window.vetrTutorial`.
+import { APPS } from '../site-map.js';
+import { markOffered, offered, offersAllowed } from './settings.js';
+
+/**
+ * @typedef {object} TutorialDone what the visitor does to complete a step
+ * @property {'click' | 'input' | 'change'} [on] an event inside `at`, or inside the step's target
+ * @property {string} [at] a selector for where `on` counts
+ * @property {string} [watch] re-check `when` whenever this element changes (for results that arrive later)
+ * @property {() => boolean} [when] the step is done when this is true; without `on` or `watch` it is checked at the
+ *   start of the step and after every click, input and change
+ *
+ * @typedef {object} TutorialStep
+ * @property {string | (() => Element | null)} [target] what the step is about; the guide points at it
+ * @property {string} [title]
+ * @property {string} text the instruction, as HTML
+ * @property {'point' | 'present' | 'tap' | 'press' | 'drag' | 'scroll'} [action] the guide's gesture (default point)
+ * @property {TutorialDone} [done] omit for a step that only explains
+ * @property {string} [reaction] said once the step is done (default "Done.")
+ */
+
+const GUIDES = /** @type {const} */ ({ everyday: 'pipsqueak', academic: 'monte', art: 'carlo' });
+
+/** The guide for an app, from its section of the directory. @param {string} appKey */
+export function guideFor(appKey) {
+  const app = APPS.find((a) => a.key === appKey);
+  if (!app) throw new Error(`No app "${appKey}" in shared/site-map.js`);
+  return GUIDES[app.group];
+}
+
+/** @param {string} app @param {string} [page] */
+function nameOf(app, page) {
+  const entry = APPS.find((a) => a.key === app);
+  return (page && entry?.pages?.find((p) => p.key === page)?.name) || entry?.name || app;
+}
+
+/**
+ * Offers the tutorial once to a visitor with Tutorials on: the guide peeks in from the edge of the screen. It waits
+ * until the page has settled and is in view, and gives up if the visitor starts using the app first (it is offered
+ * again on the next visit). Once shown, it is not offered again on its own until Tutorials is turned off and on.
+ * @param {{app: string, page?: string, start: () => unknown}} options page: a page inside the app with a tutorial of
+ *   its own, offered separately
+ */
+export function offerTutorial({ app, page, start }) {
+  const key = page ? `${app}/${page}` : app;
+  const guide = guideFor(app);
+  if (!offersAllowed() || offered(key)) return;
+  let busy = false;
+  const early = () => { busy = true; };
+  for (const type of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) document.addEventListener(type, early, { capture: true, passive: true, once: true });
+  const visible = () => document.hidden ? new Promise((r) => document.addEventListener('visibilitychange', r, { once: true })).then(visible) : Promise.resolve();
+  const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
+  loaded.then(() => new Promise((r) => setTimeout(r, 600))).then(visible).then(async () => {
+    for (const type of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) document.removeEventListener(type, early, true);
+    if (busy || offered(key) || !offersAllowed()) return;
+    markOffered(key);
+    const { showOffer } = await import('./offer.js');
+    if (await showOffer({ guide, name: nameOf(app, page) }) === 'yes') start();
+  });
+}
+
+/**
+ * Sets up an app's tutorial: the offer, `data-tutorial-start` buttons, `?tutorial`, and `window.vetrTutorial`.
+ * @param {{app: string, page?: string, steps: TutorialStep[]}} options app: its key in shared/site-map.js
+ */
+export function tutorial({ app, page, steps }) {
+  const guide = guideFor(app);
+  steps.forEach(check);
+  /** @type {Promise<any> | null} */
+  let runner = null;
+  const load = () => (runner ??= import('./runner.js').then((m) => m.createTutorial({ guide, name: nameOf(app, page), steps })));
+  const start = async (at = 0) => (await load()).start(at);
+  document.addEventListener('click', (e) => {
+    if (/** @type {HTMLElement} */ (e.target).closest?.('[data-tutorial-start]')) start();
+  });
+  /** @type {any} */ (window).vetrTutorial = {
+    start, guide,
+    stop: async () => (await runner)?.stop(),
+    go: async (/** @type {number} */ i) => (await load()).go(i),
+    state: async () => (await runner)?.state() ?? { active: false },
+  };
+  if (new URLSearchParams(location.search).has('tutorial')) {
+    markOffered(page ? `${app}/${page}` : app);
+    start();
+  } else offerTutorial({ app, page, start });
+}
+
+/** @param {TutorialStep} step @param {number} i */
+function check(step, i) {
+  const where = `Tutorial step ${i + 1}`;
+  if (typeof step.text !== 'string' || !step.text) throw new TypeError(`${where} needs its text`);
+  if (step.action && !['point', 'present', 'tap', 'press', 'drag', 'scroll'].includes(step.action)) throw new TypeError(`${where}: unknown action "${step.action}"`);
+  const d = step.done;
+  if (!d) return;
+  if (d.on && !['click', 'input', 'change'].includes(d.on)) throw new TypeError(`${where}: done.on must be click, input or change`);
+  if (!d.on && !d.when) throw new TypeError(`${where}: done needs on or when`);
+  if (d.watch && !d.when) throw new TypeError(`${where}: done.watch needs when`);
+  if (d.on && !d.at && !step.target) throw new TypeError(`${where}: done.on needs at, or a target`);
+}

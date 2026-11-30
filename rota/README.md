@@ -37,11 +37,11 @@ flowchart LR
 - `ui/tour.js` is the guided tour. Monte, the black-and-white cat from the site's footer photo,
   leaps to each window it talks about with the tour panel from `shared/tour-guide/` beside it, as
   one unit: Back and Next, dragged aside by pointer, touch or the arrow keys on its grip until Snap
-  back. Under `prefers-reduced-motion` the unit appears there at once. `?tour=1` starts the tour,
-  `?tour=0` suppresses it; otherwise it starts on a first visit.
-- `guide/` holds Monte's poses, one SVG each, listed in `guide/manifest.js`. To use new art, replace
-  a file under the same name or point the manifest at another; `shared/tour-guide/POSES.md` gives
-  the poses the tour uses and the canvas they share.
+  back. Monte is the site's guide rig (`shared/guide-rig/`): it points at each window, waves hello
+  and acknowledges a step done. Under `prefers-reduced-motion` the unit appears there at once and
+  Monte holds still. `?tour=1` starts the tour and `?tour=0` leaves it out; otherwise, with the
+  site's Tutorials setting on, a first visit gets the shared offer (`shared/tutorial/`): Monte peeks
+  in from the edge of the screen and asks whether to start it.
 
 ## Scripting the page
 

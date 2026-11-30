@@ -24,6 +24,5 @@
 .tour-panel-pair { display: flex; gap: 6px; }
 .tour-panel-ends { margin-left: auto; }
 
-/* The character: one image per pose, the same square canvas for every pose. */
-.tour-pose { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-select: none; }
-.tour-pose[hidden] { display: none; }
+/* The character: its guide rig's canvas, larger than the box so that reaching paws have room, drawn over the box. */
+.tour-rig, .tour-rig canvas { pointer-events: none; user-select: none; -webkit-user-select: none; }

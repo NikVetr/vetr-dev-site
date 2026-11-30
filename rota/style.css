@@ -234,7 +234,7 @@
 .cat { display: block; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .cat:hover { background: none; }
 /* A light rim keeps the black fur clear of the dark window bars it sits on, in both themes. */
-.cat .tour-pose { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+.cat .tour-rig { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.7)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
 .cat:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .guide.folded .bubble { visibility: hidden; }
 .bubble-min { flex: none; padding: 0 0.5rem; line-height: 1.4; color: var(--muted); }

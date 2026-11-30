@@ -3,12 +3,12 @@
 // hidden), and exposes window.AgentBarDemo for tests and scripts.
 import { createSim } from './sim.js';
 import { escapeHtml as esc } from '../../shared/dom.js';
-import { localStore } from '../../shared/storage.js';
 import { patch } from './dom.js';
 import { renderPanel } from './bar.js';
 import { WORK, bannerHtml, renderDock, renderWindows } from './desktop.js';
 import { TABS, bare, bodyHtml, choosePicker, footerText, headingHtml, menuState, moreHtml, navHtml, pickerOptions, query, searchHint, sideHtml, tabsHtml, toolbarHtml, trayHtml } from './dropdown.js';
 import { createTour } from './tour.js';
+import { offerTutorial } from '../../shared/tutorial/tutorial.js';
 
 const TICK_MS = 1000;
 const MIN_W = 1600, MIN_H = 780, PHONE = 760;
@@ -566,8 +566,8 @@ function summary() {
 
 layout();
 startTimer();
-// The tour starts by itself on a first visit (not under automation, which draws the directory card), or with ?tour.
+// ?tour starts the tour; otherwise a first visit with Tutorials on gets the site's offer (shared/tutorial/): Monte peeks
+// in from the edge of the screen and asks. ?notour leaves both out.
 const params = new URLSearchParams(location.search);
-const toured = localStore.get('agent-bar-demo:toured') === '1';
-tour.onChange((active) => { if (active) localStore.set('agent-bar-demo:toured', '1'); });
-if (params.has('tour') || (!toured && !navigator.webdriver && !params.has('notour'))) tour.start();
+if (params.has('tour')) tour.start();
+else if (!params.has('notour')) offerTutorial({ app: 'agent-bar', start: () => tour.start() });

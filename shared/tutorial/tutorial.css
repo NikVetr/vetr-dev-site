@@ -1,0 +1,73 @@
+/* App tutorials (shared/tutorial/): the first-visit offer at the right edge of the screen and the tutorial panel.
+   They sit over apps with different stylesheets, so they bring their own colours, type and buttons, in the light and
+   dark themes. Each guide has its own accent: Pipsqueak's green turtleneck, Monte's psychic violet, Carlo's russet.
+   Nothing here animates; the guide's movement is the rig's own, and it holds still under reduced motion. */
+.tutorial-offer, .tutorial-panel {
+  --tut-paper: #fffdf8; --tut-ink: #1d2024; --tut-muted: #5c636b; --tut-line: #c4cad1; --tut-button: #f1f2f4;
+  --tut-ok: #1d6b36; --tut-accent: #2f6b45; --tut-accent-ink: #ffffff;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tut-ink); text-align: start;
+}
+:is(.tutorial-offer, .tutorial-panel)[data-guide="monte"] { --tut-accent: #6a3fa0; }
+:is(.tutorial-offer, .tutorial-panel)[data-guide="carlo"] { --tut-accent: #a5432a; }
+:root[data-theme="dark"] :is(.tutorial-offer, .tutorial-panel) {
+  --tut-paper: #1c1f25; --tut-ink: #eceef1; --tut-muted: #aab1b9; --tut-line: #474d57; --tut-button: #2a2e36;
+  --tut-ok: #86d99b; --tut-accent: #8fd3a5; --tut-accent-ink: #10231a;
+}
+:root[data-theme="dark"] :is(.tutorial-offer, .tutorial-panel)[data-guide="monte"] { --tut-accent: #c9adf2; --tut-accent-ink: #24123b; }
+:root[data-theme="dark"] :is(.tutorial-offer, .tutorial-panel)[data-guide="carlo"] { --tut-accent: #f2ab92; --tut-accent-ink: #3a160b; }
+
+:is(.tutorial-offer, .tutorial-panel) button {
+  font: inherit; font-size: 14px; line-height: 1.2; min-height: 34px; padding: 6px 12px; margin: 0;
+  color: var(--tut-ink); background: var(--tut-button); border: 1px solid var(--tut-line); border-radius: 8px; cursor: pointer;
+  box-shadow: none; text-transform: none; letter-spacing: normal; width: auto;
+}
+:is(.tutorial-offer, .tutorial-panel) button:hover { border-color: var(--tut-accent); }
+:is(.tutorial-offer, .tutorial-panel) button:disabled { opacity: 0.45; cursor: default; border-color: var(--tut-line); }
+:is(.tutorial-offer, .tutorial-panel) button.primary, .tutorial-offer [data-answer="yes"] {
+  background: var(--tut-accent); border-color: var(--tut-accent); color: var(--tut-accent-ink); font-weight: 600;
+}
+:is(.tutorial-offer, .tutorial-panel) :focus-visible { outline: 2px solid var(--tut-accent); outline-offset: 2px; }
+@media (pointer: coarse) { :is(.tutorial-offer, .tutorial-panel) button { min-height: 44px; } }
+
+/* ---------- The offer: a head at the right edge, a bubble beside it ---------- */
+.tutorial-offer {
+  position: fixed; right: 0; bottom: calc(14vh + env(safe-area-inset-bottom)); z-index: 9002;
+  display: flex; align-items: center; gap: 4px; pointer-events: none;
+}
+.tutorial-offer-bubble {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: calc(100vw - 100px);
+  padding: 8px 10px 8px 14px; margin-bottom: 24px; pointer-events: auto;
+  background: var(--tut-paper); border: 2px solid var(--tut-accent); border-radius: 14px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.22);
+}
+.tutorial-offer-bubble[hidden] { display: none; }
+/* The bubble's tail points at the guide. */
+.tutorial-offer-bubble::after {
+  content: ""; position: absolute; right: -9px; top: 50%; width: 14px; height: 14px; translate: 0 -50%; rotate: 45deg;
+  background: var(--tut-paper); border: solid var(--tut-accent); border-width: 2px 2px 0 0;
+}
+.tutorial-offer-bubble p { margin: 0; font-weight: 600; font-size: 16px; }
+.tutorial-offer-choices { display: flex; gap: 6px; }
+.tutorial-offer-head { position: relative; flex: none; overflow: hidden; pointer-events: none; }
+:root[data-theme="dark"] .tutorial-offer-head canvas { filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.85)); }
+
+/* ---------- The tutorial panel, docked in a corner clear of the step's target ---------- */
+.tutorial-layer { position: fixed; inset: 0; z-index: 9001; pointer-events: none; }
+.tutorial-layer[hidden] { display: none; }
+.tutorial-panel {
+  width: min(360px, calc(100vw - 24px)); padding: 10px 14px 12px;
+  background: var(--tut-paper); border: 2px solid var(--tut-accent); border-radius: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+}
+.tutorial-panel .tour-panel-step { color: var(--tut-muted); opacity: 1; font-size: 13px; }
+.tutorial-panel .tour-grip, .tutorial-panel .tour-grip:hover { border-color: transparent; background: none; padding: 0 6px; min-height: 30px; }
+.tutorial-panel .tour-grip:focus-visible { border-color: var(--tut-accent); }
+.tutorial-panel .tour-snap { min-height: 30px; padding: 2px 8px; font-size: 13px; }
+.tutorial-title { margin: 0 0 4px; font-size: 16px; line-height: 1.3; font-weight: 700; }
+.tutorial-title[hidden] { display: none; }
+.tutorial-text p { margin: 0 0 6px; }
+.tutorial-text kbd, .tutorial-text code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 3px; border: 1px solid var(--tut-line); border-radius: 4px; }
+.tutorial-done { margin: 6px 0 0; color: var(--tut-ok); font-weight: 600; }
+.tutorial-done:empty { display: none; }
+.tutorial-panel .tour-panel-nav { margin-top: 10px; }
+/* The guide standing on the panel, when the page leaves no room beside the target; a light rim in the dark theme. */
+.tutorial-perch { width: 72px; height: 72px; }
+:root[data-theme="dark"] :is(.tutorial-perch .tour-rig, .guide-coach) canvas { filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.85)); }

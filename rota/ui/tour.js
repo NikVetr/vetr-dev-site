@@ -1,13 +1,12 @@
 // The guided tour: Monte, the black-and-white cat from the site's footer, leaps to the next thing to try with the tour
-// panel beside it (one unit, shared/tour-guide/), suggests the command, and reacts when it is done. The leap shows
-// where to look next; with reduced motion the unit is placed at once. The visitor can drag it aside, or move it with
-// the arrow keys on the panel's grip. The tour can be skipped, replayed and driven from the keyboard. Monte's poses
-// are image files listed in ../guide/manifest.js.
+// panel beside it (one unit, shared/tour-guide/), points at it, suggests the command, and acknowledges it when it is
+// done. The leap shows where to look next; with reduced motion the unit is placed at once. The visitor can drag it
+// aside, or move it with the arrow keys on the panel's grip. The tour can be skipped, replayed and driven from the
+// keyboard. Monte is drawn by the site's guide rig (shared/guide-rig/).
 import { ANALYSIS } from '../core/scenario.js';
 import { latest, PILOT_SUBMIT, PREPARE, SUBMIT_A, SUBMIT_B, SUBMIT_C, ETA } from './commands.js';
 import { lease } from '../core/sim.js';
 import { createTourGuide, poseFor } from '../../shared/tour-guide/tour-guide.js';
-import MONTE from '../guide/manifest.js';
 
 /** The steps, in the brief's order. `done(e, world)` sees each run and simulation event. */
 function steps(app) {
@@ -67,12 +66,11 @@ function steps(app) {
 }
 
 export function createTour(root, app) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const phoneView = matchMedia('(max-width: 759px)');
-  root.innerHTML = `<div class="tour-unit"><button type="button" class="cat" aria-label="${MONTE.label}" aria-expanded="true"></button><div class="bubble"></div></div>`;
+  root.innerHTML = `<div class="tour-unit"><button type="button" class="cat" aria-label="Monte, the tour guide: show or fold the tour" aria-expanded="true"></button><div class="bubble"></div></div>`;
   const cat = /** @type {HTMLElement} */ (root.querySelector('.cat'));
   const guide = createTourGuide(/** @type {HTMLElement} */ (root.querySelector('.tour-unit')), {
-    character: cat, panel: /** @type {HTMLElement} */ (root.querySelector('.bubble')), art: MONTE, area: viewArea,
+    character: cat, guide: 'monte', panel: /** @type {HTMLElement} */ (root.querySelector('.bubble')), area: viewArea,
     sides: () => (phoneView.matches ? ['below', 'above'] : ['right', 'left', 'below', 'above']),
     onBack: () => go(index - 1), onNext: () => go(index + 1), onEnd: () => stop(), onReplay: () => start(0),
   });
@@ -117,7 +115,8 @@ export function createTour(root, app) {
    * windows are large, so the panel keeps its side until the screen edge turns it, whatever window it covers. */
   function place(glide) {
     const { x, y } = perch();
-    guide.moveTo(x, y, { glide });
+    const r = targetRect();
+    guide.moveTo(x, y, { glide, target: r ? new DOMRect(r.left + scrollX, r.top + scrollY, r.width, r.height) : null });
   }
   /** Monte's pose between leaps: waves at the start and end, points while a step waits, pleased once it is done. */
   const restPose = () => poseFor({ done: solved.has(index), first: index === 0, last: index === list.length - 1, task: !!list[index].done });
@@ -200,7 +199,6 @@ export function createTour(root, app) {
       solved.add(index);
       fold(false);
       render(false);
-      if (!reduced.matches) cat.animate([{ translate: '0 0' }, { translate: '0 -14px' }, { translate: '0 0' }], { duration: 420, easing: 'ease-out', composite: 'add' });
     },
   };
 }
