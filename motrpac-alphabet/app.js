@@ -267,6 +267,11 @@ function defaultLetters() {
   }
   letters.K.variants.unshift(tall.K);
   letters.K.variants.splice(2, 0, letters.K.variants.splice(1, 1)[0]);
+  // Flattened to the cap height at full width, the Z's bottom bar comes within 16 units of its
+  // diagonal; four-fifths of its width keeps them more than 40 apart. The full-width form stays
+  // as the third variant.
+  letters.Z.variants.splice(0, 1, fitToCapHeight(handTuned.Z, 0.8));
+  letters.Z.variants.splice(2, 0, fitToCapHeight(handTuned.Z));
   letters.M = makeLetterState(originalMShapes());
   letters.M.variants.push(originalMShapes());
   letters.W = makeLetterState(rotateShapes(originalMShapes(), 180));
@@ -1195,12 +1200,12 @@ function headExtent(shapes) {
 }
 
 // A hand-tuned letter on the cap height: its heads move vertically about their centre until they
-// span one M leg; widths are kept and only the stems' angles, lengths and bends change.
-/** @param {any[]} shapes */
-function fitToCapHeight(shapes) {
+// span one M leg, and horizontally by `widthScale`; only the stems' angles, lengths and bends change.
+/** @param {any[]} shapes @param {number} [widthScale] */
+function fitToCapHeight(shapes, widthScale = 1) {
   const { top, bottom, centre } = headExtent(shapes);
   const scale = M_LEG / (bottom - top);
-  return refitLetterShapes(shapes, (point) => ({ x: point.x, y: centre.y + (point.y - centre.y) * scale }));
+  return refitLetterShapes(shapes, (point) => ({ x: centre.x + (point.x - centre.x) * widthScale, y: centre.y + (point.y - centre.y) * scale }));
 }
 
 // A hand-tuned letter at the two-leg height of an earlier revision: heads scale about their centre,

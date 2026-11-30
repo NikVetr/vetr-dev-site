@@ -51,7 +51,7 @@ formats; a font contains the finished outlines.
   `tests/robustness.browser.mjs` (part of `test:browser`) covers curved-lollipop
   heads, cusp curve handles, rejected imports and blocked or corrupt storage;
   `tests/overlap.browser.mjs` fails if any starting variant has pieces closer than
-  10 units, and pins the extra variants kept although their pieces overlap. Uses the repository’s existing Playwright install;
+  40 units (a fifth of a stem), and pins the extra variants kept although their pieces overlap. Uses the repository’s existing Playwright install;
   install dependencies in another tool folder or set `PLAYWRIGHT` to its package.
 
 Browser artifacts are written to ignored `tmp/output/alphabet-font/` at the
@@ -64,7 +64,8 @@ are the anchors, and every piece has their head and stem size. C, D, G, I, J, L,
 N, O, Q, T, U, V, X, Y and Z start at the M's height (1,474 editor units, one M
 leg between top and bottom head centres); C, D, G and Z are the hand-tuned
 designs recovered from the author's saved project with their heads moved
-vertically. A, B, E, F, H, K, P, R and S cannot reach that height without pieces
+vertically (Z also to four-fifths of its width, keeping its bottom bar clear of
+the diagonal). A, B, E, F, H, K, P, R and S cannot reach that height without pieces
 touching, so they start two legs tall: A, E, F, H, P, R and S from the earlier
 two-leg revision, B from the author's July design, and K re-jointed so its stem
 no longer runs behind a head. Their cap-height forms, whose pieces touch, stay as

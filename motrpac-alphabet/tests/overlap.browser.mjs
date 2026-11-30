@@ -1,19 +1,22 @@
-// No two pieces of a letter may overlap or touch. Each piece's filled outline is sampled into a
-// polygon in letter coordinates; two pieces pass when their outlines are disjoint and at least
-// MIN_GAP apart. The logo letters keep about 98 units between a stem end and its head.
+// No two pieces of a letter may overlap or come close enough to read as touching. Each piece's
+// filled outline is sampled into a polygon in letter coordinates; two pieces pass when their
+// outlines are disjoint and at least MIN_GAP apart. MIN_GAP is a fifth of the 199-unit stem width
+// (40 units), so a gap stays visible at text sizes; the logo letters keep about 96 units between a
+// stem end and its head.
 // Usage: node tests/overlap.browser.mjs [--list]  (--list prints every variant's closest pair)
 import assert from 'node:assert/strict';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
 
-const MIN_GAP = 10;
-// Extra variants kept on purpose although their pieces overlap, never as a starting variant
-// (see defaultLetters in app.js): the cap-height forms whose column heads touch or whose crossbar
-// runs under the legs (A3 B3 E3 F3 H3 K3 P3 R3 S3), generated grid alternatives (variant 2), the
-// earlier B and N designs (B4, B5, N4) and the author's K, whose stem runs behind a head (K4, K5).
+const MIN_GAP = 40;
+// Extra variants kept on purpose although their pieces overlap or come within MIN_GAP, never as
+// a starting variant (see defaultLetters in app.js): the cap-height forms whose column heads touch
+// or whose crossbar runs under the legs (A3 B3 E3 F3 H3 K3 P3 R3 S3) and the full-width
+// cap-height Z (Z3), generated grid alternatives (variant 2), the earlier B, N and V designs
+// (B4, B5, N3, N4, V4) and the author's K, whose stem runs behind a head (K4, K5).
 const KEPT_OVERLAPPING = new Set([
-  'A3', 'B3', 'E3', 'F3', 'H3', 'K3', 'P3', 'R3', 'S3',
+  'A3', 'B3', 'E3', 'F3', 'H3', 'K3', 'P3', 'R3', 'S3', 'Z3',
   'A2', 'B2', 'D2', 'E2', 'F2', 'G2', 'H2', 'K2', 'N2', 'P2', 'R2', 'S2',
-  'B4', 'B5', 'N4', 'K4', 'K5'
+  'B4', 'B5', 'N3', 'N4', 'V4', 'K4', 'K5'
 ]);
 
 const run = await openPage('motrpac-alphabet/');
