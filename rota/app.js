@@ -223,7 +223,7 @@ document.getElementById('tour-button').addEventListener('click', () => app.tour.
 // peeks in from the edge of the screen and asks. ?tour=0 leaves both out.
 const params = new URLSearchParams(location.search);
 if (params.get('tour') === '1') app.tour.start(0);
-else if (params.get('tour') !== '0') offerTutorial({ app: 'rota', start: () => app.tour.start(0) });
+else if (params.get('tour') !== '0') offerTutorial({ app: 'rota', start: (entrance) => app.tour.start(0, entrance) });
 resume();
 
 /** For tests and scripts: read and set the simulation. */

@@ -169,12 +169,12 @@ export async function createTutorial({ guide: character, name, steps }) {
     watch(step, el);
   }
 
-  function start(at = 0) {
+  function start(at = 0, entrance = undefined) {
     if (!active) returnFocus = document.activeElement;
     active = true;
     done.clear();
     layer.hidden = false;
-    tour.show();
+    tour.show(entrance);
     addEventListener('resize', rearrange);
     addEventListener('scroll', rearrange, true);
     resized.observe(panel);

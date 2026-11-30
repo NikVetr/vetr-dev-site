@@ -66,6 +66,8 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
   let pinned = /** @type {Point|null} */ (null); // where the visitor put the panel, from the area's corner
   let handlingGrip = false;
   let settled = 0;
+  let entering = /** @type {AbortController|null} */ (null);
+  let stepIndex = -1;
   let fresh = true;              // just shown: the first placement does not glide
   let moving = /** @type {Animation|null} */ (null);
   let leaving = /** @type {Animation|null} */ (null);
@@ -77,9 +79,10 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     return { x: clamp(p.x, a.left + GAP, a.left + a.width - GAP - panel.offsetWidth), y: clamp(p.y, a.top + GAP, a.top + a.height - GAP - panel.offsetHeight) };
   }
   function showAtRest() {
-    if (!home || moving || handlingGrip || unit.hidden || leaving) return;
+    if (!home || moving || entering || handlingGrip || unit.hidden || leaving) return;
     const { spot, target } = home;
     const look = target ? { x: target.x + target.width / 2 - at.x, y: target.y + target.height / 2 - at.y } : null;
+    peek?.setStep(stepIndex);
     peek?.show(spot, look);
   }
   /** Moves the panel, and the guide behind it, to `p`, gliding along one eased path unless told not to. */
@@ -103,6 +106,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     }, () => {});
   }
   function pin(/** @type {Point} */ p) {
+    entering?.abort();
     clearTimeout(settled);
     if (!handlingGrip) peek?.show(null, null);
     handlingGrip = true;
@@ -175,6 +179,8 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     /** Step label and buttons: Back off on the first step, Next off on the last, which offers Replay and Done instead
      * of End tour. Next is the primary button once the step is done or asks for nothing. */
     update({ index, total, ready }) {
+      if (stepIndex >= 0 && index !== stepIndex) entering?.abort();
+      stepIndex = index;
       const last = index === total - 1;
       stepLabel.textContent = `Step ${index + 1} of ${total}`;
       back.disabled = index === 0;
@@ -195,23 +201,36 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     moveTo(x, y, { area: a = area(), spot = null, target = null, glide = true } = {}) {
       home = { x, y, area: a, spot, target };
       const p = pinned ? within({ x: a.left + pinned.x, y: a.top + pinned.y }, a) : { x, y };
-      go(p, glide && !fresh);
+      go(p, glide && !fresh && !entering);
       fresh = false;
       showAtRest();
     },
     /** Shows the panel, easing in (at once with motion off); the guide's drawing loads with the first. */
-    show() {
+    show(/** @type {import('../tutorial/offer-entrance.js').Entrance} */ entrance = undefined) {
       if (rigName && !peek) peek = createPeekGuide(unit, rigName, { onReady: () => onGuideReady?.() });
       leaving?.cancel();
       leaving = null;
-      if (!unit.hidden) return;
+      if (!unit.hidden && !entrance) return;
       unit.hidden = false;
       fresh = true;
       peek?.track(true);
-      if (motionEnabled()) unit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      if (entrance) {
+        entering?.abort();
+        const controller = entering = new AbortController();
+        const resize = () => controller.abort();
+        window.addEventListener('resize', resize, { once: true });
+        entrance(panel, controller.signal).catch(console.error).finally(() => {
+          window.removeEventListener('resize', resize);
+          if (entering !== controller) return;
+          entering = null;
+          showAtRest();
+        });
+      } else if (motionEnabled()) unit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     },
     /** Eases out, then hides (at once with motion off); resolves when done, or when shown again first. */
     hide() {
+      stepIndex = -1;
+      entering?.abort();
       moving?.cancel();
       moving = null;
       clearTimeout(settled);

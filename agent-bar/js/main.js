@@ -570,4 +570,4 @@ startTimer();
 // in from the edge of the screen and asks. ?notour leaves both out.
 const params = new URLSearchParams(location.search);
 if (params.has('tour')) tour.start();
-else if (!params.has('notour')) offerTutorial({ app: 'agent-bar', start: () => tour.start() });
+else if (!params.has('notour')) offerTutorial({ app: 'agent-bar', start: (entrance) => tour.start(entrance) });

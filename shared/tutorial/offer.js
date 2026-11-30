@@ -5,7 +5,9 @@
 // and paws, with the panel itself just past the screen edge. Under reduced motion the head appears and leaves without
 // moving. The bubble's text and buttons are ordinary page content; the head is hidden from assistive technology.
 import { loadRig } from './rig.js';
-import { rigMotion } from '../motion.js';
+import { behindPanel } from './peek.js';
+import { pullPanel } from './offer-entrance.js';
+import { motionEnabled, rigMotion } from '../motion.js';
 import { stylesheets } from './styles.js';
 
 // The part of the 240-unit scene that shows: the head and paws, left of the panel's edge at x = 126.
@@ -13,12 +15,12 @@ const CROP = { left: 48, top: 72, width: 78, height: 132 };
 const SCENE = 220;   // px for the 240-unit scene
 
 /**
- * Shows the offer and resolves once it has gone, with the visitor's answer: 'yes', 'no' or 'busy' (they started
- * using the app). Throws only if the page cannot show it at all; a guide that fails to draw leaves the bubble alone.
- * @param {{guide: 'pipsqueak' | 'monte' | 'carlo', name: string}} options name: the app or page, for the label
+ * Resolves when the visitor answers or dismisses the offer, with 'yes', 'no' or 'busy' (they started
+ * using the app). On an animated Yes the guide stays for the handoff to the panel. A drawing failure leaves the choices available.
+ * @param {{guide: 'pipsqueak' | 'monte' | 'carlo', name: string, start: (entrance?: import('./offer-entrance.js').Entrance) => unknown}} options name: the app or page, for the label
  * @returns {Promise<'yes' | 'no' | 'busy'>}
  */
-export async function showOffer({ guide, name }) {
+export async function showOffer({ guide, name, start }) {
   await stylesheets();
   const root = document.createElement('aside');
   root.className = 'tutorial-offer';
@@ -39,6 +41,8 @@ export async function showOffer({ guide, name }) {
 
   /** @type {any} */
   let player = null;
+  const host = document.createElement('div');
+  const cleanup = () => { player?.destroy(); root.remove(); };
   let gone = false;
   return new Promise((resolve) => {
     /** @param {'yes' | 'no' | 'busy'} answer */
@@ -46,10 +50,23 @@ export async function showOffer({ guide, name }) {
       if (gone) return;
       gone = true;
       for (const [type, fn] of listeners) document.removeEventListener(type, fn, true);
-      bubble.hidden = true;
-      if (player) await player.playAction('retract');
-      player?.destroy();
-      root.remove();
+      bubble.inert = true;
+      if (motionEnabled()) bubble.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
+      else bubble.hidden = true;
+      try {
+        if (answer === 'yes') {
+          if (player && motionEnabled()) {
+            await start(async (panel, signal) => {
+              try { await pullPanel(panel, signal, { guide, head, host, player, size: SCENE }); }
+              finally { cleanup(); }
+            });
+          } else { cleanup(); await start(); }
+        } else {
+          player?.setMotion(rigMotion());
+          if (player) await player.playAction('retract');
+          cleanup();
+        }
+      } catch (error) { cleanup(); console.error(error); }
       resolve(answer);
     };
     // Using the app, anywhere but the offer, counts as an answer. Moving focus with Tab does not.
@@ -71,10 +88,9 @@ export async function showOffer({ guide, name }) {
       try {
         const rig = await loadRig(guide, 'barrier');
         if (gone) return;
-        const host = document.createElement('div');
         Object.assign(host.style, { position: 'absolute', left: `${-CROP.left * k}px`, top: `${-CROP.top * k}px` });
         head.append(host);
-        player = new rig.GuideRig.Player(host, { character: rig.GuideBarrier.createDefinition(guide, 'left'), size: SCENE, pose: 'hidden', motion: rigMotion() });
+        player = new rig.GuideRig.Player(host, { character: behindPanel(rig.GuideBarrier.createDefinition(guide, 'left')), size: SCENE, pose: 'hidden', motion: rigMotion() });
         host.setAttribute('aria-hidden', 'true');
         await player.playAction('peek');
       } catch (error) {

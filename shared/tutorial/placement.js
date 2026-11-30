@@ -71,13 +71,25 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
   const w = panel.right - panel.left, h = panel.bottom - panel.top;
   const toward = target ? { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 } : { x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2 };
   const avoid = [...blocked, ...(target ? [grow(target, 4)] : []), ...reveal];
-  const works = (/** @type {Spot} */ s) => {
-    const g = geometry[s.edge];
+  const works = (/** @type {Spot} */ s, /** @type {{out: Box, over: Box}} */ g = geometry[s.edge]) => {
     const out = { left: panel.left + s.x + g.out.left, top: panel.top + s.y + g.out.top, right: panel.left + s.x + g.out.right, bottom: panel.top + s.y + g.out.bottom };
     const over = { left: s.x + g.over.left, top: s.y + g.over.top, right: s.x + g.over.right, bottom: s.y + g.over.bottom };
     return out.left >= bounds.left && out.top >= bounds.top && out.right <= bounds.right && out.bottom <= bounds.bottom
       // A pixel to spare: the panel lands on whole pixels.
       && !avoid.some((b) => meets(grow(out, 1), b)) && !inside.some((b) => meets(grow(over, 1), b));
+  };
+  const withPoint = (/** @type {Spot} */ s) => {
+    if (!target) return s;
+    const g = geometry[s.edge];
+    const dx = toward.x - (panel.left + s.x + (g.out.left + g.out.right) / 2);
+    const dy = toward.y - (panel.top + s.y + (g.out.top + g.out.bottom) / 2);
+    const distance = Math.hypot(dx, dy);
+    let best = .8 * distance;
+    for (const point of g.points) {
+      const alignment = dx * point.dx + dy * point.dy;
+      if (alignment > best && works(s, point)) { s.point = point.action; best = alignment; }
+    }
+    return s;
   };
   const order = edgesToward(panel, toward);
   for (const edge of order) {
@@ -93,15 +105,22 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
     if (prefer?.edge === edge) {
       const offset = horizontal ? prefer.x : prefer.y;
       const anchored = at(offset);
-      if (offset >= start && offset <= end && works(anchored)) return anchored;
+      if (offset >= start && offset <= end && works(anchored)) return withPoint(anchored);
     }
     const spots = [at(end)];
     for (let offset = start; offset < end; offset += 8) spots.push(at(offset));
     // Nearest the target along the edge first.
     const head = (/** @type {Spot} */ s) => ({ x: panel.left + s.x + (g.out.left + g.out.right) / 2, y: panel.top + s.y + (g.out.top + g.out.bottom) / 2 });
     spots.sort((a, b) => Math.hypot(head(a).x - toward.x, head(a).y - toward.y) - Math.hypot(head(b).x - toward.x, head(b).y - toward.y));
-    const found = spots.find(works);
-    if (found) return found;
+    let nearest = null;
+    for (const spot of spots) {
+      if (nearest && Math.hypot(spot.x - nearest.x, spot.y - nearest.y) > 48) continue;
+      if (!works(spot)) continue;
+      withPoint(spot);
+      if (spot.point) return spot;
+      nearest ??= spot;
+    }
+    if (nearest) return nearest;
   }
   return null;
 }

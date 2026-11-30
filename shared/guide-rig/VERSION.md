@@ -1,6 +1,6 @@
 # Guide rigs: vendored runtime
 
-Pipsqueak, Monte and Carlo, drawn as live Canvas geometry, from Nik's guide-rig package, revision 45 (player 2.3.1, barrier scenes 1.5.0). These are unchanged copies of the package's runtime files. The package's README, preview studios, tests, exports and design references stay out of the site. The push-and-pull card scene (`tutorial-scenes.js`) is left out because no tour uses it, and so are the website coach (`guide-coach.js`) and the tutorial gestures (`guide-behaviors.js`): the guides peek from behind the tour panel through the barrier scenes, placed by `shared/tutorial/placement.js`, and make no other gestures.
+Pipsqueak, Monte and Carlo, drawn as live Canvas geometry, from Nik's guide-rig package, revision 45 (player 2.3.1, barrier scenes 1.5.0). These are unchanged copies of the package's runtime files. The package's README, preview studios, tests, exports and design references stay out of the site. The offer uses the card-pull scene. A peeking guide can release one paw to point using the authored gestures. The website coach stays in the original package.
 
 Do not edit these files by hand. To update, copy the new revision's runtime files over these, check their hashes against its `PACKAGE-CONTENTS.json`, and update the table. `shared/tutorial/rig.js` loads them on demand; see `shared/tutorial/README.md`.
 
@@ -13,5 +13,7 @@ Do not edit these files by hand. To update, copy the new revision's runtime file
 | `monte.js` | 39273 | 13442 | `d3555f71d4a89a7090eaa158672b3646ad5e9062fdc657c762f1d6d5825399c8` |
 | `carlo.js` | 36677 | 12533 | `7f14adf07cf1c8b0c42b1052867d89ab8b478ac5126db27c5e03f1472baacb17` |
 | `barrier-scenes.js` (edge entrances) | 35533 | 10397 | `78e80eaefc3213a46a668a4fe51e6823d02bfa0bd9dedc4f83eea42143df283c` |
+| `guide-behaviors.js` | 33825 | 9743 | `028591760885975772ed40b60a72a7fd1f03aeaee3b9eafce041556f096fbd99` |
+| `tutorial-scenes.js` | 12054 | 3848 | `82e65003860c0cf9f566946e1d194ba5c4f6ab45671df0ed4a350c217b4b38ed` |
 
-All seven come to 190367 bytes. A page loads only what it shows: the player, one character (with `cat-head.js` for a cat) and the barrier scenes, which both the first-visit offer and the guide peeking from behind a tour panel use.
+The offer loads the player, the character and the barrier scenes. Cats also load `cat-head.js`. Starting a tour loads the gesture definitions. Accepting an animated offer also loads the card scene.

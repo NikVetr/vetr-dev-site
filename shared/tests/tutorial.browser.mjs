@@ -64,6 +64,22 @@ test('the offer: once per app while Tutorials is on, gone when the visitor gets 
     await page.keyboard.press('Shift+Tab');
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-answer')), 'yes');
     await page.keyboard.press('Enter');
+    // Sample the painted animal while its paw is moving the real panel.
+    const floorError = await page.waitForFunction(() => {
+      const canvas = document.querySelector('.tutorial-entrance[data-action="pull"] canvas');
+      if (!canvas) return false;
+      const panel = document.querySelector('.tutorial-panel').getBoundingClientRect();
+      if (panel.left > innerWidth - 30) return false;
+      const { width, height } = canvas;
+      const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+      let pixel = width * height - 1;
+      while (pixel >= 0 && pixels[pixel * 4 + 3] < 48) pixel--;
+      if (pixel < 0) return false;
+      const r = canvas.getBoundingClientRect();
+      return { delta: r.top + (Math.floor(pixel / width) + 1) * r.height / height - panel.bottom };
+    });
+    assert.ok(Math.abs((await floorError.jsonValue()).delta) <= 2, 'the soles and the bottom of the panel line up');
+    await page.locator('.tutorial-entrance[data-action="return"]').waitFor({ state: 'attached' });
     await page.locator('.tutorial-panel').waitFor({ state: 'visible' });
     await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
     assert.equal(await page.locator('.tour-panel-step').innerText(), 'Step 1 of 5');
@@ -98,6 +114,10 @@ test('the site\'s Animations switch overrides the device: on, the guide peeks in
     await page.reload();
     await page.waitForFunction(() => /** @type {any} */ (window).GuideRig?.scheduledPlayers > 0, null, { timeout: 5000 });
     await page.locator('.tutorial-offer-bubble').waitFor({ state: 'visible' });
+    await page.locator('[data-answer="no"]').click();
+    await page.locator('.tutorial-offer-head [aria-label*="Hide behind"]').waitFor();
+    await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
+    assert.equal(await page.locator('.tour-panel').count(), 0);
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
@@ -210,6 +230,21 @@ test('Monte retracts during the Agent Bar panel’s vertical glide and peeks aft
     await page.waitForFunction(() => !document.querySelector('#tour .tour-unit').getAnimations().length && !window.GuideRig.scheduledPlayers);
     assert.equal(await visible.count(), 1);
     assert.equal(await visible.getAttribute('data-edge'), await page.evaluate(() => window.AgentBarDemo.tour.state().peek));
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('Monte can point from a settled peek and then rest on the same edge', async () => {
+  const app = await openPage('agent-bar/?tour', { engine, width: 1280, height: 860 });
+  const { page } = app;
+  try {
+    await page.evaluate(() => { window.AgentBarDemo.pause(); window.AgentBarDemo.tour.go(4); });
+    const paw = page.locator('.tour-peek:not([hidden])[aria-label*="Point "]');
+    await paw.waitFor({ timeout: 8000 });
+    const edge = await paw.getAttribute('data-edge');
+    assert.equal(await page.locator('.tour-peek:not([hidden])').count(), 1);
+    await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+    assert.equal(await page.locator('.tour-peek:not([hidden])').getAttribute('data-edge'), edge);
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });

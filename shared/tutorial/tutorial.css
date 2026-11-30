@@ -68,3 +68,9 @@
 .tutorial-done { margin: 6px 0 0; color: var(--tut-ok); font-weight: 600; }
 .tutorial-done:empty { display: none; }
 .tutorial-panel .tour-panel-nav { margin-top: 10px; }
+
+/* Let the actor step past the small offer crop. The stage clips the walk at the viewport edge. */
+.tutorial-offer-emerging { overflow: visible; clip-path: inset(-240px 0 -240px -240px); }
+.tutorial-entrance { position: fixed; inset: 0; overflow: clip; z-index: 9003; pointer-events: none; }
+.tutorial-entrance > div { position: absolute; left: 0; top: 0; }
+.tutorial-entering :has(> .tour-unit) { width: 100%; overflow-x: clip; }

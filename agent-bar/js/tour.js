@@ -113,7 +113,10 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     clearInterval(follow);
     follow = window.setInterval(() => { if (index >= 0 && !document.hidden) place(steps[index].target()); }, 500);
   }
-  function start() { go(0); }
+  function start(entrance = undefined) {
+    if (entrance) { root.hidden = false; guide.show(entrance); }
+    go(0);
+  }
   function stop() {
     index = -1;
     ring.hidden = true;

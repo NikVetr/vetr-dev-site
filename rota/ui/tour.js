@@ -8,6 +8,7 @@
 import { ANALYSIS } from '../core/scenario.js';
 import { latest, PILOT_SUBMIT, PREPARE, SUBMIT_A, SUBMIT_B, SUBMIT_C, ETA } from './commands.js';
 import { lease } from '../core/sim.js';
+import { motionEnabled } from '../../shared/motion.js';
 import { createTourGuide } from '../../shared/tour-guide/tour-guide.js';
 import { arrangeBeside, box, obstacles, panelContents, peekSpot } from '../../shared/tutorial/placement.js';
 
@@ -164,7 +165,8 @@ export function createTour(root, app) {
     const reaction = root.querySelector('.bubble-reaction');
     reaction.innerHTML = solved.has(index) && s.reaction ? `<span aria-hidden="true">✓ </span>${typeof s.reaction === 'function' ? s.reaction() : s.reaction}` : '';
     app.show(s.target);
-    requestAnimationFrame(() => place(animate));
+    if (motionEnabled()) requestAnimationFrame(() => place(animate));
+    else place(false);
   }
 
   /** Folded, the panel shows only its header, with the button that opens it again. */
@@ -183,14 +185,14 @@ export function createTour(root, app) {
     fold(false);
     render();
   }
-  function start(at = 0) {
+  function start(at = 0, entrance = undefined) {
     list = steps(app);
     active = true;
     root.hidden = false;
     solved = new Set();
     index = at;
     fold(false);
-    guide.show();
+    guide.show(entrance);
     render(false);
   }
   function stop() {

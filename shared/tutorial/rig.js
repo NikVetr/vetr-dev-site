@@ -5,7 +5,7 @@
 const BASE = new URL('../guide-rig/', import.meta.url);
 /** @type {Map<string, Promise<void>>} */
 const loading = new Map();
-const MODULES = { barrier: 'barrier-scenes.js' };
+const MODULES = { barrier: 'barrier-scenes.js', pull: 'tutorial-scenes.js', point: 'guide-behaviors.js' };
 
 /** @param {string} file */
 function script(file) {
@@ -36,7 +36,7 @@ function stylesheet() {
 /**
  * Loads a guide and the rig modules a page needs, and resolves to the rig's globals.
  * @param {'pipsqueak' | 'monte' | 'carlo'} character
- * @param {...'barrier'} modules
+ * @param {...('barrier'|'pull'|'point')} modules
  * @returns {Promise<any>}
  */
 export async function loadRig(character, ...modules) {

@@ -45,7 +45,7 @@ function nameOf(app, page) {
  * Offers the tutorial once to a visitor with Tutorials on: the guide peeks in from the edge of the screen. It waits
  * until the page has settled and is in view, and gives up if the visitor starts using the app first (it is offered
  * again on the next visit). Once shown, it is not offered again on its own until Tutorials is turned off and on.
- * @param {{app: string, page?: string, start: () => unknown}} options page: a page inside the app with a tutorial of
+ * @param {{app: string, page?: string, start: (entrance?: import('./offer-entrance.js').Entrance) => unknown}} options page: a page inside the app with a tutorial of
  *   its own, offered separately
  */
 export function offerTutorial({ app, page, start }) {
@@ -62,7 +62,7 @@ export function offerTutorial({ app, page, start }) {
     if (busy || offered(key) || !offersAllowed()) return;
     markOffered(key);
     const { showOffer } = await import('./offer.js');
-    if (await showOffer({ guide, name: nameOf(app, page) }) === 'yes') start();
+    await showOffer({ guide, name: nameOf(app, page), start });
   });
 }
 
@@ -76,7 +76,7 @@ export function tutorial({ app, page, steps }) {
   /** @type {Promise<any> | null} */
   let runner = null;
   const load = () => (runner ??= import('./runner.js').then((m) => m.createTutorial({ guide, name: nameOf(app, page), steps })));
-  const start = async (at = 0) => (await load()).start(at);
+  const start = async (at = 0, entrance = undefined) => (await load()).start(at, entrance);
   document.addEventListener('click', (e) => {
     if (/** @type {HTMLElement} */ (e.target).closest?.('[data-tutorial-start]')) start();
   });
@@ -90,7 +90,7 @@ export function tutorial({ app, page, steps }) {
   if (new URLSearchParams(location.search).has('tutorial')) {
     markOffered(page ? `${app}/${page}` : app);
     start();
-  } else offerTutorial({ app, page, start });
+  } else offerTutorial({ app, page, start: (entrance) => start(0, entrance) });
 }
 
 /** @param {TutorialStep} step @param {number} i */
