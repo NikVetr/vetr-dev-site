@@ -801,17 +801,11 @@ dialog::backdrop {
   white-space: nowrap;
 }
 @media (max-width: 500px) {
-  .gps-long,
-  .tutorial-long {
+  .gps-long {
     display: none;
   }
-  .gps-short,
-  .tutorial-short {
+  .gps-short {
     display: inline;
-  }
-  .tutorial-button {
-    min-width: 36px;
-    font-weight: 700;
   }
   .mast-links {
     gap: 0.45rem;
@@ -854,8 +848,18 @@ dialog::backdrop {
     font-size: 1.05rem;
   }
 }
-/* The theme switch shrinks to its mark where the header has the Tutorial button beside it. */
-@media (max-width: 430px) {
+/* The Tutorial button and the theme switch shrink to their marks where the header is short of room. */
+@media (max-width: 600px) {
+  .tutorial-long {
+    display: none;
+  }
+  .tutorial-short {
+    display: inline;
+  }
+  .tutorial-button {
+    min-width: 36px;
+    font-weight: 700;
+  }
   #theme-toggle {
     font-size: 0;
     padding: 0.3rem;
