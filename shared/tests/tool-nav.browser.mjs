@@ -75,21 +75,23 @@ test('b64 Enter on help preserves native keyboard behavior when decoded links ar
   } finally { await app.close(); }
 });
 
-test('travel tools keep the path, title and theme on one line on a small phone', async () => {
+// Travel Prompt's actions (Tutorial and theme) may wrap below the title, since its words never shrink to marks.
+test('travel tools keep the path and title on one line on a small phone, with the theme beside it or wrapped below, never clipped', async () => {
   const app = await openPage('stretch-snack/', {width: 320, height: 720, touch: true});
   try {
     const directory = new URL('/', app.page.url()).href;
-    for (const path of ['stretch-snack/', 'travel-prompt/']) {
+    for (const [path, actionsMayWrap] of /** @type {[string, boolean][]} */ ([['stretch-snack/', false], ['travel-prompt/', true]])) {
       await app.page.goto(new URL(path, directory).href);
       const home = app.page.getByRole('navigation', {name: 'Breadcrumb'}).getByRole('link', {name: 'vetr.dev'});
       await home.waitFor();
-      const fits = await app.page.locator('header').first().evaluate((/** @type {HTMLElement} */ el) => {
+      const fits = await app.page.locator('header').first().evaluate((/** @type {HTMLElement} */ el, /** @type {boolean} */ mayWrap) => {
         const box = (/** @type {string} */ selector) => /** @type {Element} */ (el.querySelector(selector)).getBoundingClientRect();
         const h1 = /** @type {HTMLElement} */ (el.querySelector('h1')), title = h1.getBoundingClientRect();
         const path = box('.site-path'), theme = box('#theme-toggle');
+        const besideTitle = title.right <= theme.left, belowTitle = mayWrap && theme.top >= title.bottom - 1;
         return title.height < 1.6 * parseFloat(getComputedStyle(h1).lineHeight)
-          && path.right <= title.left && title.right <= theme.left && theme.right <= innerWidth;
-      });
+          && path.right <= title.left && (besideTitle || belowTitle) && theme.left >= 0 && theme.right <= innerWidth;
+      }, actionsMayWrap);
       assert.ok(fits, path);
       await home.focus();
       await app.page.keyboard.press('Enter');
