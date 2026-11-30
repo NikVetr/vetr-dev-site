@@ -3,6 +3,7 @@ import { drawClusters } from './landing-clusters.js';
 import { landingLayouts } from './landing-order.js';
 import { mountMosaic } from '../shared/mosaic.js';
 import { lightSwitch } from '../shared/light-switch.js';
+import { setTutorials, tutorialsOn } from '../shared/tutorial/settings.js';
 //
 // Card pictures: each .card-art[data-art=name] is filled with assets/cards/<name>.svg (drawn
 // by scripts/landing-art/ from the tool itself) when it comes near the viewport. The SVG is
@@ -41,6 +42,29 @@ const motionSwitch = lightSwitch({
     updatePlayback();
   },
 });
+
+// Tutorials: whether each app offers its tutorial, with its guide peeking in from the edge of the screen. Turning it
+// back on lets every app offer once more.
+const tutorialsButton = document.querySelector('#tutorials-toggle');
+if (!(tutorialsButton instanceof HTMLButtonElement)) throw new Error('Missing tutorials control');
+const tutorialsSwitch = lightSwitch({
+  button: tutorialsButton, label: 'Tutorials', dark: tutorialsOn,
+  marks: [
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 21 21 3" stroke="currentColor" stroke-width="2"/></svg>',
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v12H10l-5 4.5V16H3Z" fill="currentColor"/><path d="M9.6 8.2a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.4" fill="none" stroke="var(--bg)" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="14" r="1.1" fill="var(--bg)"/></svg>',
+  ],
+  flip: () => {
+    setTutorials(!tutorialsOn());
+    showTutorialsTitle();
+  },
+});
+function showTutorialsTitle() {
+  tutorialsButton.title = tutorialsOn()
+    ? 'Apps offer their tutorial once, with a guide at the edge of the screen. Turn off to stop the offers.'
+    : 'Turn on to have each app offer its tutorial again.';
+}
+tutorialsSwitch.show();
+showTutorialsTitle();
 
 /** @param {HTMLElement} art */
 async function load(art) {

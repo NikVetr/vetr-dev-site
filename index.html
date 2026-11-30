@@ -27,9 +27,13 @@
 
   <nav class="mobile-bar" aria-label="Collection and preview playback">
     <a href="#intro">vetr.dev</a>
-    <!-- Each switch has its name above it and a mark at either end. A third, Tutorials,
-         joins this row when its art is ready. -->
+    <!-- Each switch has its name above it and a mark at either end. Tutorials decides whether
+         each app offers its tutorial (shared/tutorial/settings.js). -->
     <div class="landing-switches">
+      <div class="landing-switch">
+        <label for="tutorials-toggle">Tutorials</label>
+        <button id="tutorials-toggle" type="button">Tutorials</button>
+      </div>
       <div class="landing-switch">
         <label for="preview-motion">Animations</label>
         <button id="preview-motion" type="button">Animations</button>
