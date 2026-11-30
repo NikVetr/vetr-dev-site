@@ -27,8 +27,8 @@ rejected with a message and leaves the current alphabet unchanged.
 
 **File → Export Font** previews the selected variant of every nonempty letter
 and downloads a `.ttf` font. Choose logo colours or a single-colour outline font.
-All letters share one scale and the M's cap height, and stand on one baseline:
-Q's tail descends and round letters overshoot slightly, as in ordinary type.
+All letters share one scale and stand on one baseline; Q's tail descends, as in
+ordinary type, and the tallest letter sets the cap height.
 Widths and component sizes are preserved, with even sidebearings. Lowercase characters use the corresponding uppercase
 designs. Empty selected variants are omitted and listed in the dialog; numbers
 and punctuation are not designed. Colour fonts include ordinary outlines for
@@ -49,24 +49,27 @@ formats; a font contains the finished outlines.
   keyboard and touch). `BROWSER_ENGINE=webkit node tests/header.browser.mjs`
   repeats the header check in WebKit.
   `tests/robustness.browser.mjs` (part of `test:browser`) covers curved-lollipop
-  heads, cusp curve handles, rejected imports and blocked or corrupt storage. Uses the repository’s existing Playwright install;
+  heads, cusp curve handles, rejected imports and blocked or corrupt storage;
+  `tests/overlap.browser.mjs` fails if any starting variant has pieces closer than
+  10 units, and pins the extra variants kept although their pieces overlap. Uses the repository’s existing Playwright install;
   install dependencies in another tool folder or set `PLAYWRIGHT` to its package.
 
 Browser artifacts are written to ignored `tmp/output/alphabet-font/` at the
 repository root. The font writer adds no dependencies. See
 [summary.md](summary.md) for the editor’s geometry and persistence model.
 
-The M and W (the logo and its rotation) are the anchors: every capital is their
-height (1,474 editor units, one M leg between top and bottom head centres) and
-every piece has the logo's head and stem size. As in the M, a middle tier of
-heads sits half a leg from the top and bottom tiers; in B, E, F, H, K, P, R and S
-the heads of a column touch there. The hand-tuned C, D, G and Z, recovered from
-the author's saved project, start with their heads moved vertically onto that
-height and their stems re-aimed at the same heads; F and K keep their pieces with
-the column heads touching, and A is rebuilt as two legs meeting at the apex with a
-crossbar. The other letters start from designs in the same style. Each letter's
-second variant is a generated grid design; earlier forms, including the
-two-leg-tall revision and the unchanged hand-tuned originals, follow as further
-variants. The letter strip draws every letter at one scale on a common baseline.
+No two pieces of a letter may overlap or touch; `tests/overlap.browser.mjs` checks
+every starting variant and the logo letters. The M and W (the logo and its rotation)
+are the anchors, and every piece has their head and stem size. C, D, G, I, J, L,
+N, O, Q, T, U, V, X, Y and Z start at the M's height (1,474 editor units, one M
+leg between top and bottom head centres); C, D, G and Z are the hand-tuned
+designs recovered from the author's saved project with their heads moved
+vertically. A, B, E, F, H, K, P, R and S cannot reach that height without pieces
+touching, so they start two legs tall: A, E, F, H, P, R and S from the earlier
+two-leg revision, B from the author's July design, and K re-jointed so its stem
+no longer runs behind a head. Their cap-height forms, whose pieces touch, stay as
+the third variant. Each letter's second variant is a generated grid design;
+earlier forms, including the unchanged hand-tuned originals, follow. The letter
+strip draws every letter at one scale on a common baseline.
 Fresh projects and the editor’s reset-to-defaults action use these designs.
 Opening an existing project restores its saved variants and selections.

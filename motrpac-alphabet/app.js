@@ -16,7 +16,6 @@ const DEFAULT_STEM_DISPLACEMENT = 104.366;
 // head centres, so a middle tier of heads sits half a leg from the top and bottom tiers.
 const M_LEG = 980;
 const M_WIDTH = 1354;
-const CAP_HEIGHT = M_LEG + 2 * 246.736;
 // The two-leg height of an earlier revision, kept for its variants and the generated alternatives.
 const TALL_HEAD_SPAN = 2 * M_LEG;
 const POLISH_MAX_ROTATION = 8;
@@ -238,8 +237,8 @@ function defaultLetters() {
   const recovered = Object.fromEntries(Object.entries(recoveredLetterShapes()).map(([letter, shapes]) => [letter, shapes.map(makeShapeFromConfig)]));
   /** @type {Record<string, any[]>} */
   const handTuned = { A: defaultAShapes(), C: recovered.C, D: defaultDShapes(), F: recovered.F, G: defaultGShapes(), K: recovered.K, Z: defaultZShapes() };
-  // Every letter starts at the cap height, then offers its generated grid design and its earlier
-  // forms, newest first, ending with the hand-tuned original where there is one.
+  // Each letter lists its cap-height form, its generated grid design and its earlier forms, newest
+  // first, ending with the hand-tuned original where there is one.
   for (const letter of LETTERS) {
     const own = handTuned[letter];
     letters[letter] = {
@@ -251,6 +250,23 @@ function defaultLetters() {
   }
   letters.B.variants.splice(3, 0, fitToTallHeight(recovered.B));
   letters.B.variants.push(recovered.B);
+  // No two pieces of a letter may overlap or touch (tests/overlap.browser.mjs). Where the
+  // cap-height form breaks that rule (its column heads touch, or A's crossbar runs under its
+  // legs), the letter starts from its latest form that keeps clear gaps, and the cap-height form
+  // stays as the third variant: the two-leg revision for A, E, F, H, P, R and S, the author's July
+  // B at that height, and a re-jointed K, since every earlier K ran a stem behind a head.
+  const startFrom = { A: 2, B: 3, E: 2, F: 2, H: 2, P: 2, R: 2, S: 2 };
+  for (const [letter, index] of Object.entries(startFrom)) {
+    const variants = letters[letter].variants;
+    const [start] = variants.splice(index, 1);
+    const [capForm] = variants.splice(0, 1, start);
+    variants.splice(2, 0, capForm);
+  }
+  if (!tall.K) {
+    throw new Error("The re-jointed K design is missing.");
+  }
+  letters.K.variants.unshift(tall.K);
+  letters.K.variants.splice(2, 0, letters.K.variants.splice(1, 1)[0]);
   letters.M = makeLetterState(originalMShapes());
   letters.M.variants.push(originalMShapes());
   letters.W = makeLetterState(rotateShapes(originalMShapes(), 180));
@@ -846,6 +862,15 @@ function tallLetterPlans() {
       pieces: [
         ["lollipop", "yellow", "TL", "TR"], ["lollipop", "blue", "TR", "MR"], ["circle", "red", "MR"],
         ["curve", "purple", "MR", "BL", -805], ["circle", "green", "BL"]
+      ]
+    },
+    K: {
+      // The author's K re-jointed so no piece overlaps: his long green stem ran behind the red
+      // junction head, so the column is now two stems meeting that head with the logo gap.
+      nodes: { TL: [left, top], ML: [left, mid], BL: [left, base], TR: [right, top], BR: [right, base] },
+      pieces: [
+        ["lollipop", "green", "TL", "ML"], ["lollipop", "red", "ML", "BR"], ["lollipop", "blue", "BL", "ML"],
+        ["circle", "yellow", "BR"], ["lollipop", "purple", "TR", "ML"]
       ]
     },
     L: {
@@ -5811,7 +5836,7 @@ function downloadText(filename, content, type) {
 function fontLetterContours() {
   const selected = LETTERS.map(letter => ({ letter, shapes: letterShapes(letter) })).filter(entry => entry.shapes.length);
   if (!selected.length) throw new Error("There are no shapes in the selected alphabet variants.");
-  return selected.map(({ letter, shapes }) => fontBaseline({
+  return selected.map(({ letter, shapes }) => withFontBaseline(shapes, {
     letter,
     layers: shapes.map((/** @type {Parameters<typeof shapePath>[0]} */ shape) => {
       const path = document.createElementNS(SVG_NS, "path");
@@ -5852,23 +5877,31 @@ function fontLetterContours() {
   }));
 }
 
-// Capitals share the M's cap height and stand on one baseline. A letter more than 5% taller than
-// the cap height descends below it (Q's tail); a round letter slightly taller overshoots equally
-// above and below, as in ordinary type.
-/** @param {{letter: string, layers: {fill: string, points: Point[]}[]}} entry */
-function fontBaseline(entry) {
-  const ys = entry.layers.flatMap((layer) => layer.points.map((point) => point.y));
-  const top = Math.min(...ys);
-  const bottom = Math.max(...ys);
-  const height = bottom - top;
-  const baseline = height > CAP_HEIGHT * 1.05 ? top + CAP_HEIGHT : height > CAP_HEIGHT ? bottom - (height - CAP_HEIGHT) / 2 : bottom;
-  return { ...entry, baseline };
+// Every letter stands on one baseline at its lowest point, except Q: the shape reaching lowest is
+// its tail, so Q stands on that shape's head and the tail descends.
+/** @param {any[]} shapes @param {{letter: string, layers: {fill: string, points: Point[]}[]}} entry */
+function withFontBaseline(shapes, entry) {
+  const bottoms = entry.layers.map((layer) => Math.max(...layer.points.map((point) => point.y)));
+  const lowest = bottoms.indexOf(Math.max(...bottoms));
+  const tail = shapes[lowest];
+  if (entry.letter !== "Q" || !isLollipop(tail)) {
+    return { ...entry, baseline: bottoms[lowest] };
+  }
+  const head = shapeAnchor(tail).y + headRadius(tail);
+  return { ...entry, baseline: Math.max(head, ...bottoms.filter((_, index) => index !== lowest)) };
+}
+
+// One scale for the whole font: the tallest letter above its baseline takes the font's cap height.
+/** @param {{layers: {points: Point[]}[], baseline: number}[]} letters */
+function fontCapHeight(letters) {
+  return Math.max(...letters.map((entry) => entry.baseline - Math.min(...entry.layers.flatMap((layer) => layer.points.map((point) => point.y)))));
 }
 
 /** @param {{family?:string, color?:boolean}} [options] */
 async function makeAlphabetFont(options = {}) {
   const { buildFont } = await import("./font-export.js");
-  return buildFont({ ...options, letters: fontLetterContours(), capHeight: CAP_HEIGHT });
+  const letters = fontLetterContours();
+  return buildFont({ ...options, letters, capHeight: fontCapHeight(letters) });
 }
 
 function initFontExport() {
@@ -5895,7 +5928,7 @@ function initFontExport() {
       if (token !== generation) return;
       // The modal freezes editing; name/appearance changes can reuse geometry.
       if (!letters) letters = fontLetterContours();
-      const next = buildFont({ family: family.value, color: color.value === "color", letters, capHeight: CAP_HEIGHT });
+      const next = buildFont({ family: family.value, color: color.value === "color", letters, capHeight: fontCapHeight(letters) });
       const nextFace = new FontFace(`MotRPACPreview${token}`, next.bytes.slice().buffer);
       await nextFace.load();
       if (token !== generation) return;

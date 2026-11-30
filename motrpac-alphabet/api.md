@@ -19,11 +19,9 @@ const result = await window.MotRPACAlphabet.exportFont({
 The returned bytes are the same font that the UI downloads. Lowercase code points
 map to the matching uppercase design; space has a fixed 600-unit advance. Other
 characters use the missing-glyph box. Each nonempty glyph gets 120-unit side
-bearings. In a 2,048-unit em the editor's cap height, the M's height of 1,474
-editor units, becomes 1,434 units, and every letter uses that one scale. Capitals
-stand on one baseline: a letter more than 5% taller than the cap height descends
-below it (Q's tail), and a round letter slightly taller overshoots equally above
-and below. Ascender 1,638, descender −410 and line gap 410 are written alike to
+bearings. In a 2,048-unit em the tallest letter above its baseline becomes 1,434
+units (the cap height), and every letter uses that one scale. Letters stand on one
+baseline at their lowest point, except that Q's tail descends below it. Ascender 1,638, descender −410 and line gap 410 are written alike to
 the hhea and OS/2 typographic metrics (a 1.2 em line); the Windows metrics also
 cover every glyph. The x-height equals the cap height because lowercase maps to
 the capitals. Translation and rotation of individual pieces remain part of its
