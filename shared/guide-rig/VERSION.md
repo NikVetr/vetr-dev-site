@@ -15,4 +15,4 @@ Do not edit these files by hand. To update, copy the new revision's runtime file
 | `guide-behaviors.js` (29 tutorial actions) | 33825 | 9762 | `028591760885975772ed40b60a72a7fd1f03aeaee3b9eafce041556f096fbd99` |
 | `barrier-scenes.js` (edge entrances) | 35533 | 10397 | `78e80eaefc3213a46a668a4fe51e6823d02bfa0bd9dedc4f83eea42143df283c` |
 
-All eight come to 224192 bytes (69145 gzip together). A page loads only what it shows: the player and one character (with `cat-head.js` for a cat), with the behaviors for a tour or tutorial and the barrier scenes for the first-visit offer.
+All eight come to 224192 bytes (69145 gzip together). A page loads only what it shows: the player, one character (with `cat-head.js` for a cat) and the barrier scenes, which both the first-visit offer and the guide peeking from behind a tour panel use. `guide-behaviors.js` (the 29 tutorial gestures) stays vendored as shipped but nothing loads it since the guides moved behind the panel.

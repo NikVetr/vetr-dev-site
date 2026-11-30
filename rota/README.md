@@ -34,14 +34,14 @@ flowchart LR
 - `core/scenario.js` holds the sample data: `examples/cluster.json` (hosts `storage` and
   `worker`, root `/srv/cluster`), `examples/first-job`, and the `my-analysis` project with queues
   A, B and C. Job runtimes are invented.
-- `ui/tour.js` is the guided tour. Monte, the black-and-white cat from the site's footer photo,
-  leaps to each window it talks about with the tour panel from `shared/tour-guide/` beside it, as
-  one unit: Back and Next, dragged aside by pointer, touch or the arrow keys on its grip until Snap
-  back. Monte is the site's guide rig (`shared/guide-rig/`): it points at each window, waves hello
-  and acknowledges a step done. Under `prefers-reduced-motion` the unit appears there at once and
-  Monte holds still. `?tour=1` starts the tour and `?tour=0` leaves it out; otherwise, with the
-  site's Tutorials setting on, a first visit gets the shared offer (`shared/tutorial/`): Monte peeks
-  in from the edge of the screen and asks whether to start it.
+- `ui/tour.js` is the guided tour. The tour panel from `shared/tour-guide/` glides beside each window
+  it talks about, with Monte (the site's guide rig, `shared/guide-rig/`) peeking from behind it, from
+  the edge facing that window, and looking at it; his eyes follow the mouse. The panel has Back and
+  Next, drags aside by pointer, touch or the arrow keys on its grip until Snap back, and folds to its
+  header. With motion off the panel appears there at once and Monte changes edge without moving.
+  `?tour=1` starts the tour and `?tour=0` leaves it out; otherwise, with the site's Tutorials setting
+  on, a first visit gets the shared offer (`shared/tutorial/`): Monte peeks in from the edge of the
+  screen and asks whether to start it.
 
 ## Scripting the page
 
