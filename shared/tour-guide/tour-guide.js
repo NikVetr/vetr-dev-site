@@ -192,13 +192,13 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     head,
     /** Step label and buttons: Back off on the first step, Next off on the last, which offers Replay and Done instead
      * of End tour. Next is the primary button once the step is done or asks for nothing. */
-    update({ index, total, ready }) {
+    update({ index, total, ready, canAdvance = true }) {
       if (stepIndex >= 0 && index !== stepIndex) entering?.abort();
       stepIndex = index;
       const last = index === total - 1;
       stepLabel.textContent = `Step ${index + 1} of ${total}`;
       back.disabled = index === 0;
-      next.disabled = last;
+      next.disabled = last || !canAdvance;
       next.classList.toggle('primary', ready && !last);
       replay.hidden = restart !== 'always' && !last;
       end.textContent = last ? 'Done' : `End ${label.toLowerCase()}`;

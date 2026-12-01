@@ -7,13 +7,11 @@ body { margin: 0; }
   padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
 }
 .demo-header .header-row { align-items: center; padding-block: 2px; }
-.demo-title, .demo-details { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .85rem; min-width: 0; }
+.demo-title { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .85rem; min-width: 0; }
 .demo-title h1 { font-size: 1.15rem; margin: 0; white-space: nowrap; }
 .demo-kind { font-weight: 500; color: var(--muted); font-size: .95rem; }
 .demo-notice { margin: 0; color: var(--muted); font-size: .85rem; }
 .demo-notice a { color: var(--warn); font-weight: 600; }
-#tour-button { padding: 0 .25rem; background: none; border: 0; text-decoration: underline; text-underline-offset: .16em; }
-#tour-button[aria-pressed="true"] { color: var(--text); }
 .demo-header .site-switches { justify-self: end; flex-shrink: 0; }
 .demo-header .site-switch > * { grid-area: 1 / 1; }
 .demo-header .site-switch label { align-self: start; margin: 0; padding-top: 1px; }
@@ -31,7 +29,7 @@ body { margin: 0; }
   .demo-title .site-path { grid-area: 1 / 1; }
   .demo-title h1 { grid-area: 2 / 1 / 3 / -1; justify-self: start; font-size: 1.05rem; }
   .demo-header .site-switches { grid-area: 1 / 2; gap: .35rem; }
-  .demo-details { grid-area: 2 / 1 / 3 / -1; justify-self: end; gap: .5rem; }
+  .demo-notice { grid-area: 2 / 1 / 3 / -1; justify-self: end; }
   .demo-notice { font-size: .8rem; }
 }
 @media (max-width: 31rem) {
@@ -72,6 +70,7 @@ body { margin: 0; }
 :root[data-theme="dark"] .tour-bubble .tour-panel-step { color: #a8b3ab; }
 .tour-bubble .tour-done { color: #1f6b3a; font-weight: 600; }
 :root[data-theme="dark"] .tour-bubble .tour-done { color: #8fe0ad; }
+.tour-bubble .tour-step-reset { font-size: 12px; padding: 2px 8px; min-height: 28px; }
 .tour-bubble .tour-panel-nav { margin-top: 2px; }
 .tour-bubble .tour-panel-nav button { font-size: 13px; padding: 4px 8px; min-height: 32px; }
 .tour-ring { position: absolute; border: 3px solid #f4c36a; border-radius: 10px; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35), 0 0 16px rgba(244, 195, 106, 0.8);

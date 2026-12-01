@@ -357,6 +357,7 @@ export function createSim({ now: base = () => Date.now() / 1000 } = {}) {
     state.messages.push(message);
     const row = byKey(recipient);
     if (row && state.settings.wake && canWake(row) && row.state !== 'working' && !row.pending) prompt(recipient, WAKE);
+    emit('sent', message);
     emit('change');
     return message;
   }

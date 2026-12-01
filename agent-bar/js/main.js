@@ -23,8 +23,8 @@ const dock = /** @type {HTMLElement} */ (document.getElementById('dock'));
 const menus = /** @type {HTMLElement} */ (document.getElementById('menus'));
 const banners = /** @type {HTMLElement} */ (document.getElementById('banners'));
 
-const sim = createSim();
-const m = menuState();
+let sim = createSim();
+let m = menuState();
 /** What the page shows beyond the simulation: which menu is open, the screen's size and scale, drafts. */
 const ui = {
   open: /** @type {null|'menu'|'nav'|'more'|'tray'} */ (null), get view() { return m.view; }, get page() { return m.page; },
@@ -216,7 +216,7 @@ function toggleSmall(kind, anchor) {
 }
 
 /** Clicking a chat: a review shortcut always brings it forward; a dropdown row returns a window it borrowed. */
-function activate(key, window, mode, byKeyboard = false) {
+function activate(key, window, mode, byKeyboard = false, numbered = false) {
   const focused = ui.open === 'menu' ? m.menuFocus : sim.state.focus;
   if (ui.open) closeMenus({ restore: false });
   const result = sim.activate({ key, window }, mode, focused);
@@ -226,7 +226,7 @@ function activate(key, window, mode, byKeyboard = false) {
     if (byKeyboard) chat?.focus({ preventScroll: true });
     if (ui.phone) desktop.scrollIntoView({ block: 'nearest' });
   });
-  told(result.action, { key, window, mode });
+  told(result.action, { key, window, mode, numbered });
   return result;
 }
 
@@ -234,7 +234,7 @@ function activate(key, window, mode, byKeyboard = false) {
 const actions = {
   // From the keyboard, focus moves into the dropdown, onto its tab, as it does in GNOME's menus.
   part: (el, keyboard) => openMenu(el.dataset.part, { focus: keyboard }),
-  shortcut: (el, keyboard) => activate(el.dataset.key, sim.byKey(el.dataset.key).window, 'focus', keyboard),
+  shortcut: (el, keyboard) => activate(el.dataset.key, sim.byKey(el.dataset.key).window, 'focus', keyboard, el.classList.contains('tracker-quick-bubble')),
   more: (el) => toggleSmall('more', el),
   nav: (el) => toggleSmall('nav', el),
   clock: (el) => toggleSmall('tray', el),
@@ -278,7 +278,7 @@ const actions = {
     /** @type {HTMLElement|null} */ (menus.querySelector(`[data-fid="ctx-${CSS.escape(el.dataset.key)}"]`))?.focus({ preventScroll: true });
     if (m.context) told('context', { key: el.dataset.key });
   },
-  hit: (el) => { m.context.index = Math.max(0, m.context.index + Number(el.dataset.step)); render(); told('hit', { index: m.context.index }); },
+  hit: (el) => { m.context.index = Math.max(0, m.context.index + Number(el.dataset.step)); render(); told('hit', { index: m.context.index, step: Number(el.dataset.step) }); },
   rescan: () => notifyLocal('Agent Bar', 'Scanned saved chats: nothing new (simulated).'),
   'clear-queues': (el) => { sim.clearQueues(el.dataset.project); },
   adjust: (el) => { const id = el.dataset.control; m.openControls.has(id) ? m.openControls.delete(id) : m.openControls.add(id); render(); },
@@ -495,7 +495,8 @@ function notifyLocal(title, body) {
   ui.bannerQueue.push({ id: `local-${Date.now()}`, title, body, key: '' });
   if (!ui.banner) showNext();
 }
-sim.on((kind, detail) => {
+function simChanged(kind, detail) {
+  if (kind === 'sent') told(kind, detail);
   if (kind === 'notify') {
     // GNOME shows one banner at a time; the rest wait their turn (all stay listed under the clock).
     if (ui.bannerQueue.length < 3) ui.bannerQueue.push(detail);
@@ -503,7 +504,8 @@ sim.on((kind, detail) => {
     told('notify', detail);
   }
   if (kind === 'change') scheduleRender();
-});
+}
+let unsubscribe = sim.on(simChanged);
 let pending = false;
 function scheduleRender() {
   if (pending) return;
@@ -530,9 +532,29 @@ new ResizeObserver(scheduleLayout).observe(stage);
 addEventListener('resize', scheduleLayout);
 
 // ------------------------------------------------------------------ the tour
-const tour = createTour({ stage, screen, ui, sim, on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, openMenu, closeMenus });
-const tourButton = /** @type {HTMLElement} */ (document.getElementById('tour-button'));
-tourButton.addEventListener('click', () => (tour.active() ? tour.stop() : tour.start()));
+// Rebuild only the fictional desktop. Site preferences and the timer's pause setting belong to the visitor.
+function resetDemo() {
+  unsubscribe();
+  sim = createSim();
+  unsubscribe = sim.on(simChanged);
+  m = menuState();
+  Object.assign(ui, { open: null, drafts: {}, returnFocus: null, banner: null, bannerQueue: [], fitQuick: true });
+  desktop.replaceChildren();
+  hideTip();
+  renderBanner();
+  render();
+  return sim;
+}
+function restoreHistory(withContext) {
+  m.chatQuery = 'warmup step';
+  openMenu('history');
+  if (withContext) {
+    const hit = sim.search(m.chatQuery).find(h => h.messages.some(msg => msg.spans.length > 1) || h.messages.length > 1);
+    m.context = { key: hit.chat.key, index: 0 };
+    render();
+  }
+}
+const tour = createTour({ stage, screen, ui, sim, on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, openMenu, closeMenus, resetDemo, restoreHistory });
 const params = new URLSearchParams(location.search);
 /** @type {AbortController | null} */
 let edgeVisit = null;
@@ -552,8 +574,7 @@ function syncGuide(firstVisit = false) {
   })().catch(console.error);
 }
 tour.onChange(active => {
-  if (active && tourButton.getAttribute('aria-pressed') !== 'true') markOffered('agent-bar');
-  tourButton.setAttribute('aria-pressed', String(active));
+  if (active) markOffered('agent-bar');
   syncGuide();
 });
 tutorialChanges.addEventListener('change', () => syncGuide());
@@ -594,9 +615,9 @@ function summary() {
   /** Set a provider's weekly or 5-hour limit, in percent used. */
   setQuota(provider, key, percent) { const l = sim.limitOf(provider, key); if (!l) throw new Error(`No ${provider} limit ${key}`); l.percent = percent; l.left = 100 - percent; render(); return summary(); },
   send(from, to, body) { if (!sim.byKey(from) || !sim.byKey(to)) throw new Error('send needs two open chat keys'); sim.send(from, to, body); render(); return summary(); },
-  tour: { start: () => tour.start(), stop: () => tour.stop(), next: () => tour.next(), state: () => tour.state(), geometry: () => tour.geometry(), go: (i) => tour.go(i) },
+  tour: { start: () => tour.start(), stop: () => tour.stop(), next: () => tour.next(), state: () => tour.state(), geometry: () => tour.geometry(), go: (i) => tour.go(i), reset: tour.reset },
   on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-  sim,
+  get sim() { return sim; },
 };
 
 mountSiteSwitches();

@@ -15,10 +15,8 @@
 
 /* Top bar */
 .gnome-panel { position: absolute; left: 0; top: 0; right: 0; height: 32px; background: #000; display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(0, 1fr); align-items: stretch; font-weight: bold; z-index: 30; white-space: nowrap; }
-/* GNOME centres the clock; here a crowded left half pushes it right instead of overlapping it. */
-.panel-left, .panel-right, .panel-center { display: flex; align-items: stretch; min-width: 0; }
-.panel-right { justify-content: space-between; }
+  grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: stretch; font-weight: bold; z-index: 30; white-space: nowrap; }
+.panel-left, .panel-right { display: flex; align-items: stretch; min-width: 0; }
 .panel-button { display: flex; align-items: center; padding: 0 12px; margin: 3px 0; border-radius: 99px; border: 0; background: transparent;
   color: #f2f2f2; font: inherit; min-height: 0; cursor: default; }
 .panel-button:hover, .panel-button[aria-expanded="true"] { background: rgba(242, 242, 242, 0.15); }
@@ -177,10 +175,9 @@
 .phone .gnome-panel { position: relative; order: 1; height: auto; display: flex; flex-wrap: wrap; align-items: center; padding: 2px 4px 6px; gap: 0 2px; }
 /* The parts flow as one wrapping row, so each line fills before the next starts. */
 .phone .panel-left, .phone .agent-bar { display: contents; }
-.phone .panel-right { flex: 1 1 100%; flex-wrap: wrap; align-items: center; }
-.phone .panel-center, .phone [data-act="activities"], .phone .panel-system, .phone .tracker-bar-divider { display: none; }
+.phone .panel-right, .phone [data-act="activities"], .phone .panel-system, .phone .tracker-bar-divider { display: none; }
 .phone .agent-bar-part, .phone .panel-button { height: 40px; margin: 0; padding: 0 8px; }
-.phone .tracker-quick { flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0 4px; }
+.phone .tracker-quick { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0 4px; }
 .phone .tracker-quick-button { min-height: 36px; padding: 0 12px; border-radius: 18px; }
 .phone .tracker-quick-group { padding: 0 4px 0 12px; }
 .phone .tracker-quick-group-name { min-height: 36px !important; }

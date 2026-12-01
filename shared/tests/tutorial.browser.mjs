@@ -203,7 +203,7 @@ test('Monte retracts during the Agent Bar panel’s vertical glide and peeks aft
     await visible.waitFor();
     await page.waitForFunction(() => !document.querySelector('#tour .tour-unit').getAnimations().length && !window.GuideRig.scheduledPlayers);
     const departure = await visible.getAttribute('data-edge');
-    await page.locator('[data-tour="next"]').click();
+    await page.evaluate(() => window.AgentBarDemo.tour.go(4));
     // Hold the actual panel animation partway through. The guide runs on its own canvas clock.
     const travel = await page.waitForFunction(() => {
       const glide = document.querySelector('#tour .tour-unit').getAnimations()[0];
@@ -225,7 +225,7 @@ test('Monte retracts during the Agent Bar panel’s vertical glide and peeks aft
 
     // Reverse course while the entrance is running, then immediately return to step 5.
     await page.locator('[data-tour="back"]').click();
-    await page.locator('[data-tour="next"]').click();
+    await page.evaluate(() => window.AgentBarDemo.tour.go(4));
     await page.waitForFunction(() => !document.querySelector('#tour .tour-unit').getAnimations().length && !window.GuideRig.scheduledPlayers);
     assert.equal(await visible.count(), 1);
     assert.equal(await visible.getAttribute('data-edge'), await page.evaluate(() => window.AgentBarDemo.tour.state().peek));

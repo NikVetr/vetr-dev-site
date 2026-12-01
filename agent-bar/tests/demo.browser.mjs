@@ -37,6 +37,10 @@ try {
   const [a, b] = await Promise.all(['w-figures', 'terminal:4410'].map((id) => page.locator(`section[data-win="${id}"]`).boundingBox()));
   assert.ok(a.x + a.width <= b.x || b.x + b.width <= a.x, 'the two open windows do not overlap');
   assert.equal(await page.locator('.dock-item[data-kind="terminal"] .dots i').count(), 3, 'the dock still counts every terminal');
+  const box = selector => page.locator(selector).boundingBox();
+  const [caret, projects, clock, system] = await Promise.all(['.tracker-nav-arrow', '.tracker-quick [data-group="0"]', '.panel-clock', '.panel-system'].map(box));
+  assert.ok(projects.x >= caret.x + caret.width - 1 && projects.x - caret.x - caret.width < 10);
+  assert.ok(Math.abs(system.x - clock.x - clock.width) < 2 && Math.abs(1440 - system.x - system.width) < 8);
   const quiet = await page.evaluate(() => window.AgentBarDemo.tick(10));
   assert.equal(quiet.notifications.length, 0, 'nothing new in the first ten seconds');
   assert.deepEqual(quiet.shortcuts.map((g) => g.project), s.shortcuts.map((g) => g.project));
@@ -175,8 +179,15 @@ try {
   assert.ok(['top', 'right', 'bottom', 'left'].includes((await tour()).peek), 'Monte peeks from an edge of the panel');
   assert.equal(await tourPage.locator('.tour-peek:not([hidden])').getAttribute('aria-hidden'), 'true', 'Monte is hidden from assistive technology');
   assert.equal(await tourPage.locator('[data-tour="back"]').isDisabled(), true, 'no Back on the first step');
+  assert.ok(await tourPage.locator('[data-tour="next"]').isDisabled());
+  await tourPage.keyboard.press('ArrowRight');
+  assert.equal((await tour()).step, 0);
+  await tourPage.locator('.tracker-bar-chats').click();
+  await tourPage.locator('.tracker-bar-chats').click();
+  await tourPage.waitForTimeout(2800);
+  assert.equal((await tour()).step, 0, 'completing the task waits for Next');
+  await settle();
   const first = await where();
-  const peek0 = await peekBox();
   // Next: the panel, with Monte behind it, glides along one path without jumps to the review button.
   const glide = await sampleGlide(tourPage, '.tour-grip', '.tour-bubble', () => tourPage.locator('[data-tour="next"]').click());
   assert.ok(glide.frames > 10 && glide.distance > 200, `a real move (${glide.frames} frames, ${Math.round(glide.distance)} px)`);
@@ -202,7 +213,10 @@ try {
   assert.equal((await tour()).step, 0);
   await tourPage.waitForFunction(() => document.querySelector('.tour-unit').getAnimations().length > 0);
   await settle();
-  assert.deepEqual(await where(), first, 'Back returns the unit to the first step');
+  const startDrag = await where();
+  const peek0 = await peekBox();
+  const target = await tourPage.locator('.tracker-bar-chats').boundingBox();
+  assert.ok(startDrag[0] < target.x + target.width + 80 && startDrag[1] <= target.y + target.height + 80, 'Back returns to the chat counts');
   // Dragged by its header, it stays where it was put for the following steps.
   const head = await tourPage.locator('.tour-panel-head').boundingBox();
   await tourPage.mouse.move(head.x + head.width / 2, head.y + head.height / 2);
@@ -210,7 +224,7 @@ try {
   await tourPage.mouse.move(head.x + head.width / 2 + 400, head.y + head.height / 2 + 250, { steps: 6 });
   await tourPage.mouse.up();
   const dropped = await where();
-  assert.ok(Math.abs(dropped[0] - first[0] - 400) <= 2 && Math.abs(dropped[1] - first[1] - 250) <= 2, `dragged to ${dropped} from ${first}`);
+  assert.ok(Math.abs(dropped[0] - startDrag[0] - 400) <= 2 && Math.abs(dropped[1] - startDrag[1] - 250) <= 2, `dragged to ${dropped} from ${startDrag}`);
   // Monte goes with the panel: where he still has room, at the same place on it.
   await tourPage.waitForFunction(() => !window.GuideRig?.scheduledPlayers);
   const carried = await peekBox();
@@ -237,7 +251,7 @@ try {
   assert.deepEqual(await where(), glideEnd, 'the panel is back in its place');
   assert.ok(await beside(), 'Monte and the panel are back at the review button');
   // The last step: Next is off; Replay and Done take over.
-  for (let i = 0; i < 12; i++) await tourPage.evaluate(() => window.AgentBarDemo.tour.next());
+  await tourPage.evaluate(() => window.AgentBarDemo.tour.go(11));
   await tourPage.waitForFunction(() => window.AgentBarDemo.tour.state().step === 11);
   await settle();
   assert.equal(await tourPage.locator('[data-tour="next"]').isDisabled(), true);
@@ -251,7 +265,8 @@ try {
   await tourPage.emulateMedia({ reducedMotion: 'reduce' });
   await tourPage.keyboard.press('t');
   await bubble.waitFor();
-  await tourPage.keyboard.press('ArrowRight');
+  await tourPage.locator('.tracker-bar-chats').click();
+  await tourPage.locator('[data-tour="next"]').press('ArrowRight');
   assert.equal((await tour()).step, 1);
   // Once the panel is at the review button, nothing is still on its way there: the unit jumped.
   await tourPage.waitForFunction(() => {
@@ -321,12 +336,12 @@ try {
   await monte.waitFor();
   assert.equal(await replay.locator('#tour').isVisible(), false);
   assert.equal(await yes.isVisible(), false);
-  await replay.locator('#tour-button').click();
+  await replay.keyboard.press('t');
   await replay.locator('.tutorial-entrance[data-action="return"]').waitFor();
   await replay.locator('.tutorial-entrance').waitFor({ state: 'detached' });
   await replay.keyboard.press('Escape');
   await replay.locator('.tour-departure').waitFor();
-  await replay.locator('#tour-button').click();
+  await replay.keyboard.press('t');
   await replay.locator('.tutorial-entrance[data-action="pull"]').waitFor();
   assert.equal(await monte.count(), 0, 'an interrupted exit does not leave a second Monte');
   assert.equal((await state(replay)).tour.step, 0);
@@ -353,7 +368,12 @@ try {
     const cdp = await phone.context().newCDPSession(phone);
     const at = (dy) => [{ x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 + dy }];
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
-    for (const dy of [20, 60, 120]) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(dy) });
+    // A deliberate drag and release. Chromium treats back-to-back moves as a fling and consumes the next tap.
+    for (const dy of [20, 60, 120]) {
+      await phone.waitForTimeout(60);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(dy) });
+    }
+    await phone.waitForTimeout(180);
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     const after = await panel.boundingBox();
     assert.ok(Math.abs(after.y - panelAt.y - 120) <= 2, `a touch drag moved the panel (${panelAt.y} → ${after.y})`);

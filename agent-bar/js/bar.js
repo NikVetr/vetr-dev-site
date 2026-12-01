@@ -1,6 +1,6 @@
 // The GNOME top bar with Agent Bar's parts, as extension.js draws them: per provider "needing review / open",
 // weekly quota left, working and waiting, agent mail, ready tickets and finished queues; the ▾ window list; and
-// the review shortcuts after the clock, one per project, with a numbered bubble per chat when a project has several.
+// the review shortcuts after the project dropdown, one per project, with a numbered bubble per chat when a project has several.
 import { PROVIDERS } from './fixture.js';
 import { escapeHtml as esc } from '../../shared/dom.js';
 import { icon, patch } from './dom.js';
@@ -60,9 +60,9 @@ export function renderPanel(el, sim, ui) {
       return `<button type="button" class="tracker-quick-bubble tracker-quick-bubble-${row.provider}${outlined ? ' tracker-quick-bubble-queues' : ''}" data-act="shortcut" data-key="${esc(row.key)}" data-clear="${esc(row.key)}" data-fid="bubble-${esc(row.key)}" aria-label="Show ${PROVIDERS[row.provider][1]} chat ${esc(row.title)}${outlined ? said : ''}" data-tip="${PROVIDERS[row.provider][0]} ${esc(row.title)}${outlined ? `\nQueues finished${count && ` (${count.trim()})`}` : ''}">${n + 1}</button>`;
     }).join('')}</span>`;
   }).join('');
-  const right = `<div class="tracker-quick" role="group" aria-label="Chats needing review">${shortcuts}<button type="button" class="tracker-quick-button tracker-quick-more" data-act="more" data-fid="quick-more" hidden></button></div>
-<button type="button" class="panel-button panel-system" data-act="system" data-fid="system" aria-label="System menu: not part of this demo" data-tip="System menu: not part of this demo">${icon.wifi()}${icon.volume()}${icon.power()}</button>`;
-  const html = `<div class="panel-left">${left}</div><div class="panel-center"><button type="button" class="panel-button panel-clock" data-act="clock" data-fid="clock" aria-label="Clock and notifications" aria-expanded="${ui.open === 'tray'}">${clock}</button></div><div class="panel-right">${right}</div>`;
+  const quick = `<div class="tracker-quick" role="group" aria-label="Chats needing review">${shortcuts}<button type="button" class="tracker-quick-button tracker-quick-more" data-act="more" data-fid="quick-more" hidden></button></div>`;
+  const system = `<button type="button" class="panel-button panel-system" data-act="system" data-fid="system" aria-label="System menu: not part of this demo" data-tip="System menu: not part of this demo">${icon.wifi()}${icon.volume()}${icon.power()}</button>`;
+  const html = `<div class="panel-left">${left}</div>${quick}<div class="panel-right"><button type="button" class="panel-button panel-clock" data-act="clock" data-fid="clock" aria-label="Clock and notifications" aria-expanded="${ui.open === 'tray'}">${clock}</button>${system}</div>`;
   if (patch(el, html) || ui.fitQuick) fitQuick(el, groups, ui);
 }
 
@@ -76,7 +76,7 @@ function fitQuick(el, groups, ui) {
   more.hidden = true;
   ui.quickHidden = [];
   if (ui.phone) return;
-  const room = el.querySelector('.panel-right').getBoundingClientRect().width / ui.scale - el.querySelector('.panel-system').getBoundingClientRect().width / ui.scale - 16;
+  const room = box.clientWidth;
   let used = 0, full = false;
   items.forEach((item, index) => {
     used += item.offsetWidth + 6;
