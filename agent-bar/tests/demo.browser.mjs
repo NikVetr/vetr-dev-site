@@ -300,6 +300,21 @@ try {
     assert.ok(Math.abs(after.y - panelAt.y - 120) <= 2, `a touch drag moved the panel (${panelAt.y} → ${after.y})`);
     assert.equal((await state(phone)).tour.pinned, true);
   }
+  const choices = new Map();
+  for (const name of ['Tutorials', 'Animations', 'Dark mode']) {
+    const control = phone.getByRole('switch', { name, exact: true });
+    await control.waitFor();
+    const expected = String((await control.getAttribute('aria-checked')) !== 'true');
+    await control.tap();
+    assert.equal(await control.getAttribute('aria-checked'), expected, name);
+    choices.set(name, expected);
+  }
+  await phone.goto(base);
+  for (const [name, expected] of choices) {
+    const control = phone.getByRole('switch', { name, exact: true });
+    await control.waitFor();
+    assert.equal(await control.getAttribute('aria-checked'), expected, name + ' is shared with the directory');
+  }
   await phone.close();
   assert.deepEqual(errors, []);
   console.log(`agent-bar demo: ${engine} ok`);

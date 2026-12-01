@@ -10,7 +10,7 @@
 // it stays at that place on screen for the following steps until Snap back returns it to the tour's place.
 import { createPeekGuide } from '../tutorial/peek.js';
 import { replayEntrance } from '../tutorial/offer.js';
-import { deviceReducesMotion, motionEnabled } from '../motion.js';
+import { motionChanges, motionEnabled } from '../motion.js';
 
 const GAP = 8;
 const EASE = 'cubic-bezier(0.45, 0, 0.25, 1)';
@@ -77,6 +77,15 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
   let exitController = /** @type {AbortController|null} */ (null);
   /** @type {ReturnType<typeof createPeekGuide> | null} */
   let peek = null;
+
+  motionChanges.addEventListener('change', () => {
+    peek?.syncMotion();
+    if (!motionEnabled()) {
+      moving?.finish();
+      entering?.abort();
+      exitController?.abort();
+    }
+  });
 
   /** Keeps the panel inside the area. */
   function within(/** @type {Point} */ p, /** @type {Area} */ a) {
@@ -238,13 +247,10 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
         peek?.reset();
         const controller = entering = new AbortController();
         const resize = () => controller.abort();
-        const motionChange = () => { if (!motionEnabled()) controller.abort(); };
         window.addEventListener('resize', resize, { once: true });
-        deviceReducesMotion.addEventListener('change', motionChange);
         const begin = () => controller.signal.aborted ? Promise.resolve() : entrance(panel, controller.signal);
         entranceDone = (previous ? previous.then(begin) : begin()).catch(console.error).finally(() => {
           window.removeEventListener('resize', resize);
-          deviceReducesMotion.removeEventListener('change', motionChange);
           if (entering !== controller) return;
           entering = null;
           showAtRest();
@@ -292,12 +298,10 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
         }
       };
       const finish = () => controller.abort();
-      const motionChange = () => { if (!motionEnabled()) finish(); };
       const visibility = () => { if (document.hidden) finish(); };
       controller.signal.addEventListener('abort', cleanup, { once: true });
       window.addEventListener('resize', finish);
       document.addEventListener('visibilitychange', visibility);
-      deviceReducesMotion.addEventListener('change', motionChange);
       const slide = (from, to, duration, easing) => {
         travel = unit.animate([{ translate: `0px ${from}px` }, { translate: `0px ${to}px` }], { duration, easing, fill: 'forwards' });
         return travel.finished.catch(() => {});
@@ -316,7 +320,6 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
       const close = depart().catch(console.error).finally(() => {
         window.removeEventListener('resize', finish);
         document.removeEventListener('visibilitychange', visibility);
-        deviceReducesMotion.removeEventListener('change', motionChange);
         controller.signal.removeEventListener('abort', cleanup);
         cleanup();
         if (exitController === controller) exitController = null;

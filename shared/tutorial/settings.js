@@ -7,8 +7,11 @@ import { localStore } from '../storage.js';
 const SETTING = 'vetr:tutorials';            // 'on' or 'off'; absent means on
 const OFFERED = 'vetr:tutorials-offered';    // JSON list of app keys
 
+/** @type {boolean | null} A choice for this page if the browser cannot save it. */
+let fallback = null;
+
 /** Whether apps offer their tutorials. */
-export const tutorialsOn = () => localStore.get(SETTING) !== 'off';
+export const tutorialsOn = () => fallback ?? (localStore.get(SETTING) !== 'off');
 
 /** Whether this page may offer its tutorial now. Under automation (tests, the directory's picture builder) only an
  * explicit 'on' counts, so an offer never lands on a page that a script is driving. */
@@ -17,7 +20,7 @@ export const offersAllowed = () => (navigator.webdriver ? localStore.get(SETTING
 /** @param {boolean} on */
 export function setTutorials(on) {
   if (on) localStore.remove(OFFERED);
-  localStore.set(SETTING, on ? 'on' : 'off');
+  fallback = localStore.set(SETTING, on ? 'on' : 'off') ? null : on;
 }
 
 /** @returns {string[]} */

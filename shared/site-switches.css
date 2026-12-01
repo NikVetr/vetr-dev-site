@@ -1,0 +1,17 @@
+/* Switches side by side, each with its name above and a mark at either end; the name sits
+   in the top of the switch's 44 px target, and clicking it flips the switch too. */
+.site-switches { display: flex; align-items: flex-end; gap: clamp(.4rem, 4vw - .4rem, 1.1rem); }
+.site-switch { display: grid; justify-items: center; }
+.site-switch label { position: relative; z-index: 1; margin-block-end: -.55rem; padding-block-start: .35rem; color: var(--muted); font-size: .72rem; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; }
+.site-switches .theme-switch { min-height: 44px; padding-block: .55rem .3rem; }
+.site-switches .theme-switch:disabled { opacity: .5; cursor: default; }
+/* Three switches share a phone's bar: narrower tracks and marks, and below 360 px the knob and the track's colour
+   alone tell on from off. */
+@media (max-width: 27.5rem) {
+  .site-switches .theme-switch { gap: .2rem; padding-inline: .1rem; }
+  .site-switches .theme-switch svg { inline-size: .9rem; block-size: .9rem; }
+  .site-switches .theme-switch-track { inline-size: 2.3rem; }
+}
+@media (max-width: 22.4rem) {
+  .site-switches .theme-switch svg { display: none; }
+}

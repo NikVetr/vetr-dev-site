@@ -473,6 +473,9 @@ export function createPeekGuide(container, character, { onReady } = {}) {
       }
       pet.hidden = true;
     },
+    syncMotion() {
+      for (const { player } of players.values()) player.setMotion(rigMotion());
+    },
     /** Starts or stops following the pointer (with the tour). @param {boolean} on */
     track(on) {
       if (on) addEventListener('pointermove', follow, { passive: true });

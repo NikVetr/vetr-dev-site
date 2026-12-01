@@ -2,23 +2,45 @@
    desktop itself (gnome.css, tracker.css) keeps GNOME's dark look in both themes. */
 
 body { margin: 0; }
-.demo-header { padding: 0.45rem 0; }
-.demo-header .container { max-width: none; padding-inline: 16px; }
-.demo-title { display: flex; align-items: center; gap: 0.5rem 0.9rem; flex-wrap: wrap; min-width: 0; }
+.demo-header {
+  --ink: var(--text); --line: var(--border); --accent: var(--primary);
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+.demo-header .header-row { align-items: center; padding-block: 2px; }
+.demo-title, .demo-details { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .85rem; min-width: 0; }
 .demo-title h1 { font-size: 1.15rem; margin: 0; white-space: nowrap; }
-.demo-kind { font-weight: 500; color: var(--muted); font-size: 0.95rem; }
-.demo-notice { margin: 0; color: var(--muted); font-size: 0.88rem; }
-.demo-notice strong { color: var(--warn); }
-.about-link { text-decoration: none; display: inline-flex; align-items: center; }
-#tour-button[aria-pressed="true"] { background: var(--primary-soft); }
-@media (max-width: 760px) {
-  .demo-header .header-row { flex-wrap: wrap; align-items: center; row-gap: 0; column-gap: 0.4rem; }
-  .demo-title { display: contents; }
-  .demo-title .tool-title { flex: 1; }
-  .demo-title h1 { font-size: 1.05rem; }
-  .demo-notice { order: 3; flex-basis: 100%; font-size: 0.8rem; }
-  .tool-header-actions { gap: 0.3rem; }
-  .about-link { display: none; }
+.demo-kind { font-weight: 500; color: var(--muted); font-size: .95rem; }
+.demo-notice { margin: 0; color: var(--muted); font-size: .85rem; }
+.demo-notice a { color: var(--warn); font-weight: 600; }
+#tour-button { padding: 0 .25rem; background: none; border: 0; text-decoration: underline; text-underline-offset: .16em; }
+#tour-button[aria-pressed="true"] { color: var(--text); }
+.demo-header .site-switches { justify-self: end; flex-shrink: 0; }
+.demo-header .site-switch > * { grid-area: 1 / 1; }
+.demo-header .site-switch label { align-self: start; margin: 0; padding-top: 1px; }
+.demo-header .theme-switch {
+  justify-content: center; width: 100%; min-width: 44px; min-height: 36px; padding: .85rem .2rem .1rem; gap: .3rem;
+}
+.demo-header .theme-switch svg { inline-size: .9rem; block-size: .9rem; }
+.demo-header .theme-switch-track { inline-size: 2.2rem; block-size: 1.15rem; }
+.demo-header .theme-switch-knob { inline-size: .85rem; block-size: .85rem; }
+.demo-header .theme-switch[aria-checked="true"] .theme-switch-knob { inset-inline-start: calc(100% - 1rem); }
+@media (max-width: 40rem) {
+  .demo-header .header-row { display: grid; grid-template-columns: auto 1fr; gap: 0 .25rem; }
+  .demo-title, .demo-title .tool-title { display: contents; }
+  .demo-title .tool-title::after { content: none; }
+  .demo-title .site-path { grid-area: 1 / 1; }
+  .demo-title h1 { grid-area: 2 / 1 / 3 / -1; justify-self: start; font-size: 1.05rem; }
+  .demo-header .site-switches { grid-area: 1 / 2; gap: .35rem; }
+  .demo-details { grid-area: 2 / 1 / 3 / -1; justify-self: end; gap: .5rem; }
+  .demo-notice { font-size: .8rem; }
+}
+@media (max-width: 31rem) {
+  .demo-header .theme-switch svg, .demo-notice span { display: none; }
+}
+@media (max-width: 22.5rem) {
+  .demo-header { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
+  .demo-header .site-switches { gap: .2rem; }
+  .demo-header .site-switch label { font-size: .67rem; }
 }
 
 .stage { position: relative; margin: 0 auto; overflow: hidden; background: #000; touch-action: manipulation; }

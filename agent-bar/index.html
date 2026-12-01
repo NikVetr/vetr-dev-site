@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <script src="../shared/tool-nav.js" defer></script>
   <link rel="stylesheet" href="../shared/tour-guide/tour-guide.css">
+  <link rel="stylesheet" href="../shared/light-switch.css">
+  <link rel="stylesheet" href="../shared/site-switches.css">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="gnome.css">
   <link rel="stylesheet" href="tracker.css">
@@ -18,18 +20,30 @@
 </head>
 <body>
   <header class="site-header demo-header">
-    <div class="container header-row tool-header-row">
+    <div class="header-row tool-header-row">
       <div class="demo-title">
         <div class="tool-title">
           <nav class="site-path" aria-label="Breadcrumb" data-fold="wide"><a href="/">vetr.dev</a></nav>
           <h1>Agent Bar <span class="demo-kind">demo</span></h1>
         </div>
-        <p class="demo-notice" id="sim-notice"><strong>A simulation</strong> with made-up chats: nothing here reads your computer.</p>
+        <div class="demo-details">
+          <p class="demo-notice" id="sim-notice"><a href="#about">A simulation</a><span> with fictional chats.</span></p>
+          <button type="button" id="tour-button" aria-controls="tour" aria-pressed="false" title="Start or end the guided tour (T)">Tour</button>
+        </div>
       </div>
-      <div class="tool-header-actions">
-        <button type="button" id="tour-button" class="chip" aria-controls="tour" title="Start the guided tour (T)">Tour</button>
-        <a class="chip about-link" href="#about">About</a>
-        <button id="theme-toggle" type="button" class="chip" aria-pressed="false"></button>
+      <div class="site-switches" role="group" aria-label="Site preferences">
+        <div class="site-switch">
+          <label for="tutorials-toggle">Tutorials</label>
+          <button id="tutorials-toggle" type="button">Tutorials</button>
+        </div>
+        <div class="site-switch">
+          <label for="preview-motion">Animations</label>
+          <button id="preview-motion" type="button">Animations</button>
+        </div>
+        <div class="site-switch">
+          <label for="theme-toggle">Dark mode</label>
+          <button id="theme-toggle" type="button" data-light-switch aria-label="Dark mode">Theme</button>
+        </div>
       </div>
     </div>
   </header>

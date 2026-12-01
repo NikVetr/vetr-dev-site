@@ -8,6 +8,7 @@ import { renderPanel } from './bar.js';
 import { WORK, bannerHtml, renderDock, renderWindows } from './desktop.js';
 import { TABS, bare, bodyHtml, choosePicker, footerText, headingHtml, menuState, moreHtml, navHtml, pickerOptions, query, searchHint, sideHtml, tabsHtml, toolbarHtml, trayHtml } from './dropdown.js';
 import { createTour } from './tour.js';
+import { mountSiteSwitches } from '../../shared/site-switches.js';
 import { offerTutorial } from '../../shared/tutorial/tutorial.js';
 
 const TICK_MS = 1000;
@@ -569,6 +570,7 @@ function summary() {
   sim,
 };
 
+mountSiteSwitches();
 layout();
 startTimer();
 // ?tour starts the tour; otherwise a first visit with Tutorials on gets the site's offer (shared/tutorial/): Monte peeks
