@@ -70,6 +70,7 @@ function render() {
   renderDock(dock, sim, ui);
   renderMenus();
   screen.classList.toggle('tracker-colorblind', sim.state.settings.palette === 'colorblind');
+  tour.refreshAction();
 }
 
 function renderMenus() {

@@ -73,5 +73,10 @@ body { margin: 0; }
 .tour-bubble .tour-step-reset { font-size: 12px; padding: 2px 8px; min-height: 28px; }
 .tour-bubble .tour-panel-nav { margin-top: 2px; }
 .tour-bubble .tour-panel-nav button { font-size: 13px; padding: 4px 8px; min-height: 32px; }
-.tour-ring { position: absolute; border: 3px solid #f4c36a; border-radius: 10px; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35), 0 0 16px rgba(244, 195, 106, 0.8);
-  pointer-events: none; }
+/* Leave room below the cropped peek for Monte's feet when he steps out to pull the panel. */
+body .tutorial-offer { bottom: calc(36px + env(safe-area-inset-bottom)); }
+#stage [data-tour-target] {
+  outline: 3px solid #f4c36a; outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px #47350e, 0 0 8px rgb(244 195 106 / .55);
+}
+#stage [data-tour-target]:focus-visible { outline-offset: 1px; }

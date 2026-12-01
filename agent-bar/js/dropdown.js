@@ -211,7 +211,7 @@ function titleMatch(row, q) {
 function conversation(sim, m, snap, row, hit) {
   const t = snap.now;
   const borrowed = snap.borrowed[row.window];
-  const action = borrowed?.key === row.key && m.menuFocus === row.window ? ' · click to return' : '';
+  const action = borrowed?.key === row.key && m.menuFocus === row.window && sim.state.settings.focusedClick === 'return' ? ' · click to return' : '';
   const state = cap(row.state);
   const surface = { terminal: ' · terminal', ide: ' · Antigravity IDE', app: ' · Codex app' }[row.surface] || '';
   const letters = row.letters ? ` · ✉ ${row.letters} unread` : '';
@@ -233,7 +233,7 @@ function conversation(sim, m, snap, row, hit) {
   const chip = row.unread.length ? ['Needs review', 'attention'] : [state, stateStyle(row.state)];
   const reasons = row.unread.filter((r) => r !== 'Reply finished');
   const excerpt = hit ? historyExcerpt(sim, m, row.key, hit) : '';
-  return `<div class="tracker-conversation${row.unread.length ? ' tracker-unread' : ''}" role="button" tabindex="0" data-act="row" data-key="${esc(row.key)}" data-win="${esc(row.window)}" data-fid="row-${esc(row.key)}" aria-label="${esc(`${PROVIDERS[row.provider][1]}: ${row.title}, ${row.unread.length ? 'needs review' : state}${action}`)}">
+  return `<div class="tracker-conversation${row.unread.length ? ' tracker-unread' : ''}" role="button" tabindex="0" data-act="row"${action ? ' data-can-return' : ''} data-key="${esc(row.key)}" data-win="${esc(row.window)}" data-fid="row-${esc(row.key)}" aria-label="${esc(`${PROVIDERS[row.provider][1]}: ${row.title}, ${row.unread.length ? 'needs review' : state}${action}`)}">
 ${providerLabel(row.provider, m.chatQuery)}<div class="tracker-row"><div class="tracker-row-heading"><span class="tracker-title tracker-title-full">${mark(row.title, m.chatQuery)}</span><span class="tracker-row-actions">${actions.join('')}<span class="tracker-chip tracker-chat-state tracker-chip-${chip[1]}">${chip[0]}</span></span></div>
 <span class="tracker-detail tracker-${stateStyle(row.state)}">${esc(`${state} · ${age(row.stateAt, t)}${surface}${letters}${spent}${action}`)}</span>
 ${reasons.length ? `<span class="tracker-reason tracker-attention">${esc(reasons.join(' · '))}</span>` : ''}${excerpt}</div></div>`;

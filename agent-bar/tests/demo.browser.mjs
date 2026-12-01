@@ -307,6 +307,9 @@ try {
   const monte = replay.getByRole('button', { name: 'Ask Monte about the tutorial' });
   const yes = replay.getByRole('button', { name: 'Yes', exact: true });
   const no = replay.getByRole('button', { name: 'No', exact: true });
+  const waitingHead = replay.locator('.tutorial-offer-head');
+  await yes.waitFor();
+  const invitation = await waitingHead.boundingBox();
   await no.click(); // The first visit still offers the tutorial once.
   await monte.waitFor();
   assert.equal(await yes.isVisible(), false, 'declining leaves just Monte');
@@ -314,7 +317,8 @@ try {
   await monte.waitFor();
   assert.equal(await yes.isVisible(), false, 'return visits start with just Monte');
   const hit = await monte.boundingBox();
-  assert.ok(hit.x + hit.width >= 1279 && hit.y + hit.height >= 730, 'Monte peeks at the lower-right edge');
+  assert.ok(hit.x + hit.width >= 1279 && hit.y + hit.height >= 700 && hit.y + hit.height < 730, 'Monte peeks at the lower-right edge');
+  assert.equal((await waitingHead.boundingBox()).y, invitation.y, 'both invitations emerge at the same height');
   await monte.press('Enter');
   assert.ok(await yes.evaluate(el => el === document.activeElement));
   await no.click();
@@ -324,8 +328,16 @@ try {
   await replay.keyboard.press('Escape');
   assert.equal(await yes.isVisible(), false);
   await monte.click();
+  const standingFloor = await waitingHead.locator('canvas').evaluate(canvas => {
+    const scene = window.GuideBarrier.createDefinition('monte', 'left');
+    const idle = scene.inspect(scene.states.idle).actor;
+    const rect = canvas.getBoundingClientRect();
+    return rect.top + (idle.y + (228 - 130) * idle.scale) * rect.height / 240;
+  });
   await yes.click();
   await replay.locator('.tutorial-entrance[data-action="pull"]').waitFor();
+  const drawn = await replay.locator('.tour-bubble').boundingBox();
+  assert.ok(Math.abs(drawn.y + drawn.height - standingFloor) < 2, 'Monte and the panel share his original standing floor');
   await replay.locator('.tutorial-entrance[data-action="return"]').waitFor();
   await replay.locator('.tutorial-entrance').waitFor({ state: 'detached' });
   assert.equal((await state(replay)).tour.step, 0);
