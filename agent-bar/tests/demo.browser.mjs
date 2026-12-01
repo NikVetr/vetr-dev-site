@@ -44,6 +44,19 @@ try {
   assert.deepEqual(s.shortcuts.map((g) => g.project), ['paper-figures', 'sampler-study', 'rnaseq-pipeline']);
   assert.equal(await page.locator('.tracker-quick-group .tracker-quick-bubble').count(), 2, 'paper-figures has two numbered bubbles');
 
+  // Grab the background terminal and drag it over VS Code. Check the actual hit target before releasing the mouse.
+  const terminal = 'terminal:4410';
+  const title = await page.locator(`section[data-win="${terminal}"] .titlebar`).boundingBox();
+  const overlap = { x: a.x + a.width / 2, y: a.y + 45 };
+  await page.mouse.move(title.x + title.width / 2, title.y + title.height / 2);
+  await page.mouse.down();
+  assert.equal((await state(page)).focus, terminal, 'grabbing the title focuses the terminal');
+  await page.mouse.move(overlap.x, overlap.y, { steps: 8 });
+  const terminalOnTop = ({ x, y }) => document.elementFromPoint(x, y)?.closest('section[data-win]')?.getAttribute('data-win') === 'terminal:4410';
+  await page.waitForFunction(terminalOnTop, overlap);
+  await page.mouse.up();
+  assert.ok(await page.evaluate(terminalOnTop, overlap), 'the dropped terminal stays in front');
+
   // A review shortcut: that chat's window comes forward, maximized, showing that chat, and its review clears.
   const tune = s.chats.find((c) => c.title === 'Tune the step-size adaptation');
   await page.locator(`.tracker-quick [data-key="${tune.key}"]`).click();

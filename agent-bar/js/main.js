@@ -420,23 +420,27 @@ screen.addEventListener('keydown', (event) => {
 // ------------------------------------------------------------------ dragging windows by their title bars
 let drag = null;
 screen.addEventListener('pointerdown', (event) => {
+  if (drag || event.button !== 0 || !event.isPrimary) return;
   const bar = /** @type {HTMLElement} */ (event.target).closest('[data-drag]');
   if (!bar || ui.phone || /** @type {HTMLElement} */ (event.target).closest('button')) return;
   const el = /** @type {HTMLElement} */ (bar.closest('[data-win]'));
   const win = sim.state.windows.find((w) => w.id === el.dataset.win);
   if (win.maximized) return;
-  drag = { win, el, x: event.clientX, y: event.clientY, rect: [...win.rect], moved: false };
+  sim.focusWindow(win.id);
+  drag = { win, pointerId: event.pointerId, x: event.clientX, y: event.clientY, rect: [...win.rect], moved: false };
   bar.setPointerCapture(event.pointerId);
 });
 screen.addEventListener('pointermove', (event) => {
-  if (!drag) return;
+  if (drag?.pointerId !== event.pointerId) return;
   const dx = (event.clientX - drag.x) / ui.scale / (ui.workW / WORK[0]), dy = (event.clientY - drag.y) / ui.scale / (ui.workH / WORK[1]);
   if (!drag.moved && Math.hypot(dx, dy) < 4) return;
   drag.moved = true;
   const [x, y, w, h] = drag.rect;
   sim.moveWindow(drag.win.id, [Math.max(-w + 80, Math.min(WORK[0] - 80, x + dx)), Math.max(0, Math.min(WORK[1] - 40, y + dy)), w, h]);
 });
-screen.addEventListener('pointerup', () => { drag = null; });
+screen.addEventListener('lostpointercapture', (event) => {
+  if (drag?.pointerId === event.pointerId) drag = null;
+});
 screen.addEventListener('dblclick', (event) => {
   const bar = /** @type {HTMLElement} */ (event.target).closest('[data-drag]');
   if (bar && !ui.phone && !/** @type {HTMLElement} */ (event.target).closest('button')) sim.toggleMaximize(/** @type {HTMLElement} */ (bar.closest('[data-win]')).dataset.win);
