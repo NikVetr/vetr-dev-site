@@ -10,7 +10,7 @@
 // it stays at that place on screen for the following steps until Snap back returns it to the tour's place.
 import { createPeekGuide } from '../tutorial/peek.js';
 import { replayEntrance } from '../tutorial/offer.js';
-import { motionEnabled } from '../motion.js';
+import { deviceReducesMotion, motionEnabled } from '../motion.js';
 
 const GAP = 8;
 const EASE = 'cubic-bezier(0.45, 0, 0.25, 1)';
@@ -237,10 +237,13 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
         peek?.reset();
         const controller = entering = new AbortController();
         const resize = () => controller.abort();
+        const motionChange = () => { if (!motionEnabled()) controller.abort(); };
         window.addEventListener('resize', resize, { once: true });
+        deviceReducesMotion.addEventListener('change', motionChange);
         const begin = () => controller.signal.aborted ? Promise.resolve() : entrance(panel, controller.signal);
         entranceDone = (previous ? previous.then(begin) : begin()).catch(console.error).finally(() => {
           window.removeEventListener('resize', resize);
+          deviceReducesMotion.removeEventListener('change', motionChange);
           if (entering !== controller) return;
           entering = null;
           showAtRest();

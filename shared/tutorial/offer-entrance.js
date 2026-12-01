@@ -78,6 +78,9 @@ export async function pullPanel(panel, signal, { guide, head, host, player, size
     await player.playAction('return', { duration: 1000 });
     if (signal.aborted) return;
     host.hidden = true;
+    // The motion preference can change while the rig is stepping out or returning.
+    // Its final DOM glide follows the same preference as the character.
+    if (player.reducedMotion) return;
     const offset = panel.style.translate;
     panel.style.translate = '';
     glide = panel.animate([{ translate: offset }, { translate: '0px 0px' }], { duration: 420, easing: 'ease-in-out' });
