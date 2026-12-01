@@ -309,6 +309,8 @@ try {
     assert.equal(await control.getAttribute('aria-checked'), expected, name);
     choices.set(name, expected);
   }
+  // Keep the directory check local, as in the shared browser harness.
+  await phone.route(/googletagmanager|google-analytics/, route => route.abort());
   await phone.goto(base);
   for (const [name, expected] of choices) {
     const control = phone.getByRole('switch', { name, exact: true });
