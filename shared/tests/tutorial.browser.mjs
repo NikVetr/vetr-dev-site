@@ -248,14 +248,14 @@ test('Monte can point from a settled peek and then rest on the same edge', async
   } finally { await app.close(); }
 });
 
-test('pet Monte, end the tour behind the panel, and pull it back out on replay', async () => {
+test('invite Monte out, drag the panel down from its rim, and pull it back out on replay', async () => {
   const app = await openPage('rota/?tour=1', { engine, width: 1280, height: 860 });
   const { page } = app;
   try {
     const pet = page.getByRole('button', { name: 'Pet Monte' });
     await pet.waitFor();
     // Hit the exposed head with real pointer events. Transparent canvas around it passes through.
-    const head = await pet.evaluate(button => {
+    const hit = () => pet.evaluate(button => {
       const box = button.getBoundingClientRect();
       for (let y = box.top; y < box.bottom; y += 3) {
         for (let x = box.left; x < box.right; x += 3) {
@@ -263,17 +263,36 @@ test('pet Monte, end the tour behind the panel, and pull it back out on replay',
         }
       }
     });
+    const head = await hit();
     assert.ok(head, 'the exposed guide is clickable');
     const action = label => page.locator(`.tour-peek:not([hidden])[aria-label*="${label}"]`).waitFor();
-    await page.mouse.click(head.x, head.y);
-    await action('Got it!');
-    await page.mouse.dblclick(head.x, head.y);
-    await action('A gentle correction');
     await page.mouse.click(head.x, head.y, { button: 'middle' });
     await action('Offer a hint');
+    await page.mouse.click(head.x, head.y);
+    const outside = page.locator('.tour-pet[aria-expanded="true"]');
+    await outside.waitFor();
+    await action('A little greeting');
+    const body = await hit();
+    assert.ok(body, 'the fully emerged guide is clickable');
+    await page.mouse.click(body.x, body.y);
+    await action('Climb back to the peek');
+    await page.locator('.tour-pet[aria-expanded="false"]').waitFor();
+    await page.mouse.dblclick(head.x, head.y);
+    await outside.waitFor();
+    await page.locator('.tour-pet[aria-expanded="false"]').waitFor();
+
     await page.locator('[data-tour="end"]').click();
-    await action('Hide behind the edge');
-    assert.equal(await page.locator('.tour-unit').evaluate(el => getComputedStyle(el).opacity), '1');
+    await action('Flip into a hanging hold');
+    await page.locator('.tour-departure[data-action="drag-down"]').waitFor();
+    const positions = () => page.evaluate(() => {
+      const panel = document.querySelector('.tour-panel').getBoundingClientRect();
+      const cat = document.querySelector('.tour-peek[data-edge="bottom"]').getBoundingClientRect();
+      return { panel: panel.bottom, cat: cat.top };
+    });
+    const from = await positions();
+    await page.waitForFunction(y => document.querySelector('.tour-panel').getBoundingClientRect().bottom > y + 30, from.panel);
+    const to = await positions();
+    assert.ok(Math.abs((to.cat - from.cat) - (to.panel - from.panel)) < 1, 'the hanging guide travels with the rim');
     await page.locator('#guide').waitFor({ state: 'hidden' });
     await page.locator('#tour-button').click();
     await page.locator('.tutorial-offer-head canvas').waitFor();
@@ -282,6 +301,28 @@ test('pet Monte, end the tour behind the panel, and pull it back out on replay',
     await pet.waitFor();
     assert.equal(await page.locator('.bubble-title').innerText(), 'Hello');
     assert.equal(await page.locator('.tutorial-offer, .tutorial-entrance').count(), 0);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('restarting during the downward exit restores one usable panel', async () => {
+  const app = await openPage('rota/?tour=1', { engine, width: 390, height: 844, touch: true });
+  const { page } = app;
+  try {
+    const pet = page.getByRole('button', { name: 'Pet Monte' });
+    await pet.waitFor();
+    await pet.focus();
+    await page.keyboard.press('Space');
+    await page.locator('.tour-pet[aria-expanded="true"]').waitFor();
+    await page.locator('[data-tour="end"]').click();
+    await page.locator('.tour-departure[data-action="drag-down"]').waitFor();
+    await page.evaluate(() => window.RotaDemo.tour.start(0));
+    await page.locator('.tutorial-offer-head canvas').waitFor();
+    await pet.waitFor();
+    assert.equal(await page.locator('.tour-departure, .tour-unit[inert]').count(), 0);
+    assert.equal(await page.locator('.tour-unit:not([hidden])').count(), 1);
+    await page.locator('[data-tour="next"]').click();
+    assert.equal(await page.locator('.bubble-title').innerText(), 'An idle pool');
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });

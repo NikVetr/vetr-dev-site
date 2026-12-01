@@ -92,8 +92,8 @@ function measure(/** @type {any} */ scene, size, poses = [scene.states.peek]) {
     angle: scene.inspect(scene.states.peek).actor.angle, size, points: [] };
 }
 
-/** Compose the authored pointing arm with the barrier pose. The other paw and the body keep their grip. */
-function pointingScene(/** @type {any} */ barrier, /** @type {any} */ gestures, /** @type {any} */ rig, size) {
+/** Add pointing, petting and greetings to the native edge scene, preserving its supporting paws. */
+function interactiveScene(/** @type {any} */ barrier, /** @type {any} */ gestures, /** @type {any} */ rig, size) {
   const scene = behindPanel({ ...barrier, states: { ...barrier.states }, actions: { ...barrier.actions } });
   const geometry = measure(scene, size);
   for (const action of Object.keys(gestures.actions).filter(id => id.startsWith('point-'))) {
@@ -140,7 +140,33 @@ function pointingScene(/** @type {any} */ barrier, /** @type {any} */ gestures, 
     });
     scene.actions[action] = { ...source, keyframes: [...keys, { at: 1, pose: 'peek' }] };
   }
-  return { scene, geometry };
+  const bottom = Boolean(scene.actions.hang);
+  const emerge = bottom ? scene.actions.hang : scene.actions.emerge;
+  const held = bottom ? 'hang' : 'idle';
+  // Retrace the climb or flip back to the peek, including the authored easing of each segment.
+  const keys = emerge.keyframes;
+  scene.actions.tuck = { label: 'Climb back to the peek', duration: 900, keyframes: keys.map((_, i) => {
+    const j = keys.length - 1 - i, easing = keys[j + 1]?.easing;
+    return { at: 1 - keys[j].at, pose: keys[j].pose, ...(Array.isArray(easing) ? { easing: [...easing].reverse() } : {}) };
+  }) };
+  // On his feet he waves with a free paw. While hanging he blinks and keeps both grips.
+  const greeting = gestures.actions[bottom ? 'wait' : 'greet'];
+  scene.actions.hello = { ...greeting, keyframes: greeting.keyframes.map(({ at, pose }) => {
+    if (pose === 'idle' || at === 1) return { at, pose: held };
+    const state = { ...scene.states[held] }, gesture = gestures.states[pose];
+    for (const key of ['headTilt', 'gazeX', 'gazeY', 'eyeOpen', 'eyeLeftOpen', 'eyeRightOpen', 'eyeSmile']) {
+      if (key in state) state[key] += gesture[key] - gestures.states.idle[key];
+    }
+    if (!bottom) {
+      state.armSpace = 0;
+      for (const key of ['wristRightX', 'wristRightY', 'elbowRightX', 'elbowRightY', 'pawRightAngle', 'padRight']) state[key] = gesture[key];
+    }
+    scene.states['out-' + pose] = state;
+    return { at, pose: 'out-' + pose };
+  }) };
+  const outside = measure(scene, size, [scene.states[held]]);
+  outside.angle = scene.inspect(scene.states[held]).actor.angle;
+  return { scene, geometry, outside };
 }
 
 /**
@@ -170,10 +196,11 @@ export function createPeekGuide(container, character, { onReady } = {}) {
   pet.className = 'tour-pet';
   const name = character[0].toUpperCase() + character.slice(1);
   pet.setAttribute('aria-label', `Pet ${name}`);
-  pet.title = `Pet ${name}. Try a double-click or a middle click, too.`;
   pet.hidden = true;
   container.append(pet);
-  let pets = 0, playing = 0, releaseExpression = 0;
+  let stance = 'peek', roundTrip = false, reactions = 0;
+  const outside = new Map();
+  let playing = 0, releaseExpression = 0;
   const scenes = new Map();
   let step = -1, lastPointStep = -Infinity, pointing = '';
   const ready = loadRig(character, 'barrier', 'point').then((globals) => {
@@ -183,8 +210,9 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     geometry = Object.fromEntries(EDGES.map((edge) => {
       const barrier = edge === 'top' ? top : rig.GuideBarrier.createDefinition(character, edge);
       const size = SIZE * top.states.peek.sceneScale / barrier.states.peek.sceneScale;
-      const result = pointingScene(barrier, gestures, rig.GuideRig, size);
+      const result = interactiveScene(barrier, gestures, rig.GuideRig, size);
       scenes.set(edge, result.scene);
+      outside.set(edge, result.outside);
       return [edge, result.geometry];
     }));
     onReady?.();
@@ -212,7 +240,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
   /** The head's place in container coordinates: the middle of what shows past the edge. */
   function headAt() {
     if (!current || !geometry) return null;
-    const o = geometry[current.edge].out;
+    const o = (stance === 'out' ? outside.get(current.edge) : geometry[current.edge]).out;
     return { x: current.x + (o.left + o.right) / 2, y: current.y + (o.top + o.bottom) / 2 };
   }
   /** Turns a direction on screen into the character's own gaze, which rotates with it in the scene. */
@@ -221,7 +249,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     if (!peeking || !current || !head || !point || !geometry) return;
     const dx = point.x - head.x, dy = point.y - head.y, d = Math.hypot(dx, dy);
     if (d < 1) return;
-    const a = -geometry[current.edge].angle * Math.PI / 180;
+    const a = -(stance === 'out' ? outside.get(current.edge) : geometry[current.edge]).angle * Math.PI / 180;
     const reach = Math.min(1, d / 120);
     const next = { x: ((dx * Math.cos(a) - dy * Math.sin(a)) / d) * reach, y: ((dx * Math.sin(a) + dy * Math.cos(a)) / d) * reach };
     if (Math.abs(next.x - gaze.x) < 0.05 && Math.abs(next.y - gaze.y) < 0.05) return;   // not a visible change
@@ -231,7 +259,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
 
   // One indication on a suitable step, with at least one intervening step before the next.
   function indicate() {
-    if (!current?.point || !peeking || !motionEnabled() || Math.abs(step - lastPointStep) < 2) return;
+    if (stance !== 'peek' || !current?.point || !peeking || !motionEnabled() || Math.abs(step - lastPointStep) < 2) return;
     lastPointStep = step;
     playGesture(current.point);
   }
@@ -262,13 +290,61 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     }
   }
 
+  function describePet(out) {
+    pet.setAttribute('aria-expanded', String(out));
+    pet.title = out ? `Click to tuck ${name} back, or middle-click for a greeting.` : `Click to invite ${name} out. Double-click for a visit and return, or middle-click for a reaction.`;
+  }
+  describePet(false);
+
+  async function greetOutside() {
+    if (!visible || stance !== 'out') return;
+    const mine = ++playing, { player } = playerFor(visible.edge);
+    peeking = false;
+    await player.playAction('hello', { duration: 1050 });
+    if (mine !== playing || stance !== 'out') return;
+    peeking = true;
+    look(aim);
+  }
+
+  async function toggleOutside() {
+    if (!visible || pet.hidden || (stance !== 'peek' && stance !== 'out')) return;
+    const { player, host } = playerFor(visible.edge), edge = visible.edge;
+    const nextOut = stance === 'peek';
+    roundTrip = false;
+    const g = outside.get(edge);
+    const pos = host.getBoundingClientRect();
+    if (nextOut && (pos.left + g.out.left < 0 || pos.left + g.out.right > document.documentElement.clientWidth ||
+        pos.top + g.out.top < 0 || pos.top + g.out.bottom > innerHeight)) {
+      playGesture('acknowledge');
+      return;
+    }
+    clearTimeout(releaseExpression);
+    const mine = ++playing;
+    stance = nextOut ? 'emerging' : 'returning';
+    pointing = '';
+    peeking = false;
+    const result = await player.playAction(nextOut ? (edge === 'bottom' ? 'hang' : 'emerge') : 'tuck', { duration: nextOut ? 1150 : 900 });
+    if (mine !== playing || result.status !== 'completed') return;
+    stance = nextOut ? 'out' : 'peek';
+    pet.style.clipPath = (nextOut ? g : geometry[edge]).silhouette;
+    describePet(nextOut);
+    peeking = true;
+    if (nextOut && motionEnabled()) {
+      await greetOutside();
+      if (roundTrip && stance === 'out') void toggleOutside();
+    } else look(aim);
+  }
+
   pet.addEventListener('click', event => {
-    const choices = ['acknowledge', 'wait', 'hint'];
-    playGesture(event.detail > 1 ? 'correct' : choices[pets++ % choices.length]);
+    if (event.detail <= 1) void toggleOutside();
+    else if (stance === 'emerging') roundTrip = true;
   });
   pet.addEventListener('pointerdown', event => { if (event.button === 1) event.preventDefault(); });
   pet.addEventListener('auxclick', event => {
-    if (event.button === 1) { event.preventDefault(); playGesture('hint'); }
+    if (event.button !== 1) return;
+    event.preventDefault();
+    if (stance === 'out') void greetOutside();
+    else if (stance === 'peek') playGesture(['hint', 'wait', 'correct'][reactions++ % 3]);
   });
 
   // The eyes follow a mouse or pen: at most one gaze change per frame and about a dozen a second, each drawn once, and
@@ -293,7 +369,13 @@ export function createPeekGuide(container, character, { onReady } = {}) {
   return {
     ready,
     get geometry() { return geometry; },
-    setStep(index) { step = index; },
+    setStep(index) {
+      if (step !== index) {
+        if (stance === 'emerging') roundTrip = true;
+        else if (stance === 'out') void toggleOutside();
+      }
+      step = index;
+    },
     /** Where it peeks now (or is about to), or null. */
     get spot() { return current; },
     /** The visible guide, in container coordinates: past the edge and over the panel. */
@@ -303,7 +385,8 @@ export function createPeekGuide(container, character, { onReady } = {}) {
       const canvas = host.getBoundingClientRect(), panel = container.getBoundingClientRect();
       const x = canvas.left - panel.left, y = canvas.top - panel.top;
       const edge = geometry[visible.edge];
-      const g = edge.points.find(p => p.action === pointing) ?? edge, at = (/** @type {Box} */ b) => ({ left: b.left + x, top: b.top + y, right: b.right + x, bottom: b.bottom + y });
+      const g = stance === 'out' ? outside.get(visible.edge) : edge.points.find(p => p.action === pointing) ?? edge;
+      const at = (/** @type {Box} */ b) => ({ left: b.left + x, top: b.top + y, right: b.right + x, bottom: b.bottom + y });
       return { out: at(g.out), over: at(g.over) };
     },
     /**
@@ -311,7 +394,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
      * place means ducking back behind the panel first.
      * @param {Spot | null} spot @param {{x: number, y: number} | null} target
      */
-    async show(spot, target, retractDuration = 360) {
+    async show(spot, target, retractDuration = 360, peekDuration = undefined) {
       // A new target (a new step) takes the eyes back from the mouse; the same one asked again leaves them be.
       const moved = !aim || !target || Math.hypot(target.x - aim.x, target.y - aim.y) > 24;
       aim = target;
@@ -327,6 +410,11 @@ export function createPeekGuide(container, character, { onReady } = {}) {
         if (!pointer) look(aim);
         return;
       }
+      roundTrip = false;
+      const wasOut = stance !== 'peek';
+      stance = 'peek';
+      describePet(false);
+      playing++;
       pet.hidden = true;
       const mine = ++serial;
       pointing = '';
@@ -336,7 +424,10 @@ export function createPeekGuide(container, character, { onReady } = {}) {
       // Retargeting during a retreat changes only the next entrance. Finish hiding the host actually on screen.
       if (visible && !retracting) {
         const old = playerFor(visible.edge);
-        const retreat = old.player.playAction('retract', { duration: old.player.inactive ? 0 : retractDuration }).then(() => {
+        const tuck = wasOut && !old.player.inactive ? old.player.playAction('tuck', { duration: retractDuration * .55 }) : Promise.resolve();
+        const retreat = tuck.then(() => retracting === retreat && old.player.playAction('retract', {
+          duration: old.player.inactive ? 0 : retractDuration * (wasOut ? .45 : 1)
+        })).then(() => {
           if (retracting !== retreat) return;
           old.host.hidden = true;
           visible = null;
@@ -358,12 +449,29 @@ export function createPeekGuide(container, character, { onReady } = {}) {
       visible = spot;
       host.hidden = false;
       player.scrubAction('peek', 0, { from: 'hidden' });
-      const result = await player.playAction('peek');
+      const result = await player.playAction('peek', { duration: peekDuration });
       if (mine !== serial || result.status !== 'completed') return;
       pet.hidden = false;
       peeking = true;
       indicate();
       look(aim);
+    },
+    /** Grip the real bottom rim and hold it throughout the exit. */
+    async hangForExit(signal) {
+      const edges = await ready;
+      if (!edges || signal.aborted) return;
+      const g = edges.bottom;
+      const spot = visible?.edge === 'bottom' ? visible : { edge: /** @type {const} */ ('bottom'),
+        x: (container.offsetWidth - g.size) / 2, y: container.offsetHeight - g.panel.bottom };
+      if (stance !== 'out' || visible?.edge !== 'bottom') {
+        await this.show(spot, null, 270, 360);
+        if (signal.aborted) return;
+        peeking = false;
+        pet.hidden = true;
+        playing++;
+        await playerFor('bottom').player.playAction('hang', { duration: 790 });
+      }
+      pet.hidden = true;
     },
     /** Starts or stops following the pointer (with the tour). @param {boolean} on */
     track(on) {
@@ -372,6 +480,10 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     },
     /** Hides at once (the tour has ended). */
     reset() {
+      playing++;
+      stance = 'peek';
+      describePet(false);
+      clearTimeout(releaseExpression);
       pet.hidden = true;
       serial++;
       lastPointStep = -Infinity;

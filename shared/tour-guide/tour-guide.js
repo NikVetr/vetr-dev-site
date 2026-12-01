@@ -74,7 +74,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
   let stepIndex = -1;
   let fresh = true;              // just shown: the first placement does not glide
   let moving = /** @type {Animation|null} */ (null);
-  let leaving = /** @type {Animation|null} */ (null);
+  let exitController = /** @type {AbortController|null} */ (null);
   /** @type {ReturnType<typeof createPeekGuide> | null} */
   let peek = null;
 
@@ -204,6 +204,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
      *   it out of sight (shared/tutorial/placement.js); target: what the guide looks at, in the unit's coordinates
      */
     moveTo(x, y, { area: a = area(), spot = null, target = null, glide = true } = {}) {
+      if (closing) return;
       home = { x, y, area: a, spot, target };
       const p = pinned ? within({ x: a.left + pinned.x, y: a.top + pinned.y }, a) : { x, y };
       go(p, glide && !fresh && !entering);
@@ -222,9 +223,9 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
         stepIndex = -1;
         fresh = true;
       }
+      if (closing && !start && !entrance) return;
+      exitController?.abort();
       closing = null;
-      leaving?.cancel();
-      leaving = null;
       if (!unit.hidden && !entrance && !start) return;
       unit.hidden = false;
       fresh = true;
@@ -250,7 +251,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
         });
       } else if (motionEnabled()) unit.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     },
-    /** Eases out, then hides (at once with motion off); resolves when done, or when shown again first. */
+    /** Hang from the bottom rim and drag the whole panel below the viewport. */
     hide() {
       if (unit.hidden || closing) return closing ?? Promise.resolve();
       const stillOffscreen = entering && getComputedStyle(panel).opacity === '0';
@@ -266,16 +267,61 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
       handlingGrip = false;
       peek?.track(false);
       const gone = () => { unit.hidden = true; peek?.reset(); };
-      if (stillOffscreen || !motionEnabled()) { gone(); return Promise.resolve(); }
-      const retreat = peek?.show(null, null, 720);
-      const close = Promise.resolve(retreat).then(async () => {
-        if (closing !== close) return;
-        const fade = leaving = unit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
-        await fade.finished.catch(() => {});
+      const rect = unit.getBoundingClientRect();
+      const offscreen = rect.bottom <= 0 || rect.top >= innerHeight || rect.right <= 0 || rect.left >= innerWidth;
+      if (offscreen || stillOffscreen || !peek || !motionEnabled() || document.hidden) { gone(); return Promise.resolve(); }
+
+      const controller = exitController = new AbortController();
+      const transform = unit.style.transform;
+      // Clip outgoing artwork to the viewport without extending the page or scrolling its controls.
+      const clip = document.createElement('div');
+      clip.className = 'tour-departure';
+      unit.before(clip);
+      clip.append(unit);
+      const origin = clip.getBoundingClientRect();
+      unit.style.transform = translate({ x: rect.left - origin.left, y: rect.top - origin.top });
+      unit.inert = true;
+      let travel;
+      const cleanup = () => {
+        travel?.cancel();
+        if (unit.parentElement === clip) {
+          clip.replaceWith(unit);
+          unit.style.transform = transform;
+          unit.inert = false;
+          peek.reset();
+        }
+      };
+      const finish = () => controller.abort();
+      const motionChange = () => { if (!motionEnabled()) finish(); };
+      const visibility = () => { if (document.hidden) finish(); };
+      controller.signal.addEventListener('abort', cleanup, { once: true });
+      window.addEventListener('resize', finish);
+      document.addEventListener('visibilitychange', visibility);
+      deviceReducesMotion.addEventListener('change', motionChange);
+      const slide = (from, to, duration, easing) => {
+        travel = unit.animate([{ translate: `0px ${from}px` }, { translate: `0px ${to}px` }], { duration, easing, fill: 'forwards' });
+        return travel.finished.catch(() => {});
+      };
+      const depart = async () => {
+        // Make room to see the paws take hold when the panel starts at the foot of the screen.
+        const lift = Math.min(0, innerHeight - rect.bottom - 98);
+        if (lift < 0) await slide(0, lift, 220, 'ease-out');
+        if (controller.signal.aborted) return;
+        await peek.hangForExit(controller.signal);
+        if (controller.signal.aborted) return;
+        travel?.cancel();
+        clip.dataset.action = 'drag-down';
+        await slide(lift, innerHeight - rect.top + 12, 720, 'cubic-bezier(.50,0,.85,.55)');
+      };
+      const close = depart().catch(console.error).finally(() => {
+        window.removeEventListener('resize', finish);
+        document.removeEventListener('visibilitychange', visibility);
+        deviceReducesMotion.removeEventListener('change', motionChange);
+        controller.signal.removeEventListener('abort', cleanup);
+        cleanup();
+        if (exitController === controller) exitController = null;
         if (closing !== close) return;
         gone();
-        fade.cancel();
-        leaving = null;
         closing = null;
       });
       return closing = close;

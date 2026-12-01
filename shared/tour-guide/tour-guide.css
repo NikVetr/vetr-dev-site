@@ -33,3 +33,5 @@
 .tour-unit > .tour-pet { position: absolute; z-index: 2; appearance: none; background: transparent; border: 0; padding: 0; pointer-events: auto; cursor: pointer; }
 .tour-unit > .tour-pet[hidden] { display: none; }
 .tour-unit:has(.tour-pet:focus-visible) > .tour-peek canvas { filter: drop-shadow(0 0 2px currentColor); }
+
+.tour-departure { position: fixed; inset: 0; overflow: clip; pointer-events: none; }
