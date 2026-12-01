@@ -45,10 +45,10 @@ function nameOf(app, page) {
  * Offers the tutorial once to a visitor with Tutorials on: the guide peeks in from the edge of the screen. It waits
  * until the page has settled and is in view, and gives up if the visitor starts using the app first (it is offered
  * again on the next visit). Once shown, it is not offered again on its own until Tutorials is turned off and on.
- * @param {{app: string, page?: string, start: (entrance?: import('./offer-entrance.js').Entrance) => unknown}} options page: a page inside the app with a tutorial of
+ * @param {{app: string, page?: string, signal?: AbortSignal, start: (entrance?: import('./offer-entrance.js').Entrance) => unknown}} options page: a page inside the app with a tutorial of
  *   its own, offered separately
  */
-export function offerTutorial({ app, page, start }) {
+export async function offerTutorial({ app, page, start, signal }) {
   const key = page ? `${app}/${page}` : app;
   const guide = guideFor(app);
   if (!offersAllowed() || offered(key)) return;
@@ -57,13 +57,14 @@ export function offerTutorial({ app, page, start }) {
   for (const type of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) document.addEventListener(type, early, { capture: true, passive: true, once: true });
   const visible = () => document.hidden ? new Promise((r) => document.addEventListener('visibilitychange', r, { once: true })).then(visible) : Promise.resolve();
   const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
-  loaded.then(() => new Promise((r) => setTimeout(r, 600))).then(visible).then(async () => {
-    for (const type of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) document.removeEventListener(type, early, true);
-    if (busy || offered(key) || !offersAllowed()) return;
-    markOffered(key);
-    const { showOffer } = await import('./offer.js');
-    await showOffer({ guide, name: nameOf(app, page), start });
-  });
+  await loaded;
+  await new Promise(r => setTimeout(r, 600));
+  await visible();
+  for (const type of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) document.removeEventListener(type, early, true);
+  if (signal?.aborted || busy || offered(key) || !offersAllowed()) return;
+  markOffered(key);
+  const { showOffer } = await import('./offer.js');
+  await showOffer({ guide, name: nameOf(app, page), start, signal });
 }
 
 /**

@@ -34,6 +34,14 @@
   position: fixed; right: 0; bottom: calc(14vh + env(safe-area-inset-bottom)); z-index: 9002;
   display: flex; align-items: center; gap: 4px; pointer-events: none;
 }
+.tutorial-offer-quiet { bottom: max(8px, env(safe-area-inset-bottom)); }
+.tutorial-offer-quiet .tutorial-offer-trigger {
+  position: absolute; right: 0; bottom: 5px; z-index: 1;
+  pointer-events: auto;
+}
+.tutorial-offer-quiet .tutorial-offer-trigger:empty {
+  width: 60px; height: 100px; padding: 0; border: 0; background: transparent;
+}
 .tutorial-offer-bubble {
   position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: calc(100vw - 100px);
   padding: 8px 10px 8px 14px; margin-bottom: 24px; pointer-events: auto;

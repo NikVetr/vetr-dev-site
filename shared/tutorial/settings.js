@@ -17,10 +17,16 @@ export const tutorialsOn = () => fallback ?? (localStore.get(SETTING) !== 'off')
  * explicit 'on' counts, so an offer never lands on a page that a script is driving. */
 export const offersAllowed = () => (navigator.webdriver ? localStore.get(SETTING) === 'on' : tutorialsOn());
 
+export const tutorialChanges = new EventTarget();
+window.addEventListener('storage', e => {
+  if (e.key === SETTING || e.key === null) tutorialChanges.dispatchEvent(new Event('change'));
+});
+
 /** @param {boolean} on */
 export function setTutorials(on) {
   if (on) localStore.remove(OFFERED);
   fallback = localStore.set(SETTING, on ? 'on' : 'off') ? null : on;
+  tutorialChanges.dispatchEvent(new Event('change'));
 }
 
 /** @returns {string[]} */

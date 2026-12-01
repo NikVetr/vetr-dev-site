@@ -9,6 +9,8 @@ import { WORK, bannerHtml, renderDock, renderWindows } from './desktop.js';
 import { TABS, bare, bodyHtml, choosePicker, footerText, headingHtml, menuState, moreHtml, navHtml, pickerOptions, query, searchHint, sideHtml, tabsHtml, toolbarHtml, trayHtml } from './dropdown.js';
 import { createTour } from './tour.js';
 import { mountSiteSwitches } from '../../shared/site-switches.js';
+import { tutorialChanges, tutorialsOn, markOffered } from '../../shared/tutorial/settings.js';
+import { showOffer } from '../../shared/tutorial/offer.js';
 import { offerTutorial } from '../../shared/tutorial/tutorial.js';
 
 const TICK_MS = 1000;
@@ -531,7 +533,30 @@ addEventListener('resize', scheduleLayout);
 const tour = createTour({ stage, screen, ui, sim, on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, openMenu, closeMenus });
 const tourButton = /** @type {HTMLElement} */ (document.getElementById('tour-button'));
 tourButton.addEventListener('click', () => (tour.active() ? tour.stop() : tour.start()));
-tour.onChange((active) => tourButton.setAttribute('aria-pressed', String(active)));
+const params = new URLSearchParams(location.search);
+/** @type {AbortController | null} */
+let edgeVisit = null;
+function syncGuide(firstVisit = false) {
+  if (tour.active() || !document.getElementById('tour').hidden || !tutorialsOn() || params.has('notour')) {
+    edgeVisit?.abort();
+    edgeVisit = null;
+    return;
+  }
+  if (edgeVisit) return;
+  edgeVisit = new AbortController();
+  const { signal } = edgeVisit;
+  const start = tour.start;
+  (async () => {
+    if (firstVisit) await offerTutorial({ app: 'agent-bar', start, signal });
+    if (!signal.aborted) await showOffer({ guide: 'monte', name: 'Agent Bar', start, signal, quiet: true });
+  })().catch(console.error);
+}
+tour.onChange(active => {
+  if (active && tourButton.getAttribute('aria-pressed') !== 'true') markOffered('agent-bar');
+  tourButton.setAttribute('aria-pressed', String(active));
+  syncGuide();
+});
+tutorialChanges.addEventListener('change', () => syncGuide());
 document.addEventListener('keydown', (event) => {
   const typing = /** @type {HTMLElement} */ (event.target).closest('input, textarea, [contenteditable]');
   if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -577,8 +602,6 @@ function summary() {
 mountSiteSwitches();
 layout();
 startTimer();
-// ?tour starts the tour; otherwise a first visit with Tutorials on gets the site's offer (shared/tutorial/): Monte peeks
-// in from the edge of the screen and asks. ?notour leaves both out.
-const params = new URLSearchParams(location.search);
+// Tutorials on: offer once, then leave Monte at the edge for replay. ?notour suppresses both.
 if (params.has('tour')) tour.start();
-else if (!params.has('notour')) offerTutorial({ app: 'agent-bar', start: (entrance) => tour.start(entrance) });
+else syncGuide(true);

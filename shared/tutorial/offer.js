@@ -7,7 +7,7 @@
 import { loadRig } from './rig.js';
 import { behindPanel } from './peek.js';
 import { pullPanel } from './offer-entrance.js';
-import { motionEnabled, rigMotion } from '../motion.js';
+import { motionChanges, motionEnabled, rigMotion } from '../motion.js';
 import { stylesheets } from './styles.js';
 
 // The part of the 240-unit scene that shows: the head and paws, left of the panel's edge at x = 126.
@@ -65,11 +65,12 @@ export function replayEntrance(guide) {
 /**
  * Resolves when the visitor answers or dismisses the offer, with 'yes', 'no' or 'busy' (they started
  * using the app). On an animated Yes the guide stays for the handoff to the panel. A drawing failure leaves the choices available.
- * @param {{guide: 'pipsqueak' | 'monte' | 'carlo', name: string, start: (entrance?: import('./offer-entrance.js').Entrance) => unknown}} options name: the app or page, for the label
+ * @param {{guide: 'pipsqueak' | 'monte' | 'carlo', name: string, quiet?: boolean, signal?: AbortSignal, start: (entrance?: import('./offer-entrance.js').Entrance) => unknown}} options name: the app or page, for the label
  * @returns {Promise<'yes' | 'no' | 'busy'>}
  */
-export async function showOffer({ guide, name, start }) {
+export async function showOffer({ guide, name, start, quiet = false, signal }) {
   await stylesheets();
+  if (signal?.aborted) return 'busy';
   const root = document.createElement('aside');
   root.className = 'tutorial-offer';
   root.dataset.guide = guide;
@@ -80,6 +81,18 @@ export async function showOffer({ guide, name, start }) {
 </div>`;
   const bubble = /** @type {HTMLElement} */ (root.querySelector('.tutorial-offer-bubble'));
   const actor = viewportGuide(guide, root);
+  const trigger = document.createElement('button');
+  if (quiet) {
+    root.classList.add('tutorial-offer-quiet');
+    trigger.type = 'button';
+    trigger.className = 'tutorial-offer-trigger';
+    trigger.setAttribute('aria-label', `Ask ${guide[0].toUpperCase() + guide.slice(1)} about the tutorial`);
+    trigger.setAttribute('aria-expanded', 'false');
+    bubble.id = 'tutorial-restart-question';
+    trigger.setAttribute('aria-controls', bubble.id);
+    trigger.hidden = true;
+    root.prepend(trigger);
+  }
   // First in the tab order after any skip link, so a keyboard visitor meets it before the app.
   const skip = document.body.querySelector(':scope > .skip-link');
   if (skip) skip.after(root); else document.body.prepend(root);
@@ -87,42 +100,68 @@ export async function showOffer({ guide, name, start }) {
   const cleanup = () => actor.remove();
   let gone = false;
   return new Promise((resolve) => {
+    const setQuestion = (open, focus = false) => {
+      bubble.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      if (focus) (open ? bubble.querySelector('button') : trigger)?.focus({ preventScroll: true });
+    };
+    const syncMotion = () => actor.player?.setMotion(rigMotion());
+    const cancel = () => { if (gone) cleanup(); else void finish('busy'); };
     /** @param {'yes' | 'no' | 'busy'} answer */
     const finish = async (answer) => {
       if (gone) return;
       gone = true;
       for (const [type, fn] of listeners) document.removeEventListener(type, fn, true);
+      motionChanges.removeEventListener('change', syncMotion);
+      trigger.hidden = true;
       bubble.inert = true;
       if (motionEnabled()) bubble.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
       else bubble.hidden = true;
       try {
         if (answer === 'yes') {
+          // The tour takes ownership of this actor and its cancellation during the entrance.
+          signal?.removeEventListener('abort', cancel);
           if (actor.player && motionEnabled()) {
             await start(async (panel, signal) => {
               try { await actor.pull(panel, signal); }
               finally { cleanup(); }
             });
           } else { cleanup(); await start(); }
+        } else if (signal?.aborted) {
+          cleanup();
         } else {
           actor.player?.setMotion(rigMotion());
           if (actor.player) await actor.player.playAction('retract');
           cleanup();
         }
       } catch (error) { cleanup(); console.error(error); }
+      signal?.removeEventListener('abort', cancel);
       resolve(answer);
     };
     // Using the app, anywhere but the offer, counts as an answer. Moving focus with Tab does not.
     const outside = (/** @type {Event} */ e) => !root.contains(/** @type {Node} */ (e.target));
-    const busy = (/** @type {Event} */ e) => { if (outside(e)) finish('busy'); };
+    const busy = (/** @type {Event} */ e) => {
+      if (!outside(e)) return;
+      if (!quiet) void finish('busy');
+      else if (!bubble.hidden) setQuestion(false);
+    };
     const keys = (/** @type {KeyboardEvent} */ e) => {
+      if (quiet) {
+        if (e.key === 'Escape' && !bubble.hidden) setQuestion(false, !outside(e));
+        return;
+      }
       if (outside(e) && !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) finish('busy');
     };
     /** @type {[string, EventListener][]} */
     const listeners = [['pointerdown', busy], ['input', busy], ['wheel', busy], ['touchmove', busy], ['keydown', /** @type {EventListener} */ (keys)]];
     for (const [type, fn] of listeners) document.addEventListener(type, fn, { capture: true, passive: true });
+    signal?.addEventListener('abort', cancel, { once: true });
+    motionChanges.addEventListener('change', syncMotion);
+    trigger.addEventListener('click', () => setQuestion(bubble.hidden, true));
     root.addEventListener('click', (e) => {
       const answer = /** @type {HTMLElement} */ (e.target).closest('[data-answer]')?.getAttribute('data-answer');
-      if (answer === 'yes' || answer === 'no') finish(answer);
+      if (quiet && answer === 'no') setQuestion(false, true);
+      else if (answer === 'yes' || answer === 'no') finish(answer);
     });
 
     // The guide peeks in, then the bubble appears beside it (at once under reduced motion).
@@ -132,7 +171,11 @@ export async function showOffer({ guide, name, start }) {
       } catch (error) {
         console.error(error);
       }
-      if (!gone) bubble.hidden = false;
+      if (gone) return;
+      if (quiet) {
+        if (!actor.player) trigger.textContent = 'Tour';
+        trigger.hidden = false;
+      } else bubble.hidden = false;
     })();
   });
 }

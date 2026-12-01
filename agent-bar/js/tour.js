@@ -50,6 +50,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
   ];
 
   let index = -1, cheered = false, advanceTimer = 0;
+  let visit = 0;
   const changes = new Set();
   root.innerHTML = '<div class="tour-ring" hidden></div><div class="tour-unit"><div class="tour-bubble"></div></div>';
   const ring = /** @type {HTMLElement} */ (root.querySelector('.tour-ring'));
@@ -115,9 +116,11 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     follow = window.setInterval(() => { if (index >= 0 && !document.hidden) place(steps[index].target()); }, 500);
   }
   function start(entrance = undefined) {
+    visit++;
     if (ui.open) closeMenus({ restore: false });
     root.hidden = false;
     guide.show(entrance, true);
+    guide.panel.focus({ preventScroll: true });
     go(0);
   }
   function stop() {
@@ -126,7 +129,12 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     ring.hidden = true;
     clearInterval(follow);
     for (const fn of changes) fn(false);
-    guide.hide().then(() => { if (index < 0) root.hidden = true; });
+    const endingVisit = visit;
+    guide.hide().then(() => {
+      if (endingVisit !== visit || index >= 0) return;
+      root.hidden = true;
+      for (const fn of changes) fn(false);
+    });
   }
 
   on((kind, detail) => {

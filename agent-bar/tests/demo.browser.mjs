@@ -286,6 +286,52 @@ try {
   assert.equal(q.focus, focus);
   await queues.close();
 
+  const replay = await open({ width: 1280, height: 760 });
+  await replay.evaluate(() => localStorage.setItem('vetr:tutorials', 'on'));
+  await replay.reload();
+  const monte = replay.getByRole('button', { name: 'Ask Monte about the tutorial' });
+  const yes = replay.getByRole('button', { name: 'Yes', exact: true });
+  const no = replay.getByRole('button', { name: 'No', exact: true });
+  await no.click(); // The first visit still offers the tutorial once.
+  await monte.waitFor();
+  assert.equal(await yes.isVisible(), false, 'declining leaves just Monte');
+  await replay.reload();
+  await monte.waitFor();
+  assert.equal(await yes.isVisible(), false, 'return visits start with just Monte');
+  const hit = await monte.boundingBox();
+  assert.ok(hit.x + hit.width >= 1279 && hit.y + hit.height >= 730, 'Monte peeks at the lower-right edge');
+  await monte.press('Enter');
+  assert.ok(await yes.evaluate(el => el === document.activeElement));
+  await no.click();
+  assert.ok(await monte.evaluate(el => el === document.activeElement));
+  assert.equal(await yes.isVisible(), false);
+  await monte.click();
+  await replay.keyboard.press('Escape');
+  assert.equal(await yes.isVisible(), false);
+  await monte.click();
+  await yes.click();
+  await replay.locator('.tutorial-entrance[data-action="pull"]').waitFor();
+  await replay.locator('.tutorial-entrance[data-action="return"]').waitFor();
+  await replay.locator('.tutorial-entrance').waitFor({ state: 'detached' });
+  assert.equal((await state(replay)).tour.step, 0);
+  assert.equal(await replay.locator('.tutorial-offer').count(), 0);
+  await replay.getByRole('button', { name: 'End tour', exact: true }).click();
+  await replay.locator('.tour-departure[data-action="drag-down"]').waitFor();
+  assert.equal(await replay.locator('.tutorial-offer').count(), 0, 'Monte finishes taking the panel away first');
+  await monte.waitFor();
+  assert.equal(await replay.locator('#tour').isVisible(), false);
+  assert.equal(await yes.isVisible(), false);
+  await replay.locator('#tour-button').click();
+  await replay.locator('.tutorial-entrance[data-action="return"]').waitFor();
+  await replay.locator('.tutorial-entrance').waitFor({ state: 'detached' });
+  await replay.keyboard.press('Escape');
+  await replay.locator('.tour-departure').waitFor();
+  await replay.locator('#tour-button').click();
+  await replay.locator('.tutorial-entrance[data-action="pull"]').waitFor();
+  assert.equal(await monte.count(), 0, 'an interrupted exit does not leave a second Monte');
+  assert.equal((await state(replay)).tour.step, 0);
+  await replay.close();
+
   const phone = await open({ width: 390, height: 844 }, { hasTouch: true, isMobile: engine === 'chromium' });
   assert.equal((await state(phone)).phone, true);
   const width = await phone.evaluate(() => document.documentElement.scrollWidth);
@@ -313,6 +359,21 @@ try {
     assert.ok(Math.abs(after.y - panelAt.y - 120) <= 2, `a touch drag moved the panel (${panelAt.y} → ${after.y})`);
     assert.equal((await state(phone)).tour.pinned, true);
   }
+  // With motion disabled, end the tour and invite Monte back by touch.
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  await panel.getByRole('button', { name: 'End tour', exact: true }).tap();
+  const phoneMonte = phone.getByRole('button', { name: 'Ask Monte about the tutorial' });
+  await phoneMonte.tap();
+  await phone.getByRole('button', { name: 'Yes', exact: true }).tap();
+  assert.equal((await state(phone)).tour.step, 0);
+  await panel.getByRole('button', { name: 'End tour', exact: true }).tap();
+  await phoneMonte.waitFor();
+  const tutorials = phone.getByRole('switch', { name: 'Tutorials', exact: true });
+  await tutorials.tap();
+  assert.equal(await phoneMonte.count(), 0);
+  await tutorials.tap();
+  await phoneMonte.waitFor();
+  assert.equal(await phone.getByRole('button', { name: 'Yes', exact: true }).isVisible(), false);
   const choices = new Map();
   for (const name of ['Tutorials', 'Animations', 'Dark mode']) {
     const control = phone.getByRole('switch', { name, exact: true });
