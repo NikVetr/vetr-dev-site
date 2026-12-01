@@ -127,13 +127,25 @@ tabs.forEach((tab, i) => {
 });
 
 /** Bring a window (or the element inside one) into view; on a phone, open its tab. */
-function show(selector) {
+function show(selector, panelHeight = 0) {
   const el = document.querySelector(selector);
   if (!el) return;
   const win = el.closest('.term, .panel');
   if (phone.matches && win) {
     const tab = tabs.find((t) => t.getAttribute('aria-controls') === win.id);
     if (tab && tab.getAttribute('aria-selected') !== 'true') selectTab(tab);
+  }
+  if (panelHeight && phone.matches) {
+    // Reveal the actual control inside any scrolling pane, then leave the workspace and its tabs
+    // on screen with room for the tutorial panel. The page header can fill most of a phone.
+    el.scrollIntoView({ block: win ? 'nearest' : 'center', inline: 'nearest', behavior: 'instant' });
+    const r = el.getBoundingClientRect(), desk = document.getElementById('desk').getBoundingClientRect();
+    const tabsHeight = document.querySelector('.tabs').getBoundingClientRect().height;
+    let dy = win ? Math.min(r.top - tabsHeight - 8, Math.max(desk.top, r.bottom - innerHeight + 8)) : 0;
+    const above = r.top - dy - tabsHeight, below = innerHeight - r.bottom + dy;
+    if (Math.max(above, below) < panelHeight + 20) dy = r.top - tabsHeight - 8;
+    window.scrollBy({ top: dy, behavior: 'instant' });
+    return;
   }
   const r = el.getBoundingClientRect();
   if (r.top < 0 || r.bottom > innerHeight) el.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' });

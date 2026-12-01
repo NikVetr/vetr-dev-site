@@ -258,6 +258,7 @@
 /* ---------- Phones: one window at a time, behind tabs ---------- */
 
 @media (max-width: 759px) {
+  .bubble { max-height: calc(100dvh - 9rem); overflow: auto; }
   .clock { min-width: 0; flex: 1 1 100%; }
   .desk { display: block; width: calc(100% - 16px); }
   .tabs { display: flex; gap: 4px; position: sticky; top: 0; z-index: 5; padding: 6px 0; background: var(--bg); overflow-x: auto; }

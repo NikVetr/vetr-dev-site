@@ -223,3 +223,29 @@ test('phone: windows are tabs, the dashboard keeps 120 columns, nothing overflow
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+test('small phone tour keeps the suggested command and the resulting pool view accessible', async () => {
+  const app = await openPage('rota/?tour=1', { engine, width: 320, height: 568, touch: true });
+  const { page } = app;
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => window.RotaDemo.tour.go(7));
+    assert.equal(await page.locator('#tab-pool').getAttribute('aria-selected'), 'true');
+    await page.locator('.bubble .suggest').click();
+    const input = page.getByRole('textbox', { name: 'Command on storage' });
+    assert.equal(await input.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return document.activeElement === el && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+    }), true);
+    await input.press('Enter');
+    await page.locator('.bubble-reaction', { hasText: 'freed slots' }).waitFor();
+    assert.equal(await page.locator('#tab-pool').getAttribute('aria-selected'), 'true');
+    await page.locator('[data-tour="next"]').click();
+    const column = page.locator('#dashboard [data-column="priority"]');
+    assert.equal(await column.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }), true, 'the priority column is exposed in the dashboard');
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});

@@ -12,7 +12,7 @@
 .tour-panel-head { display: flex; align-items: center; gap: 6px; margin: -4px -4px 6px -6px; cursor: grab; touch-action: none;
   user-select: none; -webkit-user-select: none; }
 .tour-dragging .tour-panel-head { cursor: grabbing; }
-.tour-grip { flex: none; min-width: 28px; min-height: 28px; padding: 0 4px; border-color: transparent; background: none; color: inherit;
+.tour-grip { box-sizing: border-box; display: grid; place-items: center; flex: none; min-width: 28px; min-height: 28px; padding: 0 4px; border-color: transparent; background: none; color: inherit;
   opacity: 0.7; font-size: 16px; line-height: 1; cursor: grab; }
 .tour-grip:hover, .tour-grip:focus-visible { opacity: 1; border-color: currentColor; background: none; }
 .tour-panel-step { flex: 1; margin: 0; font-size: 12px; opacity: 0.8; }
@@ -24,8 +24,12 @@
 .tour-panel-ends { margin-left: auto; }
 
 /* The guide: a canvas over the panel, transparent where the panel shows, its head and paws over the panel's edge.
-   It never takes a click; a light rim keeps dark fur clear of a dark page. */
+   A separate button follows the exposed silhouette while the guide is at rest. */
 .tour-unit > .tour-peek { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .tour-unit > .tour-peek[hidden] { display: none; }
 .tour-peek canvas { pointer-events: none; }
 :root[data-theme="dark"] .tour-peek canvas { filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.8)); }
+
+.tour-unit > .tour-pet { position: absolute; z-index: 2; appearance: none; background: transparent; border: 0; padding: 0; pointer-events: auto; cursor: pointer; }
+.tour-unit > .tour-pet[hidden] { display: none; }
+.tour-unit:has(.tour-pet:focus-visible) > .tour-peek canvas { filter: drop-shadow(0 0 2px currentColor); }

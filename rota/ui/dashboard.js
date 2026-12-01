@@ -49,6 +49,19 @@ export function createDashboard(el, world) {
       const row = screen.children[i];
       row.className = 'tty-row';
       row.replaceChildren(...runs.map(([text, style]) => {
+        if (text.includes('Priority') && text.includes('ETA/End')) {
+          const header = document.createElement('span');
+          if (style) header.className = `tty-${style}`;
+          for (const part of text.split(/(Priority|ETA\/End)/)) {
+            if (part === 'Priority' || part === 'ETA/End') {
+              const column = document.createElement('span');
+              column.dataset.column = part === 'Priority' ? 'priority' : 'eta';
+              column.textContent = part;
+              header.append(column);
+            } else header.append(part);
+          }
+          return header;
+        }
         if (!style) return document.createTextNode(text);
         const span = document.createElement('span');
         span.className = `tty-${style}`;

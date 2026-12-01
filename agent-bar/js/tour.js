@@ -49,7 +49,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
       done: () => false, last: true },
   ];
 
-  let index = -1, cheered = false;
+  let index = -1, cheered = false, advanceTimer = 0;
   const changes = new Set();
   root.innerHTML = '<div class="tour-ring" hidden></div><div class="tour-unit"><div class="tour-bubble"></div></div>';
   const ring = /** @type {HTMLElement} */ (root.querySelector('.tour-ring'));
@@ -57,7 +57,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
   const guide = createTourGuide(/** @type {HTMLElement} */ (root.querySelector('.tour-unit')), {
     guide: 'monte', panel: /** @type {HTMLElement} */ (root.querySelector('.tour-bubble')),
     area: () => { const s = stage.getBoundingClientRect(); return { left: 0, top: 0, width: s.width, height: s.height }; },
-    onBack: () => go(index - 1), onNext: () => go(index + 1), onEnd: () => stop(), onReplay: () => go(0),
+    onBack: () => go(index - 1), onNext: () => go(index + 1), onEnd: () => stop(), onReplay: () => start(),
     onGuideReady: replace, onMoved: replace,
   });
 
@@ -98,6 +98,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
   }
 
   function go(next) {
+    clearTimeout(advanceTimer);
     index = Math.max(0, Math.min(steps.length - 1, next));
     cheered = false;
     steps[index].before?.();
@@ -105,7 +106,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     if (steps[index].already?.()) {
       cheered = true;
       const step = steps[index];
-      setTimeout(() => { if (steps[index] === step && cheered) go(index + 1); }, step.cheer ? 2600 : 500);
+      advanceTimer = window.setTimeout(() => { if (steps[index] === step && cheered) go(index + 1); }, step.cheer ? 2600 : 500);
     }
     // The step's target may appear only after the page has drawn what `before` changed.
     requestAnimationFrame(() => requestAnimationFrame(show));
@@ -114,10 +115,13 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
     follow = window.setInterval(() => { if (index >= 0 && !document.hidden) place(steps[index].target()); }, 500);
   }
   function start(entrance = undefined) {
-    if (entrance) { root.hidden = false; guide.show(entrance); }
+    if (ui.open) closeMenus({ restore: false });
+    root.hidden = false;
+    guide.show(entrance, true);
     go(0);
   }
   function stop() {
+    clearTimeout(advanceTimer);
     index = -1;
     ring.hidden = true;
     clearInterval(follow);
@@ -132,7 +136,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus })
       cheered = true;
       show();
       // Then on to the next thing to try, after a moment to read the remark.
-      setTimeout(() => { if (steps[index] === step && cheered) go(index + 1); }, step.cheer ? 2600 : 500);
+      advanceTimer = window.setTimeout(() => { if (steps[index] === step && cheered) go(index + 1); }, step.cheer ? 2600 : 500);
     } else if (!cheered && ['open', 'close', 'focused', 'returned'].includes(kind)) requestAnimationFrame(() => place(step.target()));
   });
   // Targets move as the desktop changes: keep Monte and the ring on them, twice a second while the tour runs.

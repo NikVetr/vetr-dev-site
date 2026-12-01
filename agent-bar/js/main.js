@@ -514,8 +514,13 @@ function startTimer() {
 for (const box of [stage, screen, desktop]) box.addEventListener('scroll', () => { box.scrollTop = 0; box.scrollLeft = 0; });
 document.addEventListener('visibilitychange', startTimer);
 document.addEventListener('themechange', () => render());
-new ResizeObserver(() => layout()).observe(stage);
-addEventListener('resize', layout);
+let layoutFrame = 0;
+function scheduleLayout() {
+  if (layoutFrame) return;
+  layoutFrame = requestAnimationFrame(() => { layoutFrame = 0; layout(); });
+}
+new ResizeObserver(scheduleLayout).observe(stage);
+addEventListener('resize', scheduleLayout);
 
 // ------------------------------------------------------------------ the tour
 const tour = createTour({ stage, screen, ui, sim, on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, openMenu, closeMenus });

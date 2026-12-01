@@ -20,36 +20,36 @@ function steps(app) {
   const submitted = (e, run) => e.type === 'run' && e.result.effects.some((x) => x.type === 'submitted' && w.sim.queues.find((q) => q.id === x.queue)?.runName === run);
   const controlled = (e, action, run) => e.type === 'run' && e.result.effects.some((x) => x.type === 'control' && x.action === action && w.sim.queues.find((q) => q.id === x.queue)?.runName === run);
   return [
-    { target: '#win-storage', title: 'Hello', text: "I'm Monte. This is a simulated ROTA pool: two machines, <b>storage</b> and <b>worker</b>, sharing a drive at /srv/cluster. Whatever you type runs against that simulation, in your browser, so nothing can break. I'll show you around; choose <b>End tour</b> if you'd rather poke at it yourself." },
-    { target: '#win-storage', title: 'An idle pool', text: 'The pool has already been started. Ask the scheduler what it knows about it.', commands: ['rota pool-status'], done: (e) => ran(e, /pool-status/),
+    { target: '#win-storage-title', reveal: '#win-storage .term-input', title: 'Hello', text: "I'm Monte. This is a simulated ROTA pool: two machines, <b>storage</b> and <b>worker</b>, sharing a drive at /srv/cluster. Whatever you type runs against that simulation, in your browser, so nothing can break. I'll show you around; choose <b>End tour</b> if you'd rather poke at it yourself." },
+    { target: '#win-storage .term-input', title: 'An idle pool', text: 'The pool has already been started. Ask the scheduler what it knows about it.', commands: ['rota pool-status'], done: (e) => ran(e, /pool-status/),
       reaction: 'state=ACTIVE, and no queues yet. live_cpu_units=12: storage lends the pool 4 CPU units, worker 8.' },
-    { target: '#win-monitor', title: 'The dashboard', text: '<code>rota monitor</code> is this tmux dashboard. Each host has a CPU pane and a MEM pane; CLUSTER I/O shows the pool and the shared drive; QUEUE PROGRESS lists every queue. For now, both hosts are idle.' },
-    { target: '#win-storage', title: 'A first project', text: 'The first-job example makes a project with two jobs, one squaring 3 and one squaring 7.', commands: [PREPARE, 'cat "$project/queues/jobs.txt"'],
+    { target: '#win-monitor-title', reveal: '#dashboard', title: 'The dashboard', text: '<code>rota monitor</code> is this tmux dashboard. Each host has a CPU pane and a MEM pane; CLUSTER I/O shows the pool and the shared drive; QUEUE PROGRESS lists every queue. For now, both hosts are idle.' },
+    { target: '#win-storage .term-input', title: 'A first project', text: 'The first-job example makes a project with two jobs, one squaring 3 and one squaring 7.', commands: [PREPARE, 'cat "$project/queues/jobs.txt"'],
       done: () => w.prepared > 0, reaction: 'Each line is a job ID, then the command a worker runs. ROTA appends a <code>--job_tag</code> to that command, so it can find the job\'s processes later.' },
-    { target: '#win-storage', title: 'Submit it', text: 'Tell ROTA what one job needs: one CPU unit and 512 MiB, at most one worker at a time.', commands: [PILOT_SUBMIT],
+    { target: '#win-storage .term-input', title: 'Submit it', text: 'Tell ROTA what one job needs: one CPU unit and 512 MiB, at most one worker at a time.', commands: [PILOT_SUBMIT],
       done: (e) => submitted(e, 'pilot'), reaction: "Note the queue's <b>batch_dir</b>: every later command refers to the queue by it. With one worker allowed, the two jobs ran one after the other, each on whichever host would be least full afterward." },
-    { target: '#win-storage', title: 'Check the answers', text: 'See the queue finish, then read what the jobs wrote.', commands: () => [batch('pilot') ? `rota queue-status --batch_dir ${batch('pilot')}` : null, 'cat "$project/results/3.txt" "$project/results/7.txt"'],
+    { target: '#win-storage .term-input', title: 'Check the answers', text: 'See the queue finish, then read what the jobs wrote.', commands: () => [batch('pilot') ? `rota queue-status --batch_dir ${batch('pilot')}` : null, 'cat "$project/results/3.txt" "$project/results/7.txt"'],
       done: (e) => ran(e, /results\/3\.txt/) && e.result.lines.some((l) => l.text === '9'), reaction: '9 and 49, as advertised. A <code>done/job_ID.done</code> marker per job is how ROTA knows each one succeeded.' },
-    { target: '#win-storage', title: 'Something bigger', text: `A second project waits in ${ANALYSIS}: queue A has 48 jobs of three to six minutes each.`, commands: [SUBMIT_A],
+    { target: '#win-storage .term-input', title: 'Something bigger', text: `A second project waits in ${ANALYSIS}: queue A has 48 jobs of three to six minutes each.`, commands: [SUBMIT_A],
       done: (e) => submitted(e, 'A'), reaction: 'Watch A spread over both hosts. New starts are paced: each host adds a slot every few seconds.' },
-    { target: '#win-pool', title: 'A second queue', text: 'Now queue B, at the same priority, 50. Nothing running gets stopped to make room.', commands: [SUBMIT_B],
+    { target: '#pool-view .queues .empty, #pool-view .queue-card:last-child h3', title: 'A second queue', text: 'Now queue B, at the same priority, 50. Nothing running gets stopped to make room.', commands: [SUBMIT_B],
       done: (e) => submitted(e, 'B'), reaction: "As A's jobs finish, B takes the freed slots until the two run equal numbers. Equal priorities progress together." },
-    { target: '#win-monitor', title: 'Pick a favourite', text: "Say you want B's results first. Raise its priority; the higher number wins.", commands: () => [batch('B') && `rota set-priority --batch_dir ${batch('B')} --schedule_priority 90`],
+    { target: '#win-monitor-title', detail: 'priority', title: 'Pick a favourite', text: "Say you want B's results first. Raise its priority; the higher number wins.", commands: () => [batch('B') && `rota set-priority --batch_dir ${batch('B')} --schedule_priority 90`],
       done: (e) => controlled(e, 'set-priority', 'B'), reaction: "From now on B gets every slot that frees up, while A's running jobs carry on (priority decides who gets the next slot, never who keeps one). B's Priority column now reads 90 (#1)." },
-    { target: '#win-storage', title: 'Pause', text: 'Pausing stops new starts for a queue. Try it on A.', commands: () => [batch('A') && `rota pause --batch_dir ${batch('A')}`],
+    { target: '#win-storage .term-input', title: 'Pause', text: 'Pausing stops new starts for a queue. Try it on A.', commands: () => [batch('A') && `rota pause --batch_dir ${batch('A')}`],
       done: (e) => controlled(e, 'pause', 'A'),
       reaction: () => (latest(w, 'A')?.lifecycle === 'DRAINING'
         ? 'A is DRAINING: its running jobs finish, and nothing new starts. Its Admission reads Paused.'
         : "A has no jobs running just now (B took its slots), so it simply waits, PENDING, with Admission Paused.") },
-    { target: '#win-storage', title: 'Resume', text: 'And let A start jobs again.', commands: () => [batch('A') && `rota resume --batch_dir ${batch('A')}`],
+    { target: '#win-storage .term-input', title: 'Resume', text: 'And let A start jobs again.', commands: () => [batch('A') && `rota resume --batch_dir ${batch('A')}`],
       done: (e) => controlled(e, 'resume', 'A'), reaction: 'Back in turn. Pause and resume, like priorities, affect future starts only.' },
-    { target: '#win-storage', title: 'A dependency', text: 'Queue C summarizes B, so it should wait for B to succeed. <code>--after</code> holds it.', commands: () => [batch('B') && SUBMIT_C(w)],
+    { target: '#win-storage .term-input', title: 'A dependency', text: 'Queue C summarizes B, so it should wait for B to succeed. <code>--after</code> holds it.', commands: () => [batch('B') && SUBMIT_C(w)],
       done: (e) => submitted(e, 'C'), reaction: 'C shows Admission <b>Dependency</b>. It unlocks only when B is COMPLETED, every job with a done marker.' },
     { target: '#cable-button', title: 'Lose a host', text: "Now some trouble. Pull the worker's network cable: it loses SSH and the shared drive together.", action: 'unplug',
       done: (e) => e.type === 'unplugged', reaction: "The coordinator can't reach worker any more, so it sends it no new plans." },
-    { target: '#win-worker', title: 'Still running', text: 'This window is a shell on the worker itself. Its jobs are still there.', commands: ['ps'], host: 'worker',
+    { target: '#win-worker .term-input', title: 'Still running', text: 'This window is a shell on the worker itself. Its jobs are still there.', commands: ['ps'], host: 'worker',
       done: (e) => ran(e, /^\s*(ps|pgrep)/, 'worker'), reaction: "A missed lease never kills a job. The coordinator keeps charging these slots, because from where it sits it can't tell whether they're still running." },
-    { target: '#win-pool', title: 'The lease runs out', text: "Each plan carries a lease of 20 seconds. Watch worker's run out.", auto: true,
+    { target: '#pool-view [aria-label="worker"] .badge', title: 'The lease runs out', text: "Each plan carries a lease of 20 seconds. Watch worker's run out.", auto: true,
       done: () => { const h = w.sim.hosts.find((x) => x.id === 'worker'); return !h.reachable && lease(w.sim, h).expired; },
       reaction: 'Expired. Without its share, the worker already started nothing new; the expired lease keeps it that way until the coordinator reaches it again. storage carries on.' },
     { target: '#cable-button', title: 'Back online', text: 'Plug the cable back in.', action: 'plug', done: (e) => e.type === 'reconnected',
@@ -60,12 +60,12 @@ function steps(app) {
           ? `${failed} of A's jobs ended while the drive was gone and could not write a done marker, so A has a <b>failure hold</b> on worker. Jobs still running when the cable came back will finish, but their open files on the share were revoked.`
           : "The jobs that ran across the outage will finish, but their open files on the share were revoked, so ROTA records each as a <b>share interruption</b> for you to check.";
       } },
-    { target: '#win-storage', title: 'Audit before retrying', text: "ROTA re-runs nothing by itself. Look at A's records, then compare its done markers with its queue.",
+    { target: '#win-storage .term-input', title: 'Audit before retrying', text: "ROTA re-runs nothing by itself. Look at A's records, then compare its done markers with its queue.",
       commands: () => [batch('A') && `rota queue-status --batch_dir ${batch('A')} | grep -E 'share_interrupted|failure_holds|lifecycle'`, `rota reconcile --model_dir ${ANALYSIS} --queue a.txt`],
       done: (e) => ran(e, /reconcile/), reaction: 'reconcile wrote a retry queue of the missing jobs. While A is still running, missing includes jobs that haven\u2019t started yet, which is why <code>--rerun_missing</code> waits until A finishes. Clear a hold with <code>reset-failures</code>, accept checked outputs with <code>confirm-interrupted-jobs</code>, and once A finishes, <code>--rerun_missing</code> resubmits only what is missing. All are under <b>Commands</b>.' },
-    { target: '#win-monitor', title: 'When will it finish?', text: "The ETA/End column replays the scheduler's own allocation each time a job should finish, so when one queue ends, the next one's forecast moves earlier.", commands: [ETA],
+    { target: '#win-monitor-title', detail: 'eta', title: 'When will it finish?', text: "The ETA/End column replays the scheduler's own allocation each time a job should finish, so when one queue ends, the next one's forecast moves earlier.", commands: [ETA],
       done: (e) => ran(e, /monitor_pool_eta/), reaction: '<code>pool_eta_sec</code> counts capacity other queues will free; <code>allocation_eta_sec</code> keeps today\'s worker count.' },
-    { target: '#about', title: "That's the tour", text: 'Keep typing, or open <b>Commands</b> for more. The real thing lives at <a href="https://github.com/NikVetr/rota">github.com/NikVetr/rota</a>, and the <a href="https://youtu.be/NRnLCDgYsQw">video</a> explains how it decides who runs.' },
+    { target: '#about-heading', title: "That's the tour", text: 'Keep typing, or open <b>Commands</b> for more. The real thing lives at <a href="https://github.com/NikVetr/rota">github.com/NikVetr/rota</a>, and the <a href="https://youtu.be/NRnLCDgYsQw">video</a> explains how it decides who runs.' },
   ];
 }
 
@@ -83,13 +83,22 @@ export function createTour(root, app) {
   let list = steps(app);
   let index = 0, active = false, solved = new Set();
 
-  function targetRect() {
-    const el = document.querySelector(list[index].target);
-    return el?.getBoundingClientRect();
+  let commandTarget = '';
+  function targetSelector() {
+    const step = list[index];
+    if (commandTarget) return commandTarget;
+    const detail = step.detail && `#dashboard [data-column="${step.detail}"]`;
+    return detail && document.querySelector(detail) ? detail : step.target;
+  }
+  function targetRect() { return document.querySelector(targetSelector())?.getBoundingClientRect(); }
+  function contextWindow() {
+    const el = document.querySelector(targetSelector());
+    return phoneView.matches || el?.id === 'cable-button' ? null : el?.closest('.term, .pool-view');
   }
   /** Where the page will have scrolled to once the target is in view (the scroll may still be under way). */
   function finalScroll() {
-    const r = targetRect(), h = innerHeight;
+    if (phoneView.matches) return scrollY;
+    const r = contextWindow()?.getBoundingClientRect() ?? targetRect(), h = innerHeight;
     let top = scrollY;
     // As scrollIntoView({block: 'nearest'}) does it: nothing if the window is in view, or fills the view already.
     if (r && r.top < 0 && r.bottom <= h) top += r.height > h ? r.bottom - h : r.top;
@@ -99,7 +108,7 @@ export function createTour(root, app) {
   /** The phone's sticky tabs, which Monte and the panel stay below. */
   const tabsFloor = () => {
     const tabs = phoneView.matches && document.querySelector('.tabs')?.getBoundingClientRect();
-    return tabs ? Math.max(tabs.height, tabs.bottom) : 0;
+    return tabs ? Math.max(0, tabs.bottom) : 0;
   };
   /** The viewport in page coordinates, as it will be once the target has scrolled into view, less the phone's
    * sticky tabs: where Monte and the panel stay. */
@@ -120,7 +129,11 @@ export function createTour(root, app) {
     const target = r && r.width ? moved(r) : null;
     const blocked = [...text, ...controls].map(moved), inside = panelContents(bubble), bounds = box(0, floor, W, innerHeight - floor);
     const geometry = root.classList.contains('folded') ? null : guide.geometry;   // folded to its header, Monte ducks away
-    const arranged = last = arrangeBeside({ target, w: bubble.offsetWidth, h: bubble.offsetHeight, geometry, blocked, inside, bounds, previous: last });
+    const context = contextWindow()?.getBoundingClientRect();
+    const reveal = context ? [moved(context)] : [];
+    const detail = list[index].reveal && document.querySelector(list[index].reveal)?.getBoundingClientRect();
+    if (phoneView.matches && detail && target && detail.bottom + dy + bubble.offsetHeight + 20 <= innerHeight) reveal.push(moved(detail));
+    const arranged = last = arrangeBeside({ target, reveal, w: bubble.offsetWidth, h: bubble.offsetHeight, geometry, blocked, inside, bounds, previous: last });
     const p = arranged.panel;
     // Dragged aside, the panel stays put; Monte peeks from wherever it is.
     const pr = bubble.getBoundingClientRect();
@@ -151,7 +164,13 @@ export function createTour(root, app) {
       const code = document.createElement('code');
       code.textContent = command;
       b.append(code);
-      b.addEventListener('click', () => app.insert(s.host ?? 'storage', command));
+      b.addEventListener('click', () => {
+        const host = s.host ?? 'storage';
+        commandTarget = `#win-${host} .term-input`;
+        app.insert(host, command);
+        if (phoneView.matches) app.show(commandTarget, bubble.offsetHeight);
+        place(false);
+      });
       box.append(b);
     }
     if (s.action) {
@@ -164,7 +183,8 @@ export function createTour(root, app) {
     }
     const reaction = root.querySelector('.bubble-reaction');
     reaction.innerHTML = solved.has(index) && s.reaction ? `<span aria-hidden="true">✓ </span>${typeof s.reaction === 'function' ? s.reaction() : s.reaction}` : '';
-    app.show(s.target);
+    const context = contextWindow();
+    app.show(context ? `#${context.id}` : targetSelector(), bubble.offsetHeight);
     if (motionEnabled()) requestAnimationFrame(() => place(animate));
     else place(false);
   }
@@ -181,18 +201,21 @@ export function createTour(root, app) {
     if (active) requestAnimationFrame(() => place(false));
   };
   function go(i) {
+    commandTarget = '';
     index = Math.max(0, Math.min(list.length - 1, i));
     fold(false);
     render();
   }
   function start(at = 0, entrance = undefined) {
+    commandTarget = '';
+    last = null;
     list = steps(app);
     active = true;
     root.hidden = false;
     solved = new Set();
     index = at;
     fold(false);
-    guide.show(entrance);
+    guide.show(entrance, true);
     render(false);
   }
   function stop() {
@@ -219,6 +242,7 @@ export function createTour(root, app) {
       if (event.type === 'tick' && performance.now() - lastCheck > 500 && !guide.pinned) { lastCheck = performance.now(); place(false); }
       const s = list[index];
       if (!s.done || solved.has(index) || !s.done(event)) return;
+      commandTarget = '';
       solved.add(index);
       fold(false);
       render(false);

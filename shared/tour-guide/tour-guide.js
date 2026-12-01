@@ -9,6 +9,7 @@
 // header, with a mouse, pen or finger, or focus the grip and use the arrow keys (Shift for bigger steps); once moved,
 // it stays at that place on screen for the following steps until Snap back returns it to the tour's place.
 import { createPeekGuide } from '../tutorial/peek.js';
+import { replayEntrance } from '../tutorial/offer.js';
 import { motionEnabled } from '../motion.js';
 
 const GAP = 8;
@@ -46,7 +47,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
   panel.setAttribute('aria-label', label);
   panel.tabIndex = -1;
   panel.innerHTML = `<div class="tour-panel-head">
-  <button type="button" class="tour-grip" aria-label="Move the tour panel" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="Drag to move the panel and its guide, or use the arrow keys here"><span aria-hidden="true">⠿</span></button>
+  <span tabindex="0" role="group" class="tour-grip" aria-label="Move the tour panel with arrow keys. Hold Shift for larger steps." aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="Drag the header, or focus here and use arrow keys. Hold Shift for larger steps."><span aria-hidden="true">⠿</span></span>
   <p class="tour-panel-step"></p>
   <button type="button" class="tour-snap" hidden title="Put the panel back beside what the tour is showing"><span aria-hidden="true">↩</span> Snap back</button>
 </div>
@@ -67,6 +68,9 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
   let handlingGrip = false;
   let settled = 0;
   let entering = /** @type {AbortController|null} */ (null);
+  let entranceDone = Promise.resolve();
+  let hasStarted = false;
+  let closing = /** @type {Promise<void> | null} */ (null);
   let stepIndex = -1;
   let fresh = true;              // just shown: the first placement does not glide
   let moving = /** @type {Animation|null} */ (null);
@@ -79,7 +83,7 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     return { x: clamp(p.x, a.left + GAP, a.left + a.width - GAP - panel.offsetWidth), y: clamp(p.y, a.top + GAP, a.top + a.height - GAP - panel.offsetHeight) };
   }
   function showAtRest() {
-    if (!home || moving || entering || handlingGrip || unit.hidden || leaving) return;
+    if (!home || moving || entering || handlingGrip || unit.hidden || closing) return;
     const { spot, target } = home;
     const look = target ? { x: target.x + target.width / 2 - at.x, y: target.y + target.height / 2 - at.y } : null;
     peek?.setStep(stepIndex);
@@ -125,8 +129,9 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
 
   // Dragging by the panel's header moves the panel and its guide; buttons in it other than the grip keep their clicks.
   head.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || /** @type {HTMLElement} */ (event.target).closest('button:not(.tour-grip), a')) return;
+    if (event.button !== 0 || /** @type {HTMLElement} */ (event.target).closest('button, a')) return;
     event.preventDefault();
+    if (grip.contains(/** @type {Node} */ (event.target))) grip.focus({ preventScroll: true });
     head.setPointerCapture(event.pointerId);
     const start = { x: event.clientX, y: event.clientY, at: shown(unit) };
     let moved = false;
@@ -206,20 +211,35 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
       showAtRest();
     },
     /** Shows the panel, easing in (at once with motion off); the guide's drawing loads with the first. */
-    show(/** @type {import('../tutorial/offer-entrance.js').Entrance} */ entrance = undefined) {
+    show(/** @type {import('../tutorial/offer-entrance.js').Entrance} */ entrance = undefined, start = false) {
       if (rigName && !peek) peek = createPeekGuide(unit, rigName, { onReady: () => onGuideReady?.() });
+      if (start) {
+        if (hasStarted && rigName && motionEnabled()) entrance ??= replayEntrance(rigName);
+        hasStarted = true;
+        pinned = null;
+        snap.hidden = true;
+        unit.classList.remove('tour-pinned');
+        stepIndex = -1;
+        fresh = true;
+      }
+      closing = null;
       leaving?.cancel();
       leaving = null;
-      if (!unit.hidden && !entrance) return;
+      if (!unit.hidden && !entrance && !start) return;
       unit.hidden = false;
       fresh = true;
       peek?.track(true);
       if (entrance) {
+        const previous = entering ? entranceDone : null;
         entering?.abort();
+        moving?.cancel();
+        moving = null;
+        peek?.reset();
         const controller = entering = new AbortController();
         const resize = () => controller.abort();
         window.addEventListener('resize', resize, { once: true });
-        entrance(panel, controller.signal).catch(console.error).finally(() => {
+        const begin = () => controller.signal.aborted ? Promise.resolve() : entrance(panel, controller.signal);
+        entranceDone = (previous ? previous.then(begin) : begin()).catch(console.error).finally(() => {
           window.removeEventListener('resize', resize);
           if (entering !== controller) return;
           entering = null;
@@ -229,22 +249,33 @@ export function createTourGuide(unit, { guide: rigName, panel, area, label = 'To
     },
     /** Eases out, then hides (at once with motion off); resolves when done, or when shown again first. */
     hide() {
+      if (unit.hidden || closing) return closing ?? Promise.resolve();
+      const stillOffscreen = entering && getComputedStyle(panel).opacity === '0';
       stepIndex = -1;
       entering?.abort();
-      moving?.cancel();
-      moving = null;
+      if (moving) {
+        at = shown(unit);
+        unit.style.transform = translate(at);
+        moving.cancel();
+        moving = null;
+      }
       clearTimeout(settled);
       handlingGrip = false;
       peek?.track(false);
-      if (unit.hidden || leaving) return leaving?.finished.then(() => {}, () => {}) ?? Promise.resolve();
       const gone = () => { unit.hidden = true; peek?.reset(); };
-      if (!motionEnabled()) { gone(); return Promise.resolve(); }
-      const fade = leaving = unit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
-      return fade.finished.then(() => {
+      if (stillOffscreen || !motionEnabled()) { gone(); return Promise.resolve(); }
+      const retreat = peek?.show(null, null, 720);
+      const close = Promise.resolve(retreat).then(async () => {
+        if (closing !== close) return;
+        const fade = leaving = unit.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+        await fade.finished.catch(() => {});
+        if (closing !== close) return;
         gone();
         fade.cancel();
         leaving = null;
-      }, () => {});
+        closing = null;
+      });
+      return closing = close;
     },
     /** The guide's measured edges, once its drawing has loaded (for shared/tutorial/placement.js). */
     get geometry() { return peek?.geometry ?? null; },

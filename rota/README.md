@@ -35,7 +35,7 @@ flowchart LR
   `worker`, root `/srv/cluster`), `examples/first-job`, and the `my-analysis` project with queues
   A, B and C. Job runtimes are invented.
 - `ui/tour.js` is the guided tour. The tour panel from `shared/tour-guide/` glides beside each window
-  it talks about, with Monte (the site's guide rig, `shared/guide-rig/`) peeking from behind it, from
+  it talks about. On phones it opens the relevant tab and keeps the command line, worker lease badge, or dashboard column in view. It travels with Monte (the site's guide rig, `shared/guide-rig/`) peeking from behind it, from
   the edge facing that window, and looking at it; his eyes follow the mouse. The panel has Back and
   Next, drags aside by pointer, touch or the arrow keys on its grip until Snap back, and folds to its
   header. With motion off the panel appears there at once and Monte changes edge without moving.

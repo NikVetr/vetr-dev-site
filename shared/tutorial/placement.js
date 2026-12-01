@@ -81,12 +81,23 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
   const withPoint = (/** @type {Spot} */ s) => {
     if (!target) return s;
     const g = geometry[s.edge];
-    const dx = toward.x - (panel.left + s.x + (g.out.left + g.out.right) / 2);
-    const dy = toward.y - (panel.top + s.y + (g.out.top + g.out.bottom) / 2);
-    const distance = Math.hypot(dx, dy);
-    let best = .8 * distance;
+    let best = -Infinity;
     for (const point of g.points) {
-      const alignment = dx * point.dx + dy * point.dy;
+      // Intersect a ray starting at the extended wrist with the target on both axes.
+      const x = panel.left + s.x + point.x, y = panel.top + s.y + point.y;
+      let near = 0, far = Infinity;
+      for (const [origin, direction, lo, hi] of [[x, point.dx, target.left, target.right], [y, point.dy, target.top, target.bottom]]) {
+        if (Math.abs(direction) < .0001) {
+          if (origin < lo || origin > hi) far = -1;
+        } else {
+          const a = (lo - origin) / direction, b = (hi - origin) / direction;
+          near = Math.max(near, Math.min(a, b));
+          far = Math.min(far, Math.max(a, b));
+        }
+      }
+      if (far < near) continue;
+      const dx = toward.x - x, dy = toward.y - y;
+      const alignment = (dx * point.dx + dy * point.dy) / Math.max(1, Math.hypot(dx, dy));
       if (alignment > best && works(s, point)) { s.point = point.action; best = alignment; }
     }
     return s;
@@ -171,7 +182,7 @@ export function arrangeBeside({ target, reveal = [], w, h, geometry, blocked, in
   const clear = panels.filter((p) => !meets(p, keep));
   if (geometry) {
     const toward = { x: (target.left + target.right) / 2, y: (target.top + target.bottom) / 2 };
-    let best = null, bestDistance = Infinity;
+    let best = null, bestScore = Infinity;
     for (const panel of clear) {
       const spot = spotFor(panel);
       if (!spot) continue;
@@ -181,9 +192,17 @@ export function arrangeBeside({ target, reveal = [], w, h, geometry, blocked, in
       const distance = Math.hypot(Math.max(target.left - x, 0, x - target.right), Math.max(target.top - y, 0, y - target.bottom));
       // Use proximity to break ties between clear placements, so a side peek beside a control can win.
       const facing = spot.edge === edgesToward(panel, toward)[0];
-      if (!best || (facing && !best.facing) || (facing === best.facing && distance < bestDistance)) {
+      const dx = toward.x - x, dy = toward.y - y;
+      const outward = { left: -dx, right: dx, top: -dy, bottom: dy }[spot.edge];
+      // Prefer a guide that can look out toward the control over one looking back through the panel.
+      // An upside-down point is harder to read. Use it when it brings the paw appreciably closer.
+      const upsideDown = spot.edge === 'bottom' ? (head.bottom - head.top) / 2 : 0;
+      const score = distance + upsideDown + 40 * (1 - outward / Math.max(1, Math.hypot(dx, dy)));
+      const canPoint = Boolean(spot.point), bestCanPoint = Boolean(best?.spot.point);
+      if (!best || (facing && !best.facing) || (facing === best.facing &&
+          ((canPoint && !bestCanPoint) || (canPoint === bestCanPoint && score < bestScore)))) {
         best = { panel, spot, facing };
-        bestDistance = distance;
+        bestScore = score;
       }
     }
     if (best) return { panel: best.panel, spot: best.spot };

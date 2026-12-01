@@ -14,6 +14,54 @@ import { stylesheets } from './styles.js';
 const CROP = { left: 48, top: 72, width: 78, height: 132 };
 const SCENE = 220;   // px for the 240-unit scene
 
+/** Mount the same cropped right-edge scene for the invitation and for replay. */
+function viewportGuide(guide, root) {
+  const head = document.createElement('div'), host = document.createElement('div');
+  head.className = 'tutorial-offer-head';
+  head.setAttribute('aria-hidden', 'true');
+  const k = SCENE / 240;
+  Object.assign(head.style, { width: `${CROP.width * k}px`, height: `${CROP.height * k}px` });
+  Object.assign(host.style, { position: 'absolute', left: `${-CROP.left * k}px`, top: `${-CROP.top * k}px` });
+  head.append(host);
+  root.append(head);
+  let player;
+  return {
+    async peek() {
+      const rig = await loadRig(guide, 'barrier');
+      if (!root.isConnected) return;
+      player = new rig.GuideRig.Player(host, { character: behindPanel(rig.GuideBarrier.createDefinition(guide, 'left')), size: SCENE, pose: 'hidden', motion: rigMotion() });
+      host.setAttribute('aria-hidden', 'true');
+      await player.playAction('peek');
+    },
+    get player() { return player; },
+    pull: (panel, signal) => pullPanel(panel, signal, { guide, head, host, player, size: SCENE }),
+    remove() { player?.destroy(); root.remove(); },
+  };
+}
+
+/** @returns {import('./offer-entrance.js').Entrance} */
+export function replayEntrance(guide) {
+  return async (panel, signal) => {
+    const root = document.createElement('div');
+    root.className = 'tutorial-offer';
+    root.setAttribute('aria-hidden', 'true');
+    const actor = viewportGuide(guide, root);
+    panel.style.opacity = '0';
+    const cleanup = () => { actor.remove(); panel.style.opacity = ''; };
+    signal.addEventListener('abort', cleanup, { once: true });
+    try {
+      await stylesheets();
+      if (signal.aborted) return;
+      document.body.append(root);
+      await actor.peek();
+      if (!signal.aborted) await actor.pull(panel, signal);
+    } finally {
+      signal.removeEventListener('abort', cleanup);
+      cleanup();
+    }
+  };
+}
+
 /**
  * Resolves when the visitor answers or dismisses the offer, with 'yes', 'no' or 'busy' (they started
  * using the app). On an animated Yes the guide stays for the handoff to the panel. A drawing failure leaves the choices available.
@@ -29,20 +77,14 @@ export async function showOffer({ guide, name, start }) {
   root.innerHTML = `<div class="tutorial-offer-bubble" hidden>
   <p>Tutorial?</p>
   <span class="tutorial-offer-choices"><button type="button" data-answer="yes">Yes</button><button type="button" data-answer="no">No</button></span>
-</div>
-<div class="tutorial-offer-head" aria-hidden="true"></div>`;
+</div>`;
   const bubble = /** @type {HTMLElement} */ (root.querySelector('.tutorial-offer-bubble'));
-  const head = /** @type {HTMLElement} */ (root.querySelector('.tutorial-offer-head'));
-  const k = SCENE / 240;
-  Object.assign(head.style, { width: `${CROP.width * k}px`, height: `${CROP.height * k}px` });
+  const actor = viewportGuide(guide, root);
   // First in the tab order after any skip link, so a keyboard visitor meets it before the app.
   const skip = document.body.querySelector(':scope > .skip-link');
   if (skip) skip.after(root); else document.body.prepend(root);
 
-  /** @type {any} */
-  let player = null;
-  const host = document.createElement('div');
-  const cleanup = () => { player?.destroy(); root.remove(); };
+  const cleanup = () => actor.remove();
   let gone = false;
   return new Promise((resolve) => {
     /** @param {'yes' | 'no' | 'busy'} answer */
@@ -55,15 +97,15 @@ export async function showOffer({ guide, name, start }) {
       else bubble.hidden = true;
       try {
         if (answer === 'yes') {
-          if (player && motionEnabled()) {
+          if (actor.player && motionEnabled()) {
             await start(async (panel, signal) => {
-              try { await pullPanel(panel, signal, { guide, head, host, player, size: SCENE }); }
+              try { await actor.pull(panel, signal); }
               finally { cleanup(); }
             });
           } else { cleanup(); await start(); }
         } else {
-          player?.setMotion(rigMotion());
-          if (player) await player.playAction('retract');
+          actor.player?.setMotion(rigMotion());
+          if (actor.player) await actor.player.playAction('retract');
           cleanup();
         }
       } catch (error) { cleanup(); console.error(error); }
@@ -86,16 +128,9 @@ export async function showOffer({ guide, name, start }) {
     // The guide peeks in, then the bubble appears beside it (at once under reduced motion).
     (async () => {
       try {
-        const rig = await loadRig(guide, 'barrier');
-        if (gone) return;
-        Object.assign(host.style, { position: 'absolute', left: `${-CROP.left * k}px`, top: `${-CROP.top * k}px` });
-        head.append(host);
-        player = new rig.GuideRig.Player(host, { character: behindPanel(rig.GuideBarrier.createDefinition(guide, 'left')), size: SCENE, pose: 'hidden', motion: rigMotion() });
-        host.setAttribute('aria-hidden', 'true');
-        await player.playAction('peek');
+        await actor.peek();
       } catch (error) {
         console.error(error);
-        head.remove();
       }
       if (!gone) bubble.hidden = false;
     })();

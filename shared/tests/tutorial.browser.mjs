@@ -122,7 +122,7 @@ test('the site\'s Animations switch overrides the device: on, the guide peeks in
   } finally { await app.close(); }
 });
 
-test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guide that is decorative', async () => {
+test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a settled guide', async () => {
   const app = await openPage('travel-prompt/?tutorial', { engine });
   const { page } = app;
   try {
@@ -144,9 +144,8 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a guid
     await page.locator('#place').fill('Lisbon, Alfama');
     await page.locator('.tutorial-done', { hasText: 'The place is in your brief.' }).waitFor();
 
-    // The guide peeks from behind the panel: drawn by the rig, hidden from assistive technology, and never in the way
-    // of a click. Which edge, and that it covers nothing it should not, is checked by guide-placement.browser.mjs.
-    await page.waitForFunction(() => document.querySelector('.tutorial-layer .tour-peek:not([hidden]) canvas') !== null);
+    // Wait for the new peek to land. A visible canvas during the glide can still be the departing guide.
+    await page.locator('.tutorial-layer .tour-pet:not([hidden])').waitFor();
     const peekHost = page.locator('.tutorial-layer .tour-peek:not([hidden])');
     assert.equal(await peekHost.getAttribute('aria-hidden'), 'true');
     assert.equal(await peekHost.evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
@@ -245,6 +244,44 @@ test('Monte can point from a settled peek and then rest on the same edge', async
     assert.equal(await page.locator('.tour-peek:not([hidden])').count(), 1);
     await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
     assert.equal(await page.locator('.tour-peek:not([hidden])').getAttribute('data-edge'), edge);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('pet Monte, end the tour behind the panel, and pull it back out on replay', async () => {
+  const app = await openPage('rota/?tour=1', { engine, width: 1280, height: 860 });
+  const { page } = app;
+  try {
+    const pet = page.getByRole('button', { name: 'Pet Monte' });
+    await pet.waitFor();
+    // Hit the exposed head with real pointer events. Transparent canvas around it passes through.
+    const head = await pet.evaluate(button => {
+      const box = button.getBoundingClientRect();
+      for (let y = box.top; y < box.bottom; y += 3) {
+        for (let x = box.left; x < box.right; x += 3) {
+          if ([[-2,0],[2,0],[0,-2],[0,2]].every(([dx, dy]) => document.elementFromPoint(x+dx, y+dy) === button)) return { x, y };
+        }
+      }
+    });
+    assert.ok(head, 'the exposed guide is clickable');
+    const action = label => page.locator(`.tour-peek:not([hidden])[aria-label*="${label}"]`).waitFor();
+    await page.mouse.click(head.x, head.y);
+    await action('Got it!');
+    await page.mouse.dblclick(head.x, head.y);
+    await action('A gentle correction');
+    await page.mouse.click(head.x, head.y, { button: 'middle' });
+    await action('Offer a hint');
+    await page.locator('[data-tour="end"]').click();
+    await action('Hide behind the edge');
+    assert.equal(await page.locator('.tour-unit').evaluate(el => getComputedStyle(el).opacity), '1');
+    await page.locator('#guide').waitFor({ state: 'hidden' });
+    await page.locator('#tour-button').click();
+    await page.locator('.tutorial-offer-head canvas').waitFor();
+    assert.equal(await page.locator('.bubble').evaluate(el => getComputedStyle(el).opacity), '0');
+    for (const phase of ['pull', 'return']) await page.locator(`.tutorial-entrance[data-action="${phase}"]`).waitFor();
+    await pet.waitFor();
+    assert.equal(await page.locator('.bubble-title').innerText(), 'Hello');
+    assert.equal(await page.locator('.tutorial-offer, .tutorial-entrance').count(), 0);
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });

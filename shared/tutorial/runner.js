@@ -3,7 +3,7 @@
 // the screen clear of the step's target and of anything else the step asks the reader to look at (`reveal`),
 // scrolling them into view first. The app's guide peeks from behind the panel, from the edge that faces the target,
 // and looks at it; it never covers visible text, a control, the target or the reveal regions (./placement.js), and
-// stays out of sight where no edge has room. The guide is decorative and hidden from assistive technology, so every
+// stays out of sight where no edge has room. The guide can be petted with a pointer or keyboard. Every
 // instruction is in the panel. A step can wait for the visitor to do something; once they have, the panel says so
 // and Next becomes the primary button. Nothing advances by itself.
 import { createTourGuide } from '../tour-guide/tour-guide.js';
@@ -31,7 +31,7 @@ export async function createTutorial({ guide: character, name, steps }) {
   const viewport = () => ({ left: 0, top: 0, width: document.documentElement.clientWidth, height: innerHeight });
   const tour = createTourGuide(/** @type {HTMLElement} */ (layer.querySelector('.tour-unit')), {
     guide: character, panel, area: viewport, label: 'Tutorial', restart: 'always',
-    onBack: () => go(index - 1), onNext: () => go(index + 1), onEnd: () => stop(), onReplay: () => go(0),
+    onBack: () => go(index - 1), onNext: () => go(index + 1), onEnd: () => stop(), onReplay: () => start(),
     onGuideReady: () => { if (active) arrange(false, true); }, onMoved: () => { if (active) arrange(false, true); },
   });
   panel.setAttribute('aria-label', `Tutorial: ${name}`);
@@ -174,7 +174,7 @@ export async function createTutorial({ guide: character, name, steps }) {
     active = true;
     done.clear();
     layer.hidden = false;
-    tour.show(entrance);
+    tour.show(entrance, true);
     addEventListener('resize', rearrange);
     addEventListener('scroll', rearrange, true);
     resized.observe(panel);
@@ -192,7 +192,8 @@ export async function createTutorial({ guide: character, name, steps }) {
     removeEventListener('scroll', rearrange, true);
     resized.disconnect();
     await tour.hide();
-    if (!active) layer.hidden = true;
+    if (active) return;
+    layer.hidden = true;
     if (returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
   }
 

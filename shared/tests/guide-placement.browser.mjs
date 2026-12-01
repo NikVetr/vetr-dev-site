@@ -22,9 +22,6 @@ const SIZES = [{ width: 1280, height: 860 }, { width: 390, height: 844 }];
 /** Steps where the panel cannot keep off the target, by tour@width and step number, with the reason. */
 const EXCEPTIONS = {
   'intuitions@390 step 2': 'the figure and the Mean difference slider below it are taller together than the screen above the panel',
-  'rota@1280 step 19': 'the last step is about the whole "What\'s real here" section, taller than the screen',
-  ...Object.fromEntries([1, 2, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15, 17, 18, 19].map((n) => [`rota@390 step ${n}`,
-    'on a phone each ROTA window fills the screen below its tabs, so the panel has to lie over the window it is about'])),
 };
 
 for (const tour of TOURS) {
