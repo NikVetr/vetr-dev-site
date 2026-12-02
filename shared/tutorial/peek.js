@@ -214,7 +214,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
   const outside = new Map();
   let playing = 0, releaseExpression = 0;
   const scenes = new Map();
-  let step = -1, lastPointStep = -Infinity, pointing = '';
+  let step = -1, pointedThisStep = false, consecutivePoints = 0, pointing = '';
   const ready = loadRig(character, 'barrier', 'point').then((globals) => {
     rig = globals;
     const gestures = rig.GuideBehaviors.createDefinition(character);
@@ -269,10 +269,11 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     players.get(current.edge)?.player.setGaze(next.x, next.y, { duration });
   }
 
-  // One indication on a suitable step, with at least one intervening step before the next.
+  // Give one cue per visit. After two consecutive pointing steps, let the next one rest.
   function indicate() {
-    if (stance !== 'peek' || !current?.point || !peeking || !motionEnabled() || Math.abs(step - lastPointStep) < 2) return;
-    lastPointStep = step;
+    if (stance !== 'peek' || !current?.point || !peeking || !motionEnabled() || pointedThisStep || consecutivePoints >= 2 || !aim) return;
+    pointedThisStep = true;
+    consecutivePoints++;
     playGesture(current.point);
   }
 
@@ -383,6 +384,8 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     get geometry() { return geometry; },
     setStep(index) {
       if (step !== index) {
+        if (!pointedThisStep) consecutivePoints = 0;
+        pointedThisStep = false;
         if (stance === 'emerging') roundTrip = true;
         else if (stance === 'out') void toggleOutside();
       }
@@ -501,7 +504,8 @@ export function createPeekGuide(container, character, { onReady } = {}) {
       clearTimeout(releaseExpression);
       pet.hidden = true;
       serial++;
-      lastPointStep = -Infinity;
+      consecutivePoints = 0;
+      pointedThisStep = false;
       pointing = '';
       current = visible = null;
       retracting = null;

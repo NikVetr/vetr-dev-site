@@ -103,7 +103,9 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
     return s;
   };
   const order = edgesToward(panel, toward);
+  let fallback = null;
   for (const edge of order) {
+    if (fallback && edge !== order[1]) return fallback;
     const g = geometry[edge];
     const horizontal = edge === 'top' || edge === 'bottom';
     // Fit the visible artwork along the edge. The rig's transparent scenery can extend past either corner.
@@ -113,7 +115,7 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
     if (start > end) continue;
     const normal = { top: -g.panel.top, bottom: h - g.panel.bottom, left: -g.panel.left, right: w - g.panel.right }[edge];
     const at = (/** @type {number} */ offset) => ({ edge, x: horizontal ? offset : normal, y: horizontal ? normal : offset });
-    if (prefer?.edge === edge) {
+    if (!fallback && prefer?.edge === edge) {
       const offset = horizontal ? prefer.x : prefer.y;
       const anchored = at(offset);
       if (offset >= start && offset <= end && works(anchored)) return withPoint(anchored);
@@ -125,15 +127,18 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
     spots.sort((a, b) => Math.hypot(head(a).x - toward.x, head(a).y - toward.y) - Math.hypot(head(b).x - toward.x, head(b).y - toward.y));
     let nearest = null;
     for (const spot of spots) {
-      if (nearest && Math.hypot(spot.x - nearest.x, spot.y - nearest.y) > 48) continue;
+      if (nearest && Math.hypot(spot.x - nearest.x, spot.y - nearest.y) > 80) continue;
       if (!works(spot)) continue;
       withPoint(spot);
       if (spot.point) return spot;
       nearest ??= spot;
     }
-    if (nearest) return nearest;
+    fallback ??= nearest;
+    // The neighbouring edge can give a clear shot when the first edge only allows a peek.
+    // Keep the facing peek in preference to reaching around the far side of the panel.
+    if (fallback && (!target || edge !== order[0])) return fallback;
   }
-  return null;
+  return fallback;
 }
 
 /** The panel's own words and buttons, relative to its top-left corner. @param {HTMLElement} panel */

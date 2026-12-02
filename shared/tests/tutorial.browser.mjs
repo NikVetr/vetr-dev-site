@@ -326,3 +326,41 @@ test('restarting during the downward exit restores one usable panel', async () =
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
+
+test('a settled guide cues two consecutive steps, rests for one, and can point again', { timeout: 30000 }, async () => {
+  const app = await openPage('travel-prompt/', { engine });
+  try {
+    const cues = await app.page.evaluate(async () => {
+      const { createPeekGuide } = await import('/shared/tutorial/peek.js');
+      const panel = document.createElement('div');
+      panel.style.cssText = 'position: fixed; left: 30%; top: 30%';
+      document.body.append(panel);
+      const guide = createPeekGuide(panel, 'pipsqueak');
+      const geometry = await guide.ready;
+      const [edge, shape] = Object.entries(geometry).find(([, g]) => g.points.length);
+      const paw = shape.points[0];
+      const spot = { edge, x: 0, y: 0, point: paw.action };
+      const target = { x: paw.x + 100 * paw.dx, y: paw.y + 100 * paw.dy };
+      const counts = [];
+      let count = 0;
+      for (let step = 0; step < 4; step++) {
+        guide.setStep(step);
+        await guide.show(spot, target, 0, 0);
+        const host = panel.querySelector('.tour-peek:not([hidden])');
+        const settle = () => new Promise(resolve => requestAnimationFrame(resolve));
+        await settle();
+        if (host.getAttribute('aria-label').includes('Point ')) count++;
+        while (window.GuideRig.scheduledPlayers) await settle();
+        // Layout can report the same target many times during one visit.
+        await guide.show(spot, target);
+        await settle();
+        if (host.getAttribute('aria-label').includes('Point ')) count++;
+        counts.push(count);
+      }
+      guide.reset();
+      return counts;
+    });
+    assert.deepEqual(cues, [1, 2, 2, 3]);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});

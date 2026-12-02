@@ -8,7 +8,7 @@ tutorial({
   app: 'travel-prompt',
   steps: [
     {
-      target: '.modes', title: 'Choose a request',
+      target: '.modes [data-mode="restaurant"]', title: 'Choose a request',
       text: '<p>Travel Prompt writes a brief for your AI assistant. Choose what you need: a table, a menu, lodging or an outing. This tutorial uses <b>Find a table</b>.</p>',
       done: { when: () => document.querySelector('.modes [data-mode="restaurant"]')?.getAttribute('aria-current') === 'page' },
       reaction: 'Find a table is selected.',
@@ -26,7 +26,7 @@ tutorial({
       reaction: 'Added.',
     },
     {
-      target: '#prompt', title: 'Your brief', reveal: ['#results'],
+      target: '#results', title: 'Your brief', reveal: ['#prompt'],
       text: '<p>Everything you enter is written into this brief as you type. Move the <b>Results</b> slider above it to ask for more or fewer recommendations.</p>',
       done: { on: 'input', at: '#results' },
       reaction: 'The brief now asks for that many.',

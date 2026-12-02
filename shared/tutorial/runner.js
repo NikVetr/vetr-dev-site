@@ -95,13 +95,16 @@ export async function createTutorial({ guide: character, name, steps }) {
     const corners = [box(W - w - MARGIN, H - h - MARGIN, w, h), box(W - w - MARGIN, MARGIN, w, h), box(MARGIN, H - h - MARGIN, w, h), box(MARGIN, MARGIN, w, h)];
     const clear = corners.map((c) => !keep || !meets(c, keep));
     if (!(keepCorner && corner >= 0 && clear[corner])) {
-      const room = corners.map((c) => !!spotFor(c));
+      const spots = corners.map(c => spotFor(c));
       const covered = corners.map((c) => controls.filter((r) => meets(c, r)).length);
-      corner = [0, 1, 2, 3].sort((a, b) => Number(clear[b]) - Number(clear[a]) || Number(room[b]) - Number(room[a]) || covered[a] - covered[b] || a - b)[0];
+      corner = [0, 1, 2, 3].sort((a, b) => Number(clear[b]) - Number(clear[a])
+        || Number(!!spots[b]) - Number(!!spots[a])
+        || covered[a] - covered[b]
+        || Number(!!spots[b]?.point) - Number(!!spots[a]?.point) || a - b)[0];
     }
     const p = corners[corner];
     const r = panel.getBoundingClientRect();
-    const spot = spotFor(tour.pinned ? box(r.left, r.top, r.width, r.height) : p, tour.spot);
+    const spot = spotFor(tour.pinned ? box(r.left, r.top, r.width, r.height) : p, keepCorner || tour.pinned ? tour.spot : null);
     tour.moveTo(p.left, p.top, { spot, glide, target: target ? new DOMRect(target.left, target.top, target.right - target.left, target.bottom - target.top) : null });
     return { el };
   }

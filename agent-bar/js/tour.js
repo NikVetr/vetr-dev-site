@@ -178,9 +178,16 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
       home.y = p.top - s.top;
     }
     home.height = h;
-    const spot = guide.geometry && peekSpot({ geometry: guide.geometry, panel: guide.pinned ? panel.getBoundingClientRect() : p,
-      target: r, blocked, inside, bounds, prefer: guide.spot });
-    guide.moveTo(home.x, home.y, { spot, glide: true, target: r ? new DOMRect(r.left - s.left, r.top - s.top, r.width, r.height) : null });
+    const pr = panel.getBoundingClientRect();
+    const destination = guide.pinned ? pr : p;
+    let aim = outlined?.getBoundingClientRect();
+    if (aim && panel.contains(outlined)) {
+      // The Next, Done or Reset button will travel with the panel to its destination.
+      aim = new DOMRect(destination.left + aim.left - pr.left, destination.top + aim.top - pr.top, aim.width, aim.height);
+    }
+    const spot = guide.geometry && peekSpot({ geometry: guide.geometry, panel: destination,
+      target: aim, reveal: r && outlined !== target ? [r] : [], blocked, inside, bounds, prefer: navigate && !guide.pinned ? null : guide.spot });
+    guide.moveTo(home.x, home.y, { spot, glide: true, target: aim ? new DOMRect(aim.left - s.left, aim.top - s.top, aim.width, aim.height) : null });
   }
   /** For tests: the visible guide (past the panel's edge and over it), the panel and the step's target, on screen. */
   function geometry() {
