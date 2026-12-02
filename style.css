@@ -325,14 +325,13 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 }
 
 /* ---------- Footer (full-bleed image with overlay credit) ---------- */
-.site-footer {
-  background: var(--bg);
-  border-top: 1px solid var(--border);
-}
+.site-footer { background: var(--bg); }
 
 .footer-art {
-  position: relative; /* needed for positioning the overlay box */
-  margin: 0;
+  border-top: 1px solid var(--border);
+  position: relative;
+  max-width: 4000px;
+  margin: 0 auto;
   padding: 0;
 }
 
@@ -345,21 +344,9 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
   height: auto;
 }
 
-/* The photo has a white background, which on the dark page would be a white band across the
-   whole width. Dark mode frames it instead, as a print on the page with the cards' corners and
-   border, so the white reads as the photo's own paper. The photo itself is unchanged. */
-:root[data-theme="dark"] .site-footer {
-  border-top: 0;
-  padding: 0 var(--gutter-right) max(var(--space-3), env(safe-area-inset-bottom)) var(--gutter-left);
-}
-:root[data-theme="dark"] .footer-art {
-  max-width: 64rem;
-  margin-inline: auto;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
+/* Reserve the banner's full height while the visitor finishes scrolling. */
+.footer-art[data-away] { opacity: 0; pointer-events: none; }
+.footer-end { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; pointer-events: none; }
 
 /* Beside the credit rather than fixed over it: the bottom-right corner of this page
    already has an overlay, so a second one in the same place would land on top of it
@@ -367,6 +354,7 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
    it goes lives in the `title`, not the label. */
 .footer-donate {
   position: absolute;
+  z-index: 5;
   right: 8.5rem;
   bottom: 1rem;
   background: rgba(255, 255, 255, 0.5);
@@ -421,10 +409,10 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 /* The button fits the visible animal. The larger transparent scene passes clicks through. */
 .critter-field, .critter-floor { pointer-events: none; overflow: clip; }
 .critter-field { position: absolute; inset: -6rem calc(-1 * var(--gutter-right)) -6rem calc(-1 * var(--gutter-left)); z-index: 3; }
-.critter-floor { position: fixed; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); z-index: 4; }
+.critter-floor { position: absolute; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); z-index: 4; }
 .critter { position: absolute; padding: 0; border: 0; background: transparent; color: inherit;
   border-radius: 35%; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
 .critter > .guide-rig { position: absolute; pointer-events: none; }
 .critter-floor .critter { transition: left .42s ease; }
 .critter:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.critter-floor .critter:is([data-stage="caught"], [data-stage="arriving"]) { transition: none; }
+.critter-floor .critter[data-stage="arriving"] { transition: none; }

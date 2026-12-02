@@ -5,6 +5,7 @@ import { behindPanel, measurePeek, peekSceneSize } from '../shared/tutorial/peek
 import { box, grow, meets, union } from '../shared/tutorial/placement.js';
 
 const cast = { academic: 'monte', art: 'carlo', everyday: 'pipsqueak' };
+const idlePose = { monte: 'happy', carlo: 'think', pipsqueak: 'airplane' };
 const powers = { monte: 'psychic', carlo: 'avatar', pipsqueak: 'powerup' };
 const opposite = { top: 'bottom', right: 'left', bottom: 'top', left: 'right' };
 
@@ -30,13 +31,30 @@ function pickPerch(segments, perchAt, previous) {
 }
 
 export function landingCritters(frame) {
-  const field = document.createElement('div'), floor = document.createElement('div');
+  const field = document.createElement('div');
+  const footer = document.querySelector('.footer-art');
+  const floor = footer?.querySelector('.critter-floor'), end = footer?.querySelector('.footer-end');
+  if (!(footer instanceof HTMLElement) || !(floor instanceof HTMLElement) || !end) throw new Error('Missing landing footer');
   field.className = 'critter-field';
-  floor.className = 'critter-floor';
   frame.append(field);
-  document.body.append(floor);
   let contours = new Map();
   const pets = new Map();
+  let idleTimer = 0, lastLead = null;
+  footer.toggleAttribute('data-away', true);
+  new IntersectionObserver(([entry]) => {
+    const atEnd = entry.intersectionRatio >= 1;
+    footer.toggleAttribute('data-away', !atEnd);
+    floor.inert = !atEnd;
+    for (const pet of pets.values()) {
+      if (pet.button.parentElement !== floor) continue;
+      if (atEnd) pet.player.resume(); else pet.player.pause();
+    }
+    scheduleIdle();
+  }, { threshold: 1, rootMargin: '0px 0px 1px 0px' }).observe(end);
+  // Tab can reach the Donate link from the directory just as End can reach the banner.
+  footer.addEventListener('focusin', event => {
+    if (event.target instanceof HTMLAnchorElement && floor.inert) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+  });
 
   function makePet(category, id) {
     const button = document.createElement('button'), host = document.createElement('span');
@@ -85,7 +103,7 @@ export function landingCritters(frame) {
         const native = pet.rig.GuideRigDefinitions[pet.id];
         const gestures = pet.rig.GuideBehaviors.createDefinition(pet.id);
         scene.states = { ...scene.states };
-        const poses = [powers[pet.id], 'wave', 'celebrate', 'curious', 'point-left-held', 'point-right-held'];
+        const poses = [powers[pet.id], idlePose[pet.id], 'wave', 'celebrate', 'curious', 'point-left-held', 'point-right-held'];
         for (const pose of poses) {
           const body = native.states[pose] || gestures.states[pose];
           const state = { ...scene.states.idle, armSpace: 0 };
@@ -121,8 +139,8 @@ export function landingCritters(frame) {
     const origin = frame.getBoundingClientRect();
     const old = pet.perch;
     const layer = field.getBoundingClientRect();
-    const screen = floor.getBoundingClientRect();
-    const left = Math.max(layer.left, screen.left) + 6, right = Math.min(layer.right, screen.right) - 6;
+    const footerBounds = floor.getBoundingClientRect();
+    const left = Math.max(layer.left, footerBounds.left) + 6, right = Math.min(layer.right, footerBounds.right) - 6;
     const headerBottom = frame.ownerDocument.querySelector('.mobile-bar')?.getBoundingClientRect().bottom ?? 0;
     const blocked = Array.from(frame.querySelectorAll('.cluster-label'), el => el.getBoundingClientRect());
     for (const other of pets.values()) {
@@ -141,7 +159,7 @@ export function landingCritters(frame) {
       if (rect.left < left || rect.right > right || rect.top < layer.top || rect.bottom > layer.bottom ||
           blocked.some(b => meets(grow(rect, 5), b))) return null;
       return { index, edge: s.edge, t, left: rect.left - layer.left, top: rect.top - layer.top,
-        visible: rect.top >= headerBottom + 6 && rect.bottom <= screen.bottom - 6 };
+        visible: rect.top >= headerBottom + 6 && rect.bottom <= innerHeight - 6 };
     }
     const retained = !move && old && segments[old.index]?.edge === old.edge && perchAt(old.index, old.t);
     const perch = retained || pickPerch(segments, perchAt, old);
@@ -173,6 +191,50 @@ export function landingCritters(frame) {
       p.button.style.left = `calc(${safeCentre} + ${p.out.left - half}px)`;
       p.button.style.bottom = (p.geometry.panel.top - p.out.bottom) + 'px';
     }
+  }
+
+  function settledPets() {
+    return [...pets.values()].filter(p => ['ledge', 'standing', 'special'].includes(p.stage));
+  }
+
+  // One shared timer leaves the group still between encounters, however many guides are here.
+  function scheduleIdle() {
+    clearTimeout(idleTimer);
+    if (floor.hasAttribute('inert') || document.hidden || !motionEnabled() || !settledPets().length) return;
+    idleTimer = window.setTimeout(() => {
+      if (document.hidden || floor.hasAttribute('inert') || !motionEnabled()) return;
+      const ready = settledPets().filter(p => !p.player.animating && !p.player.inactive);
+      const others = ready.filter(p => p.id !== lastLead);
+      const pool = others.length ? others : ready;
+      const lead = pool[Math.floor(Math.random() * pool.length)];
+      if (lead) {
+        lastLead = lead.id;
+        const companions = ready.filter(p => p !== lead);
+        const companion = Math.random() < .5 ? companions[Math.floor(Math.random() * companions.length)] : null;
+        void idleGesture(lead, companion, false);
+        if (companion) void idleGesture(companion, lead, true);
+      }
+      scheduleIdle();
+    }, 35000 + Math.random() * 30000);
+  }
+
+  async function idleGesture(p, neighbour, replying) {
+    const player = p.player, stance = p.stage;
+    const home = stance === 'ledge' ? 'peek' : stance === 'special' ? powers[p.id] : 'idle';
+    const direction = neighbour ? Math.sign(neighbour.button.offsetLeft - p.button.offsetLeft) : Math.random() < .5 ? -1 : 1;
+    const pose = neighbour ? (replying ? 'curious' : 'wave') : idlePose[p.id];
+    const states = player.character.states;
+    const body = { ...states[stance === 'standing' ? pose : home] };
+    // On the rim, keep both paws planted. Only borrow the expression from the standing pose.
+    if (stance === 'ledge') {
+      for (const channel of ['eyeOpen', 'eyeSmile', 'eyeLeftOpen', 'eyeRightOpen', 'earFlat', 'headY', 'headTilt']) {
+        if (channel in body) body[channel] += states[pose][channel] - states.idle[channel];
+      }
+    }
+    body.yaw = direction * .45;
+    body[stance === 'special' && p.id === 'monte' ? 'psychicGazeX' : 'gazeX'] = direction * .85;
+    const result = await player.setParameters(body, { duration: replying ? 840 : 540 });
+    if (result.status === 'completed' && p.stage === stance) await player.setPose(home, { duration: 700 });
   }
 
   function react(source) {
@@ -214,20 +276,20 @@ export function landingCritters(frame) {
   async function activate(p) {
     clearTimeout(p.timer);
     p.timer = 0;
+    clearTimeout(idleTimer);
     if (p.stage === 'section' || p.stage === 'hiding') {
       stage(p, 'caught', 'Caught');
-      // Finish the retreat even if the visitor scrolls the section away just after catching it.
-      const rect = p.button.getBoundingClientRect();
-      const focused = document.activeElement === p.button;
+      // Retreat in the section. An offscreen rig pauses if the visitor scrolls away immediately,
+      // so transfer it after the retreat duration even when its last frame is out of view.
+      const retreat = 220;
+      p.player.playAction('retract', { duration: retreat });
+      await new Promise(resolve => setTimeout(resolve, retreat));
+      if (pets.get(p.id) !== p) return;
       floor.append(p.button);
-      p.button.style.left = (rect.left - floor.getBoundingClientRect().left) + 'px';
-      p.button.style.top = rect.top + 'px';
-      if (focused) p.button.focus({ preventScroll: true });
-      const result = await p.player.playAction('retract', { duration: 220 });
-      if (result.status !== 'completed') return;
       p.button.style.top = '';
       stage(p, 'arriving', 'Arriving');
       mount(p, 'top');
+      if (floor.hasAttribute('inert')) p.player.pause();
       floorLayout();
       if ((await p.player.playAction('peek', { duration: 610 })).status !== 'completed') return;
       stage(p, 'ledge', 'Help up');
@@ -241,7 +303,8 @@ export function landingCritters(frame) {
       const special = p.stage === 'standing';
       stage(p, special ? 'special' : 'standing', special ? 'Calm' : 'Power up');
       p.player.setPose(special ? powers[p.id] : 'idle', { duration: 590 });
-    } else return;
+    } else { scheduleIdle(); return; }
+    scheduleIdle();
     floorLayout();
     react(p);
     if (p.stage === 'standing') {
@@ -288,6 +351,7 @@ export function landingCritters(frame) {
       }, 300);
     }
   }, { passive: true });
-  motionChanges.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', scheduleIdle);
+  motionChanges.addEventListener('change', () => { sync(); scheduleIdle(); });
   return { layout(updated) { contours = updated; sync(); } };
 }

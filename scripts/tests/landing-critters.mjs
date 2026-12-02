@@ -8,9 +8,16 @@ const { page, errors } = session;
 try {
   const pet = id => page.locator('[data-critter="' + id + '"]');
   const state = (id, name) => page.locator('[data-critter="' + id + '"][data-stage="' + name + '"]').waitFor();
+  const footer = page.locator('.footer-art');
+  const scrollFromEnd = distance => page.evaluate(n => window.scrollTo(0, document.documentElement.scrollHeight - innerHeight - n), distance);
+  const footerVisible = visible => page.waitForFunction(want => {
+    const art = document.querySelector('.footer-art');
+    return (getComputedStyle(art).opacity === '1') === want && art.querySelector('.critter-floor').inert !== want;
+  }, visible);
   const catchPet = async id => {
     const button = pet(id);
-    await button.scrollIntoViewIfNeeded();
+    await button.evaluate(b => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const wasAway = await footer.evaluate(el => el.getBoundingClientRect().bottom > innerHeight + 2);
     if (phone) await button.tap();
     else if (id === 'carlo') {
       const r = await button.boundingBox();
@@ -20,12 +27,17 @@ try {
       await page.waitForTimeout(480);
       await page.mouse.up();
     } else await button.click();
+    // Catching it in the directory must not scroll the visitor to the footer.
+    await page.waitForFunction(id => document.querySelector('.footer-art .critter-floor [data-critter="' + id + '"]'), id);
+    if (wasAway) await footerVisible(false);
+    await scrollFromEnd(0);
+    await footerVisible(true);
     await state(id, 'ledge');
     const atBottom = await button.evaluate(b => {
       const r = b.getBoundingClientRect();
       return b.parentElement.matches('.critter-floor') && r.top < innerHeight - 15 && Math.abs(r.bottom - innerHeight) < 20;
     });
-    assert.ok(atBottom, id + ' arrives on the viewport ledge');
+    assert.ok(atBottom, id + ' arrives on the footer ledge');
   };
   await state('monte', 'section');
   await page.waitForFunction(() => document.querySelectorAll('.critter-field .critter:not([hidden])').length === 3);
@@ -74,6 +86,17 @@ try {
     assert.ok(Math.hypot(old.x-moved.x, old.y-moved.y) > 40);
   }
   for (const id of ['monte', 'carlo', 'pipsqueak']) await catchPet(id);
+  const bannerBottom = () => footer.locator('img').evaluate(img => img.getBoundingClientRect().bottom);
+  assert.ok(Math.abs(await bannerBottom() - 850) <= 1, 'banner sits flush at the bottom');
+  await scrollFromEnd(20);
+  await footerVisible(false);
+  assert.ok(await bannerBottom() > 865, 'the footer scrolls with the page');
+  await scrollFromEnd(0);
+  await footerVisible(true);
+  await page.locator('#theme-toggle').click();
+  await scrollFromEnd(0);
+  await footerVisible(true);
+  assert.ok(Math.abs(await bannerBottom() - 850) <= 1, 'banner also sits flush in dark mode');
   for (const id of ['monte', 'carlo', 'pipsqueak']) {
     await pet(id).focus();
     await page.keyboard.press('Enter');
@@ -87,6 +110,29 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-critter="pipsqueak"] > span').getAttribute('aria-label').includes('Peeking over the top'));
     }
   }
+  // Measure a real idle interval after returning to the footer. The group uses a single clock.
+  await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+  await scrollFromEnd(40);
+  await footerVisible(false);
+  await scrollFromEnd(0);
+  await footerVisible(true);
+  const firstIdle = await page.evaluate(() => new Promise((resolve, reject) => {
+    const started = performance.now(), floor = document.querySelector('.critter-floor');
+    const timeout = setTimeout(() => reject(new Error('No footer idle gesture within 70 seconds')), 70000);
+    floor.addEventListener('rigframe', event => {
+      clearTimeout(timeout);
+      resolve({ delay: performance.now() - started, id: event.target.closest('.critter').dataset.critter });
+    }, { capture: true, once: true });
+  }));
+  assert.ok(firstIdle.delay >= 34000 && firstIdle.delay < 69000, 'an occasional autonomous gesture');
+  // Interrupt that gesture with a click. Its return to rest must not override the new pose.
+  await pet(firstIdle.id).click();
+  await state(firstIdle.id, 'special');
+  await page.waitForTimeout(1400);
+  await state(firstIdle.id, 'special');
+  await pet(firstIdle.id).click();
+  await state(firstIdle.id, 'standing');
+  await page.waitForTimeout(600);
   const resting = await pet('carlo').boundingBox();
   for (const id of ['carlo', 'monte', 'pipsqueak']) {
     await pet(id).click();
@@ -113,7 +159,7 @@ try {
   await page.locator('#preview-motion').click();
   await state('monte', 'section');
   assert.deepEqual(errors, []);
-  console.log('Section chase, catches, climb, companion clearance, powers and motion settings passed.');
+  console.log('Section catches, footer visibility and alignment, idle gestures, powers and motion settings passed.', firstIdle);
 } catch (error) {
   console.error(errors, await page.locator('.critter').evaluateAll(buttons => buttons.map(b => [b.dataset.critter, b.dataset.stage, b.getBoundingClientRect().toJSON(), b.firstChild.getAttribute('aria-label')])));
   throw error;
