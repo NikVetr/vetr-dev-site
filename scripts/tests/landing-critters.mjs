@@ -52,6 +52,14 @@ try {
     await pet(id).focus();
     await page.keyboard.press('Enter');
     await state(id, 'standing');
+    if (id === 'monte') {
+      await pet(id).click();
+      await state(id, 'special');
+      await page.waitForFunction(() => document.querySelector('[data-critter="pipsqueak"] > span').getAttribute('aria-label').includes('Hide behind the edge'));
+      // Interrupt the companion's duck, then check that the head comes all the way back.
+      await pet(id).click();
+      await page.waitForFunction(() => document.querySelector('[data-critter="pipsqueak"] > span').getAttribute('aria-label').includes('Peeking over the top'));
+    }
   }
   const resting = await pet('carlo').boundingBox();
   for (const id of ['carlo', 'monte', 'pipsqueak']) {

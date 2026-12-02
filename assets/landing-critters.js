@@ -162,7 +162,14 @@ export function landingCritters(frame) {
           player.playAction('retract', { duration: 260 }).then(result => {
             if (result.status === 'completed' && p.stage === 'ledge') player.playAction('peek', { duration: 440 });
           });
-        } else p.player.setGaze(direction, source.stage === 'ledge' ? 0 : -.6);
+        } else {
+          // A second neighbour may interrupt a duck. Settle back into the full peek as the eyes turn.
+          const player = p.player;
+          player.setPose('peek', { duration: 220 }).then(result => {
+            if (result.status === 'completed' && p.stage === 'ledge')
+              player.setGaze(direction, source.stage === 'ledge' ? 0 : -.6);
+          });
+        }
         continue;
       }
       const pose = source.stage === 'ledge' ? 'wave'
