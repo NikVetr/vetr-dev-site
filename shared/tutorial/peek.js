@@ -24,7 +24,12 @@ export const EDGES = /** @type {const} */ (['top', 'right', 'bottom', 'left']);
  * @property {number} size the canvas's side
  */
 
-const SIZE = 192;   // CSS px for the 240-unit scene
+/** Keep the head at the same scale across authored barrier scenes. The top scene uses 192 CSS pixels.
+ * @param {{states: {peek: {sceneScale: number}}}} top
+ * @param {{states: {peek: {sceneScale: number}}}} barrier */
+export function peekSceneSize(top, barrier) {
+  return 192 * top.states.peek.sceneScale / barrier.states.peek.sceneScale;
+}
 
 /** Paints the scene with its panel cut out of the canvas instead of painted, leaving its paws over the edge. */
 function cutout(/** @type {CanvasRenderingContext2D} */ ctx, /** @type {{x: number, y: number, width: number, height: number}} */ p) {
@@ -221,7 +226,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     const top = rig.GuideBarrier.createDefinition(character, 'top');
     geometry = Object.fromEntries(EDGES.map((edge) => {
       const barrier = edge === 'top' ? top : rig.GuideBarrier.createDefinition(character, edge);
-      const size = SIZE * top.states.peek.sceneScale / barrier.states.peek.sceneScale;
+      const size = peekSceneSize(top, barrier);
       const result = interactiveScene(barrier, gestures, rig.GuideRig, size);
       scenes.set(edge, result.scene);
       outside.set(edge, result.outside);

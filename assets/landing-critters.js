@@ -1,34 +1,29 @@
 // Three neighbours share the directory contours and the same ledge at the foot of the viewport.
 import { motionChanges, motionEnabled } from '../shared/motion.js';
 import { loadRig } from '../shared/tutorial/rig.js';
-import { behindPanel, measurePeek } from '../shared/tutorial/peek.js';
+import { behindPanel, measurePeek, peekSceneSize } from '../shared/tutorial/peek.js';
+import { box, grow, meets, union } from '../shared/tutorial/placement.js';
 
 const cast = { academic: 'monte', art: 'carlo', everyday: 'pipsqueak' };
 const powers = { monte: 'psychic', carlo: 'avatar', pipsqueak: 'powerup' };
 const opposite = { top: 'bottom', right: 'left', bottom: 'top', left: 'right' };
 
-function occupied(x, y, bounds) {
-  return bounds.some(r => x > r.left - 53 && x < r.right + 53 && y > r.top - 53 && y < r.bottom + 53);
-}
-
-// Sample straight stretches only. Prefer a visible perch, then weight the far side
-// more heavily. Also keep the resting head clear of the category's printed label.
-function pickPerch(segments, origin, blocked, previous) {
+// Sample flat stretches. A perch has to fit the actual artwork, the field and the viewport sides.
+function pickPerch(segments, perchAt, previous) {
   let candidates = [];
   for (const [index, s] of segments.entries()) {
-    const length = Math.hypot(s.endX - s.x, s.endY - s.y);
-    const count = Math.floor(length / 86);
+    const count = Math.max(1, Math.ceil(Math.hypot(s.endX - s.x, s.endY - s.y) / 60));
     for (let i = 0; i < count; i++) {
-      const t = (i + .5 + (Math.random() - .5) * .35 * (1 - 1/count)) / count;
-      const x = s.x + (s.endX - s.x) * t, y = s.y + (s.endY - s.y) * t;
-      const cx = origin.left + x, cy = origin.top + y;
-      if (occupied(cx, cy, blocked)) continue;
-      if ((s.edge === 'left' && cx < 30) || (s.edge === 'right' && cx > innerWidth - 30)) continue;
-      candidates.push({ index, edge: s.edge, t, x, y, visible: cy > 70 && cy < innerHeight - 42 });
+      const candidate = perchAt(index, (i + .25 + Math.random() * .5) / count);
+      if (candidate) candidates.push(candidate);
     }
   }
-  if (candidates.some(c => c.index !== previous?.index)) candidates = candidates.filter(c => c.index !== previous?.index);
+  if (previous) {
+    const elsewhere = candidates.filter(c => Math.hypot(c.left - previous.left, c.top - previous.top) > 56);
+    if (elsewhere.length) candidates = elsewhere;
+  }
   if (candidates.some(c => c.visible)) candidates = candidates.filter(c => c.visible);
+  if (candidates.some(c => c.index !== previous?.index)) candidates = candidates.filter(c => c.index !== previous?.index);
   const preferred = candidates.filter(c => c.edge === opposite[previous?.edge]);
   if (preferred.length && Math.random() < .7) candidates = preferred;
   return candidates[Math.floor(Math.random() * candidates.length)];
@@ -54,6 +49,17 @@ export function landingCritters(frame) {
     field.append(button);
     const pet = { category, id, button, host, stage: 'loading', perch: null, player: null, rig: null,
       timer: 0, out: null, geometry: null, scenes: new Map(), name: id[0].toUpperCase() + id.slice(1) };
+    // Reserve the catch on press, including during the retreat. Complete it on a native click
+    // so dragging away or scrolling on touch can still cancel it.
+    button.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0 || !['section', 'hiding'].includes(pet.stage)) return;
+      clearTimeout(pet.timer);
+      pet.timer = 0;
+      if (pet.stage === 'hiding') {
+        stage(pet, 'section', 'Catch');
+        pet.player.setPose('peek', { duration: 150 });
+      }
+    };
     button.onclick = () => activate(pet);
     return pet;
   }
@@ -63,34 +69,46 @@ export function landingCritters(frame) {
     pet.button.setAttribute('aria-label', label + ' ' + pet.name);
   }
 
-  function mount(pet, edge, size, onFloor) {
-    pet.player?.destroy();
-    const key = edge + size;
-    if (!pet.scenes.has(key)) {
-      const scene = behindPanel(pet.rig.GuideBarrier.createDefinition(pet.id, edge));
+  function sceneFor(pet, edge) {
+    if (!pet.scenes.has(edge)) {
+      const top = pet.rig.GuideBarrier.createDefinition(pet.id, 'top');
+      const scene = behindPanel(edge === 'top' ? top : pet.rig.GuideBarrier.createDefinition(pet.id, edge));
+      const size = peekSceneSize(top, scene);
       const geometry = measurePeek(scene, size);
-      if (onFloor) {
+      // The head and the paws gripping the front of the rim are both catchable.
+      const hit = grow(union([geometry.out, geometry.over].filter(b => b.right > b.left)), 4);
+      const vertical = edge === 'left' || edge === 'right';
+      const anchorX = vertical ? geometry.panel[edge] : (hit.left + hit.right) / 2;
+      const anchorY = vertical ? (hit.top + hit.bottom) / 2 : geometry.panel[edge];
+      let floorArt = null;
+      if (edge === 'top') {
         const native = pet.rig.GuideRigDefinitions[pet.id];
         const gestures = pet.rig.GuideBehaviors.createDefinition(pet.id);
         scene.states = { ...scene.states };
-        for (const pose of [powers[pet.id], 'wave', 'celebrate', 'curious', 'point-left-held', 'point-right-held']) {
+        const poses = [powers[pet.id], 'wave', 'celebrate', 'curious', 'point-left-held', 'point-right-held'];
+        for (const pose of poses) {
           const body = native.states[pose] || gestures.states[pose];
           const state = { ...scene.states.idle, armSpace: 0 };
           for (const channel of Object.keys(native.states.idle)) state[channel] = body[channel];
           scene.states[pose] = state;
         }
+        floorArt = measurePeek(scene, size, [scene.states.idle, ...poses.map(pose => scene.states[pose])]).out;
       }
-      pet.scenes.set(key, { scene, geometry });
+      pet.scenes.set(edge, { scene, geometry, hit, anchorX, anchorY, floorArt });
     }
-    const { scene, geometry } = pet.scenes.get(key);
+    return pet.scenes.get(edge);
+  }
+
+  function mount(pet, edge) {
+    pet.player?.destroy();
+    const { scene, geometry, hit } = sceneFor(pet, edge);
     pet.geometry = geometry;
     pet.button.dataset.edge = edge;
-    pet.player = new pet.rig.GuideRig.Player(pet.host, { character: scene, pose: 'hidden', size, motion: 'full' });
-    hitBox(pet, geometry.out);
+    pet.player = new pet.rig.GuideRig.Player(pet.host, { character: scene, pose: 'hidden', size: geometry.size, motion: 'full' });
+    hitBox(pet, hit);
     pet.button.hidden = false;
   }
 
-  // Only the exposed pixels' bounding box is interactive. The scene still paints its paws on the rim.
   function hitBox(pet, out) {
     pet.out = out;
     Object.assign(pet.button.style, { width: (out.right - out.left) + 'px', height: (out.bottom - out.top) + 'px' });
@@ -102,19 +120,31 @@ export function landingCritters(frame) {
     if (!segments?.length || !pet.rig) return;
     const origin = frame.getBoundingClientRect();
     const old = pet.perch;
-    let perch = old;
-    const segment = segments[old?.index];
+    const layer = field.getBoundingClientRect();
+    const screen = floor.getBoundingClientRect();
+    const left = Math.max(layer.left, screen.left) + 6, right = Math.min(layer.right, screen.right) - 6;
+    const headerBottom = frame.ownerDocument.querySelector('.mobile-bar')?.getBoundingClientRect().bottom ?? 0;
     const blocked = Array.from(frame.querySelectorAll('.cluster-label'), el => el.getBoundingClientRect());
     for (const other of pets.values()) {
       if (other !== pet && other.perch && !other.button.hidden && other.button.parentElement === field)
         blocked.push(other.button.getBoundingClientRect());
     }
-    if (!move && segment && segment.edge === old.edge) {
-      perch = { ...old, x: segment.x + (segment.endX-segment.x)*old.t, y: segment.y + (segment.endY-segment.y)*old.t };
-      const endClearance = Math.hypot(segment.x-segment.endX, segment.y-segment.endY) * Math.min(old.t, 1-old.t);
-      if (endClearance < 36 || occupied(perch.x + origin.left, perch.y + origin.top, blocked)) perch = null;
-    } else perch = null;
-    if (!perch) perch = pickPerch(segments, origin, blocked, old);
+    function perchAt(index, t) {
+      const s = segments[index];
+      const { hit, anchorX, anchorY } = sceneFor(pet, s.edge);
+      const x = origin.left + s.x + (s.endX - s.x) * t;
+      const y = origin.top + s.y + (s.endY - s.y) * t;
+      const rect = box(x - anchorX + hit.left, y - anchorY + hit.top, hit.right - hit.left, hit.bottom - hit.top);
+      const vertical = s.x === s.endX;
+      const clearance = vertical ? (rect.bottom - rect.top) / 2 : (rect.right - rect.left) / 2;
+      if (Math.min(t, 1 - t) * Math.hypot(s.endX - s.x, s.endY - s.y) < clearance + 8) return null;
+      if (rect.left < left || rect.right > right || rect.top < layer.top || rect.bottom > layer.bottom ||
+          blocked.some(b => meets(grow(rect, 5), b))) return null;
+      return { index, edge: s.edge, t, left: rect.left - layer.left, top: rect.top - layer.top,
+        visible: rect.top >= headerBottom + 6 && rect.bottom <= screen.bottom - 6 };
+    }
+    const retained = !move && old && segments[old.index]?.edge === old.edge && perchAt(old.index, old.t);
+    const perch = retained || pickPerch(segments, perchAt, old);
     if (!perch) {
       pet.button.hidden = true;
       pet.perch = null;
@@ -123,17 +153,12 @@ export function landingCritters(frame) {
     }
     pet.perch = perch;
     if (!old || old.edge !== perch.edge || move) {
-      mount(pet, perch.edge, 136, false);
+      mount(pet, perch.edge);
       stage(pet, 'section', 'Catch');
       pet.player.playAction('peek', { duration: 520 });
     }
-    const { panel, out } = pet.geometry, edge = perch.edge;
-    const vertical = edge === 'left' || edge === 'right';
-    const layer = field.getBoundingClientRect();
-    const x = vertical ? panel[edge] : (out.left + out.right)/2;
-    const y = vertical ? (out.top + out.bottom)/2 : panel[edge];
-    pet.button.style.left = (origin.left - layer.left + perch.x - x + out.left) + 'px';
-    pet.button.style.top = (origin.top - layer.top + perch.y - y + out.top) + 'px';
+    pet.button.style.left = perch.left + 'px';
+    pet.button.style.top = perch.top + 'px';
   }
 
   function floorLayout() {
@@ -143,7 +168,9 @@ export function landingCritters(frame) {
       // The photo has Monte on the left. Give the cats adjacent places with room for Carlo's orbit.
       const centre = p.id === 'pipsqueak' ? '78%' : 'max(54px, 14%)';
       const offset = p.id === 'carlo' ? (wide ? 98 : 76) : p.id === 'monte' && wide ? -10 : 0;
-      p.button.style.left = 'calc(' + centre + ' + ' + (offset + p.out.left - p.geometry.size/2) + 'px)';
+      const half = p.geometry.size / 2, art = sceneFor(p, 'top').floorArt;
+      const safeCentre = `clamp(${half - art.left + 6}px, calc(${centre} + ${offset}px), calc(100% - ${art.right - half + 6}px))`;
+      p.button.style.left = `calc(${safeCentre} + ${p.out.left - half}px)`;
       p.button.style.bottom = (p.geometry.panel.top - p.out.bottom) + 'px';
     }
   }
@@ -187,20 +214,20 @@ export function landingCritters(frame) {
   async function activate(p) {
     clearTimeout(p.timer);
     p.timer = 0;
-    if (p.stage === 'section') {
+    if (p.stage === 'section' || p.stage === 'hiding') {
       stage(p, 'caught', 'Caught');
       // Finish the retreat even if the visitor scrolls the section away just after catching it.
       const rect = p.button.getBoundingClientRect();
       const focused = document.activeElement === p.button;
       floor.append(p.button);
-      p.button.style.left = rect.left + 'px';
+      p.button.style.left = (rect.left - floor.getBoundingClientRect().left) + 'px';
       p.button.style.top = rect.top + 'px';
       if (focused) p.button.focus({ preventScroll: true });
       const result = await p.player.playAction('retract', { duration: 220 });
       if (result.status !== 'completed') return;
       p.button.style.top = '';
       stage(p, 'arriving', 'Arriving');
-      mount(p, 'top', 202, true);
+      mount(p, 'top');
       floorLayout();
       if ((await p.player.playAction('peek', { duration: 610 })).status !== 'completed') return;
       stage(p, 'ledge', 'Help up');
@@ -248,7 +275,7 @@ export function landingCritters(frame) {
     }
   }
   document.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    if (event.buttons || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
     for (const p of pets.values()) {
       if (p.stage !== 'section' || p.timer || p.button.matches(':focus-visible')) continue;
       const r = p.button.getBoundingClientRect();
@@ -256,9 +283,9 @@ export function landingCritters(frame) {
       p.timer = window.setTimeout(async () => {
         p.timer = 0;
         if (p.stage !== 'section' || p.button.matches(':focus-visible')) return;
-        stage(p, 'hiding', 'Hiding');
-        if ((await p.player.playAction('retract', { duration: 310 })).status === 'completed') section(p, true);
-      }, 145);
+        stage(p, 'hiding', 'Catch');
+        if ((await p.player.playAction('retract', { duration: 360 })).status === 'completed' && p.stage === 'hiding') section(p, true);
+      }, 300);
     }
   }, { passive: true });
   motionChanges.addEventListener('change', sync);

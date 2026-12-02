@@ -12,14 +12,40 @@ try {
     const button = pet(id);
     await button.scrollIntoViewIfNeeded();
     if (phone) await button.tap();
-    else await button.click();
+    else if (id === 'carlo') {
+      const r = await button.boundingBox();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await state(id, 'hiding');
+      await page.mouse.down();
+      await page.waitForTimeout(480);
+      await page.mouse.up();
+    } else await button.click();
     await state(id, 'ledge');
+    const atBottom = await button.evaluate(b => {
+      const r = b.getBoundingClientRect();
+      return b.parentElement.matches('.critter-floor') && r.top < innerHeight - 15 && Math.abs(r.bottom - innerHeight) < 20;
+    });
+    assert.ok(atBottom, id + ' arrives on the viewport ledge');
   };
   await state('monte', 'section');
   await page.waitForFunction(() => document.querySelectorAll('.critter-field .critter:not([hidden])').length === 3);
-  const perches = await page.locator('.critter-field .critter').evaluateAll(buttons => buttons.map(b => b.getBoundingClientRect().toJSON()));
-  for (const [i, r] of perches.entries()) for (const other of perches.slice(i + 1))
-    assert.ok(r.right <= other.left || r.left >= other.right || r.bottom <= other.top || r.top >= other.bottom);
+  // Reflow the same animals from a narrow phone to a wide desktop. Their padded buttons
+  // enclose the artwork, and the canvas uses the same character scale as a tutorial peek.
+  for (const width of [320, 768, 2560, phone ? 390 : 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.waitForFunction(() => {
+      const buttons = Array.from(document.querySelectorAll('.critter-field .critter'));
+      const rects = buttons.map(b => b.getBoundingClientRect());
+      return buttons.length === 3 && rects.every((r, i) => r.width > 0 && r.left >= 5 && r.right <= document.documentElement.clientWidth - 5
+        && rects.slice(i + 1).every(b => r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom));
+    });
+    const scales = await page.locator('.critter-field .critter').evaluateAll(buttons => buttons.map(b => {
+      const scene = edge => window.GuideBarrier.createDefinition(b.dataset.critter, edge).states.peek.sceneScale;
+      return Math.abs(b.querySelector('canvas').getBoundingClientRect().width * scene(b.dataset.edge) / scene('top') - 192);
+    }));
+    assert.ok(scales.every(error => error < .1), 'tutorial head scale at ' + width);
+  }
   await page.waitForFunction(() => window.GuideRig.scheduledPlayers === 0);
   const leans = await page.evaluate(async () => {
     const { behindPanel } = await import('/shared/tutorial/peek.js');
