@@ -79,6 +79,7 @@ export function drawClusters(wall) {
   // Each outline keeps 2 px inside the middle of an ordinary gutter, plus its card's extra margin.
   const distance = (/** @type {number} */ x, /** @type {number} */ y, /** @type {'top' | 'right' | 'bottom' | 'left'} */ side) =>
     2 + separations[/** @type {number} */ (owner.get(`${x},${y}`))][side] * (side === 'left' || side === 'right' ? columnGap : rowGap);
+  const perches = new Map();
   for (const [category, cells] of groups) {
     const name = document.getElementById(`category-${category}`)?.textContent?.trim();
     if (!name) throw new Error(`Missing category label: ${category}`);
@@ -95,6 +96,13 @@ export function drawClusters(wall) {
         return sum + x * next[1] - y * next[0];
       }, 0);
       if (area < 0) continue;
+      const segments = perches.get(category) ?? [];
+      perches.set(category, segments);
+      for (const [i, [x, y]] of points.entries()) {
+        const [endX, endY] = points[(i + 1) % points.length];
+        const edge = endX > x ? 'top' : endY > y ? 'right' : endX < x ? 'bottom' : 'left';
+        segments.push({ edge, x, y, endX, endY });
+      }
       const label = document.createElement('span');
       label.className = 'cluster-label';
       label.dataset.category = category;
@@ -111,4 +119,5 @@ export function drawClusters(wall) {
     path.setAttribute('d', paths.join(' '));
     svg.append(path);
   }
+  return perches;
 }

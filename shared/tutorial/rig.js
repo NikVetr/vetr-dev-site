@@ -1,6 +1,5 @@
-// Loads the vendored guide rigs (../guide-rig/) on demand: nothing of them loads until a tour, a tutorial or the
-// first-visit offer shows its guide. They are classic scripts that define globals (GuideRig, GuideRigDefinitions,
-// GuideBarrier), inserted in order and each fetched once per page.
+// Load the vendored guide rigs when a page shows a guide. The classic scripts define globals
+// (GuideRig, GuideRigDefinitions, GuideBarrier), run in insertion order and load once per page.
 
 const BASE = new URL('../guide-rig/', import.meta.url);
 /** @type {Map<string, Promise<void>>} */

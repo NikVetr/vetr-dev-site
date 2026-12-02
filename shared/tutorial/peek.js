@@ -60,11 +60,23 @@ function cutout(/** @type {CanvasRenderingContext2D} */ ctx, /** @type {{x: numb
 /** The scene for an edge, drawn behind the real panel. */
 export function behindPanel(/** @type {any} */ scene) {
   const p = scene.barrier.panel;
-  return { ...scene, draw: (/** @type {CanvasRenderingContext2D} */ ctx, /** @type {any} */ state, /** @type {any} */ images) => scene.draw(cutout(ctx, p), state, images) };
+  // Monte's natural eye is on the viewer's right. Bring it past the left rim
+  // while retaining the authored world-space paw grips through the lean.
+  let states = scene.states;
+  if (scene.sourceId === 'monte' && scene.edge === 'left') {
+    states = { ...states };
+    for (const [pose, weight] of Object.entries({ reach: .2, 'reach-upper': .7, peek: 1,
+      prepare: 1, 'release-one': .7, 'release-upper': .35 })) {
+      const original = states[pose];
+      states[pose] = { ...original, sceneX: original.sceneX - 7 * weight,
+        sceneAngle: original.sceneAngle - 11 * weight };
+    }
+  }
+  return { ...scene, states, draw: (/** @type {CanvasRenderingContext2D} */ ctx, /** @type {any} */ state, /** @type {any} */ images) => scene.draw(cutout(ctx, p), state, images) };
 }
 
 /** What a scene shows at its peek, measured from its pixels. @returns {EdgeGeometry} */
-function measure(/** @type {any} */ scene, size, poses = [scene.states.peek]) {
+export function measurePeek(/** @type {any} */ scene, size, poses = [scene.states.peek]) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 240;
   const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
@@ -95,7 +107,7 @@ function measure(/** @type {any} */ scene, size, poses = [scene.states.peek]) {
 /** Add pointing, petting and greetings to the native edge scene, preserving its supporting paws. */
 function interactiveScene(/** @type {any} */ barrier, /** @type {any} */ gestures, /** @type {any} */ rig, size) {
   const scene = behindPanel({ ...barrier, states: { ...barrier.states }, actions: { ...barrier.actions } });
-  const geometry = measure(scene, size);
+  const geometry = measurePeek(scene, size);
   for (const action of Object.keys(gestures.actions).filter(id => id.startsWith('point-'))) {
     const side = action.endsWith('left') ? 'Left' : 'Right';
     const source = gestures.actions[action];
@@ -123,7 +135,7 @@ function interactiveScene(/** @type {any} */ barrier, /** @type {any} */ gesture
     if (paw.x*k >= rim.left && paw.x*k <= rim.right && paw.y*k >= rim.top && paw.y*k <= rim.bottom) continue;
     const dx = paw.x - shoulder.x, dy = paw.y - shoulder.y, length = Math.hypot(dx, dy);
     const poses = [0, .22, .28, .34, .42, .7, 1].map(t => rig.sampleAction(scene, action, t, { eased: true }));
-    const swept = measure(scene, size, poses);
+    const swept = measurePeek(scene, size, poses);
     geometry.points.push({ action, x: paw.x * k, y: paw.y * k, dx: dx / length, dy: dy / length, out: swept.out, over: swept.over });
   }
   // Use the authored facial movements, keeping the paws planted in their edge-specific grips.
@@ -164,7 +176,7 @@ function interactiveScene(/** @type {any} */ barrier, /** @type {any} */ gesture
     scene.states['out-' + pose] = state;
     return { at, pose: 'out-' + pose };
   }) };
-  const outside = measure(scene, size, [scene.states[held]]);
+  const outside = measurePeek(scene, size, [scene.states[held]]);
   outside.angle = scene.inspect(scene.states[held]).actor.angle;
   return { scene, geometry, outside };
 }

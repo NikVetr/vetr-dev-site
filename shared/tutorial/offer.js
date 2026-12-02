@@ -20,8 +20,9 @@ function viewportGuide(guide, root) {
   head.className = 'tutorial-offer-head';
   head.setAttribute('aria-hidden', 'true');
   const k = SCENE / 240;
-  Object.assign(head.style, { width: `${CROP.width * k}px`, height: `${CROP.height * k}px` });
-  Object.assign(host.style, { position: 'absolute', left: `${-CROP.left * k}px`, top: `${-CROP.top * k}px` });
+  const left = guide === 'monte' ? CROP.left - 20 : CROP.left;
+  Object.assign(head.style, { width: `${(CROP.left + CROP.width - left) * k}px`, height: `${CROP.height * k}px` });
+  Object.assign(host.style, { position: 'absolute', left: `${-left * k}px`, top: `${-CROP.top * k}px` });
   head.append(host);
   root.append(head);
   let player;

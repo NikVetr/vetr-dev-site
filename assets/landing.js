@@ -1,4 +1,5 @@
 // Landing page artwork, playback, grid reading order and thematic outlines.
+import { landingCritters } from './landing-critters.js';
 import { drawClusters } from './landing-clusters.js';
 import { landingLayouts } from './landing-order.js';
 import { mountMosaic } from '../shared/mosaic.js';
@@ -135,7 +136,8 @@ updatePlayback();
 // Shared rectangular packing keeps the visual order, keyboard order and lower edge aligned.
 const wall = document.querySelector('#projects > .grid');
 if (!(wall instanceof HTMLElement)) throw new Error('Missing landing mosaic');
-mountMosaic(wall, { layouts: landingLayouts, onLayout: () => { drawClusters(wall); scheduleSelection(); } });
+const critters = landingCritters(wall.parentElement);
+mountMosaic(wall, { layouts: landingLayouts, onLayout: () => { critters.layout(drawClusters(wall)); scheduleSelection(); } });
 
 // The browser's toolbar colour follows the page's theme, which may be the visitor's choice
 // rather than the system's.

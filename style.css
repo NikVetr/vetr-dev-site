@@ -417,3 +417,14 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
     [data-wide-span] .project-date { grid-area: 4 / 2; align-self: start; margin: 0; }
   }
 }
+
+/* The button fits the visible animal. The larger transparent scene passes clicks through. */
+.critter-field, .critter-floor { pointer-events: none; overflow: clip; }
+.critter-field { position: absolute; inset: -4rem calc(-1 * var(--gutter-right)) -4rem calc(-1 * var(--gutter-left)); z-index: 3; }
+.critter-floor { position: fixed; inset: 0; z-index: 4; }
+.critter { position: absolute; padding: 0; border: 0; background: transparent; color: inherit;
+  border-radius: 35%; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+.critter > .guide-rig { position: absolute; pointer-events: none; }
+.critter-floor .critter { transition: left .42s ease; }
+.critter:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.critter-floor .critter:is([data-stage="caught"], [data-stage="arriving"]) { transition: none; }
