@@ -12,12 +12,13 @@ try {
   const scrollFromEnd = distance => page.evaluate(n => window.scrollTo(0, document.documentElement.scrollHeight - innerHeight - n), distance);
   const footerVisible = visible => page.waitForFunction(want => {
     const art = document.querySelector('.footer-art');
-    return (getComputedStyle(art).opacity === '1') === want && art.querySelector('.critter-floor').inert !== want;
+    return (art.getBoundingClientRect().top < innerHeight) === want &&
+      getComputedStyle(art).opacity === '1' && !art.querySelector('.critter-floor').inert;
   }, visible);
   const catchPet = async id => {
     const button = pet(id);
     await button.evaluate(b => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    const wasAway = await footer.evaluate(el => el.getBoundingClientRect().bottom > innerHeight + 2);
+    const before = await page.evaluate(() => scrollY);
     if (phone) await button.tap();
     else if (id === 'carlo') {
       const r = await button.boundingBox();
@@ -29,7 +30,7 @@ try {
     } else await button.click();
     // Catching it in the directory must not scroll the visitor to the footer.
     await page.waitForFunction(id => document.querySelector('.footer-art .critter-floor [data-critter="' + id + '"]'), id);
-    if (wasAway) await footerVisible(false);
+    assert.ok(Math.abs(await page.evaluate(() => scrollY) - before) < 2, 'a catch preserves scroll position');
     await scrollFromEnd(0);
     await footerVisible(true);
     await state(id, 'ledge');
@@ -89,7 +90,15 @@ try {
   const bannerBottom = () => footer.locator('img').evaluate(img => img.getBoundingClientRect().bottom);
   assert.ok(Math.abs(await bannerBottom() - 850) <= 1, 'banner sits flush at the bottom');
   await scrollFromEnd(20);
-  await footerVisible(false);
+  await footerVisible(true);
+  for (const id of ['monte', 'carlo', 'pipsqueak']) {
+    const head = await pet(id).boundingBox();
+    assert.ok(head.y < 850 && head.y + head.height > 850, id + ' scrolls into view beside the banner');
+    assert.ok(await pet(id).evaluate(b => {
+      const r = b.getBoundingClientRect();
+      return b.contains(document.elementFromPoint(r.left + r.width / 2, (r.top + innerHeight) / 2));
+    }), id + ' can be reached before the scroll ends');
+  }
   assert.ok(await bannerBottom() > 865, 'the footer scrolls with the page');
   await scrollFromEnd(0);
   await footerVisible(true);
@@ -112,7 +121,7 @@ try {
   }
   // Measure a real idle interval after returning to the footer. The group uses a single clock.
   await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
-  await scrollFromEnd(40);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await footerVisible(false);
   await scrollFromEnd(0);
   await footerVisible(true);
@@ -140,8 +149,18 @@ try {
   }
   await page.waitForTimeout(720);
   const boxes = await Promise.all(['monte','carlo','pipsqueak'].map(id => pet(id).boundingBox()));
-  assert.ok(boxes[1].x > resting.x + 15);
+  assert.ok(boxes[1].x > resting.x + (phone ? 8 : 15), 'Carlo has room to power up');
   assert.ok(boxes[0].x < boxes[1].x && boxes[1].x < boxes[2].x);
+  for (const width of [320, 390, 768, 2560, phone ? 390 : 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    await scrollFromEnd(0);
+    await page.waitForTimeout(460); // let the cats settle into their resized places
+    const photo = await footer.locator('img').boundingBox();
+    const [monte, carlo, pip] = await Promise.all(['monte', 'carlo', 'pipsqueak'].map(id => pet(id).boundingBox()));
+    assert.ok(monte.x >= 0 && monte.x + monte.width <= carlo.x + 1, 'the cats have separate places at ' + width);
+    assert.ok(carlo.x + carlo.width <= photo.x && photo.x + photo.width <= pip.x, 'guides flank the photo at ' + width);
+    assert.ok(pip.x + pip.width <= width && Math.abs(photo.y + photo.height - 850) <= 1, 'flush footer at ' + width);
+  }
   if (process.env.CRITTER_SCREENSHOT) await page.screenshot({ path: process.env.CRITTER_SCREENSHOT });
   for (const id of ['monte','carlo','pipsqueak']) {
     await pet(id).click();

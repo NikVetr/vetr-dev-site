@@ -1,4 +1,4 @@
-// Three neighbours share the directory contours and the same ledge at the foot of the viewport.
+// Three neighbours share the directory contours and the same ledge at the foot of the page.
 import { motionChanges, motionEnabled } from '../shared/motion.js';
 import { loadRig } from '../shared/tutorial/rig.js';
 import { behindPanel, measurePeek, peekSceneSize } from '../shared/tutorial/peek.js';
@@ -32,29 +32,18 @@ function pickPerch(segments, perchAt, previous) {
 
 export function landingCritters(frame) {
   const field = document.createElement('div');
-  const footer = document.querySelector('.footer-art');
-  const floor = footer?.querySelector('.critter-floor'), end = footer?.querySelector('.footer-end');
-  if (!(footer instanceof HTMLElement) || !(floor instanceof HTMLElement) || !end) throw new Error('Missing landing footer');
+  const floor = document.querySelector('.critter-floor');
+  if (!(floor instanceof HTMLElement)) throw new Error('Missing landing footer');
   field.className = 'critter-field';
   frame.append(field);
   let contours = new Map();
   const pets = new Map();
   let idleTimer = 0, lastLead = null;
-  footer.toggleAttribute('data-away', true);
+  let floorVisible = false;
   new IntersectionObserver(([entry]) => {
-    const atEnd = entry.intersectionRatio >= 1;
-    footer.toggleAttribute('data-away', !atEnd);
-    floor.inert = !atEnd;
-    for (const pet of pets.values()) {
-      if (pet.button.parentElement !== floor) continue;
-      if (atEnd) pet.player.resume(); else pet.player.pause();
-    }
+    floorVisible = entry.isIntersecting;
     scheduleIdle();
-  }, { threshold: 1, rootMargin: '0px 0px 1px 0px' }).observe(end);
-  // Tab can reach the Donate link from the directory just as End can reach the banner.
-  footer.addEventListener('focusin', event => {
-    if (event.target instanceof HTMLAnchorElement && floor.inert) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
-  });
+  }).observe(floor);
 
   function makePet(category, id) {
     const button = document.createElement('button'), host = document.createElement('span');
@@ -139,8 +128,7 @@ export function landingCritters(frame) {
     const origin = frame.getBoundingClientRect();
     const old = pet.perch;
     const layer = field.getBoundingClientRect();
-    const footerBounds = floor.getBoundingClientRect();
-    const left = Math.max(layer.left, footerBounds.left) + 6, right = Math.min(layer.right, footerBounds.right) - 6;
+    const left = Math.max(layer.left, 0) + 6, right = Math.min(layer.right, document.documentElement.clientWidth) - 6;
     const headerBottom = frame.ownerDocument.querySelector('.mobile-bar')?.getBoundingClientRect().bottom ?? 0;
     const blocked = Array.from(frame.querySelectorAll('.cluster-label'), el => el.getBoundingClientRect());
     for (const other of pets.values()) {
@@ -183,13 +171,15 @@ export function landingCritters(frame) {
     const wide = Array.from(pets.values()).some(p => p.id !== 'pipsqueak' && p.stage === 'special');
     for (const p of pets.values()) {
       if (p.button.parentElement !== floor || p.stage === 'caught') continue;
-      // The photo has Monte on the left. Give the cats adjacent places with room for Carlo's orbit.
-      const centre = p.id === 'pipsqueak' ? '78%' : 'max(54px, 14%)';
-      const offset = p.id === 'carlo' ? (wide ? 98 : 76) : p.id === 'monte' && wide ? -10 : 0;
+      const dog = p.id === 'pipsqueak';
+      const laneStart = dog ? '100% - var(--dog-room)' : '0px';
+      const laneWidth = dog ? 'var(--dog-room)' : 'var(--cat-room)';
+      const offset = dog ? 0 : p.id === 'carlo' ? (wide ? 58 : 36) : (wide ? -52 : -42);
       const half = p.geometry.size / 2, art = sceneFor(p, 'top').floorArt;
-      const safeCentre = `clamp(${half - art.left + 6}px, calc(${centre} + ${offset}px), calc(100% - ${art.right - half + 6}px))`;
-      p.button.style.left = `calc(${safeCentre} + ${p.out.left - half}px)`;
-      p.button.style.bottom = (p.geometry.panel.top - p.out.bottom) + 'px';
+      const scaled = px => `var(--footer-scale) * ${px}px`;
+      const centre = `clamp(calc(${scaled(half - art.left + 4)}), calc(${laneWidth} / 2 + ${scaled(offset)}), calc(${laneWidth} - ${scaled(art.right - half + 4)}))`;
+      p.button.style.left = `calc(${laneStart} + ${centre} + ${scaled(p.out.left - half)})`;
+      p.button.style.bottom = `calc(${scaled(p.geometry.panel.top - p.out.bottom)})`;
     }
   }
 
@@ -200,9 +190,9 @@ export function landingCritters(frame) {
   // One shared timer leaves the group still between encounters, however many guides are here.
   function scheduleIdle() {
     clearTimeout(idleTimer);
-    if (floor.hasAttribute('inert') || document.hidden || !motionEnabled() || !settledPets().length) return;
+    if (!floorVisible || document.hidden || !motionEnabled() || !settledPets().length) return;
     idleTimer = window.setTimeout(() => {
-      if (document.hidden || floor.hasAttribute('inert') || !motionEnabled()) return;
+      if (document.hidden || !floorVisible || !motionEnabled()) return;
       const ready = settledPets().filter(p => !p.player.animating && !p.player.inactive);
       const others = ready.filter(p => p.id !== lastLead);
       const pool = others.length ? others : ready;
@@ -289,7 +279,6 @@ export function landingCritters(frame) {
       p.button.style.top = '';
       stage(p, 'arriving', 'Arriving');
       mount(p, 'top');
-      if (floor.hasAttribute('inert')) p.player.pause();
       floorLayout();
       if ((await p.player.playAction('peek', { duration: 610 })).status !== 'completed') return;
       stage(p, 'ledge', 'Help up');

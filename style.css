@@ -324,39 +324,44 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
   }
 }
 
-/* ---------- Footer (full-bleed image with overlay credit) ---------- */
-.site-footer { background: var(--bg); }
-
+/* Footer photo with a place for the two cats on its left and Pipsqueak on its right. */
+.site-footer { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
 .footer-art {
-  border-top: 1px solid var(--border);
+  --cat-room: 230px;
+  --dog-room: 230px;
+  --footer-scale: 1;
   position: relative;
-  max-width: 4000px;
-  margin: 0 auto;
-  padding: 0;
-}
-
-.footer-art picture,
-.footer-art img {
-  display: block;
-  width: 100%;
-  max-width: 4000px;
+  display: grid;
+  grid-template-columns: var(--cat-room) minmax(0, 1fr) var(--dog-room);
+  align-items: end;
+  max-width: calc(64rem + var(--cat-room) + var(--dog-room));
+  min-height: 150px;
   margin-inline: auto;
-  height: auto;
 }
-
-/* Reserve the banner's full height while the visitor finishes scrolling. */
-.footer-art[data-away] { opacity: 0; pointer-events: none; }
-.footer-end { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; pointer-events: none; }
-
-/* Beside the credit rather than fixed over it: the bottom-right corner of this page
-   already has an overlay, so a second one in the same place would land on top of it
-   the moment you scrolled down. Same treatment, so the pair reads as one thing. Where
-   it goes lives in the `title`, not the label. */
-.footer-donate {
-  position: absolute;
+.footer-art picture, .footer-meta { grid-area: 1 / 2; }
+.footer-art img { display: block; width: 100%; height: auto; }
+.footer-meta {
+  display: flex;
+  gap: .4rem;
+  justify-self: end;
+  margin: .6rem;
   z-index: 5;
-  right: 8.5rem;
-  bottom: 1rem;
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .footer-art { --dog-room: 120px; }
+}
+@media (max-width: 560px) {
+  .footer-art {
+    --cat-room: 150px;
+    --dog-room: 78px;
+    --footer-scale: .65;
+    grid-template-rows: auto minmax(100px, auto);
+  }
+  .footer-meta { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
+  .footer-art picture { grid-row: 2; }
+}
+.footer-donate {
   background: rgba(255, 255, 255, 0.5);
   padding: 0.3rem 0.6rem;
   font-size: 0.85rem;
@@ -371,9 +376,6 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 }
 
 .footer-credit {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
   background: rgba(255, 255, 255, 0.5);
   padding: 0.3rem 0.6rem;
   font-size: 0.85rem;
@@ -409,10 +411,10 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 /* The button fits the visible animal. The larger transparent scene passes clicks through. */
 .critter-field, .critter-floor { pointer-events: none; overflow: clip; }
 .critter-field { position: absolute; inset: -6rem calc(-1 * var(--gutter-right)) -6rem calc(-1 * var(--gutter-left)); z-index: 3; }
-.critter-floor { position: absolute; inset: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); z-index: 4; }
+.critter-floor { position: absolute; inset: 0; z-index: 4; }
 .critter { position: absolute; padding: 0; border: 0; background: transparent; color: inherit;
   border-radius: 35%; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
 .critter > .guide-rig { position: absolute; pointer-events: none; }
-.critter-floor .critter { transition: left .42s ease; }
+.critter-floor .critter { transform: scale(var(--footer-scale)); transform-origin: left bottom; transition: left .42s ease; }
 .critter:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .critter-floor .critter[data-stage="arriving"] { transition: none; }
