@@ -415,6 +415,5 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 .critter { position: absolute; padding: 0; border: 0; background: transparent; color: inherit;
   border-radius: 35%; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
 .critter > .guide-rig { position: absolute; pointer-events: none; }
-.critter-floor .critter { transform: scale(var(--footer-scale)); transform-origin: left bottom; transition: left .42s ease; }
+.critter-floor .critter { transform: scale(var(--footer-scale)); transform-origin: left bottom; }
 .critter:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.critter-floor .critter[data-stage="arriving"] { transition: none; }

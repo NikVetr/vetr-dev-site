@@ -86,7 +86,33 @@ try {
     const moved = await button.boundingBox();
     assert.ok(Math.hypot(old.x-moved.x, old.y-moved.y) > 40);
   }
-  for (const id of ['monte', 'carlo', 'pipsqueak']) await catchPet(id);
+  await catchPet('carlo');
+  const carloButton = pet('carlo');
+  await carloButton.click();
+  await state('carlo', 'standing');
+  const home = (await carloButton.boundingBox()).x;
+  for (const dogPresent of [false, true]) {
+    if (dogPresent) await catchPet('pipsqueak');
+    await carloButton.click();
+    await state('carlo', 'special');
+    await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+    assert.equal((await carloButton.boundingBox()).x, home, 'no step without a neighbour on the same side');
+    if (!dogPresent) await carloButton.click();
+  }
+  await catchPet('monte');
+  await page.waitForFunction(() => parseFloat(document.querySelector('[data-critter=carlo]').style.getPropertyValue('--step-x')) > 1);
+  await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+  assert.ok((await carloButton.boundingBox()).x > home + 4, 'Carlo steps clear when Monte arrives');
+  await carloButton.click();
+  await page.waitForFunction(() => document.querySelector('[data-critter=carlo]').style.getPropertyValue('--step-x') === '0px');
+  assert.equal((await carloButton.boundingBox()).x, home, 'Carlo walks back home');
+  await carloButton.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => parseFloat(document.querySelector('[data-critter=carlo]').style.getPropertyValue('--step-x')) > 2);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('[data-critter=carlo]').style.getPropertyValue('--step-x') === '0px');
+  await state('carlo', 'standing');
+  assert.equal((await carloButton.boundingBox()).x, home, 'a second click during a stride brings Carlo home');
   const bannerBottom = () => footer.locator('img').evaluate(img => img.getBoundingClientRect().bottom);
   assert.ok(Math.abs(await bannerBottom() - 850) <= 1, 'banner sits flush at the bottom');
   await scrollFromEnd(20);
@@ -106,7 +132,7 @@ try {
   await scrollFromEnd(0);
   await footerVisible(true);
   assert.ok(Math.abs(await bannerBottom() - 850) <= 1, 'banner also sits flush in dark mode');
-  for (const id of ['monte', 'carlo', 'pipsqueak']) {
+  for (const id of ['monte', 'pipsqueak']) {
     await pet(id).focus();
     await page.keyboard.press('Enter');
     await state(id, 'standing');
@@ -141,15 +167,23 @@ try {
   await state(firstIdle.id, 'special');
   await pet(firstIdle.id).click();
   await state(firstIdle.id, 'standing');
-  await page.waitForTimeout(600);
+  await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
   const resting = await pet('carlo').boundingBox();
+  await page.evaluate(() => {
+    window.footerSteps = new Set();
+    document.querySelector('.critter-floor').addEventListener('rigframe', e => {
+      if (e.detail.action?.startsWith('step-aside-') && e.detail.progress > .1 && e.detail.progress < .9)
+        window.footerSteps.add(e.detail.action);
+    }, true);
+  });
   for (const id of ['carlo', 'monte', 'pipsqueak']) {
     await pet(id).click();
     await state(id, 'special');
   }
-  await page.waitForTimeout(720);
+  await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
   const boxes = await Promise.all(['monte','carlo','pipsqueak'].map(id => pet(id).boundingBox()));
-  assert.ok(boxes[1].x > resting.x + (phone ? 8 : 15), 'Carlo has room to power up');
+  assert.ok(boxes[1].x > resting.x + (phone ? 5 : 9), 'Carlo has room to power up');
+  assert.ok(await page.evaluate(() => window.footerSteps.has('step-aside-right')));
   assert.ok(boxes[0].x < boxes[1].x && boxes[1].x < boxes[2].x);
   for (const width of [320, 390, 768, 2560, phone ? 390 : 1280]) {
     await page.setViewportSize({ width, height: 850 });
@@ -166,6 +200,7 @@ try {
     await pet(id).click();
     await state(id, 'standing');
   }
+  await page.waitForFunction(() => window.footerSteps.has('step-aside-left'));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.waitForFunction(() => !document.querySelector('.critter'));
   await page.emulateMedia({ reducedMotion: 'no-preference' });

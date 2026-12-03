@@ -30,6 +30,33 @@ function pickPerch(segments, perchAt, previous) {
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
+// Fit the library's two-foot sidestep to the standing barrier figure. The button
+// carries the horizontal travel, so the visible animal and its hit target stay together.
+function addFloorSteps(scene, rig, gestures, size) {
+  const standing = scene.states.idle;
+  const scale = gestures.inspect(gestures.states.idle).actor.scale;
+  scene.actions = { ...scene.actions };
+  for (const direction of ['left', 'right']) {
+    const name = 'step-aside-' + direction;
+    const action = gestures.actions[name];
+    const keyframes = Array.from({ length: 17 }, (_, i) => {
+      const at = i / 16, pose = name + '-' + i;
+      const sample = rig.GuideRig.sampleAction(gestures, name, at);
+      const { nativePose, feet } = gestures.inspect(sample);
+      // Keep the planted foot fixed and give the lifted paw clearance at phone scale.
+      for (const side of ['Left', 'Right']) {
+        const lift = feet?.[side].lift ?? 0;
+        nativePose['foot' + side + 'Y'] -= lift;
+        nativePose['knee' + side + 'Y'] -= lift;
+      }
+      scene.states[pose] = { ...standing, ...nativePose, armSpace: 0 };
+      return { at, pose, easing: [1, 1] };
+    });
+    scene.actions[name] = { ...action, keyframes };
+  }
+  return gestures.states['aside-right'].actorX / scale * standing.sceneScale * size / 240;
+}
+
 export function landingCritters(frame) {
   const field = document.createElement('div');
   const floor = document.querySelector('.critter-floor');
@@ -99,6 +126,7 @@ export function landingCritters(frame) {
           for (const channel of Object.keys(native.states.idle)) state[channel] = body[channel];
           scene.states[pose] = state;
         }
+        if (pet.id === 'carlo') pet.stride = addFloorSteps(scene, pet.rig, gestures, size);
         floorArt = measurePeek(scene, size, [scene.states.idle, ...poses.map(pose => scene.states[pose])]).out;
       }
       pet.scenes.set(edge, { scene, geometry, hit, anchorX, anchorY, floorArt });
@@ -168,18 +196,49 @@ export function landingCritters(frame) {
   }
 
   function floorLayout() {
-    const wide = Array.from(pets.values()).some(p => p.id !== 'pipsqueak' && p.stage === 'special');
     for (const p of pets.values()) {
       if (p.button.parentElement !== floor || p.stage === 'caught') continue;
       const dog = p.id === 'pipsqueak';
       const laneStart = dog ? '100% - var(--dog-room)' : '0px';
       const laneWidth = dog ? 'var(--dog-room)' : 'var(--cat-room)';
-      const offset = dog ? 0 : p.id === 'carlo' ? (wide ? 58 : 36) : (wide ? -52 : -42);
+      const offset = dog ? 0 : p.id === 'carlo' ? 36 : -42;
       const half = p.geometry.size / 2, art = sceneFor(p, 'top').floorArt;
       const scaled = px => `var(--footer-scale) * ${px}px`;
       const centre = `clamp(calc(${scaled(half - art.left + 4)}), calc(${laneWidth} / 2 + ${scaled(offset)}), calc(${laneWidth} - ${scaled(art.right - half + 4)}))`;
-      p.button.style.left = `calc(${laneStart} + ${centre} + ${scaled(p.out.left - half)})`;
+      p.button.style.left = `calc(${laneStart} + ${centre} + ${scaled(p.out.left - half)} + var(--footer-scale) * var(--step-x, 0px))`;
       p.button.style.bottom = `calc(${scaled(p.geometry.panel.top - p.out.bottom)})`;
+    }
+  }
+
+  // Carlo's orbit needs clearance on the cats' shared side. His normal pose and
+  // Monte's psychic eye both fit in their usual places.
+  async function makeRoom() {
+    const p = pets.get('carlo');
+    if (!p || p.walking || !['standing', 'special'].includes(p.stage)) return;
+    const needsRoom = () => p.stage === 'special' && pets.get('monte')?.button.parentElement === floor;
+    if (Boolean(p.aside) === needsRoom()) return;
+    p.walking = true;
+    try {
+      // Lower a powered-up Carlo to his feet before he walks.
+      await p.player.setPose('idle', { duration: 300 });
+      while (pets.get('carlo') === p && Boolean(p.aside) !== needsRoom()) {
+        const outward = needsRoom();
+        const trackStep = e => {
+          const travel = outward ? e.detail.progress : 1 - e.detail.progress;
+          p.button.style.setProperty('--step-x', travel * p.stride + 'px');
+        };
+        p.host.addEventListener('rigframe', trackStep);
+        try {
+          const result = await p.player.playAction('step-aside-' + (outward ? 'right' : 'left'), { duration: 680 });
+          if (result.status !== 'completed') return;
+          p.aside = outward;
+        } finally {
+          p.host.removeEventListener('rigframe', trackStep);
+        }
+      }
+      if (pets.get('carlo') === p) p.player.setPose(p.stage === 'special' ? powers.carlo : 'idle', { duration: 420 });
+    } finally {
+      p.walking = false;
     }
   }
 
@@ -193,7 +252,7 @@ export function landingCritters(frame) {
     if (!floorVisible || document.hidden || !motionEnabled() || !settledPets().length) return;
     idleTimer = window.setTimeout(() => {
       if (document.hidden || !floorVisible || !motionEnabled()) return;
-      const ready = settledPets().filter(p => !p.player.animating && !p.player.inactive);
+      const ready = settledPets().filter(p => !p.walking && !p.player.animating && !p.player.inactive);
       const others = ready.filter(p => p.id !== lastLead);
       const pool = others.length ? others : ready;
       const lead = pool[Math.floor(Math.random() * pool.length)];
@@ -229,7 +288,7 @@ export function landingCritters(frame) {
 
   function react(source) {
     for (const p of pets.values()) {
-      if (p === source || !['standing','ledge','special'].includes(p.stage)) continue;
+      if (p === source || p.walking || !['standing','ledge','special'].includes(p.stage)) continue;
       const direction = p.button.offsetLeft < source.button.offsetLeft ? 1 : -1;
       if (p.stage !== 'standing') {
         if (p.stage === 'special') {
@@ -264,6 +323,7 @@ export function landingCritters(frame) {
   }
 
   async function activate(p) {
+    const togglingPower = p.stage === 'standing' || p.stage === 'special';
     clearTimeout(p.timer);
     p.timer = 0;
     clearTimeout(idleTimer);
@@ -288,15 +348,16 @@ export function landingCritters(frame) {
       const size = p.geometry.size;
       hitBox(p, { left: size*.31, right: size*.69, top: size*.09, bottom: p.geometry.panel.top });
       stage(p, 'standing', 'Power up');
-    } else if (p.stage === 'standing' || p.stage === 'special') {
+    } else if (togglingPower) {
       const special = p.stage === 'standing';
       stage(p, special ? 'special' : 'standing', special ? 'Calm' : 'Power up');
-      p.player.setPose(special ? powers[p.id] : 'idle', { duration: 590 });
     } else { scheduleIdle(); return; }
     scheduleIdle();
     floorLayout();
+    void makeRoom();
+    if (togglingPower && !p.walking) p.player.setPose(p.stage === 'special' ? powers[p.id] : 'idle', { duration: 590 });
     react(p);
-    if (p.stage === 'standing') {
+    if (p.stage === 'standing' && !p.walking) {
       const neighbour = Array.from(pets.values()).find(other => other !== p && ['standing','ledge','special'].includes(other.stage));
       if (neighbour) {
         const direction = neighbour.button.offsetLeft < p.button.offsetLeft ? -1 : 1;
