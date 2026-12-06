@@ -22,10 +22,18 @@
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 
-.tool-header-row { align-items: center; }
-.title-line { display: flex; align-items: center; gap: 0.35rem; }
-.site-header .container, .sim-bar.container { width: min(100% - 32px, 1680px); }
-.tagline code { font-size: 0.92em; }
+.site-header { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+.site-header .header-row { align-items: center; padding-block: 2px; }
+.title-line { display: flex; align-items: baseline; gap: .35rem; white-space: nowrap; }
+.title-line h1 { margin: 0; font-size: 1.15rem; }
+.demo-kind { font-size: .95rem; font-weight: 500; color: var(--muted); }
+.sim-bar.container { width: min(100% - 32px, 1680px); }
+@media (max-width: 38rem) {
+  .site-header { padding-inline: 8px; }
+  .site-header .tool-header-actions { gap: .1rem; }
+  .site-header .chip { padding-inline: .35rem; }
+  .demo-kind { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
 
 /* ---------- Simulation bar ---------- */
 

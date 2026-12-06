@@ -2,6 +2,10 @@
 .tool-header-row { flex-wrap: nowrap; }
 .tool-header-row > :first-child { flex: 1 1 auto; min-width: 0; }
 .tool-header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: .25rem .85rem; }
+.repo-link { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; color: var(--text); border-radius: .3rem; }
+.repo-link::before { content: ""; width: 1.1rem; height: 1.1rem; background: currentColor; mask: url(./github-mark.svg) center / contain no-repeat; }
+.repo-link:hover, .repo-link:focus-visible { color: var(--primary); background: var(--surface-2); }
+@media (forced-colors: active) { .repo-link::before { forced-color-adjust: none; background: LinkText; } }
 .tool-help { max-width: 70ch; margin: 1rem auto; padding: 1rem; color: inherit; font: 14px/1.6 system-ui, sans-serif; }
 .tool-help summary { cursor: pointer; font-weight: 650; }
 .tool-help p { margin: .8rem 0 0; }

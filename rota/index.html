@@ -17,13 +17,13 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-row tool-header-row">
-      <div class="title-block">
-        <div class="title-line"><nav class="site-path" aria-label="Breadcrumb"><a href="/">vetr.dev</a></nav>
-        <h1>ROTA — Job Scheduler Demo</h1></div>
-        <p class="tagline" id="tagline">ROTA runs queues of independent jobs on a few Mac and Linux machines that share a drive. This page simulates a two-machine pool in your browser, so you can type real <code>rota</code> commands and watch a port of its tmux dashboard respond.</p>
+    <div class="header-row tool-header-row">
+      <div class="title-line">
+        <nav class="site-path" aria-label="Breadcrumb" data-fold="wide"><a href="/">vetr.dev</a></nav>
+        <h1>ROTA<span class="demo-kind"> job scheduler demo</span></h1>
       </div>
       <div class="tool-header-actions">
+        <a class="repo-link" href="https://github.com/NikVetr/rota" aria-label="ROTA on GitHub" title="ROTA on GitHub"></a>
         <button id="tour-button" type="button" class="chip" aria-controls="guide">Tour</button>
         <button id="theme-toggle" type="button" class="chip" aria-pressed="false"></button>
       </div>
@@ -81,6 +81,7 @@
 
     <section class="about container" id="about" aria-labelledby="about-heading">
       <h2 id="about-heading">What's real here</h2>
+      <p>ROTA runs queues of independent jobs on Mac and Linux machines that share a drive. Try a <code>rota</code> command in the storage terminal to see how the scheduler assigns work across the two hosts.</p>
       <div class="about-grid">
         <div>
           <h3>Simulated</h3>

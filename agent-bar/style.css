@@ -9,6 +9,7 @@ body { margin: 0; }
 .demo-header .header-row { align-items: center; padding-block: 2px; }
 .demo-title { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .85rem; min-width: 0; }
 .demo-title h1 { font-size: 1.15rem; margin: 0; white-space: nowrap; }
+.demo-name { display: flex; align-items: center; gap: .2rem; }
 .demo-kind { font-weight: 500; color: var(--muted); font-size: .95rem; }
 .demo-notice { margin: 0; color: var(--muted); font-size: .85rem; }
 .demo-notice a { color: var(--warn); font-weight: 600; }
@@ -27,7 +28,8 @@ body { margin: 0; }
   .demo-title, .demo-title .tool-title { display: contents; }
   .demo-title .tool-title::after { content: none; }
   .demo-title .site-path { grid-area: 1 / 1; }
-  .demo-title h1 { grid-area: 2 / 1 / 3 / -1; justify-self: start; font-size: 1.05rem; }
+  .demo-name { grid-area: 2 / 1 / 3 / -1; justify-self: start; }
+  .demo-title h1 { font-size: 1.05rem; }
   .demo-header .site-switches { grid-area: 1 / 2; gap: .35rem; }
   .demo-notice { grid-area: 2 / 1 / 3 / -1; justify-self: end; }
   .demo-notice { font-size: .8rem; }
