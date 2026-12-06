@@ -329,25 +329,15 @@ function resample(path, spacing) {
   return {points: out, at, total};
 }
 
-const palettes = {
-  light: {core: [0, 124, 188], glint: [0, 186, 232], halo: [0, 150, 214], alpha: 0.9, glow: 0.2},
-  dark: {core: [104, 226, 255], glint: [226, 252, 255], halo: [40, 190, 255], alpha: 0.95, glow: 0.36},
-};
 const sides = 10;
 const cosines = Array.from({length: sides}, (_, j) => Math.cos((2 * Math.PI * j) / sides));
 const sines = Array.from({length: sides}, (_, j) => Math.sin((2 * Math.PI * j) / sides));
 
-/** Add one arrow to the scene as glass: a tapered tube ending in a cone, whose
- * outline is stronger than its middle, inside a soft halo. Light bands travel
- * from tail to head unless the arrow is still.
- * @param {SurfaceMesh} mesh @param {Arrow} arrow
- * @param {{project:(p:number[])=>number[], scale:number, size:number, dark:boolean, opacity:number}} view */
-export function drawArrow(mesh, arrow, {project, scale, size, dark, opacity}) {
-  const palette = dark ? palettes.dark : palettes.light;
-  const radius = Math.max(2.6, Math.min(6.5, 0.0085 * size)) / scale;
-  const origin = project([0, 0, 0]);
-  // The unit vector toward the viewer, for the glass's stronger outline.
-  const toward = scaledTo([[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((axis) => project(axis)[2] - origin[2]), 1);
+/** A shaded tube and cone in metres, lit from above and to the trainer's left.
+ * @param {SurfaceMesh} mesh @param {Arrow} arrow @param {{dark:boolean, opacity:number}} view */
+export function drawArrow(mesh, arrow, {dark, opacity}) {
+  const radius = Math.max(0.008, Math.min(0.014, pathLength(arrow.points) * 0.045));
+  const pigment = dark ? [80, 205, 221] : [34, 158, 184];
   const {points, at, total} = resample(arrow.points, Math.max(2 * radius, pathLength(arrow.points) / 90));
   if (total < 4 * radius) return;
   const headLength = Math.min(5.2 * radius, 0.4 * total), headRadius = 0.5 * headLength;
@@ -378,41 +368,21 @@ export function drawArrow(mesh, arrow, {project, scale, size, dark, opacity}) {
     const s = neck + f * headLength;
     rings.push({...frameAt(Math.min(s, total)), r: headRadius * (1 - f), s, head: true, slope: headRadius / headLength});
   }
-  const fadeIn = arrow.strength * opacity;
-  const tube = {points: [[rings[0].centre]], colors: [[[...palette.core, 0]]]};
-  const halo = {points: [[rings[0].centre]], colors: [[[...palette.halo, 0]]]};
+  const alpha = arrow.strength * opacity;
+  const tube = [[rings[0].centre]], colors = [[[...pigment, alpha]]];
   for (const ring of rings) {
-    if (ring.r === 0) {
-      tube.points.push([ring.centre]);
-      tube.colors.push([[...palette.core, fadeIn * palette.alpha]]);
-      halo.points.push([ring.centre]);
-      halo.colors.push([[...palette.halo, 0]]);
-      continue;
+    const [n, b] = ring.frame;
+    const surface = [], material = [];
+    const band = arrow.still || ring.head ? 1 : 0.95 + 0.05 * Math.cos(2 * Math.PI * (ring.s / wavelength - arrow.flow));
+    for (let j = 0; j < (ring.r ? sides : 1); j++) {
+      const radial = n.map((v, k) => v * cosines[j] + b[k] * sines[j]);
+      const normal = scaledTo(radial.map((v, k) => v + ring.slope * ring.tangent[k]), 1);
+      const light = (0.59 + 0.52 * Math.max(0, dot(normal, [-0.48, 0.79, 0.38]))) * band;
+      surface.push(ring.centre.map((v, k) => v + ring.r * radial[k]));
+      material.push([...pigment.map(v => v * light), alpha]);
     }
-    const band = arrow.still ? 0.5 : 0.5 + 0.5 * Math.cos(2 * Math.PI * (ring.s / wavelength - arrow.flow));
-    const [n, b] = ring.frame, c = ring.centre;
-    // How squarely each vertex faces the viewer, from the ring's frame.
-    const towardN = dot(n, toward), towardB = dot(b, toward), towardT = ring.slope * dot(ring.tangent, toward);
-    const norm = Math.sqrt(1 + ring.slope * ring.slope);
-    const shine = ring.head ? 0.25 : arrow.still ? 0.2 : 0.55 * band;
-    const color = palette.core.map((v, k) => v + (palette.glint[k] - v) * shine);
-    const stripe = ring.head ? 1 : 0.6 + 0.4 * band, glow = ring.head ? 1 : 0.75 + 0.25 * band;
-    const outer = ring.r * (ring.head ? 1.8 : 2.1);
-    const tubeRing = [], tubeColors = [], haloRing = [], haloColors = [];
-    for (let j = 0; j < sides; j++) {
-      const cos = cosines[j], sin = sines[j];
-      const rx = cos * n[0] + sin * b[0], ry = cos * n[1] + sin * b[1], rz = cos * n[2] + sin * b[2];
-      const facing = Math.abs(cos * towardN + sin * towardB + towardT) / norm;
-      tubeRing.push([c[0] + rx * ring.r, c[1] + ry * ring.r, c[2] + rz * ring.r]);
-      tubeColors.push([color[0], color[1], color[2], fadeIn * palette.alpha * (0.5 + 0.5 * (1 - facing) ** 1.5) * stripe]);
-      haloRing.push([c[0] + rx * outer, c[1] + ry * outer, c[2] + rz * outer]);
-      haloColors.push([palette.halo[0], palette.halo[1], palette.halo[2], fadeIn * palette.glow * facing * facing * glow]);
-    }
-    tube.points.push(tubeRing);
-    tube.colors.push(tubeColors);
-    halo.points.push(haloRing);
-    halo.colors.push(haloColors);
+    tube.push(surface);
+    colors.push(material);
   }
-  mesh.glass(tube.points, tube.colors);
-  mesh.glass(halo.points, halo.colors);
+  mesh.glass(tube, colors);
 }

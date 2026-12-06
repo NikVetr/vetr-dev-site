@@ -3,8 +3,6 @@
 // Glass (translucent) rings are drawn after the opaque mesh, tested against its depth.
 const layers = new WeakMap();
 const keyLight = [-0.53, 0.64, 0.56];
-// Glass behind an opaque surface still shows, at this fraction of its strength.
-const hiddenGlass = 0.3;
 
 /** @typedef {string | number[]} Color */
 /** @typedef {{
@@ -199,8 +197,7 @@ function meshBuilder(layer, project) {
         layer.triangle(start + face[0], start + face[1], start + face[2]);
       }
     },
-    // Rings as in surface(), each vertex with its own [r, g, b, alpha 0–1]. Only faces
-    // of one screen winding are drawn, so a closed tube shows a single layer.
+    // Rings as in surface(), each vertex with its own [r, g, b, alpha 0–1]. The nearest visible face supplies the sample.
     glass(rings, rgba) {
       if (rings.length < 2) return;
       const columns = rings.find((ring) => ring.length > 1)?.length ?? 0;
@@ -406,8 +403,7 @@ function raster(layer, width, height) {
   }
 }
 
-// Interpolate color and alpha across each glass triangle. A sample hidden by the
-// opaque mesh keeps part of its strength; each pixel keeps its strongest sample.
+// The nearest cue surface fades over the opaque scene at each visible pixel.
 function rasterGlass(layer, width, height) {
   const p = layer.glassPosition, colors = layer.glassColor, indices = layer.glassIndices;
   const stride = layer.canvas.width, depth = layer.depth;
@@ -417,8 +413,7 @@ function rasterGlass(layer, width, height) {
   for (let f = 0; f < layer.glassCount; f += 3) {
     let i0 = indices[f], i1 = indices[f + 1], i2 = indices[f + 2];
     const area = (p[3 * i1] - p[3 * i0]) * (p[3 * i2 + 1] - p[3 * i0 + 1]) - (p[3 * i2] - p[3 * i0]) * (p[3 * i1 + 1] - p[3 * i0 + 1]);
-    // Glass is single-sided: of a closed tube's two layers only one winding is drawn.
-    if (area < 1e-8) continue;
+    if (Math.abs(area) < 1e-8) continue;
     if (p[3 * i0 + 1] > p[3 * i1 + 1]) { const previous = i0; i0 = i1; i1 = previous; }
     if (p[3 * i1 + 1] > p[3 * i2 + 1]) { const previous = i1; i1 = i2; i2 = previous; }
     if (p[3 * i0 + 1] > p[3 * i1 + 1]) { const previous = i0; i0 = i1; i1 = previous; }
@@ -457,9 +452,9 @@ function rasterGlass(layer, width, height) {
       const zx = planes[1], rx = planes[4], gx = planes[7], bx = planes[10], ax = planes[13];
       for (let i = row * stride + first, end = row * stride + last; i < end;
         i++, zz += zx, aa += ax, rr += rx, gg += gx, bb += bx) {
-        const strength = zz > depth[i] ? aa : aa * hiddenGlass;
-        if (strength <= alpha[i]) continue;
-        alpha[i] = strength;
+        if (zz <= depth[i] || aa <= 0) continue;
+        depth[i] = zz;
+        alpha[i] = aa;
         rgb[i] = (Math.max(0, Math.min(255, rr)) << 16) | (Math.max(0, Math.min(255, gg)) << 8) | Math.max(0, Math.min(255, bb));
       }
     }

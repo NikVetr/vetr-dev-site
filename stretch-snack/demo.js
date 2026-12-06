@@ -141,7 +141,7 @@ export function renderMovement(canvas, move, seconds, options = {}) {
   drawSurface(ctx, width, height, project, (mesh) => {
     drawEquipment(mesh, pose, move, options.location, seconds, options.bed, camera.yaw);
     drawTrainer(mesh, pose, move);
-    for (const arrow of arrows) drawArrow(mesh, arrow, {project, scale, size: Math.min(width, height), dark, opacity});
+    for (const arrow of arrows) drawArrow(mesh, arrow, {dark, opacity});
   });
   if (cues) drawCue(ctx, move, pose, project, scale, width, height, lens, dark, seconds, opacity);
 }

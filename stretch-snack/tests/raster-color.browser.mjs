@@ -219,3 +219,33 @@ test('seated heel lifts and the magnified hand retain their materials on a dark 
     await app.close();
   }
 });
+
+test('the figure occludes a motion arrow as its path crosses behind a surface', async () => {
+  const app = await openPage('stretch-snack/', {engine});
+  try {
+    const result = await app.page.evaluate(async () => {
+      const {drawSurface} = await import(new URL('surface.js', location.href).href);
+      const {drawArrow} = await import(new URL('motion-arrows.js', location.href).href);
+      const canvas = document.createElement('canvas');
+      canvas.width = 200; canvas.height = 80;
+      const ctx = canvas.getContext('2d', {willReadFrequently:true});
+      const project = ([x,y,z]) => [100 + 180*x, 40 - 180*y, z];
+      const pixels = arrow => {
+        ctx.clearRect(0, 0, 200, 80);
+        drawSurface(ctx, 200, 80, project, mesh => {
+          mesh.triangles([[-.6,-.2,0],[.6,-.2,0],[.6,.2,0],[-.6,.2,0]], [[0,1,2],[0,2,3]], '#985539');
+          if (arrow) drawArrow(mesh, {points:[[-.45,0,-.2],[.45,0,.2]], strength:.8, still:true, flow:0},
+            {opacity:1, dark:false});
+        });
+        return ctx.getImageData(0,0,200,80).data;
+      };
+      const plain = pixels(false), guided = pixels(true);
+      const changed = (x,y) => {
+        const i = 4*(200*y+x);
+        return [0,1,2].some(k => plain[i+k] !== guided[i+k]);
+      };
+      return {behind: changed(65,40), inFront: changed(135,40)};
+    });
+    assert.deepEqual(result, {behind:false, inFront:true});
+  } finally { await app.close(); }
+});
