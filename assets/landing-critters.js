@@ -67,6 +67,7 @@ export function landingCritters(frame) {
   const pets = new Map();
   let idleTimer = 0, lastLead = null;
   let floorVisible = false;
+  let encounter = null, lastGame = '';
   new IntersectionObserver(([entry]) => {
     floorVisible = entry.isIntersecting;
     scheduleIdle();
@@ -94,12 +95,17 @@ export function landingCritters(frame) {
         pet.player.setPose('peek', { duration: 150 });
       }
     };
+    host.addEventListener('posechange', () => {
+      button.toggleAttribute('data-powered', pet.stage === 'special' && !pet.walking &&
+        pet.player.sample()[powers[id]] > .8);
+    });
     button.onclick = () => activate(pet);
     return pet;
   }
 
   function stage(pet, value, label) {
     pet.stage = pet.button.dataset.stage = value;
+    if (value !== 'special') pet.button.removeAttribute('data-powered');
     pet.button.setAttribute('aria-label', label + ' ' + pet.name);
   }
 
@@ -235,6 +241,7 @@ export function landingCritters(frame) {
     const needsRoom = () => p.stage === 'special' && pets.get('monte')?.button.parentElement === floor;
     if (Boolean(p.aside) === needsRoom()) return;
     p.walking = true;
+    p.button.removeAttribute('data-powered');
     try {
       // Lower a powered-up Carlo to his feet before he walks.
       await p.player.setPose('idle', { duration: 300 });
@@ -266,7 +273,10 @@ export function landingCritters(frame) {
   // One shared timer leaves the group still between encounters, however many guides are here.
   function scheduleIdle() {
     clearTimeout(idleTimer);
-    if (!floorVisible || document.hidden || !motionEnabled() || !settledPets().length) return;
+    const awake = floorVisible && !document.hidden && motionEnabled();
+    floor.toggleAttribute('data-awake', awake);
+    if (!awake) { finishEncounter(0); return; }
+    if (!settledPets().length) return;
     idleTimer = window.setTimeout(() => {
       if (document.hidden || !floorVisible || !motionEnabled()) return;
       const ready = settledPets().filter(p => !p.walking && !p.player.animating && !p.player.inactive);
@@ -276,31 +286,81 @@ export function landingCritters(frame) {
       if (lead) {
         lastLead = lead.id;
         const companions = ready.filter(p => p !== lead);
-        const companion = Math.random() < .5 ? companions[Math.floor(Math.random() * companions.length)] : null;
-        void idleGesture(lead, companion, false);
-        if (companion) void idleGesture(companion, lead, true);
+        if (companions.length > 1 && Math.random() < .5) companions.reverse();
+        void playEncounter([lead, ...companions]);
       }
       scheduleIdle();
     }, 35000 + Math.random() * 30000);
   }
 
-  async function idleGesture(p, neighbour, replying) {
-    const player = p.player, stance = p.stage;
-    const home = stance === 'ledge' ? 'peek' : stance === 'special' ? powers[p.id] : 'idle';
+  function homePose(p) {
+    return p.stage === 'ledge' ? 'peek' : p.stage === 'special' ? powers[p.id] : 'idle';
+  }
+
+  function finishEncounter(duration) {
+    if (!encounter) return;
+    const crew = encounter;
+    encounter = null;
+    for (const p of crew) {
+      if (pets.get(p.id) === p) p.player.setPose(homePose(p), { duration });
+    }
+  }
+
+  // A beat hands attention to the next animal. Clicking any animal ends the whole exchange.
+  async function playEncounter(crew) {
+    const [lead, friend, third] = crew;
+    encounter = crew;
+    const ledge = crew.find(p => p.stage === 'ledge');
+    const powered = crew.find(p => p.stage === 'special');
+    const games = friend ? ['imitation', 'follow the paw'] : ['solo'];
+    if (ledge && friend) games.push('peekaboo');
+    if (powered && friend) games.push('encore');
+    const candidates = games.length > 1 ? games.filter(game => game !== lastGame) : games;
+    const game = lastGame = candidates[Math.floor(Math.random() * candidates.length)];
+    const gesture = (p, other, pose) => faceNeighbour(p, other, pose, 600);
+    const point = (p, other) => gesture(p, other, p.button.offsetLeft < other.button.offsetLeft ? 'point-right-held' : 'point-left-held');
+    const next = async (...actions) => (await Promise.all(actions)).every(r => r.status === 'completed') && encounter === crew;
+    try {
+      if (game === 'solo') {
+        if (await next(gesture(lead, null, 'curious'))) await gesture(lead, null, idlePose[lead.id]);
+      } else if (game === 'peekaboo') {
+        const [seeker, witness] = crew.filter(p => p !== ledge);
+        if (!await next(ledge.player.playAction('retract', { duration: 380 }), gesture(seeker, ledge, 'curious'))) return;
+        if (!await next(witness ? point(witness, ledge) : gesture(seeker, ledge, idlePose[seeker.id]))) return;
+        if (await next(ledge.player.playAction('peek', { duration: 520 }))) await gesture(seeker, ledge, 'celebrate');
+      } else if (game === 'encore') {
+        const [fan, witness] = crew.filter(p => p !== powered);
+        if (!await next(point(fan, powered))) return;
+        if (!await next(gesture(powered, fan, 'celebrate'), ...(witness ? [gesture(witness, powered, 'curious')] : []))) return;
+        await gesture(witness || fan, powered, 'celebrate');
+      } else if (game === 'follow the paw') {
+        if (!await next(point(lead, friend))) return;
+        if (!await next(point(friend, third || lead))) return;
+        await Promise.all([gesture(third || lead, friend, 'wave'), gesture(friend, third || lead, 'celebrate')]);
+      } else {
+        if (!await next(gesture(lead, friend, idlePose[lead.id]), gesture(friend, lead, 'curious'))) return;
+        if (!await next(gesture(friend, lead, idlePose[friend.id]))) return;
+        await Promise.all([gesture(lead, friend, 'celebrate'), ...(third ? [gesture(third, friend, 'wave')] : [])]);
+      }
+    } finally {
+      if (encounter === crew) finishEncounter(460);
+    }
+  }
+
+  function faceNeighbour(p, neighbour, pose, duration) {
+    const player = p.player, stance = p.stage, home = homePose(p);
     const direction = neighbour ? Math.sign(neighbour.button.offsetLeft - p.button.offsetLeft) : Math.random() < .5 ? -1 : 1;
-    const pose = neighbour ? (replying ? 'curious' : 'wave') : idlePose[p.id];
     const states = player.character.states;
     const body = { ...states[stance === 'standing' ? pose : home] };
     // On the rim, keep both paws planted. Only borrow the expression from the standing pose.
-    if (stance === 'ledge') {
+    if (stance !== 'standing') {
       for (const channel of ['eyeOpen', 'eyeSmile', 'eyeLeftOpen', 'eyeRightOpen', 'earFlat', 'headY', 'headTilt']) {
         if (channel in body) body[channel] += states[pose][channel] - states.idle[channel];
       }
     }
     body.yaw = direction * .45;
     body[stance === 'special' && p.id === 'monte' ? 'psychicGazeX' : 'gazeX'] = direction * .85;
-    const result = await player.setParameters(body, { duration: replying ? 840 : 540 });
-    if (result.status === 'completed' && p.stage === stance) await player.setPose(home, { duration: 700 });
+    return player.setParameters(body, { duration });
   }
 
   function react(source) {
@@ -340,6 +400,7 @@ export function landingCritters(frame) {
   }
 
   async function activate(p) {
+    finishEncounter(160);
     const togglingPower = p.stage === 'standing' || p.stage === 'special';
     clearTimeout(p.timer);
     p.timer = 0;
@@ -411,7 +472,7 @@ export function landingCritters(frame) {
     let nearest = null, nearestDistance = Infinity;
     for (const p of pets.values()) {
       if (!['section', 'ledge', 'standing', 'special'].includes(p.stage) || p.button.hidden ||
-          !p.player || p.player.inactive || p.player.animating || p.walking) continue;
+          !p.player || p.player.inactive || p.player.animating || p.walking || encounter?.includes(p)) continue;
       const rect = p.button.getBoundingClientRect();
       if (rect.bottom < 0 || rect.top >= innerHeight) continue;
       const upright = p.stage === 'standing' || p.stage === 'special';
@@ -433,7 +494,9 @@ export function landingCritters(frame) {
     if (nearest) {
       const { p, dx } = nearest;
       nextPounce = performance.now() + 3500;
-      if (p.id === 'pipsqueak') void idleGesture(p, null, false);
+      if (p.id === 'pipsqueak') faceNeighbour(p, null, idlePose[p.id], 540).then(result => {
+        if (result.status === 'completed' && p.stage === 'standing') p.player.setPose('idle', { duration: 700 });
+      });
       else p.player.playAction('swat-' + (dx < 0 ? 'left' : 'right'));
     }
   }

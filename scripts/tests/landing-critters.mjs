@@ -202,6 +202,17 @@ try {
     await state(id, 'special');
   }
   await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+  await page.waitForFunction(() => document.querySelectorAll('.critter[data-powered]').length === 3);
+  const effects = () => pet('carlo').evaluate(b => getComputedStyle(b, '::before').animationPlayState);
+  assert.deepEqual(await page.locator('.critter[data-powered]').evaluateAll(buttons =>
+    Object.fromEntries(buttons.map(b => [b.dataset.critter, getComputedStyle(b, '::before').animationName]))),
+    { carlo: 'footer-orbit', monte: 'footer-crackle', pipsqueak: 'footer-energy' });
+  assert.equal(await effects(), 'running');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(() => !document.querySelector('.critter-floor').hasAttribute('data-awake'));
+  assert.equal(await effects(), 'paused');
+  await scrollFromEnd(0);
+  await footerVisible(true);
   const boxes = await Promise.all(['monte','carlo','pipsqueak'].map(id => pet(id).boundingBox()));
   assert.ok(boxes[1].x > resting.x + (phone ? 5 : 9), 'Carlo has room to power up');
   assert.ok(await page.evaluate(() => window.footerSteps.has('step-aside-right')));

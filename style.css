@@ -420,3 +420,43 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 .critter > .guide-rig { position: absolute; pointer-events: none; }
 .critter-floor .critter { transform: scale(var(--footer-scale)); transform-origin: left bottom; }
 .critter:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* The rig holds the authored power pose. Small accents above it can move without
+   repainting the canvas. Keep the button and its focus ring on the ledge. */
+.critter[data-powered] > .guide-rig { animation: footer-hover 3.8s ease-in-out infinite; }
+.critter[data-powered]::before, .critter[data-powered]::after {
+  content: ""; position: absolute; pointer-events: none; z-index: 1;
+}
+.critter[data-powered][data-critter="carlo"]::before,
+.critter[data-powered][data-critter="carlo"]::after {
+  inset: 22% -14% 17%; border: 2px solid transparent; border-radius: 50%;
+  border-top-color: #79d3ed; border-bottom-color: #ed995f;
+  animation: footer-orbit 4.4s linear infinite;
+}
+.critter[data-powered][data-critter="carlo"]::after {
+  inset: 24% -8% 20%; border-width: 1px; animation-direction: reverse;
+}
+.critter[data-powered][data-critter="monte"]::before,
+.critter[data-powered][data-critter="monte"]::after {
+  left: 2%; top: 22%; width: 26%; height: 21%; background: #c39aff;
+  clip-path: polygon(66% 0, 35% 44%, 67% 39%, 8% 100%, 35% 56%, 12% 61%);
+  animation: footer-crackle 3.3s ease-in-out infinite;
+}
+.critter[data-powered][data-critter="monte"]::after {
+  left: 69%; top: 15%; scale: -1 .85; animation-delay: -1.6s;
+}
+.critter[data-powered][data-critter="pipsqueak"]::before,
+.critter[data-powered][data-critter="pipsqueak"]::after {
+  inset: 38% 0 5%; background: radial-gradient(ellipse 2px 5px at 9% 55%, #ffd34d 85%, transparent),
+    radial-gradient(ellipse 2px 4px at 89% 65%, #ffac43 85%, transparent),
+    radial-gradient(circle 2px at 21% 85%, #fff2a2 90%, transparent);
+  animation: footer-energy 1.9s ease-out infinite;
+}
+.critter[data-powered][data-critter="pipsqueak"]::after { inset: 29% 1% 13%; scale: -1 1; animation-delay: -.9s; }
+@keyframes footer-hover { 0%, 100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+@keyframes footer-orbit { from { transform: rotate(-18deg) scaleY(.44) rotate(0); } to { transform: rotate(-18deg) scaleY(.44) rotate(1turn); } }
+@keyframes footer-crackle { 0%, 48%, 77%, 100% { opacity: 0; } 57%, 70% { opacity: .85; translate: 1px -1px; } 64% { opacity: .28; translate: -1px 1px; } }
+@keyframes footer-energy { 0% { opacity: 0; translate: 0 6px; } 35% { opacity: .9; } 100% { opacity: 0; translate: 0 -15px; } }
+.critter-floor:not([data-awake]) .critter > .guide-rig,
+.critter-floor:not([data-awake]) .critter::before,
+.critter-floor:not([data-awake]) .critter::after { animation-play-state: paused; }
