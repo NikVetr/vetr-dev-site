@@ -1,6 +1,6 @@
 // Cache one complete, versioned shell. An updated worker waits until tabs using
 // the previous version close, keeping UI and catalog versions together.
-const version = 'stretch-snack-23';
+const version = 'stretch-snack-24';
 const shell = [
   './index.html',
   './style.css',

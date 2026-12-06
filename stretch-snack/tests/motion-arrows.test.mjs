@@ -119,24 +119,24 @@ test('holds without travel have no arrow', () => {
   for (const id of ['seated-glute-squeeze', 'seated-neck-press-front']) assert.equal(motionPhases(byId(id), 0).length, 0, id);
 });
 
-test('both ends travel along open paths and a circular arrow carries a quarter-turn gap', async () => {
+test('both ends travel along open paths and a circular shaft spans half a turn', async () => {
   const {drawArrow} = await import('../motion-arrows.js');
   const line = [[0,0,0],[1,0,0]];
   const circle = Array.from({length: 65}, (_, i) => [Math.cos(i*Math.PI/32), Math.sin(i*Math.PI/32), 0]);
   function ends(points, progress, still = false) {
     let tube;
     drawArrow({glass(rings) { tube = rings; }}, {points, progress, still, strength:1}, {dark:false, opacity:1});
-    return [tube[0][0], tube.at(-1)[0]];
+    return [tube[0][0], tube.at(-1)[0], tube.at(-4)];
   }
   const early = ends(line, .2), late = ends(line, .8);
-  assert.ok(late.every((p,i) => p[0] > early[i][0] + .25));
-  assert.deepEqual(ends(line, .5, true), line);
+  assert.ok(late.slice(0,2).every((p,i) => p[0] > early[i][0] + .25));
+  assert.deepEqual(ends(line, .5, true).slice(0,2), line);
   for (const progress of [.1, .35, .65, .9]) {
-    const [tail, tip] = ends(circle, progress);
+    const [tail, tip, neck] = ends(circle, progress);
+    const base = neck[0].map((_,k) => neck.reduce((sum,p) => sum + p[k],0) / neck.length);
+    assert.ok(norm(tail.map((v,k) => v + base[k])) < .003, 'shaft endpoints are half a turn apart');
     const theta = progress*2*Math.PI;
-    for (const [point, angle] of [[tip, theta], [tail, theta - 1.5*Math.PI]]) {
-      assert.ok(Math.hypot(point[0]-Math.cos(angle), point[1]-Math.sin(angle)) < .003);
-    }
+    assert.ok(Math.hypot(tip[0]-Math.cos(theta), tip[1]-Math.sin(theta)) < .003);
   }
 });
 
@@ -152,5 +152,30 @@ test('a tight circular cue joins its shaft to a straight conical head', async ()
   assert.ok(norm(sub(b,a)) < norm(sub(joint[0],a)), 'flare connects within one shaft radius');
   for (let j=0; j<middle.length; j++) {
     assert.ok(norm(sub(middle[j], mixPoint(shoulder[j],tip,.5))) < 1e-9, 'each cone edge is straight in 3D');
+  }
+});
+
+test('the hip-hinge tip follows the moving torso on the bend and return, with a matte surface', async () => {
+  const {drawArrow} = await import('../motion-arrows.js');
+  const move = byId('standing-hip-hinge');
+  const phases = motionPhases(move, 0);
+  assert.ok(phases.length >= 2);
+  for (const phase of phases) {
+    const tips = [], shoulders = [];
+    for (const fraction of [.2, .5, .8]) {
+      const t = phase.start + fraction * (phase.end - phase.start);
+      const [arrow] = motionArrows(move, t).arrows;
+      drawArrow({glass(rings, colors) {
+        tips.push(rings.at(-1)[0]);
+        const ink = colors[0][0];
+        assert.ok(colors.every(row => row.every(color => color.every((v,k) => v === ink[k]))));
+      }}, arrow, {dark:false, opacity:1});
+      shoulders.push(movementPose(move,t).arms[0].shoulder);
+    }
+    for (const i of [1,2]) {
+      assert.ok(norm(sub(sub(tips[i],tips[0]),sub(shoulders[i],shoulders[0]))) < .012,
+        'tip displacement matches torso displacement');
+    }
+    assert.ok(angle(sub(tips[1],tips[0]),sub(tips[2],tips[1])) > 5, 'tip turns with the hinge');
   }
 });

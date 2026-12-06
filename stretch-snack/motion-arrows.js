@@ -121,14 +121,14 @@ const clear = 0.018; // metres of air between the arrow's centreline and the bod
 /** @param {number[][]} samples @param {Pose[]} poses @param {ReturnType<typeof shot>} camera */
 function placePath(samples, poses, {view, inFrame}) {
   let path = samples.map((p) => [...p]);
-  // Round off the sampling corners, keeping both ends in place.
+  // Subdivide equal time intervals so a rendered tip stays in step with the joint.
   for (let pass = 0; pass < 2; pass++) {
     const cut = [path[0]];
-    for (let i = 0; i + 1 < path.length; i++) {
-      if (i > 0) cut.push(mixPoint(path[i], path[i + 1], 0.25));
-      if (i + 2 < path.length) cut.push(mixPoint(path[i], path[i + 1], 0.75));
+    for (let i = 1; i < path.length; i++) {
+      cut.push(mixPoint(path[i - 1], path[i], 0.5));
+      cut.push(i === path.length - 1 ? path[i]
+        : mixPoint(path[i], mixPoint(path[i - 1], path[i + 1], 0.5), 0.25));
     }
-    cut.push(path[path.length - 1]);
     path = cut;
   }
   const size = span(path);
@@ -217,7 +217,12 @@ export function motionPhases(move, k) {
       }
     return tracks.reduce((a, b) => b.size > a.size ? b : a);
   };
-  let lead = follow(candidates[workingRegion(move)] ?? candidates.body);
+  // A hip hinge rotates the trunk. Trace its near shoulder so the cue sits
+  // beside the torso throughout the bend and return.
+  const camera = shot(move);
+  const nearShoulder = dot(sub(poses[0].arms[0].shoulder, poses[0].arms[1].shoulder), camera.view) > 0 ? 0 : 1;
+  let lead = move.animation === 'hip-hinge' ? follow([[p => p.arms[nearShoulder].shoulder, false]])
+    : follow(candidates[workingRegion(move)] ?? candidates.body);
   // When the named region holds still, trace whatever part of the body moves.
   if (lead.size < stillSpan) lead = follow(Object.values(candidates).flat());
   /** @type {Phase[]} */
@@ -243,7 +248,6 @@ export function motionPhases(move, k) {
       }
       if (!moving && run >= 0) { cuts.push([run, j]); run = -1; }
     }
-    const camera = shot(move);
     for (const [from, to] of cuts) {
       if ((to - from) * step < 0.12) continue;
       const samples = traced.map((t) => t.path.slice(from, to + 1));
@@ -329,35 +333,40 @@ const sides = 10;
 const cosines = Array.from({length: sides}, (_, j) => Math.cos((2 * Math.PI * j) / sides));
 const sines = Array.from({length: sides}, (_, j) => Math.sin((2 * Math.PI * j) / sides));
 
-/** A shaded tube and cone in metres, lit from above and to the trainer's left.
+/** A matte tube and cone in scene coordinates.
  * @param {Pick<SurfaceMesh,'glass'>} mesh @param {Arrow} arrow @param {{dark:boolean, opacity:number}} view */
 export function drawArrow(mesh, arrow, {dark, opacity}) {
   const track = trackFor(arrow.points);
   const radius = Math.max(0.008, Math.min(0.014, track.total * 0.045));
   const pigment = dark ? [80, 205, 221] : [34, 158, 184];
-  // An open cue travels from end to end. A loop carries a three-quarter-turn
-  // arrow, with its tip at the moving joint and a quarter turn of empty space.
-  const total = track.closed ? .75 * track.total : arrow.still ? track.total
-    : Math.min(.70 * track.total, Math.max(.38 * track.total, 6 * radius));
-  if (total < 4 * radius) return;
-  const progress = arrow.progress;
-  const sample = progress * (arrow.points.length - 1), i = Math.floor(sample);
+  const sample = arrow.progress * (arrow.points.length - 1), i = Math.floor(sample);
   const travelled = track.at[i] + (sample - i) * ((track.at[i + 1] ?? track.at[i]) - track.at[i]);
-  const start = track.closed ? travelled - total : (1 - total / track.total) * travelled;
+  const end = arrow.still && !track.closed ? track.total : travelled;
+  // The tip tracks the joint in demonstration time. On a hinge or reach the
+  // shaft trails the joint along the same arc, growing out of the starting pose.
+  const halfLoop = track.total / 2;
+  const maxTrail = track.total * 0.5;
+  const total = track.closed ? halfLoop + Math.min(4 * radius, halfLoop * 0.32)
+    : arrow.still ? track.total : Math.min(maxTrail, end);
+  if (total < 1e-6) return;
+  const start = end - total;
   const along = s => pointAt(track, track.closed ? (start + s + track.total) % track.total
     : Math.min(track.total, start + s));
-  const headLength = Math.min(4 * radius, .32 * total), neck = total - headLength;
+  const headLength = Math.min(4 * radius, .32 * total);
+  const neck = track.closed ? halfLoop : total - headLength;
   const base = along(neck), tip = along(total);
   const axis = scaledTo(sub(tip, base), 1);
-  const headRadius = 1.75 * radius;
+  // Let a cue emerge at its real proportions during the first few frames.
+  const shaftRadius = Math.min(radius, total / 6);
+  const headRadius = 1.75 * shaftRadius;
   const count = Math.max(4, Math.min(90, Math.ceil(neck / (2 * radius))));
   const points = Array.from({length: count + 1}, (_, j) => {
     const s = neck * j / count, remaining = neck - s;
     // Ease the last two shaft radii onto the cone axis so the wrist or ankle
     // can turn sharply without leaving a kink at the joint.
-    if (remaining >= 2 * radius) return along(s);
+    if (remaining >= 2 * shaftRadius) return along(s);
     const onAxis = base.map((v, k) => v - remaining * axis[k]);
-    return mixPoint(along(s), onAxis, smooth(1 - remaining / (2 * radius)));
+    return mixPoint(along(s), onAxis, smooth(1 - remaining / (2 * shaftRadius)));
   });
   const tangents = points.map((_, j) => j === count ? axis :
     scaledTo(sub(points[j + 1], points[Math.max(j - 1, 0)]), 1));
@@ -365,27 +374,24 @@ export function drawArrow(mesh, arrow, {dark, opacity}) {
   const rings = points.map((centre, j) => {
     const tangent = tangents[j];
     normal = scaledTo(sub(normal, tangent.map(v => v * dot(normal, tangent))), 1);
-    return {centre, tangent, frame:[normal, cross(tangent, normal)], slope:0,
-      r:radius * (.4 + .6 * smooth(neck * j / count / (.3 * total)))};
+    return {centre, frame:[normal, cross(tangent, normal)],
+      r:shaftRadius * (.4 + .6 * smooth(neck * j / count / (.3 * total)))};
   });
   // A short flare joins the shaft to one rigid cone. All head rings use the
   // same axis and frame, and the tip stays exactly on the movement path.
   const joint = rings[count], shoulder = mixPoint(base, tip, .12);
-  const slope = headRadius / length(sub(tip, shoulder));
-  rings.push({...joint, centre:shoulder, r:headRadius, slope},
-    {...joint, centre:mixPoint(shoulder, tip, .5), r:headRadius / 2, slope},
-    {...joint, centre:tip, r:0, slope});
-  const alpha = arrow.strength * opacity;
-  const tube = [[rings[0].centre]], colors = [[[...pigment, alpha]]];
+  rings.push({...joint, centre:shoulder, r:headRadius},
+    {...joint, centre:mixPoint(shoulder, tip, .5), r:headRadius / 2},
+    {...joint, centre:tip, r:0});
+  const ink = [...pigment, arrow.strength * opacity];
+  const tube = [[rings[0].centre]], colors = [[ink]];
   for (const ring of rings) {
     const [n, b] = ring.frame;
     const surface = [], material = [];
     for (let j = 0; j < (ring.r ? sides : 1); j++) {
       const radial = n.map((v, k) => v * cosines[j] + b[k] * sines[j]);
-      const normal = scaledTo(radial.map((v, k) => v + ring.slope * ring.tangent[k]), 1);
-      const light = 0.59 + 0.52 * Math.max(0, dot(normal, [-0.48, 0.79, 0.38]));
       surface.push(ring.centre.map((v, k) => v + ring.r * radial[k]));
-      material.push([...pigment.map(v => v * light), alpha]);
+      material.push(ink);
     }
     tube.push(surface);
     colors.push(material);
