@@ -139,3 +139,18 @@ test('both ends travel along open paths and a circular arrow carries a quarter-t
     }
   }
 });
+
+test('a tight circular cue joins its shaft to a straight conical head', async () => {
+  const {drawArrow} = await import('../motion-arrows.js');
+  const path = Array.from({length:65}, (_, i) => [.045*Math.cos(i*Math.PI/32), .045*Math.sin(i*Math.PI/32), 0]);
+  let tube;
+  drawArrow({glass(rings) { tube = rings; }}, {points:path, progress:.32, still:false, strength:1}, {dark:false, opacity:1});
+  const [joint, shoulder, middle, [tip]] = tube.slice(-4);
+  const center = ring => [0,1,2].map(k => ring.reduce((sum,p) => sum+p[k], 0)/ring.length);
+  const a = center(joint), b = center(shoulder);
+  assert.ok(angle(sub(b,a), sub(tip,b)) < .001, 'shaft enters along the cone axis');
+  assert.ok(norm(sub(b,a)) < norm(sub(joint[0],a)), 'flare connects within one shaft radius');
+  for (let j=0; j<middle.length; j++) {
+    assert.ok(norm(sub(middle[j], mixPoint(shoulder[j],tip,.5))) < 1e-9, 'each cone edge is straight in 3D');
+  }
+});

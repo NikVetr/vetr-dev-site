@@ -344,37 +344,37 @@ export function drawArrow(mesh, arrow, {dark, opacity}) {
   const sample = progress * (arrow.points.length - 1), i = Math.floor(sample);
   const travelled = track.at[i] + (sample - i) * ((track.at[i + 1] ?? track.at[i]) - track.at[i]);
   const start = track.closed ? travelled - total : (1 - total / track.total) * travelled;
-  const count = Math.max(4, Math.min(90, Math.ceil(total / (2 * radius))));
-  const at = Array.from({length: count + 1}, (_, j) => total * j / count);
-  const points = at.map(s => pointAt(track, track.closed ? (start + s + track.total) % track.total
-    : Math.min(track.total, start + s)));
-  const headLength = Math.min(5.2 * radius, 0.4 * total), headRadius = 0.5 * headLength;
-  // Parallel-transported frames along the path.
-  const tangents = points.map((_, i) => scaledTo(sub(points[Math.min(i + 1, points.length - 1)], points[Math.max(i - 1, 0)]), 1));
-  let normal = cross(tangents[0], Math.abs(tangents[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]);
-  const frames = tangents.map((t) => {
-    normal = scaledTo(sub(normal, t.map((v) => v * dot(normal, t))), 1);
-    return [normal, cross(t, normal)];
+  const along = s => pointAt(track, track.closed ? (start + s + track.total) % track.total
+    : Math.min(track.total, start + s));
+  const headLength = Math.min(4 * radius, .32 * total), neck = total - headLength;
+  const base = along(neck), tip = along(total);
+  const axis = scaledTo(sub(tip, base), 1);
+  const headRadius = 1.75 * radius;
+  const count = Math.max(4, Math.min(90, Math.ceil(neck / (2 * radius))));
+  const points = Array.from({length: count + 1}, (_, j) => {
+    const s = neck * j / count, remaining = neck - s;
+    // Ease the last two shaft radii onto the cone axis so the wrist or ankle
+    // can turn sharply without leaving a kink at the joint.
+    if (remaining >= 2 * radius) return along(s);
+    const onAxis = base.map((v, k) => v - remaining * axis[k]);
+    return mixPoint(along(s), onAxis, smooth(1 - remaining / (2 * radius)));
   });
-  /** Where the path reaches arc length s. @param {number} s */
-  const frameAt = (s) => {
-    let i = 1;
-    while (i < at.length - 1 && at[i] < s) i++;
-    const f = Math.max(0, Math.min(1, (s - at[i - 1]) / ((at[i] - at[i - 1]) || 1)));
-    return {centre: mixPoint(points[i - 1], points[i], f), tangent: tangents[i], frame: frames[i]};
-  };
-  const neck = total - headLength;
-  /** @type {{centre:number[], tangent:number[], frame:number[][], r:number, slope:number}[]} */
-  const rings = [];
-  for (let i = 0; i < points.length && at[i] < neck; i++)
-    rings.push({centre: points[i], tangent: tangents[i], frame: frames[i], slope: 0,
-      r: radius * (0.4 + 0.6 * smooth(at[i] / (0.3 * total)))});
-  const base = frameAt(neck);
-  rings.push({...base, r: radius, slope: 0});
-  for (const f of [0, 0.34, 0.67, 1]) {
-    const s = neck + f * headLength;
-    rings.push({...frameAt(Math.min(s, total)), r: headRadius * (1 - f), slope: headRadius / headLength});
-  }
+  const tangents = points.map((_, j) => j === count ? axis :
+    scaledTo(sub(points[j + 1], points[Math.max(j - 1, 0)]), 1));
+  let normal = cross(tangents[0], Math.abs(tangents[0][1]) < .9 ? [0,1,0] : [1,0,0]);
+  const rings = points.map((centre, j) => {
+    const tangent = tangents[j];
+    normal = scaledTo(sub(normal, tangent.map(v => v * dot(normal, tangent))), 1);
+    return {centre, tangent, frame:[normal, cross(tangent, normal)], slope:0,
+      r:radius * (.4 + .6 * smooth(neck * j / count / (.3 * total)))};
+  });
+  // A short flare joins the shaft to one rigid cone. All head rings use the
+  // same axis and frame, and the tip stays exactly on the movement path.
+  const joint = rings[count], shoulder = mixPoint(base, tip, .12);
+  const slope = headRadius / length(sub(tip, shoulder));
+  rings.push({...joint, centre:shoulder, r:headRadius, slope},
+    {...joint, centre:mixPoint(shoulder, tip, .5), r:headRadius / 2, slope},
+    {...joint, centre:tip, r:0, slope});
   const alpha = arrow.strength * opacity;
   const tube = [[rings[0].centre]], colors = [[[...pigment, alpha]]];
   for (const ring of rings) {
