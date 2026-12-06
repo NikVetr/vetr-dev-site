@@ -17,9 +17,9 @@ const ROOM = 64;   // past the panel's edge, for the guide's head
 /** @typedef {import('./placement.js').Box} Box */
 
 /**
- * @param {{guide: 'pipsqueak' | 'monte' | 'carlo', name: string, steps: TutorialStep[]}} options name: the app or page
+ * @param {{guide: 'pipsqueak' | 'monte' | 'carlo', name: string, steps: TutorialStep[], onActive: (on: boolean) => void}} options name: the app or page
  */
-export async function createTutorial({ guide: character, name, steps }) {
+export async function createTutorial({ guide: character, name, steps, onActive }) {
   await stylesheets();
   const layer = document.createElement('div');
   layer.className = 'tutorial-layer';
@@ -175,6 +175,7 @@ export async function createTutorial({ guide: character, name, steps }) {
   function start(at = 0, entrance = undefined) {
     if (!active) returnFocus = document.activeElement;
     active = true;
+    onActive(true);
     done.clear();
     layer.hidden = false;
     tour.show(entrance, true);
@@ -197,6 +198,7 @@ export async function createTutorial({ guide: character, name, steps }) {
     await tour.hide();
     if (active) return;
     layer.hidden = true;
+    onActive(false);
     if (returnFocus instanceof HTMLElement && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
   }
 

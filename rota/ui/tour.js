@@ -69,7 +69,7 @@ function steps(app) {
   ];
 }
 
-export function createTour(root, app) {
+export function createTour(root, app, onActive) {
   const phoneView = matchMedia('(max-width: 759px)');
   root.innerHTML = '<div class="tour-unit"><div class="bubble"></div></div>';
   const guide = createTourGuide(/** @type {HTMLElement} */ (root.querySelector('.tour-unit')), {
@@ -211,6 +211,7 @@ export function createTour(root, app) {
     last = null;
     list = steps(app);
     active = true;
+    onActive(true);
     root.hidden = false;
     solved = new Set();
     index = at;
@@ -220,7 +221,7 @@ export function createTour(root, app) {
   }
   function stop() {
     active = false;
-    guide.hide().then(() => { if (!active) root.hidden = true; });
+    guide.hide().then(() => { if (!active) { root.hidden = true; onActive(false); } });
   }
 
   root.querySelector('[data-min]').addEventListener('click', () => fold(!root.classList.contains('folded')));

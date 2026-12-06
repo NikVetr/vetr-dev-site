@@ -4,7 +4,7 @@
 // and their styles load then. Any element with `data-tutorial-start` starts the tutorial, and `?tutorial` in the
 // address starts it on arrival. Scripts and tests drive it through `window.vetrTutorial`.
 import { APPS } from '../site-map.js';
-import { markOffered, offered, offersAllowed } from './settings.js';
+import { markOffered, offered, offersAllowed, tutorialChanges } from './settings.js';
 
 /**
  * @typedef {object} TutorialDone what the visitor does to complete a step
@@ -67,6 +67,38 @@ export async function offerTutorial({ app, page, start, signal }) {
   await showOffer({ guide, name: nameOf(app, page), start, signal });
 }
 
+/** Keep one corner guide per tutorial, from the first invitation through subsequent replays.
+ * @param {{app: string, page?: string, start: (entrance?: import('./offer-entrance.js').Entrance) => unknown,
+ * allowed?: () => boolean}} options */
+export function cornerGuide({ app, page, start, allowed = offersAllowed }) {
+  let active = false;
+  /** @type {AbortController | null} */
+  let visit = null;
+  async function sync(first = false) {
+    if (active || !allowed()) {
+      visit?.abort();
+      visit = null;
+      return;
+    }
+    if (visit) return;
+    visit = new AbortController();
+    const { signal } = visit;
+    if (first) await offerTutorial({ app, page, start, signal });
+    if (signal.aborted) return;
+    const { showOffer } = await import('./offer.js');
+    await showOffer({ guide: guideFor(app), name: nameOf(app, page), start, signal, quiet: true });
+  }
+  tutorialChanges.addEventListener('change', () => { void sync(); });
+  return {
+    firstVisit: () => sync(true),
+    setActive(on) {
+      active = on;
+      if (on) markOffered(page ? `${app}/${page}` : app);
+      void sync();
+    },
+  };
+}
+
 /**
  * Sets up an app's tutorial: the offer, `data-tutorial-start` buttons, `?tutorial`, and `window.vetrTutorial`.
  * @param {{app: string, page?: string, steps: TutorialStep[]}} options app: its key in shared/site-map.js
@@ -76,8 +108,9 @@ export function tutorial({ app, page, steps }) {
   steps.forEach(check);
   /** @type {Promise<any> | null} */
   let runner = null;
-  const load = () => (runner ??= import('./runner.js').then((m) => m.createTutorial({ guide, name: nameOf(app, page), steps })));
+  const load = () => (runner ??= import('./runner.js').then((m) => m.createTutorial({ guide, name: nameOf(app, page), steps, onActive: edge.setActive })));
   const start = async (at = 0, entrance = undefined) => (await load()).start(at, entrance);
+  const edge = cornerGuide({ app, page, start: entrance => start(0, entrance) });
   document.addEventListener('click', (e) => {
     if (/** @type {HTMLElement} */ (e.target).closest?.('[data-tutorial-start]')) start();
   });
@@ -91,7 +124,7 @@ export function tutorial({ app, page, steps }) {
   if (new URLSearchParams(location.search).has('tutorial')) {
     markOffered(page ? `${app}/${page}` : app);
     start();
-  } else offerTutorial({ app, page, start: (entrance) => start(0, entrance) });
+  } else void edge.firstVisit();
 }
 
 /** @param {TutorialStep} step @param {number} i */

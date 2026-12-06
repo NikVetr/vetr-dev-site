@@ -9,9 +9,8 @@ import { WORK, bannerHtml, renderDock, renderWindows } from './desktop.js';
 import { TABS, bare, bodyHtml, choosePicker, footerText, headingHtml, menuState, moreHtml, navHtml, pickerOptions, query, searchHint, sideHtml, tabsHtml, toolbarHtml, trayHtml } from './dropdown.js';
 import { createTour } from './tour.js';
 import { mountSiteSwitches } from '../../shared/site-switches.js';
-import { tutorialChanges, tutorialsOn, markOffered } from '../../shared/tutorial/settings.js';
-import { showOffer } from '../../shared/tutorial/offer.js';
-import { offerTutorial } from '../../shared/tutorial/tutorial.js';
+import { tutorialsOn } from '../../shared/tutorial/settings.js';
+import { cornerGuide } from '../../shared/tutorial/tutorial.js';
 
 const TICK_MS = 1000;
 const MIN_W = 1600, MIN_H = 780, PHONE = 760;
@@ -557,28 +556,8 @@ function restoreHistory(withContext) {
 }
 const tour = createTour({ stage, screen, ui, sim, on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, openMenu, closeMenus, resetDemo, restoreHistory });
 const params = new URLSearchParams(location.search);
-/** @type {AbortController | null} */
-let edgeVisit = null;
-function syncGuide(firstVisit = false) {
-  if (tour.active() || !document.getElementById('tour').hidden || !tutorialsOn() || params.has('notour')) {
-    edgeVisit?.abort();
-    edgeVisit = null;
-    return;
-  }
-  if (edgeVisit) return;
-  edgeVisit = new AbortController();
-  const { signal } = edgeVisit;
-  const start = tour.start;
-  (async () => {
-    if (firstVisit) await offerTutorial({ app: 'agent-bar', start, signal });
-    if (!signal.aborted) await showOffer({ guide: 'monte', name: 'Agent Bar', start, signal, quiet: true });
-  })().catch(console.error);
-}
-tour.onChange(active => {
-  if (active) markOffered('agent-bar');
-  syncGuide();
-});
-tutorialChanges.addEventListener('change', () => syncGuide());
+const edge = cornerGuide({ app: 'agent-bar', start: tour.start, allowed: () => tutorialsOn() && !params.has('notour') });
+tour.onChange(active => edge.setActive(active || !document.getElementById('tour').hidden));
 document.addEventListener('keydown', (event) => {
   const typing = /** @type {HTMLElement} */ (event.target).closest('input, textarea, [contenteditable]');
   if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -626,4 +605,4 @@ layout();
 startTimer();
 // Tutorials on: offer once, then leave Monte at the edge for replay. ?notour suppresses both.
 if (params.has('tour')) tour.start();
-else syncGuide(true);
+else void edge.firstVisit();

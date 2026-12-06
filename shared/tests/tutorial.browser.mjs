@@ -31,15 +31,16 @@ test('the offer: once per app while Tutorials is on, gone when the visitor gets 
     assert.ok(await rigLoaded(page) > 0);
     assert.equal(await page.evaluate(() => document.querySelectorAll('script[src*="/guide-rig/monte.js"], script[src*="/guide-rig/carlo.js"]').length), 0, 'only Pipsqueak loads');
 
-    // Typing in the app sends it away without starting the tutorial.
+    // Using the app dismisses the question and leaves a quiet corner guide.
     await page.locator('#place').click();
-    await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
+    await page.locator('.tutorial-offer-trigger').waitFor();
+    assert.equal(await page.locator('.tutorial-offer-bubble').isVisible(), false);
     assert.equal(await page.locator('.tutorial-panel').count(), 0);
 
     // Offered once: a returning visitor is not asked again.
     await page.reload();
-    await page.waitForTimeout(1500);
-    assert.equal(await page.locator('.tutorial-offer').count(), 0);
+    await page.locator('.tutorial-offer-trigger').waitFor();
+    assert.equal(await bubble.isVisible(), false);
 
     // Turning Tutorials off and on again on the landing page lets the app offer once more.
     const root = new URL('/', page.url()).href;
@@ -83,6 +84,13 @@ test('the offer: once per app while Tutorials is on, gone when the visitor gets 
     await page.locator('.tutorial-panel').waitFor({ state: 'visible' });
     await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
     assert.equal(await page.locator('.tour-panel-step').innerText(), 'Step 1 of 5');
+    await page.locator('[data-tour=end]').click();
+    const corner = page.getByRole('button', { name: 'Ask Pipsqueak about the tutorial' });
+    await corner.click();
+    await page.locator('[data-answer=yes]').click();
+    await page.locator('.tutorial-entrance[data-action=pull]').waitFor();
+    await page.waitForFunction(() => !document.querySelector('.tutorial-entrance'));
+    assert.equal(await page.locator('.tour-panel-step').innerText(), 'Step 1 of 5');
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
@@ -99,7 +107,8 @@ test('the offer under reduced motion: the head and bubble appear at once and lea
     assert.equal(await page.evaluate(() => /** @type {any} */ (window).GuideRig.scheduledPlayers), 0);
     assert.ok(await page.evaluate(() => document.querySelector('script[src*="/guide-rig/carlo.js"]') !== null));
     await page.locator('.tutorial-offer [data-answer="no"]').click();
-    await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
+    await page.locator('.tutorial-offer-trigger').waitFor();
+    assert.equal(await page.locator('.tutorial-offer-bubble').isVisible(), false);
     assert.equal(await page.locator('.tutorial-panel').count(), 0);
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
@@ -116,7 +125,7 @@ test('the site\'s Animations switch overrides the device: on, the guide peeks in
     await page.locator('.tutorial-offer-bubble').waitFor({ state: 'visible' });
     await page.locator('[data-answer="no"]').click();
     await page.locator('.tutorial-offer-head [aria-label*="Hide behind"]').waitFor();
-    await page.locator('.tutorial-offer').waitFor({ state: 'detached' });
+    await page.locator('.tutorial-offer-trigger').waitFor();
     assert.equal(await page.locator('.tour-panel').count(), 0);
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
