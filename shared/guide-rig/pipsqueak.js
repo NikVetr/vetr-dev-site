@@ -444,7 +444,18 @@
   }
   function draw(ctx,s){
     ctx.save();ctx.translate(0,s.lift);ctx.lineJoin='round';
-    if(s.powerup>.0001){ctx.save();ctx.translate(120,144);ctx.scale(s.powerup,s.powerup);ctx.translate(-120,-144);fill(ctx,AURA,gradient(ctx,120,12,120,231,[[0,'#ffdc78'],[.55,'#f3c04e'],[1,'#e9b443']]));fill(ctx,AURA_INNER,gradient(ctx,100,36,145,225,[[0,'#fff0b5'],[.5,'#ffe8a0'],[1,'#ffd969']]));ctx.restore();}
+    if(s.powerup>.0001){
+      const time=s.powerTime || 0;
+      const flame=(shape,x,y,endX,endY,stops,frequency)=>{
+        const wave=Math.sin(time*frequency)*s.powerup;
+        ctx.save();ctx.translate(120,144);ctx.scale(s.powerup,s.powerup);ctx.translate(-120,-144);
+        ctx.translate(120,227);ctx.transform(1-.025*wave,0,.018*wave,1+.035*wave,0,0);ctx.translate(-120,-227);
+        fill(ctx,shape,gradient(ctx,x,y,endX,endY,stops));ctx.restore();
+      };
+      flame(AURA,120,12,120,231,[[0,'#ffdc78'],[.55,'#f3c04e'],[1,'#e9b443']],3.1);
+      flame(AURA_INNER,100,36,145,225,[[0,'#fff0b5'],[.5,'#ffe8a0'],[1,'#ffd969']],4.2);
+      if(time) s={...s,headY:s.headY+1.5*Math.sin(time*2.1)*s.powerup};
+    }
     const t=clamp(s.crouch,0,1),shape=bodyPath(s),arms={Left:limb(s,'Left'),Right:limb(s,'Right')};
     ctx.save();ctx.translate(0,-2*t);fill(ctx,'M89 215C71 210 58 198 62 182C64 173 72 166 79 164C82 163 79 167 75 171C63 183 67 198 88 208Z',gradient(ctx,66,167,88,213,[[0,'#f7eadd'],[.6,'#ecdbcd'],[1,'#dfccbd']]));ctx.restore();
     feet(ctx,s);body(ctx,s,shape,arms);sleeve(ctx,arms.Left,'upper');sleeve(ctx,arms.Right,'upper');

@@ -65,7 +65,7 @@ export function landingCritters(frame) {
   frame.append(field);
   let contours = new Map();
   const pets = new Map();
-  let idleTimer = 0, lastLead = null;
+  let idleTimer = 0, powerTimer = 0, lastLead = null;
   let floorVisible = false;
   let encounter = null, lastGame = '';
   new IntersectionObserver(([entry]) => {
@@ -83,7 +83,7 @@ export function landingCritters(frame) {
     button.append(host);
     field.append(button);
     const pet = { category, id, button, host, stage: 'loading', perch: null, player: null, rig: null,
-      timer: 0, out: null, geometry: null, scenes: new Map(), name: id[0].toUpperCase() + id.slice(1) };
+      timer: 0, powerTime: 0, out: null, geometry: null, scenes: new Map(), name: id[0].toUpperCase() + id.slice(1) };
     // Reserve the catch on press, including during the retreat. Complete it on a native click
     // so dragging away or scrolling on touch can still cancel it.
     button.onpointerdown = event => {
@@ -96,8 +96,11 @@ export function landingCritters(frame) {
       }
     };
     host.addEventListener('posechange', () => {
-      button.toggleAttribute('data-powered', pet.stage === 'special' && !pet.walking &&
-        pet.player.sample()[powers[id]] > .8);
+      const powered = pet.stage === 'special' && !pet.walking && pet.player.sample()[powers[id]] > .8;
+      if (powered !== button.hasAttribute('data-powered')) {
+        button.toggleAttribute('data-powered', powered);
+        syncPowerClock();
+      }
     });
     button.onclick = () => activate(pet);
     return pet;
@@ -105,13 +108,21 @@ export function landingCritters(frame) {
 
   function stage(pet, value, label) {
     pet.stage = pet.button.dataset.stage = value;
-    if (value !== 'special') pet.button.removeAttribute('data-powered');
+    if (value === 'special') pet.powerTime = 0;
+    else if (pet.button.hasAttribute('data-powered')) {
+      pet.button.removeAttribute('data-powered');
+      syncPowerClock();
+    }
     pet.button.setAttribute('aria-label', label + ' ' + pet.name);
   }
 
   function sceneFor(pet, edge) {
     if (!pet.scenes.has(edge)) {
-      const top = pet.rig.GuideBarrier.createDefinition(pet.id, 'top');
+      const native = pet.rig.GuideRigDefinitions[pet.id];
+      const top = pet.rig.GuideBarrier.createDefinition({
+        ...native,
+        draw(ctx, state, images) { native.draw(ctx, {...state, powerTime: pet.powerTime}, images); },
+      }, 'top');
       const scene = behindPanel(edge === 'top' ? top : pet.rig.GuideBarrier.createDefinition(pet.id, edge));
       const size = peekSceneSize(top, scene);
       const geometry = measurePeek(scene, size);
@@ -122,7 +133,6 @@ export function landingCritters(frame) {
       const anchorY = vertical ? (hit.top + hit.bottom) / 2 : geometry.panel[edge];
       let floorArt = null;
       if (edge === 'top') {
-        const native = pet.rig.GuideRigDefinitions[pet.id];
         const gestures = pet.rig.GuideBehaviors.createDefinition(pet.id);
         scene.states = { ...scene.states };
         const poses = [powers[pet.id], idlePose[pet.id], 'wave', 'celebrate', 'curious', 'point-left-held', 'point-right-held'];
@@ -242,6 +252,7 @@ export function landingCritters(frame) {
     if (Boolean(p.aside) === needsRoom()) return;
     p.walking = true;
     p.button.removeAttribute('data-powered');
+    syncPowerClock();
     try {
       // Lower a powered-up Carlo to his feet before he walks.
       await p.player.setPose('idle', { duration: 300 });
@@ -270,11 +281,27 @@ export function landingCritters(frame) {
     return [...pets.values()].filter(p => ['ledge', 'standing', 'special'].includes(p.stage));
   }
 
+  // A held pose has no rig transition to advance it. Refresh only powered, visible
+  // actors at ten frames a second; moving actors are already drawn by the rig.
+  function syncPowerClock() {
+    const running = floor.hasAttribute('data-awake') && floor.querySelector('[data-powered]');
+    if (!running) { clearInterval(powerTimer); powerTimer = 0; return; }
+    if (powerTimer) return;
+    powerTimer = window.setInterval(() => {
+      for (const p of pets.values()) {
+        if (!p.button.hasAttribute('data-powered') || p.player.inactive) continue;
+        p.powerTime += .1;
+        if (!p.player.animating) p.player.setParameters({}, {duration: 0});
+      }
+    }, 100);
+  }
+
   // One shared timer leaves the group still between encounters, however many guides are here.
   function scheduleIdle() {
     clearTimeout(idleTimer);
     const awake = floorVisible && !document.hidden && motionEnabled();
     floor.toggleAttribute('data-awake', awake);
+    syncPowerClock();
     if (!awake) { finishEncounter(0); return; }
     if (!settledPets().length) return;
     idleTimer = window.setTimeout(() => {

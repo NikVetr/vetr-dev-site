@@ -509,6 +509,10 @@
     fill(ctx,d,gradient(ctx,1,1,24,35,['#fff3ff','#e4cfff','#bc97ee']));
   }
   function draw(ctx,s){
+    if(s.powerTime && s.psychic){
+      const breath=Math.sin(s.powerTime*1.6)*s.psychic;
+      s={...s,headTilt:s.headTilt+.8*breath,tailTipX:s.tailTipX+3*breath};
+    }
     ctx.save();ctx.translate(0,s.lift);ctx.lineJoin='round';
     const paints=bodyPaints(ctx);
     aura(ctx,s.psychic,s.lift);
@@ -525,9 +529,15 @@
     forearm(ctx,s,'Left',paints);forearm(ctx,s,'Right',paints);
     paw(ctx,s,'Left');paw(ctx,s,'Right');
     if(s.psychic>.0001){
-      ctx.save();ctx.globalAlpha*=clamp(s.psychic,0,1);ctx.translate(43,43);bolt(ctx,BOLT);ctx.restore();
-      ctx.save();ctx.globalAlpha*=clamp(s.psychic,0,1);ctx.translate(248,0);ctx.scale(-1,1);ctx.translate(43,43);bolt(ctx,BOLT);ctx.restore();
-      ctx.save();ctx.globalAlpha*=clamp(s.psychic,0,1);ctx.translate(188,141);bolt(ctx,SMALL_BOLT);ctx.restore();
+      const time=s.powerTime || 0;
+      const spark=(x,y,mirror,shape,delay)=>{
+        ctx.save();ctx.translate(x,y);ctx.scale(mirror,1);
+        const pulse=time ? Math.max(0,Math.sin(time*3.4+delay))**7 : 0;
+        ctx.globalAlpha*=clamp(s.psychic,0,1)*(1-.56*pulse);
+        ctx.transform(1,.09*pulse,-.19*pulse,1-.2*pulse,0,0);
+        bolt(ctx,shape);ctx.restore();
+      };
+      spark(43,43,1,BOLT,0);spark(205,43,-1,BOLT,2.2);spark(188,141,1,SMALL_BOLT,4.6);
     }
     ctx.restore();
   }

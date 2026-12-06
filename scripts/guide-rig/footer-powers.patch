@@ -1,0 +1,83 @@
+--- a/carlo.js
++++ b/carlo.js
+@@ -431,17 +431,20 @@
+     const amount=clamp(s.avatar);if(amount<=0)return;
+     ctx.save();ctx.globalAlpha*=amount;
++    const orbit=(s.powerTime || 0)*.72;
+     if(!front){
+       ctx.save();ctx.translate(120,130);ctx.scale(1,.98);
+       const g=ctx.createRadialGradient(0,0,44,0,0,105);g.addColorStop(0,'rgba(119,241,246,0)');g.addColorStop(.5,'rgba(134,250,252,.1)');g.addColorStop(.83,'rgba(130,246,250,.58)');g.addColorStop(.92,'rgba(146,255,255,.76)');g.addColorStop(1,'rgba(52,218,235,0)');
+       ellipse(ctx,0,0,105,105,g);ctx.lineWidth=2.8;ctx.strokeStyle='rgba(223,255,255,.95)';ctx.beginPath();ctx.ellipse(0,0,98,98,0,0,TAU);ctx.stroke();ctx.restore();
+-      // Water, flame and earth follow stable paths; only their common intensity grows.
+-      ctx.save();ctx.translate(49,146);ctx.scale(.8+.2*amount,.8+.2*amount);
++      // Turn the original elements around the cat, keeping the flame upright.
++      ctx.translate(120,130);ctx.rotate(orbit);ctx.translate(-120,-130);
++      ctx.save();ctx.translate(49,146);ctx.rotate(orbit*.5);ctx.scale(.8+.2*amount,.8+.2*amount);
+       fill(ctx,'M-16 11C-32-5-13-30 3-23C16-18 15-4 6 0C11-13-4-14-10-3C-16 8-2 18 13 11C4 21-10 22-16 11Z',gradient(ctx,-20,-24,15,18,[[0,'#39c6da'],[.7,'#18aeca'],[1,'#6bdeeb']]));
+       ctx.strokeStyle='#7deaf1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-23,-3);ctx.bezierCurveTo(-16,-18,-3,-22,7,-14);ctx.stroke();ctx.restore();
+-      ctx.save();ctx.translate(182,91);
++      ctx.save();ctx.translate(182,91);ctx.rotate(-orbit);
+       fill(ctx,'M-7 18C-18 10-15 1-10-5C-6-11 1-12 0-22C12-17 14-7 9 0C13-1 15-5 15-9C25 7 14 22 2 22C-2 22-5 20-7 18Z',gradient(ctx,-4,-20,9,23,[[0,'#ffb68a'],[.35,'#ff8156'],[1,'#ffb16b']]));
+       fill(ctx,'M0 18C-7 11-5 6 0 0C2-2 2-5 2-8C9 0 6 3 5 6C5 11 11 13 8 18Z','#ffe7a0');ctx.restore();
+       rock(ctx,193,137,10,.2);rock(ctx,60,191,7.5,-.25);
+     } else {
++      ctx.translate(120,130);ctx.rotate(orbit);ctx.translate(-120,-130);
+       ctx.strokeStyle='rgba(226,255,255,.95)';ctx.lineWidth=2.3;ctx.lineCap='round';
+       ctx.beginPath();ctx.moveTo(159,183);ctx.bezierCurveTo(182,178,215,161,203,151);ctx.stroke();
+@@ -458,4 +461,8 @@
+   }
+   function draw(ctx,s) {
++    if(s.powerTime && s.avatar){
++      const rise=Math.sin(s.powerTime*1.7)*s.avatar;
++      s={...s,lift:s.lift-1.8*rise,headTilt:s.headTilt+.9*rise};
++    }
+     ctx.save();ctx.translate(0,s.lift);ctx.lineJoin='round';
+     aura(ctx,s,false);tail(ctx,s);rearLegs(ctx,s);const body=torso(ctx,s);
+--- a/monte.js
++++ b/monte.js
+@@ -510,4 +510,8 @@
+   }
+   function draw(ctx,s){
++    if(s.powerTime && s.psychic){
++      const breath=Math.sin(s.powerTime*1.6)*s.psychic;
++      s={...s,headTilt:s.headTilt+.8*breath,tailTipX:s.tailTipX+3*breath};
++    }
+     ctx.save();ctx.translate(0,s.lift);ctx.lineJoin='round';
+     const paints=bodyPaints(ctx);
+@@ -526,7 +530,13 @@
+     paw(ctx,s,'Left');paw(ctx,s,'Right');
+     if(s.psychic>.0001){
+-      ctx.save();ctx.globalAlpha*=clamp(s.psychic,0,1);ctx.translate(43,43);bolt(ctx,BOLT);ctx.restore();
+-      ctx.save();ctx.globalAlpha*=clamp(s.psychic,0,1);ctx.translate(248,0);ctx.scale(-1,1);ctx.translate(43,43);bolt(ctx,BOLT);ctx.restore();
+-      ctx.save();ctx.globalAlpha*=clamp(s.psychic,0,1);ctx.translate(188,141);bolt(ctx,SMALL_BOLT);ctx.restore();
++      const time=s.powerTime || 0;
++      const spark=(x,y,mirror,shape,delay)=>{
++        ctx.save();ctx.translate(x,y);ctx.scale(mirror,1);
++        const pulse=time ? Math.max(0,Math.sin(time*3.4+delay))**7 : 0;
++        ctx.globalAlpha*=clamp(s.psychic,0,1)*(1-.56*pulse);
++        ctx.transform(1,.09*pulse,-.19*pulse,1-.2*pulse,0,0);
++        bolt(ctx,shape);ctx.restore();
++      };
++      spark(43,43,1,BOLT,0);spark(205,43,-1,BOLT,2.2);spark(188,141,1,SMALL_BOLT,4.6);
+     }
+     ctx.restore();
+--- a/pipsqueak.js
++++ b/pipsqueak.js
+@@ -445,5 +445,16 @@
+   function draw(ctx,s){
+     ctx.save();ctx.translate(0,s.lift);ctx.lineJoin='round';
+-    if(s.powerup>.0001){ctx.save();ctx.translate(120,144);ctx.scale(s.powerup,s.powerup);ctx.translate(-120,-144);fill(ctx,AURA,gradient(ctx,120,12,120,231,[[0,'#ffdc78'],[.55,'#f3c04e'],[1,'#e9b443']]));fill(ctx,AURA_INNER,gradient(ctx,100,36,145,225,[[0,'#fff0b5'],[.5,'#ffe8a0'],[1,'#ffd969']]));ctx.restore();}
++    if(s.powerup>.0001){
++      const time=s.powerTime || 0;
++      const flame=(shape,x,y,endX,endY,stops,frequency)=>{
++        const wave=Math.sin(time*frequency)*s.powerup;
++        ctx.save();ctx.translate(120,144);ctx.scale(s.powerup,s.powerup);ctx.translate(-120,-144);
++        ctx.translate(120,227);ctx.transform(1-.025*wave,0,.018*wave,1+.035*wave,0,0);ctx.translate(-120,-227);
++        fill(ctx,shape,gradient(ctx,x,y,endX,endY,stops));ctx.restore();
++      };
++      flame(AURA,120,12,120,231,[[0,'#ffdc78'],[.55,'#f3c04e'],[1,'#e9b443']],3.1);
++      flame(AURA_INNER,100,36,145,225,[[0,'#fff0b5'],[.5,'#ffe8a0'],[1,'#ffd969']],4.2);
++      if(time) s={...s,headY:s.headY+1.5*Math.sin(time*2.1)*s.powerup};
++    }
+     const t=clamp(s.crouch,0,1),shape=bodyPath(s),arms={Left:limb(s,'Left'),Right:limb(s,'Right')};
+     ctx.save();ctx.translate(0,-2*t);fill(ctx,'M89 215C71 210 58 198 62 182C64 173 72 166 79 164C82 163 79 167 75 171C63 183 67 198 88 208Z',gradient(ctx,66,167,88,213,[[0,'#f7eadd'],[.6,'#ecdbcd'],[1,'#dfccbd']]));ctx.restore();

@@ -203,14 +203,16 @@ try {
   }
   await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
   await page.waitForFunction(() => document.querySelectorAll('.critter[data-powered]').length === 3);
-  const effects = () => pet('carlo').evaluate(b => getComputedStyle(b, '::before').animationPlayState);
-  assert.deepEqual(await page.locator('.critter[data-powered]').evaluateAll(buttons =>
-    Object.fromEntries(buttons.map(b => [b.dataset.critter, getComputedStyle(b, '::before').animationName]))),
-    { carlo: 'footer-orbit', monte: 'footer-crackle', pipsqueak: 'footer-energy' });
-  assert.equal(await effects(), 'running');
+  await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+  const artwork = () => page.locator('.critter[data-powered] canvas').evaluateAll(nodes => nodes.map(c => c.toDataURL()));
+  const phase = await artwork();
+  await page.waitForFunction(frames => [...document.querySelectorAll('.critter[data-powered] canvas')]
+    .every((c, i) => c.toDataURL() !== frames[i]), phase);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForFunction(() => !document.querySelector('.critter-floor').hasAttribute('data-awake'));
-  assert.equal(await effects(), 'paused');
+  const paused = await artwork();
+  await page.waitForTimeout(350);
+  assert.deepEqual(await artwork(), paused, 'native power frames stop offscreen');
   await scrollFromEnd(0);
   await footerVisible(true);
   const boxes = await Promise.all(['monte','carlo','pipsqueak'].map(id => pet(id).boundingBox()));
