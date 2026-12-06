@@ -351,6 +351,11 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
 @media (max-width: 800px) {
   .footer-art { --dog-room: 120px; }
 }
+@media (max-width: 680px) {
+  .footer-art { grid-template-rows: auto minmax(135px, auto); }
+  .footer-meta { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
+  .footer-art picture { grid-row: 2; }
+}
 @media (max-width: 560px) {
   .footer-art {
     --cat-room: 150px;
@@ -358,8 +363,6 @@ p { margin: 0 0 var(--space-2); max-width: 68ch; }
     --footer-scale: .65;
     grid-template-rows: auto minmax(100px, auto);
   }
-  .footer-meta { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
-  .footer-art picture { grid-row: 2; }
 }
 .footer-donate {
   background: rgba(255, 255, 255, 0.5);

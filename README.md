@@ -180,6 +180,8 @@ python3 -m http.server 8000
 
 [Base64 Link Finder](b64/api.md), [Wanderwart](pocket-language-guide/api.md), [autoCHAIR](agendamatic/api.md) and the [Multipanel Figure Editor](layout-gui/api.md) each accept a JSON request in the browser or via `node <tool>/cli.mjs request.json`. The figure and agenda editors can also return a snapshot of the current project for use in a script.
 
+The [tool directory](tools/index.html) links the public apps, their subpages and their API guides. Regenerate it and the HTTPS sitemap with `node scripts/build-discovery.mjs` after changing public routes or API guides. Run `node scripts/build-discovery.mjs --check` to check for drift.
+
 Tools that scripts and agents can use follow one shape. `forecast-calibration/` is the reference implementation.
 
 - **`core/`** holds ES modules with no DOM access, importable from Node 22 and from the browser. Anything random uses a seeded generator from `shared/rng.js`, so results are reproducible.

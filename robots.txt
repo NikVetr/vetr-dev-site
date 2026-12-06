@@ -42,3 +42,5 @@ Allow: /llms.txt
 Allow: /LICENSE.md
 Allow: /*/api.md$
 Disallow: /
+
+Sitemap: https://vetr.dev/sitemap.xml

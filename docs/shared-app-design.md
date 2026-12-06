@@ -59,6 +59,8 @@ A specialist workspace with its own visual language may skip the shared base, as
 
 ## Add it to the directory
 
+Give each public page an absolute HTTPS canonical for its own address, a descriptive title, and a short task-specific description. Regenerate the static tool directory and sitemap with `node scripts/build-discovery.mjs` after changing routes or API guides.
+
 The landing page lists each public tool once. These steps touch five places; the first card in a category is a good one to copy.
 
 1. **Card and map.** In [`index.html`](../index.html), copy an `<li>` from the tool’s category and set `data-mosaic-key`, `data-category` (`everyday`, `academic` or `art`) and `data-size`; the `.card-art`’s `data-art`; the link’s `href`; the `-title` and `-desc` ids that `aria-labelledby` and `aria-describedby` name, keeping `category-<category>` in the latter; the title, a one-sentence description and the `<time>` source date. The key is the card’s id. It names the arrangement entries, the card module and the picture, and is usually the folder name (`media-ratings` links to `/rating-prediction/`). Place the card within its category’s run, since the HTML order is the one-column and no-JavaScript order. The first card of each category carries its anchor id (`id="everyday"`, `tabindex="-1"`). Add the app, with any pages inside it, to [`shared/site-map.js`](../shared/site-map.js) in the same group and order; the navigation checks compare the two.

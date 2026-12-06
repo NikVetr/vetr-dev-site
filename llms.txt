@@ -2,7 +2,7 @@
 
 > Small browser tools with callable interfaces. Most expose a JSON-in, JSON-out `submit(request)` shared by the page and a command-line script; exceptions are noted below. CLI tools run in Node 22 without installation unless their entry says otherwise.
 
-Each entry links the tool's API description: request and result schema, errors, and a worked example.
+The [tool directory](https://vetr.dev/tools/) links the interactive pages and groups related tools. Each entry below links the tool's API description: request and result schema, errors, and a worked example.
 
 ## Terms of use
 
