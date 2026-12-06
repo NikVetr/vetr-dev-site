@@ -1,7 +1,7 @@
 // Three neighbours share the directory contours and the same ledge at the foot of the page.
 import { motionChanges, motionEnabled } from '../shared/motion.js';
 import { loadRig } from '../shared/tutorial/rig.js';
-import { behindPanel, measurePeek, peekSceneSize } from '../shared/tutorial/peek.js';
+import { behindPanel, gazeDirection, measurePeek, peekSceneSize } from '../shared/tutorial/peek.js';
 import { box, grow, meets, union } from '../shared/tutorial/placement.js';
 
 const cast = { academic: 'monte', art: 'carlo', everyday: 'pipsqueak' };
@@ -125,6 +125,23 @@ export function landingCritters(frame) {
           const state = { ...scene.states.idle, armSpace: 0 };
           for (const channel of Object.keys(native.states.idle)) state[channel] = body[channel];
           scene.states[pose] = state;
+        }
+        if (pet.id !== 'pipsqueak') {
+          scene.actions = { ...scene.actions };
+          for (const side of ['left', 'right']) {
+            const pose = 'swat-' + side, arm = side === 'left' ? 'Left' : 'Right';
+            const leap = { ...scene.states.idle, ...native.states.leap, armSpace: 0, gazeY: -1,
+              gazeX: side === 'left' ? -.6 : .6, sceneY: scene.states.idle.sceneY - 16 };
+            const reach = gestures.states['point-up-' + side + '-held'];
+            for (const joint of ['elbow', 'wrist']) for (const axis of ['X', 'Y']) {
+              const channel = joint + arm + axis;
+              leap[channel] = reach[channel];
+            }
+            scene.states[pose] = leap;
+            scene.actions[pose] = { label: 'Reach for the cursor', duration: 640, keyframes: [
+              { at: 0, pose: 'idle' }, { at: .42, pose }, { at: .56, pose }, { at: 1, pose: 'idle' },
+            ] };
+          }
         }
         if (pet.id === 'carlo') pet.stride = addFloorSteps(scene, pet.rig, gestures, size);
         floorArt = measurePeek(scene, size, [scene.states.idle, ...poses.map(pose => scene.states[pose])]).out;
@@ -387,8 +404,50 @@ export function landingCritters(frame) {
       } else if (existing?.stage === 'section' || existing?.stage === 'loading') section(existing, false);
     }
   }
+  let lookTimer = 0, pointer = null, nextPounce = 0;
+  function followPointer() {
+    lookTimer = 0;
+    if (!pointer || document.hidden || !motionEnabled()) return;
+    let nearest = null, nearestDistance = Infinity;
+    for (const p of pets.values()) {
+      if (!['section', 'ledge', 'standing', 'special'].includes(p.stage) || p.button.hidden ||
+          !p.player || p.player.inactive || p.player.animating || p.walking) continue;
+      const rect = p.button.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top >= innerHeight) continue;
+      const upright = p.stage === 'standing' || p.stage === 'special';
+      const dx = pointer.x - (rect.left + rect.width / 2);
+      const dy = pointer.y - (rect.top + rect.height * (upright ? .24 : .5));
+      const next = gazeDirection(dx, dy, upright ? 0 : p.geometry.angle);
+      const current = p.player.sample();
+      const eye = current.psychic > .5 ? 'psychicGaze' : 'gaze';
+      const distanceSquared = dx * dx + dy * dy;
+      if (p.stage === 'standing' && dx * dx < rect.width ** 2 && dy < -8 && dy > -rect.height &&
+          distanceSquared < nearestDistance && performance.now() >= nextPounce && !p.pointerAbove) {
+        nearest = { p, dx };
+        nearestDistance = distanceSquared;
+      }
+      p.pointerAbove = Math.abs(dx) < rect.width && dy < -8 && dy > -rect.height;
+      if (Math.abs(next.x - current[eye+'X']) >= .05 || Math.abs(next.y - current[eye+'Y']) >= .05)
+        p.player.setGaze(next.x, next.y, { duration: 0 });
+    }
+    if (nearest) {
+      const { p, dx } = nearest;
+      nextPounce = performance.now() + 3500;
+      if (p.id === 'pipsqueak') void idleGesture(p, null, false);
+      else p.player.playAction('swat-' + (dx < 0 ? 'left' : 'right'));
+    }
+  }
+  document.addEventListener('pointerout', event => {
+    if (!event.relatedTarget) {
+      pointer = null;
+      for (const p of pets.values()) p.pointerAbove = false;
+    }
+  });
   document.addEventListener('pointermove', event => {
     if (event.buttons || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
+    if (!motionEnabled()) return;
+    pointer = { x: event.clientX, y: event.clientY };
+    if (!lookTimer) lookTimer = window.setTimeout(followPointer, 80);
     for (const p of pets.values()) {
       if (p.stage !== 'section' || p.timer || p.button.matches(':focus-visible')) continue;
       const r = p.button.getBoundingClientRect();

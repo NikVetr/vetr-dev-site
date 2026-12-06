@@ -145,6 +145,24 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-critter="pipsqueak"] > span').getAttribute('aria-label').includes('Peeking over the top'));
     }
   }
+  if (!phone) {
+    const canvas = pet('monte').locator('canvas');
+    const r = await pet('monte').boundingBox();
+    await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+    await page.mouse.move(r.x - 50, r.y + 30);
+    await page.waitForTimeout(150);
+    const lookingLeft = await canvas.evaluate(c => c.toDataURL());
+    await page.mouse.move(r.x + r.width + 200, r.y + 30);
+    await page.waitForFunction(previous => document.querySelector('[data-critter=monte] canvas').toDataURL() !== previous, lookingLeft);
+    for (const id of ['monte', 'carlo']) {
+      const box = await pet(id).boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y - 10);
+      await pet(id).locator('[aria-label*="Reach for the cursor"]').waitFor();
+      await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+      await page.mouse.move(800, 200);
+      if (id === 'monte') await page.waitForTimeout(3500);
+    }
+  }
   // Measure a real idle interval after returning to the footer. The group uses a single clock.
   await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -154,10 +172,13 @@ try {
   const firstIdle = await page.evaluate(() => new Promise((resolve, reject) => {
     const started = performance.now(), floor = document.querySelector('.critter-floor');
     const timeout = setTimeout(() => reject(new Error('No footer idle gesture within 70 seconds')), 70000);
-    floor.addEventListener('rigframe', event => {
+    function firstAnimation(event) {
+      if (event.detail.progress === 1) return; // An instantaneous gaze redraw has no animation interval.
+      floor.removeEventListener('rigframe', firstAnimation, true);
       clearTimeout(timeout);
       resolve({ delay: performance.now() - started, id: event.target.closest('.critter').dataset.critter });
-    }, { capture: true, once: true });
+    }
+    floor.addEventListener('rigframe', firstAnimation, true);
   }));
   assert.ok(firstIdle.delay >= 34000 && firstIdle.delay < 69000, 'an occasional autonomous gesture');
   // Interrupt that gesture with a click. Its return to rest must not override the new pose.

@@ -109,6 +109,12 @@ export function measurePeek(/** @type {any} */ scene, size, poses = [scene.state
     angle: scene.inspect(scene.states.peek).actor.angle, size, points: [] };
 }
 
+/** Turn a screen-space offset into the rig's rotated gaze coordinates. */
+export function gazeDirection(dx, dy, angle) {
+  const a = -angle * Math.PI / 180, distance = Math.max(120, Math.hypot(dx, dy));
+  return { x: (dx * Math.cos(a) - dy * Math.sin(a)) / distance, y: (dx * Math.sin(a) + dy * Math.cos(a)) / distance };
+}
+
 /** Add pointing, petting and greetings to the native edge scene, preserving its supporting paws. */
 function interactiveScene(/** @type {any} */ barrier, /** @type {any} */ gestures, /** @type {any} */ rig, size) {
   const scene = behindPanel({ ...barrier, states: { ...barrier.states }, actions: { ...barrier.actions } });
@@ -266,9 +272,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     if (!peeking || !current || !head || !point || !geometry) return;
     const dx = point.x - head.x, dy = point.y - head.y, d = Math.hypot(dx, dy);
     if (d < 1) return;
-    const a = -(stance === 'out' ? outside.get(current.edge) : geometry[current.edge]).angle * Math.PI / 180;
-    const reach = Math.min(1, d / 120);
-    const next = { x: ((dx * Math.cos(a) - dy * Math.sin(a)) / d) * reach, y: ((dx * Math.sin(a) + dy * Math.cos(a)) / d) * reach };
+    const next = gazeDirection(dx, dy, (stance === 'out' ? outside.get(current.edge) : geometry[current.edge]).angle);
     if (Math.abs(next.x - gaze.x) < 0.05 && Math.abs(next.y - gaze.y) < 0.05) return;   // not a visible change
     gaze = next;
     players.get(current.edge)?.player.setGaze(next.x, next.y, { duration });
