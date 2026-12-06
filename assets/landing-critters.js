@@ -143,21 +143,11 @@ export function landingCritters(frame) {
           scene.states[pose] = state;
         }
         if (pet.id !== 'pipsqueak') {
-          scene.actions = { ...scene.actions };
-          for (const side of ['left', 'right']) {
-            const pose = 'swat-' + side, arm = side === 'left' ? 'Left' : 'Right';
-            const leap = { ...scene.states.idle, ...native.states.leap, armSpace: 0, gazeY: -1,
-              gazeX: side === 'left' ? -.6 : .6, sceneY: scene.states.idle.sceneY - 16 };
-            const reach = gestures.states['point-up-' + side + '-held'];
-            for (const joint of ['elbow', 'wrist']) for (const axis of ['X', 'Y']) {
-              const channel = joint + arm + axis;
-              leap[channel] = reach[channel];
-            }
-            scene.states[pose] = leap;
-            scene.actions[pose] = { label: 'Reach for the cursor', duration: 640, keyframes: [
-              { at: 0, pose: 'idle' }, { at: .42, pose }, { at: .56, pose }, { at: 1, pose: 'idle' },
-            ] };
-          }
+          scene.states['swat-contact'] = {...scene.states.idle, ...native.states.leap, armSpace: 0,
+            gazeY: -1, sceneY: scene.states.idle.sceneY - 16};
+          scene.actions = {...scene.actions, swat: {label: 'Reach for the cursor', duration: 620, keyframes: [
+            {at: 0, pose: 'idle'}, {at: .44, pose: 'swat-contact'}, {at: .56, pose: 'swat-contact'}, {at: 1, pose: 'idle'},
+          ]}};
         }
         if (pet.id === 'carlo') pet.stride = addFloorSteps(scene, pet.rig, gestures, size);
         floorArt = measurePeek(scene, size, [scene.states.idle, ...poses.map(pose => scene.states[pose])]).out;
@@ -493,6 +483,40 @@ export function landingCritters(frame) {
     }
   }
   let lookTimer = 0, pointer = null, nextPounce = 0;
+  // Aim the arm in the rig's frame, then let the jump cover the distance
+  // left after its two-link solver has placed the wrist at a natural reach.
+  async function swat(p, arm, target) {
+    const player = p.player, scene = player.character;
+    const canvas = player.canvas.getBoundingClientRect(), scale = canvas.width / 240;
+    const original = scene.states['swat-contact'];
+    const pose = {...original, gazeX: arm === 'Left' ? -.5 : .5, ['pad' + arm]: 1};
+    const {actor, joints} = scene.inspect(pose);
+    const shoulder = joints['shoulder' + arm];
+    pose['wrist' + arm + 'X'] = pose['shoulder' + arm + 'X'] + ((target.x - canvas.left) / scale - shoulder.x) / actor.scale;
+    pose['wrist' + arm + 'Y'] = pose['shoulder' + arm + 'Y'] + ((target.y - canvas.top) / scale - shoulder.y) / actor.scale;
+    const wrist = scene.inspect(pose).joints['wrist' + arm];
+    scene.states['swat-contact'] = pose;
+    let aim = target, offsetX = 0, offsetY = 0;
+    const track = ({detail}) => {
+      if (detail.action !== 'swat') return;
+      if (detail.segment < 2 && pointer && Math.hypot(pointer.x - target.x, pointer.y - target.y) < canvas.width * .35) aim = pointer;
+      const weight = detail.segment === 0 ? detail.easedSegmentProgress : detail.segment === 1 ? 1 : 1 - detail.easedSegmentProgress;
+      const bounds = player.canvas.getBoundingClientRect();
+      offsetX = weight * (aim.x - (bounds.left - offsetX + wrist.x * bounds.width / 240));
+      offsetY = weight * (aim.y - (bounds.top - offsetY + wrist.y * bounds.height / 240));
+      p.button.style.translate = offsetX + 'px ' + offsetY + 'px';
+    };
+    p.host.addEventListener('rigframe', track);
+    p.button.dataset.swatting = arm;
+    try { await player.playAction('swat'); }
+    finally {
+      p.host.removeEventListener('rigframe', track);
+      p.button.style.removeProperty('translate');
+      delete p.button.dataset.swatting;
+      scene.states['swat-contact'] = original;
+    }
+  }
+
   function followPointer() {
     lookTimer = 0;
     if (!pointer || document.hidden || !motionEnabled()) return;
@@ -524,7 +548,7 @@ export function landingCritters(frame) {
       if (p.id === 'pipsqueak') faceNeighbour(p, null, idlePose[p.id], 540).then(result => {
         if (result.status === 'completed' && p.stage === 'standing') p.player.setPose('idle', { duration: 700 });
       });
-      else p.player.playAction('swat-' + (dx < 0 ? 'left' : 'right'));
+      else void swat(p, dx < 0 ? 'Left' : 'Right', pointer);
     }
   }
   document.addEventListener('pointerout', event => {

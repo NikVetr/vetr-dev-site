@@ -154,11 +154,35 @@ try {
     const lookingLeft = await canvas.evaluate(c => c.toDataURL());
     await page.mouse.move(r.x + r.width + 200, r.y + 30);
     await page.waitForFunction(previous => document.querySelector('[data-critter=monte] canvas').toDataURL() !== previous, lookingLeft);
+    // Measure the painted wrist in viewport pixels at contact, after the cursor
+    // moves during takeoff. Register after the landing page's own frame handler.
+    await page.evaluate(() => {
+      window.swatContacts = {};
+      const play = window.GuideRig.Player.prototype.playAction;
+      window.GuideRig.Player.prototype.playAction = function(name, ...args) {
+        if (name !== 'swat') return play.call(this, name, ...args);
+        const button = this.host.parentElement;
+        const contact = ({detail}) => {
+          if (detail.segment !== 1) return;
+          const wrist = this.character.inspect(this.sample()).joints['wrist' + button.dataset.swatting];
+          const rect = this.canvas.getBoundingClientRect();
+          const pixel = this.canvas.getContext('2d').getImageData(wrist.x*this.canvas.width/240, wrist.y*this.canvas.height/240, 1, 1).data;
+          window.swatContacts[button.dataset.critter] = {x:rect.left + wrist.x*rect.width/240,
+            y:rect.top + wrist.y*rect.height/240, alpha:pixel[3]};
+        };
+        this.host.addEventListener('rigframe', contact);
+        return play.call(this, name, ...args).finally(() => this.host.removeEventListener('rigframe', contact));
+      };
+    });
     for (const id of ['monte', 'carlo']) {
-      const box = await pet(id).boundingBox();
-      await page.mouse.move(box.x + box.width / 2, box.y - 10);
+      const box = await pet(id).boundingBox(), side = id === 'monte' ? -1 : 1;
+      const x = Math.round(box.x + box.width / 2 + side*12), y = Math.round(box.y - 10);
+      await page.mouse.move(x, y);
       await pet(id).locator('[aria-label*="Reach for the cursor"]').waitFor();
+      await page.mouse.move(x + side*11, y - 6);
       await page.waitForFunction(() => !window.GuideRig.scheduledPlayers);
+      const hit = await page.evaluate(id => window.swatContacts[id], id);
+      assert.ok(hit?.alpha > 150 && Math.hypot(hit.x - x - side*11, hit.y - y + 6) < 2, id + ' lands its paw on the moving cursor');
       await page.mouse.move(800, 200);
       if (id === 'monte') await page.waitForTimeout(3500);
     }
