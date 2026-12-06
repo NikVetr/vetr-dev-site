@@ -65,7 +65,7 @@ export const APPS = [
 
   { key: 'text-in-image', group: 'art', name: 'Text in Image', path: '/text-in-image/' },
   { key: 'crossword', group: 'art', name: 'Crossword Generator', path: '/crossword/' },
-  { key: 'motrpac-alphabet', group: 'art', name: 'Alphabet & Logo Editors', path: '/motrpac-alphabet/', pages: [
+  { key: 'motrpac-alphabet', group: 'art', name: 'm*alphabet', path: '/motrpac-alphabet/', pages: [
     { key: 'mattlab', name: 'Mattlab', path: '/motrpac-alphabet/mattlab/' },
   ] },
   { key: 'name-tags', group: 'art', name: 'Name Tags', path: '/name-tags/', pages: [

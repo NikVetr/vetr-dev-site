@@ -1,4 +1,4 @@
-# MotRPAC Alphabet Editor
+# m\*alphabet
 
 This project is a small static web application for designing alphabet letters from the geometric pieces of the MotRPAC M logo. It uses the SVG outline in `assets/motrpac-M.svg` as the source of truth for the reusable shapes: four lollipop paths, one stemless circle path, a derived no-head double-stem primitive, a curved constant-width double-stem primitive, and a head-anchored curved lollipop primitive.
 

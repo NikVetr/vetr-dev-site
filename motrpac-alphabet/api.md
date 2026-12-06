@@ -1,4 +1,4 @@
-# MotRPAC Alphabet API
+# m\*alphabet — MotRPAC editor API
 
 The open editor exposes `window.MotRPACAlphabet.exportFont(options)`. It returns a
 Promise using the currently selected variant of each letter, including unsaved

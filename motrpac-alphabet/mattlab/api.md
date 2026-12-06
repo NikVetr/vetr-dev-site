@@ -1,4 +1,4 @@
-# Mattlab Logo Painter API
+# m\*alphabet — Mattlab editor API
 
 The editor works entirely in the browser. No uploads, server or external libraries are required.
 

@@ -1,6 +1,6 @@
-# MotRPAC Alphabet Editor
+# m\*alphabet
 
-Build letters from the MotRPAC logo’s geometric pieces, adjust their positions,
+Use the [Mattlab editor](mattlab/) to paint letter and number studies with the pieces of the Mattlab mark. In the MotRPAC editor, build letters from the MotRPAC logo’s geometric pieces, adjust their positions,
 stems and colours, and export SVG artwork or an installable font. The starting
 alphabet includes hand-tuned designs; edits and selected variants are saved in
 this browser. The MotRPAC/Mattlab lightswitch at the start of either header opens
