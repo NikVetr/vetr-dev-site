@@ -234,7 +234,7 @@ test('the figure occludes a motion arrow as its path crosses behind a surface', 
         ctx.clearRect(0, 0, 200, 80);
         drawSurface(ctx, 200, 80, project, mesh => {
           mesh.triangles([[-.6,-.2,0],[.6,-.2,0],[.6,.2,0],[-.6,.2,0]], [[0,1,2],[0,2,3]], '#985539');
-          if (arrow) drawArrow(mesh, {points:[[-.45,0,-.2],[.45,0,.2]], strength:.8, still:true, flow:0},
+          if (arrow) drawArrow(mesh, {points:[[-.45,0,-.2],[.45,0,.2]], strength:.8, still:true, progress:1},
             {opacity:1, dark:false});
         });
         return ctx.getImageData(0,0,200,80).data;

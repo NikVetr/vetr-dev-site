@@ -2,8 +2,8 @@
 // scene. A phase is a stretch of one repetition in which the working joint
 // travels without stopping or reversing. Its arrow is that joint's own sampled
 // path, set just clear of the body, so it points and curves the way the limb
-// moves. The geometry is fixed in world space for the whole phase and fades in
-// and out at its ends, so the arrow neither follows the limb nor jumps.
+// moves. The arrow travels along that path in demonstration time, fading
+// at the phase boundaries. A circling joint carries an open arc around its loop.
 import { movementPose, movementCycleSeconds, mixPoint } from './pose.js';
 import { movementCamera, workingRegion } from './camera.js';
 import { cross, scaledTo } from './movements/geometry.js';
@@ -12,7 +12,7 @@ import { cross, scaledTo } from './movements/geometry.js';
 /** @typedef {ReturnType<typeof movementPose>} Pose */
 /** @typedef {import('./surface.js').SurfaceMesh} SurfaceMesh */
 /** @typedef {{start:number, end:number, paths:number[][][]}} Phase */
-/** @typedef {{points:number[][], strength:number, flow:number, still:boolean}} Arrow */
+/** @typedef {{points:number[][], strength:number, progress:number, still:boolean}} Arrow */
 /** @typedef {{key:string, seconds:number, reverse:boolean}} ArrowClock */
 
 const sub = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.map((v, i) => v - b[i]);
@@ -44,7 +44,6 @@ const stillSpan = 0.012; // metres; less travel than this is a hold, not a movem
 const minimumSpan = 0.10; // smaller paths are magnified about their centre to stay legible
 // Each phase fades in, and out again, over 18% of its length, or 0.2 s if longer.
 const fade = 0.18, shortestFade = 0.2;
-const flowRate = 1.5; // light bands per second of demonstration time
 
 /** @param {Movement} move */
 const moveKey = (move) => [move.family, move.pose, move.motion, move.animation, move.raisedSupport, move.equipment?.join('+')].join('/');
@@ -137,16 +136,6 @@ function placePath(samples, poses, {view, inFrame}) {
     const centre = [0, 1, 2].map((k) => path.reduce((sum, p) => sum + p[k], 0) / path.length);
     const factor = Math.min(6, minimumSpan / size);
     path = path.map((p) => p.map((v, k) => centre[k] + (v - centre[k]) * factor));
-  }
-  // A full circle stops short of its own tail.
-  const total = pathLength(path), grown = span(path);
-  if (length(sub(path[path.length - 1], path[0])) < 0.3 * grown && total > 2.2 * grown) {
-    let travelled = 0, cut = path.length;
-    for (let i = 1; i < path.length; i++) {
-      travelled += length(sub(path[i], path[i - 1]));
-      if (travelled > 0.85 * total) { cut = i; break; }
-    }
-    path = path.slice(0, cut);
   }
   const chord = scaledTo(sub(path[path.length - 1], path[0]), 1);
   const along = length(sub(path[path.length - 1], path[0])) > 0.3 * span(path) ? chord : [0, 0, 0];
@@ -271,7 +260,7 @@ export function motionPhases(move, k) {
 }
 
 /** The arrows to draw at `seconds`. Under Still, the phase at or just before that
- * moment is shown whole and unanimated. `previous` is the last result's clock for
+ * moment is shown unanimated, keeping the open gap on a loop. `previous` is the last result's clock for
  * this view; demonstration time that runs backwards (a program easing out of a hold)
  * reverses the arrow, but only while it is faint at the end of a phase.
  * @param {Movement} move @param {number} seconds
@@ -287,7 +276,7 @@ export function motionArrows(move, seconds, {still = false, previous} = {}) {
   if (still) {
     phase ??= phases.findLast((ph) => ph.end <= local) ?? phases[0];
     return {
-      arrows: phase ? phase.paths.map((points) => ({points, strength: 1, flow: 0, still: true})) : [],
+      arrows: phase ? phase.paths.map((points) => ({points, strength: 1, progress: 1, still: true})) : [],
       clock: {key, seconds, reverse: false},
     };
   }
@@ -302,31 +291,38 @@ export function motionArrows(move, seconds, {still = false, previous} = {}) {
   }
   const clock = {key, seconds, reverse};
   if (!phase || strength <= 0) return {arrows: [], clock};
-  const flow = (reverse ? phase.end - local : local - phase.start) * flowRate;
+  const progress = (reverse ? phase.end - local : local - phase.start) / duration;
   return {
-    arrows: phase.paths.map((points) => ({points: reverse ? [...points].reverse() : points, strength, flow, still: false})),
+    arrows: phase.paths.map((points) => ({points: reverse ? (trackFor(points).backward ??= [...points].reverse()) : points, strength, progress, still: false})),
     clock,
   };
 }
 
-// Evenly spaced points along a polyline, with their arc lengths.
-/** @param {number[][]} path @param {number} spacing */
-function resample(path, spacing) {
+// Cache distances in metres. Both the moving head and the tail are interpolated
+// on the original 3D trajectory, including across a circular path's seam.
+const tracks = new WeakMap();
+function trackFor(path) {
+  if (tracks.has(path)) return tracks.get(path);
+  const gap = length(sub(path.at(-1), path[0]));
   const total = pathLength(path);
-  const count = Math.max(2, Math.ceil(total / spacing));
-  const out = [path[0]], at = [0];
-  let segment = 1, before = 0;
-  for (let i = 1; i <= count; i++) {
-    const s = (i / count) * total;
-    while (segment < path.length - 1 && before + length(sub(path[segment], path[segment - 1])) < s) {
-      before += length(sub(path[segment], path[segment - 1]));
-      segment++;
-    }
-    const piece = length(sub(path[segment], path[segment - 1])) || 1;
-    out.push(mixPoint(path[segment - 1], path[segment], Math.min(1, (s - before) / piece)));
-    at.push(s);
+  const closed = gap < 0.10 * total && total > 2 * span(path);
+  const points = closed && gap > 1e-8 ? [...path, path[0]] : path;
+  const at = [0];
+  for (let i = 1; i < points.length; i++) at.push(at[i - 1] + length(sub(points[i], points[i - 1])));
+  const track = {points, at, total: at.at(-1), closed};
+  tracks.set(path, track);
+  return track;
+}
+
+function pointAt(track, distance) {
+  const {points, at} = track;
+  let lo = 0, hi = points.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (at[mid] < distance) lo = mid;
+    else hi = mid;
   }
-  return {points: out, at, total};
+  return mixPoint(points[lo], points[hi], (distance - at[lo]) / (at[hi] - at[lo] || 1));
 }
 
 const sides = 10;
@@ -334,14 +330,25 @@ const cosines = Array.from({length: sides}, (_, j) => Math.cos((2 * Math.PI * j)
 const sines = Array.from({length: sides}, (_, j) => Math.sin((2 * Math.PI * j) / sides));
 
 /** A shaded tube and cone in metres, lit from above and to the trainer's left.
- * @param {SurfaceMesh} mesh @param {Arrow} arrow @param {{dark:boolean, opacity:number}} view */
+ * @param {Pick<SurfaceMesh,'glass'>} mesh @param {Arrow} arrow @param {{dark:boolean, opacity:number}} view */
 export function drawArrow(mesh, arrow, {dark, opacity}) {
-  const radius = Math.max(0.008, Math.min(0.014, pathLength(arrow.points) * 0.045));
+  const track = trackFor(arrow.points);
+  const radius = Math.max(0.008, Math.min(0.014, track.total * 0.045));
   const pigment = dark ? [80, 205, 221] : [34, 158, 184];
-  const {points, at, total} = resample(arrow.points, Math.max(2 * radius, pathLength(arrow.points) / 90));
+  // An open cue travels from end to end. A loop carries a three-quarter-turn
+  // arrow, with its tip at the moving joint and a quarter turn of empty space.
+  const total = track.closed ? .75 * track.total : arrow.still ? track.total
+    : Math.min(.70 * track.total, Math.max(.38 * track.total, 6 * radius));
   if (total < 4 * radius) return;
+  const progress = arrow.progress;
+  const sample = progress * (arrow.points.length - 1), i = Math.floor(sample);
+  const travelled = track.at[i] + (sample - i) * ((track.at[i + 1] ?? track.at[i]) - track.at[i]);
+  const start = track.closed ? travelled - total : (1 - total / track.total) * travelled;
+  const count = Math.max(4, Math.min(90, Math.ceil(total / (2 * radius))));
+  const at = Array.from({length: count + 1}, (_, j) => total * j / count);
+  const points = at.map(s => pointAt(track, track.closed ? (start + s + track.total) % track.total
+    : Math.min(track.total, start + s)));
   const headLength = Math.min(5.2 * radius, 0.4 * total), headRadius = 0.5 * headLength;
-  const wavelength = 9 * radius;
   // Parallel-transported frames along the path.
   const tangents = points.map((_, i) => scaledTo(sub(points[Math.min(i + 1, points.length - 1)], points[Math.max(i - 1, 0)]), 1));
   let normal = cross(tangents[0], Math.abs(tangents[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]);
@@ -357,27 +364,26 @@ export function drawArrow(mesh, arrow, {dark, opacity}) {
     return {centre: mixPoint(points[i - 1], points[i], f), tangent: tangents[i], frame: frames[i]};
   };
   const neck = total - headLength;
-  /** @type {{centre:number[], tangent:number[], frame:number[][], r:number, slope:number, s:number, head:boolean}[]} */
+  /** @type {{centre:number[], tangent:number[], frame:number[][], r:number, slope:number}[]} */
   const rings = [];
   for (let i = 0; i < points.length && at[i] < neck; i++)
-    rings.push({centre: points[i], tangent: tangents[i], frame: frames[i], s: at[i], head: false, slope: 0,
+    rings.push({centre: points[i], tangent: tangents[i], frame: frames[i], slope: 0,
       r: radius * (0.4 + 0.6 * smooth(at[i] / (0.3 * total)))});
   const base = frameAt(neck);
-  rings.push({...base, r: radius, s: neck, head: false, slope: 0});
+  rings.push({...base, r: radius, slope: 0});
   for (const f of [0, 0.34, 0.67, 1]) {
     const s = neck + f * headLength;
-    rings.push({...frameAt(Math.min(s, total)), r: headRadius * (1 - f), s, head: true, slope: headRadius / headLength});
+    rings.push({...frameAt(Math.min(s, total)), r: headRadius * (1 - f), slope: headRadius / headLength});
   }
   const alpha = arrow.strength * opacity;
   const tube = [[rings[0].centre]], colors = [[[...pigment, alpha]]];
   for (const ring of rings) {
     const [n, b] = ring.frame;
     const surface = [], material = [];
-    const band = arrow.still || ring.head ? 1 : 0.95 + 0.05 * Math.cos(2 * Math.PI * (ring.s / wavelength - arrow.flow));
     for (let j = 0; j < (ring.r ? sides : 1); j++) {
       const radial = n.map((v, k) => v * cosines[j] + b[k] * sines[j]);
       const normal = scaledTo(radial.map((v, k) => v + ring.slope * ring.tangent[k]), 1);
-      const light = (0.59 + 0.52 * Math.max(0, dot(normal, [-0.48, 0.79, 0.38]))) * band;
+      const light = 0.59 + 0.52 * Math.max(0, dot(normal, [-0.48, 0.79, 0.38]));
       surface.push(ring.centre.map((v, k) => v + ring.r * radial[k]));
       material.push([...pigment.map(v => v * light), alpha]);
     }

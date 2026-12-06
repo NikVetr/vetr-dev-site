@@ -64,7 +64,7 @@ test('the left and right repetitions have mirrored arrows', () => {
   }
 });
 
-test('arrows hold still within a phase and appear or vanish only while faint', () => {
+test('guide paths remain continuous and fade at the phase boundaries', () => {
   for (const id of ['seated-overhead-reach', 'seated-knee-extend', 'seated-ankle-circle', 'standing-worlds-greatest-stretch', 'seated-finger-lift']) {
     const move = byId(id);
     const frames = 30 * 2 * movementCycleSeconds(move);
@@ -95,7 +95,7 @@ test('Still shows the most recent movement whole and unanimated', () => {
   assert.deepEqual(first.arrows, again.arrows);
   const [arrow] = first.arrows;
   assert.equal(arrow.strength, 1);
-  assert.equal(arrow.flow, 0);
+  assert.equal(arrow.progress, 1);
   // At 2 s the arm has finished rising: the arrow points up.
   assert.ok(arrow.points.at(-1)[1] - arrow.points[0][1] > 0.4);
 });
@@ -117,4 +117,25 @@ test('demonstration time running backwards turns the arrow around at a phase end
 
 test('holds without travel have no arrow', () => {
   for (const id of ['seated-glute-squeeze', 'seated-neck-press-front']) assert.equal(motionPhases(byId(id), 0).length, 0, id);
+});
+
+test('both ends travel along open paths and a circular arrow carries a quarter-turn gap', async () => {
+  const {drawArrow} = await import('../motion-arrows.js');
+  const line = [[0,0,0],[1,0,0]];
+  const circle = Array.from({length: 65}, (_, i) => [Math.cos(i*Math.PI/32), Math.sin(i*Math.PI/32), 0]);
+  function ends(points, progress, still = false) {
+    let tube;
+    drawArrow({glass(rings) { tube = rings; }}, {points, progress, still, strength:1}, {dark:false, opacity:1});
+    return [tube[0][0], tube.at(-1)[0]];
+  }
+  const early = ends(line, .2), late = ends(line, .8);
+  assert.ok(late.every((p,i) => p[0] > early[i][0] + .25));
+  assert.deepEqual(ends(line, .5, true), line);
+  for (const progress of [.1, .35, .65, .9]) {
+    const [tail, tip] = ends(circle, progress);
+    const theta = progress*2*Math.PI;
+    for (const [point, angle] of [[tip, theta], [tail, theta - 1.5*Math.PI]]) {
+      assert.ok(Math.hypot(point[0]-Math.cos(angle), point[1]-Math.sin(angle)) < .003);
+    }
+  }
 });

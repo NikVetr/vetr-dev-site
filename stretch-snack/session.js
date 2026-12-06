@@ -416,7 +416,7 @@ document.addEventListener('visibilitychange', () => {
 function refreshScene() {
   if (session) {
     session.lastDraw = 0;
-    if (session.paused) draw();
+    if (session.paused || !demonstrationsPlay) draw();
   }
 }
 function syncPlayback() {
