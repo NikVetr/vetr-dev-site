@@ -30,6 +30,36 @@ test('Palette keeps its native help button and returns focus after closing', asy
   } finally { await app.close(); }
 });
 
+test('native names match the path type, and help stays beside its title when the header wraps', async () => {
+  const run = await openPage('color-optimization/');
+  try {
+    const base = new URL('/', run.page.url());
+    for (const [path, name] of [
+      ['color-optimization/', '.eyebrow-title span'], ['layout-gui/', 'header h1'],
+      ['sankey/', 'header h1 span'], ['stretch-snack/', 'header h1 strong'],
+      ['agent-bar/', '.demo-kind'], ['motrpac-alphabet/', '.site-path [aria-current="page"]'],
+    ]) {
+      await run.page.goto(new URL(path, base).href);
+      await run.page.locator('.site-path > ol').waitFor();
+      for (const width of [1440, 390, 320]) {
+        await run.page.setViewportSize({ width, height: 800 });
+        const size = await run.page.locator('.site-path > ol a').first().evaluate(el => getComputedStyle(el).fontSize);
+        assert.equal(size, '14px');
+        assert.equal(await run.page.locator(name).first().evaluate(el => getComputedStyle(el).fontSize), size, path);
+        const group = run.page.locator('.path-name-help');
+        if (await group.count()) {
+          const title = await group.locator(':scope > :first-child').boundingBox();
+          const help = await group.locator('button').boundingBox();
+          assert.ok(title && help && Math.abs(help.x - title.x - title.width) <= 10
+            && Math.abs(help.y + help.height / 2 - title.y - title.height / 2) <= 1, path);
+        }
+        const header = run.page.locator('header').first();
+        assert.ok(await header.evaluate(el => el.scrollWidth <= el.clientWidth + 1), path);
+      }
+    }
+  } finally { await run.close(); }
+});
+
 test('native headers keep their controls without an extra collection row', async () => {
   const app = await openPage('layout-gui/');
   try {
@@ -251,14 +281,14 @@ test('on a phone the folded path opens from the keyboard, lists its segments and
     await page.keyboard.press('Enter');
     const menu = page.locator('#site-path-menu');
     await menu.waitFor({ state: 'visible' });
-    assert.equal(await more.getAttribute('aria-expanded'), 'true');
+    await page.waitForFunction(() => document.querySelector('.site-path-more')?.getAttribute('aria-expanded') === 'true');
     assert.deepEqual(await menu.locator('a').evaluateAll((/** @type {Element[]} */ links) => links.map((a) => `${a.textContent} ${a.getAttribute('href')}`)),
       ['Academic tools /#academic', 'Statistical Intuitions /intuitions/']);
     const box = await menu.boundingBox();
     assert.ok(box && box.x >= 0 && box.x + box.width <= 390, 'the list stays on screen');
     await page.keyboard.press('Escape');
     await menu.waitFor({ state: 'hidden' });
-    assert.equal(await more.getAttribute('aria-expanded'), 'false');
+    await page.waitForFunction(() => document.querySelector('.site-path-more')?.getAttribute('aria-expanded') === 'false');
     assert.equal(await page.evaluate(() => document.activeElement?.className), 'site-path-more');
     await more.click();
     await menu.getByRole('link', { name: 'Statistical Intuitions' }).click();

@@ -212,7 +212,7 @@ body.dragging-item * {
 }
 
 .page-title-name {
-    height: 42px;
+    height: 1.15em;
     width: auto;
 }
 
@@ -3695,7 +3695,6 @@ body.popout-body .popout-content:is(.overall-status-box, .current-status-box) {
 
 @media (max-width: 480px) {
     .page-title-name {
-        height: 30px;
         max-width: 58vw;
         object-fit: contain;
         object-position: left center;

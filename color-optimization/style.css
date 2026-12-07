@@ -34,9 +34,7 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  font-size: 40px;
-  margin-bottom: 8px;
-  margin-top: 0;
+  margin: 0;
 }
 
 .long-title {
@@ -2718,16 +2716,15 @@ body.image-picker-open .page {
   .settings-section[open] > summary { margin-bottom: 0; }
   .results-row button { min-height: 44px; }
   .hero h1 { font-size: 18px; }
-  .eyebrow-title { font-size: 32px; }
 }
 
 @media (max-width: 720px) {
   .page { padding: 12px; }
   .hero { position: relative; padding: 14px; gap: 8px; }
-  .eyebrow-title { font-size: 28px; letter-spacing: .06em; padding-right: 40px; }
+  .eyebrow-title { letter-spacing: .06em; }
   .hero h1 { font-size: 16px; }
   .subhead { font-size: 14px; }
-  .hero .science-help { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; }
+  .hero .science-help { width: 44px; height: 44px; }
   .actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 0; }
   .undo-redo-row { display: contents; }
   .actions button { min-width: 0; min-height: 44px; width: 100%; padding: 8px 4px; font-size: 14px; }

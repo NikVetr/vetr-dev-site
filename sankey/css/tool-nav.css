@@ -2,6 +2,10 @@
 .tool-header-row { flex-wrap: nowrap; }
 .tool-header-row > :first-child { flex: 1 1 auto; min-width: 0; }
 .tool-header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: .25rem .85rem; }
+.repo-link { display: inline-grid; place-items: center; flex: none; width: 2rem; height: 2rem; color: var(--text); border-radius: .3rem; }
+.repo-link::before { content: ""; width: 1.1rem; height: 1.1rem; background: currentColor; mask: url(./github-mark.svg) center / contain no-repeat; }
+.repo-link:hover, .repo-link:focus-visible { color: var(--primary); background: var(--surface-2); }
+@media (forced-colors: active) { .repo-link::before { forced-color-adjust: none; background: LinkText; } }
 .tool-help { max-width: 70ch; margin: 1rem auto; padding: 1rem; color: inherit; font: 14px/1.6 system-ui, sans-serif; }
 .tool-help summary { cursor: pointer; font-weight: 650; }
 .tool-help p { margin: .8rem 0 0; }
@@ -9,7 +13,17 @@
 
 /* vetr.dev / group / app / page (shared/tool-nav.js). It takes the header's colour and face,
    one line at every width: on phones the middle segments fold into the … button. */
-.site-path { display: flex; flex: none; align-items: baseline; gap: 0; font-size: .875rem; font-weight: 400; line-height: 1.4; letter-spacing: normal; text-transform: none; white-space: nowrap; }
+.site-path { display: flex; flex: none; align-items: baseline; gap: 0; font-weight: 400; line-height: 1.4; letter-spacing: normal; text-transform: none; white-space: nowrap; }
+/* A native app name often completes the breadcrumb outside the nav. Keep its lettering
+   and color, but use one type size even in editors with their own root font size. */
+:root { --site-path-size: 14px; }
+nav.site-path,
+.site-path + :is(h1, .eyebrow, .eyebrow-title, .brand),
+.site-path + img + h1,
+.site-path + :is(.demo-name, .path-name-help) > :is(h1, .eyebrow-title),
+.site-path + a.brand [data-i18n="nav.brand"],
+.site-path ~ h1 .demo-kind, .site-path + .demo-name .demo-kind { font-size: var(--site-path-size); }
+.path-name-help { display: inline-flex; align-items: center; gap: .5rem; }
 .site-path[hidden] { display: none; }
 /* Where the path is the header's title, it keeps its width: the actions give way instead. */
 .tool-header-row > .site-path:first-child { flex: 0 1 auto; min-width: auto; }
@@ -48,7 +62,6 @@
 .site-path .site-path-menu a { display: block; padding: .65rem .7rem; border-radius: .35rem; color: inherit; text-decoration: none; overflow-wrap: break-word; }
 .site-path-menu a:hover { background: color-mix(in srgb, CanvasText 8%, transparent); text-decoration: underline; }
 @media (max-width: 47.99rem) {
-  .site-path { font-size: .8125rem; }
   .site-path ol, .site-path li { gap: .3em; }
   .site-path-end { margin-inline-start: .3em; }
   .site-path-fold { display: none !important; }
