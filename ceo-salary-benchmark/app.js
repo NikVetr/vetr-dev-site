@@ -5379,7 +5379,7 @@
       : `${description} Each selected organization has equal total influence before weighting adjustments.`;
     refs.appTitle.setAttribute("aria-label", `${position.pageLabel} salary benchmark`);
     document.title = `${position.pageLabel} Salary Benchmark · vetr.dev`;
-    refs.appDescription.content = `Interactive ${RP_MODE ? "Rethink Priorities" : "nonprofit"} ${position.pageLabel} salary benchmark explorer`;
+    refs.appDescription.content = positionSearchDescriptions[position.key];
     refs.tablePanel.setAttribute("aria-label", ceo
       ? "Organization pay table"
       : `${position.pageLabel} pay table`);

@@ -129,9 +129,10 @@ def render_route_index(source_html: str, canonical_href: str) -> str:
     return rendered[: doctype_match.end()] + GENERATED_MARKER + "\n" + rendered[doctype_match.end() :]
 
 
-def render_position_route(source_html: str, canonical_href: str, route: PositionRoute) -> str:
+def render_position_route(source_html: str, canonical_href: str, route: PositionRoute, descriptions: dict[str, str]) -> str:
     """Render a semantic route shell while keeping all assets canonical."""
     rendered = render_route_index(source_html, canonical_href)
+    description = html.escape(descriptions[route.key])
     label = html.escape(route.label)
     replacements = (
         (
@@ -141,7 +142,7 @@ def render_position_route(source_html: str, canonical_href: str, route: Position
         ),
         (
             r'(<meta\s+id="app-description"\s+name="description"\s+content=")[^"]*(">)',
-            rf"\g<1>Interactive nonprofit {label} salary benchmark explorer\g<2>",
+            rf"\g<1>{description}\g<2>",
             "description metadata",
         ),
         (
@@ -199,13 +200,16 @@ def build_routes(
     if not source_path.is_file():
         raise FileNotFoundError(f"Canonical index is missing: {source_path}")
     source_html = source_path.read_text(encoding="utf-8")
+    # The browser and static route shells use the same role-specific copy.
+    data = (app_root / "position-descriptions.js").read_text(encoding="utf-8").strip()
+    descriptions = json.loads(data.removeprefix("const positionSearchDescriptions = ").removesuffix(";"))
     routes_root = app_root / ROUTE_SOURCE_DIRECTORY
     targets: list[Path] = []
     for route in load_public_routes(catalog_path):
         if route.key == "ceo":
             continue
         target = routes_root / route.source_filename
-        rendered = render_position_route(source_html, f"/{canonical_name}/", route)
+        rendered = render_position_route(source_html, f"/{canonical_name}/", route, descriptions)
         targets.append(target)
         if check:
             if not target.is_file() or target.read_text(encoding="utf-8") != rendered:

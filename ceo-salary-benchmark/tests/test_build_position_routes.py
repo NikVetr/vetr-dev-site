@@ -33,6 +33,9 @@ class PositionRouteBuildTest(unittest.TestCase):
             '<span aria-hidden="true"> salary benchmark</span></h1></body></html>\n'
         )
         (self.app_root / "index.html").write_text(self.source_html, encoding="utf-8")
+        (self.app_root / "position-descriptions.js").write_text(
+            'const positionSearchDescriptions = {"coo":"Example COO description","policy_director":"Example policy description"};'
+        )
         self.catalog = self.app_root / "catalog.csv"
 
     def tearDown(self) -> None:
@@ -88,7 +91,7 @@ class PositionRouteBuildTest(unittest.TestCase):
         self.assertEqual(generated.count('rel="canonical"'), 1)
         self.assertIn(ROUTES.GENERATED_MARKER, generated)
         self.assertIn("<title>COO Salary Benchmark · vetr.dev</title>", generated)
-        self.assertIn('content="Interactive nonprofit COO salary benchmark explorer"', generated)
+        self.assertIn('content="Example COO description"', generated)
         self.assertIn('<h1 id="app-title" aria-label="COO salary benchmark">', generated)
         self.assertIn('<span id="position-selected-label" aria-hidden="true">COO</span>', generated)
         self.assertEqual((self.app_root / "index.html").read_text(encoding="utf-8"), self.source_html)
