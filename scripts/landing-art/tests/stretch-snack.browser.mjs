@@ -191,11 +191,13 @@ test('Stretch Snack previews the actual session, its 15-second clock and its tra
 });
 
 test('the seated trainer returns through one neutral pose at all three step changes', async () => {
-  const {page, close} = await openPage('#stretch-snack-title', {engine});
+  const {page, close} = await openPage('', {engine});
   try {
     for (const [width,height] of [[1440,900],[390,844],[320,568],[1920,1080]]) {
       await page.setViewportSize({width,height});
       const art = page.locator('[data-art="stretch-snack"]');
+      // Phone playback selects the centered card. Keep the pose on screen at every size.
+      await art.evaluate(el => el.scrollIntoView({block:'center', behavior:'instant'}));
       await art.hover();
       await art.locator('canvas').waitFor();
       const seams = await art.evaluate(async el => {
