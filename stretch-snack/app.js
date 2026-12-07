@@ -786,7 +786,7 @@ async function prepareOffline() {
     return;
   }
   try {
-    const registration = await navigator.serviceWorker.register('./sw.js');
+    const registration = await navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'});
     function watchInstallation() {
       const installing = registration.installing;
       const stateChanged = () => {

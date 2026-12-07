@@ -1,6 +1,5 @@
-// Cache one complete, versioned shell. An updated worker waits until tabs using
-// the previous version close, keeping UI and catalog versions together.
-const version = 'stretch-snack-26';
+// Activate the complete shell together so returning visitors get the current renderer on reload.
+const version = 'stretch-snack-27';
 const shell = [
   './index.html',
   './style.css',
@@ -72,6 +71,7 @@ worker.addEventListener('install', (event) => {
       const urls = [...shell, ...clips.map(/** @param {string} path */ (path) => new URL(path, manifest).href)];
       const cache = await caches.open(version);
       await cache.addAll(urls.map((url) => new Request(url, { cache: 'reload' })));
+      await worker.skipWaiting();
     })(),
   );
 });

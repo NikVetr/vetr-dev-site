@@ -131,7 +131,8 @@ function placePath(samples, poses, {view, inFrame}) {
     }
     path = cut;
   }
-  const size = span(path);
+  const flatten = p => p.map((v,k) => v - dot(p, view) * view[k]);
+  const size = span(path.map(flatten));
   if (size < minimumSpan) {
     const centre = [0, 1, 2].map((k) => path.reduce((sum, p) => sum + p[k], 0) / path.length);
     const factor = Math.min(6, minimumSpan / size);
@@ -140,7 +141,6 @@ function placePath(samples, poses, {view, inFrame}) {
   const chord = scaledTo(sub(path[path.length - 1], path[0]), 1);
   const along = length(sub(path[path.length - 1], path[0])) > 0.3 * span(path) ? chord : [0, 0, 0];
   const bodies = poses.flatMap(capsules);
-  const flatten = p => p.map((v,k) => v - dot(p, view) * view[k]);
   const silhouettes = bodies.map(([a,b,r]) => /** @type {[number[], number[], number]} */ ([flatten(a), flatten(b), r]));
   const probe = Array.from({length: 16}, (_, i) => path[Math.round((i * (path.length - 1)) / 15)]);
   // The smallest clearance of the shifted path, or the first one found below `need`.
@@ -382,11 +382,22 @@ export function drawArrow(mesh, arrow, {dark, opacity, camera = {yaw:0, pitch:0}
   const along = s => pointAt(track, track.closed ? (start + s + track.total) % track.total
     : Math.min(track.total, start + s));
   const headLength = Math.min(4 * radius, .32 * total);
-  const neck = track.closed ? halfLoop : total - headLength;
-  const base = along(neck), tip = along(total);
+  const {yaw,pitch} = camera;
+  const toward = [-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
+  const tip = along(total);
+  let neck = track.closed ? halfLoop : total - headLength;
+  // Give a head turning toward the camera enough visible length to read.
+  // A circular guide keeps its half-turn shaft even when seen obliquely.
+  if (!track.closed) {
+    const projected = length(cross(toward, sub(tip, along(neck))));
+    const foreshortening = 1 - Math.min(1, projected / (.8 * headLength));
+    neck -= .14 * total * smooth(foreshortening);
+  }
+  const base = along(neck);
   const axis = scaledTo(sub(tip, base), 1);
   // Let a cue emerge at its real proportions during the first few frames.
-  const shaftRadius = Math.min(radius, total / 6);
+  const shaftRadius = Math.min(radius, total / 6, length(cross(toward, sub(tip, base))) / 2.5);
+  if (shaftRadius < 1e-7) return;
   const headRadius = 1.85 * shaftRadius;
   const count = Math.max(4, Math.min(90, Math.ceil(neck / (2 * radius))));
   const points = Array.from({length: count + 1}, (_, j) => {
@@ -397,8 +408,6 @@ export function drawArrow(mesh, arrow, {dark, opacity, camera = {yaw:0, pitch:0}
     const onAxis = base.map((v, k) => v - remaining * axis[k]);
     return mixPoint(along(s), onAxis, smooth(1 - remaining / (2 * shaftRadius)));
   });
-  const {yaw,pitch} = camera;
-  const toward = [-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
   let across = [Math.cos(yaw), 0, Math.sin(yaw)];
   const ribbon = [[points[0]]];
   function edgePair(centre, width) {
