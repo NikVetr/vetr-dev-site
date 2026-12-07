@@ -144,7 +144,9 @@ export class EffectEditor {
       if(points.length===1) {const p=points[0];ctx.globalAlpha=effect?.from>span.to||effect?.to<span.from? .14:1;ctx.fillStyle=timelineColor(span.from);ctx.beginPath();ctx.arc(p[0]*view.s+view.ox,p[1]*view.s+view.oy,p[2]*view.s/2,0,Math.PI*2);ctx.fill();}
       for(let i=1;i<points.length;i++) {const u=span.from+(span.to-span.from)*i/(st.points.length-1);const a=points[i-1],b=points[i];
         ctx.globalAlpha=effect ? .14+.86*influence(u,effect) : 1;
-        ctx.strokeStyle=elapsed<1000?'#1b1b1b':timelineColor(u);ctx.lineWidth=Math.max(1,b[2]*view.s);
+        const width=(a[2]+b[2])*view.s/2;
+        if(width<=0)continue;
+        ctx.strokeStyle=elapsed<1000?'#1b1b1b':timelineColor(u);ctx.lineWidth=width;
         ctx.beginPath();ctx.moveTo(a[0]*view.s+view.ox,a[1]*view.s+view.oy);ctx.lineTo(b[0]*view.s+view.ox,b[1]*view.s+view.oy);ctx.stroke();
 
       }

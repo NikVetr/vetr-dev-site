@@ -462,3 +462,21 @@ test('a second contact while drawing neither restarts, extends nor ends the stro
   expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(1e-6); // nothing from the palm, which was lower down
   expect(strokes[0].points.length).toBeGreaterThanOrEqual(20); // the moves after the palm lifted count too
 });
+
+test('lifting the pen away from the last contact leaves no trailing line', async ({page}) => {
+  await page.goto('./');
+  await page.waitForFunction(() => window.Signature?.getResult());
+  await page.locator('#clear').click();
+  const pad = page.locator('#pad');
+  const box = await pad.boundingBox();
+  const x = box.x + box.width / 4, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y, {steps: 3});
+  await pad.dispatchEvent('pointerup', {pointerId:1, pointerType:'mouse', clientX:x + 160, clientY:y + 30});
+  await page.mouse.up();
+  const [stroke] = await page.evaluate(() => window.Signature.getRequest().strokes);
+  expect(stroke.points.length).toBeGreaterThanOrEqual(3);
+  expect(stroke.points.at(-1).x - stroke.points[0].x).toBeCloseTo(30000 / box.width, 2);
+  expect(stroke.points.at(-1).y).toBe(stroke.points[0].y);
+});

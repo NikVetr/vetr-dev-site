@@ -85,7 +85,8 @@ export class Pad {
   /** @param {PointerEvent} e */
   move(e) {
     if (!this.drawing || e.pointerId !== this.pointer) return;
-    for (const ev of e.getCoalescedEvents?.() ?? [e]) this.add(ev);
+    const samples = e.getCoalescedEvents?.();
+    for (const ev of samples?.length ? samples : [e]) this.add(ev);
     this.draw();
   }
 
@@ -104,7 +105,8 @@ export class Pad {
   /** @param {PointerEvent} e */
   up(e) {
     if (!this.drawing || e.pointerId !== this.pointer) return;
-    if (e.type === 'pointerup') this.add(e);
+    // A release can arrive after the pen has lifted and moved away. Only
+    // contact samples belong to the ink, including the initial point of a tap.
     const stroke = this.drawing;
     this.drawing = null;
     this.remember();
