@@ -16,7 +16,7 @@ const BOX=192,LEFT=(W-BOX)/2,TOP=6;
 /** Seconds of each transition: the settled grid, the target's morph, then the refinement. */
 const HOLD=.7,MORPH=1.5,CATCH=3.3,SEGMENT=HOLD+MORPH+CATCH;
 /** At most this many displayed states per refinement, sampled among the grids it changed. */
-const SAMPLES=12;
+const SAMPLES=5;
 const LOSS={x:196,y:172,w:58,h:26};
 
 /** @typedef {import('../../../crossword/examples/build-suits.mjs').Segment} Segment */
@@ -146,9 +146,28 @@ export function readHistory(){
  return {opening,segments,states};
 }
 
+/** Locate complete across and down answers by their first cell center. @param {string[]} grid */
+export function wordPlacements(grid){
+ const rows=grid.length,cols=grid[0].length,pitch=BOX/Math.max(rows,cols);
+ const ox=LEFT+(BOX-cols*pitch)/2,oy=TOP+(BOX-rows*pitch)/2;
+ const at=(r,c)=>grid[r]?.[c] && grid[r][c]!=='.' ? grid[r][c] : '';
+ const words=new Map();
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  if(!at(r,c))continue;
+  for(const [dx,dy] of [[1,0],[0,1]]){
+   if(at(r-dy,c-dx)||!at(r+dy,c+dx))continue;
+   let word='';
+   for(let i=0;at(r+i*dy,c+i*dx);i++)word+=at(r+i*dy,c+i*dx);
+   if(words.has(word))throw new Error('Duplicate answer in preview: '+word);
+   words.set(word,{x:ox+(c+.5)*pitch,y:oy+(r+.5)*pitch,pitch,angle:dy*90});
+  }
+ }
+ return words;
+}
+
 export async function build(){
  const {opening,segments,states}=readHistory();
- const PERIOD=segments.length*SEGMENT;
+ const historyEnd=segments.length*SEGMENT, PERIOD=historyEnd+1.2;
  // One timeline of what is shown: target outline, grid, caption, and the penalty trace.
  /** @type {{start:number,points:number[][]}[]} */const targets=[{start:0,points:targetOutline('heart','heart',0)}];
  /** @type {{start:number,grid:string[],score:number}[]} */const grids=[{start:0,grid:packGrid(opening.grid),score:opening.score}];
@@ -188,7 +207,7 @@ export async function build(){
  const defs=[...glyphs.values()].map(g=>`<marker id="${g.id}" markerUnits="userSpaceOnUse" markerWidth="1.1" markerHeight="1.1" overflow="visible"><rect class="shadow" x=".14" y=".14" width=".9" height=".9" fill="var(--art-ink)" fill-opacity=".68"/><rect class="cells" x=".05" y=".05" width=".9" height=".9" fill="var(--surface)" stroke="var(--art-ink)" stroke-width=".04"/><path class="letters" fill="var(--crossword-letter, var(--art-ink))" d="${g.path}" transform="translate(${num(.5-scale*g.cx,7)} ${num(.5+scale*g.cy,7)}) scale(${num(scale,10)} ${num(-scale,10)})"/></marker>`).join('');
 
  const minScore=Math.min(...trace.map(p=>p[1])),maxScore=Math.max(...trace.map(p=>p[1]));
- const at=(/** @type {number[]} */[t,score])=>[LOSS.x+t/PERIOD*LOSS.w,LOSS.y+LOSS.h-(Math.log(score/minScore))/Math.log(maxScore/minScore)*LOSS.h];
+ const at=(/** @type {number[]} */[t,score])=>[LOSS.x+t/historyEnd*LOSS.w,LOSS.y+LOSS.h-(Math.log(score/minScore))/Math.log(maxScore/minScore)*LOSS.h];
  // Rejected iterations leave the penalty flat; dropping the inner points of a flat run draws the same line.
  const kept=trace.filter((pt,i)=>i===0||i===trace.length-1||!(pt[1]===trace[i-1][1]&&pt[1]===trace[i+1][1]));
  const tracePath=kept.map((p,i)=>`${i?'L':'M'}${at(p).map(v=>num(v,2)).join(' ')}`).join('');
@@ -199,7 +218,7 @@ export async function build(){
  };
  const reached=segments.map((s,k)=>{const time=k*SEGMENT+HOLD+MORPH;return {suit:s.to,time,x:at([time,1])[0]}});
  const p=(/** @type {number} */t)=>num(t/PERIOD*100,4);
- // Each layer (target, grid, caption) is a strip of its items placed SHIFT apart, far outside
+ // The target outlines and captions are strips of items placed SHIFT apart, far outside
  // the canvas; one stepped translation brings the current item into view. Browsers move the
  // strip without repainting it, and the loop runs a handful of animations, not one per item.
  const SHIFT=1000;
@@ -211,18 +230,37 @@ export async function build(){
  // A repaint per frame would cost this page more than the whole card, so the morph is a strip
  // too. Its items carry no scale: a scaled item makes the browser re-layerize the page per step.
  const targetLayer=strip('targets',targets,t=>`<path d="${outlinePath(t.points)}"/>`);
- // A cell is a marker, so all cells of one letter in a frame are one path; the frame is fitted
- // to the box like the picture term: trimmed and centred in a square.
- const gridLayer=strip('grids',grids,g=>{
-  const rows=g.grid.length,cols=g.grid[0].length,side=Math.max(rows,cols),pitch=BOX/side;
-  /** @type {Map<string,string[]>} */const cells=new Map();
-  g.grid.forEach((/** @type {string} */row,/** @type {number} */r)=>[...row].forEach((ch,c)=>{
-   if(ch==='.')return;const glyph=glyphs.get(ch);if(!glyph)throw new Error('crossword: missing recorded glyph');
-   cells.set(glyph.id,[...(cells.get(glyph.id)??[]),`${c} ${r}`]);
-  }));
-  return `<g transform="translate(${num(LEFT+(side-cols)*pitch/2,4)} ${num(TOP+(side-rows)*pitch/2,4)}) scale(${num(pitch,6)})">${[...cells].map(([id,points])=>`<path class="${id.replace('crossword-letter-','l')}" d="M${points.join('L')}"/>`).join('')}</g>`;
- });
- const markerCss=[...glyphs.values()].map(g=>`& .grids .${g.id.replace('crossword-letter-','l')} { marker:url(#${g.id}); }`).join('\n');
+ // Keep one group per answer throughout the flight. Its letters counter-rotate
+ // about their cell centers, so an across-to-down turn stays legible.
+ const placements=grids.map(g=>wordPlacements(g.grid));
+ const gridMarkup=[], wordLoops=[];
+ for(const [word, openingPose] of placements[0]){
+  const id='crossword-word-'+word.toLowerCase();
+  const transform=({x,y,pitch,angle})=>`translate(${num(x,4)}px,${num(y,4)}px) scale(${num(pitch,6)}) rotate(${angle}deg)`;
+  const stops=[{time:0,pose:openingPose}];
+  let lastTime=0, lastPose=openingPose;
+  for(let i=1;i<=grids.length;i++){
+   const time=i===grids.length?PERIOD:grids[i].start;
+   const pose=placements[i%grids.length].get(word);
+   if(!pose)throw new Error('Missing crossword answer: '+word);
+   if(transform(pose)!==transform(lastPose)){
+    const depart=Math.max(lastTime,time-.78);
+    if(depart>stops.at(-1).time)stops.push({time:depart,pose:lastPose});
+    stops.push({time,pose});
+   }
+   lastPose=pose;lastTime=time;
+  }
+  const keys=fn=>stops.map(({time,pose})=>`${p(time)}% { transform:${fn(pose)}; }`).join(' ');
+  const upright=pose=>`rotate(${-pose.angle}deg)`;
+  wordLoops.push(`& .${id} { animation:${id} ${PERIOD}s ease-in-out infinite; }
+& .${id} .tile { animation:${id}-ink ${PERIOD}s ease-in-out infinite; }
+@keyframes ${id} { ${keys(transform)} }
+@keyframes ${id}-ink { ${keys(upright)} }`);
+  const tiles=[...word].map((ch,i)=>`<g transform="translate(${i} 0)"><path class="tile" style="transform:${upright(openingPose)}" marker-start="url(#${glyphs.get(ch).id})" d="M-.5 -.5h0"/></g>`).join('');
+  gridMarkup.push(`<g class="${id}" style="transform:${transform(openingPose)}">${tiles}</g>`);
+ }
+ const gridLayer={body:`<g class="grids">${gridMarkup.join('')}</g>`,loop:wordLoops.join('\n')};
+ captions.push({...captions[0],start:PERIOD-.08});
  const captionLayer=strip('captions',captions,c=>`<text class="step" x="7" y="212">${c.label}</text><text class="score" x="${LOSS.x+LOSS.w}" y="${LOSS.y+LOSS.h+9}">${Math.round(c.score).toLocaleString('en-US')}</text>`);
  // The cursor follows the trace at its vertices' times, moving linearly between them, and a
  // curtain uncovers the trace up to it. Neither may sit in a transformed group: there the
@@ -230,11 +268,11 @@ export async function build(){
  const cursorKeys=kept.map(pt=>{const [x,y]=at(pt);return `${p(pt[0])}% { transform:translate(${num(x,2)}px,${num(y,2)}px); }`}).join(' ');
  const [cx,cy]=at(trace[0]);
  const suits=reached.map((m,i)=>`<path class="suit suit-${i}" d="${suitIcon(m.suit,m.x)}"/>`).join('');
- const suitLoop=reached.map((m,i)=>`& .suit-${i} { animation: crossword-suit-${i} ${num(PERIOD,3)}s step-end infinite; }\n@keyframes crossword-suit-${i} { 0% { opacity:0; } ${p(m.time)}% { opacity:1; } 100% { opacity:1; } }`).join('\n');
+ const suitLoop=reached.map((m,i)=>`& .suit-${i} { animation: crossword-suit-${i} ${num(PERIOD,3)}s step-end infinite; }\n@keyframes crossword-suit-${i} { 0% { opacity:0; } ${p(m.time)}% { opacity:1; } ${p(historyEnd)}% { opacity:1; animation-timing-function:ease-out; } ${p(PERIOD-.12)}%, 100% { opacity:0; } }`).join('\n');
  const plot=`<g class="loss"><rect class="panel" x="${LOSS.x-4}" y="${LOSS.y-17}" width="${LOSS.w+8}" height="${LOSS.h+29}" rx="2"/><text x="${LOSS.x-1}" y="${LOSS.y-10}">Penalty (log)</text>${suits}<path class="trace" d="${tracePath}"/></g><rect class="curtain" x="${LOSS.x}" y="${LOSS.y-2}" width="${LOSS.w+1}" height="${LOSS.h+4}"/><circle class="cursor" r="1.6" style="transform:translate(${num(cx,2)}px,${num(cy,2)}px)"/>`;
  return art({name:'crossword',period:PERIOD,frames:grids.length,width:W,height:H,
   defs,
   body:`${targetLayer.body}${gridLayer.body}${plot}${captionLayer.body}`,
-  css:`& .targets { fill:#dc8899; opacity:.13; }\n:root[data-theme="dark"] & { --crossword-letter:#fff; }\n& .step,& .score,& .loss text { font:7px Arial,sans-serif; fill:var(--art-ink); }\n& .score { text-anchor:end; }\n& .loss .panel,& .curtain { fill:var(--surface); }\n& .curtain { transform:scaleX(0); }\n& .grids path { fill:none; }\n${markerCss}\n& .trace { stroke:var(--art-muted); stroke-width:.8; fill:none; stroke-linejoin:round; }\n& .suit { fill:var(--art-muted); }\n& .cursor { fill:var(--art-ink); }`,
-  loop:`${targetLayer.loop}\n${gridLayer.loop}\n${captionLayer.loop}\n${suitLoop}\n& .curtain { transform-origin:${LOSS.x+LOSS.w+1}px 0; animation:crossword-reveal ${num(PERIOD,3)}s linear infinite; }\n@keyframes crossword-reveal { 0% { transform:scaleX(1); } 100% { transform:scaleX(0); } }\n& .cursor { animation:crossword-cursor ${num(PERIOD,3)}s linear infinite; }\n@keyframes crossword-cursor { ${cursorKeys} }`});
+  css:`& .targets { fill:#dc8899; opacity:.13; }\n:root[data-theme="dark"] & { --crossword-letter:#fff; }\n& .step,& .score,& .loss text { font:7px Arial,sans-serif; fill:var(--art-ink); }\n& .score { text-anchor:end; }\n& .loss .panel,& .curtain { fill:var(--surface); }\n& .curtain { transform:scaleX(0); }\n& .grids path { fill:none; }\n& .trace { stroke:var(--art-muted); stroke-width:.8; fill:none; stroke-linejoin:round; }\n& .suit { fill:var(--art-muted); }\n& .cursor { fill:var(--art-ink); }`,
+  loop:`${targetLayer.loop}\n${gridLayer.loop}\n${captionLayer.loop}\n${suitLoop}\n& .curtain { transform-origin:${LOSS.x+LOSS.w+1}px 0; animation:crossword-reveal ${num(PERIOD,3)}s linear infinite; }\n@keyframes crossword-reveal { 0%, 100% { transform:scaleX(1); } ${p(historyEnd)}% { transform:scaleX(0); } }\n& .cursor { animation:crossword-cursor ${num(PERIOD,3)}s linear infinite; }\n@keyframes crossword-cursor { ${cursorKeys} 100% { transform:translate(${num(cx,2)}px,${num(cy,2)}px); } }`});
 }

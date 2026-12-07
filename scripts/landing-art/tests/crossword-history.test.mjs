@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
-import {build,readHistory,replay,sampleChanges} from '../cards/crossword.mjs';
+import {build,readHistory,replay,sampleChanges,wordPlacements} from '../cards/crossword.mjs';
 import {loadFaces} from '../../../message-collage/core/fonts.js';
 import {submit} from '../../../crossword/core/index.js';
 import {parseEntries} from '../../../crossword/core/input.js';
@@ -62,7 +62,7 @@ test('preview plays one continuous history over the morphing target and rests on
  // Each layer is a strip of items 1,000 units apart; one stepped translation shows item i.
  /** @param {string} kind */
  const steps=kind=>[...(svg.match(new RegExp(`@keyframes crossword-${kind} \\{(.*?)\\} \\}`))?.[1]??'').matchAll(/([\d.]+)% \{ transform:translate\((-?\d+)px,0\)/g)].map(m=>[Number(m[1]),Number(m[2])]);
- for(const kind of ['targets','grids','captions']){
+ for(const kind of ['targets','captions']){
   const st=steps(kind);
   assert.ok(st.length>1&&st[0][0]===0&&st.every(([t,x],i)=>x===-1000*i&&(!i||t>st[i-1][0])),`${kind} step through their strip in order`);
  }
@@ -85,21 +85,25 @@ test('preview plays one continuous history over the morphing target and rests on
  assert.equal(svg.match(/class="trace"/g)?.length,1);
  // The moving cursor and curtain stay out of transformed groups, so browsers can move them without repainting the page.
  assert.match(svg,/<\/g><rect class="curtain"[^>]*\/><circle class="cursor"[^>]*\/><g class="captions">/);
- // Every displayed frame is exactly a recorded grid, fitted to the 192-unit box centred at (132, 102);
- // at rest the first, the saved heart, shows.
- const {states:all}=readHistory(),/** @type {string[][]} */expected=[example.result.crosswords[0].refined.grid.map((/** @type {string[]} */row)=>row.map(ch=>ch||'.').join('')),...all.flatMap(st=>sampleChanges(st).map(x=>x.grid))];
- const frames=[...(svg.match(/<g class="grids">(.*?)<\/g><\/g><g class="loss">/)?.[1]??'').matchAll(/<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)">(.*?)<\/g>/g)];
- assert.equal(frames.length,expected.length);
- assert.equal(steps('grids').length,expected.length);
- expected.forEach((grid,f)=>{
-  const [,tx,ty,scale,paths]=frames[f],rows=grid.length,cols=grid[0].length,pitch=192/Math.max(rows,cols);
-  assert.ok(Math.abs(Number(scale)-pitch)<1e-5&&Math.abs(Number(tx)-(132-cols*pitch/2))<1e-3&&Math.abs(Number(ty)-(102-rows*pitch/2))<1e-3,`frame ${f} fits the box`);
-  const got=[...paths.matchAll(/<path class="l(\d+)" d="M([^"]+)"\/>/g)].flatMap(m=>m[2].split('L').map(pt=>{const [c,r]=pt.split(' ');return `${r},${c},${String.fromCodePoint(Number(m[1]))}`;})).sort();
-  assert.deepEqual(got,grid.flatMap((row,r)=>[...row].flatMap((ch,c)=>ch==='.'?[]:[`${r},${c},${ch}`])).sort(),`frame ${f}`);
- });
+ // Decode each word’s actual transform at every recorded settlement, including the return.
+ const {opening,states:all}=readHistory();
+ const openingGrid=opening.grid.map(row=>row.map(ch=>ch||'.').join(''));
+ const frames=[{start:0,grid:openingGrid},...all.flatMap((states,k)=>sampleChanges(states).map(st=>({
+  start:k*5.5+2.2+3.3*Math.sqrt(st.iteration/(states.length-1)),grid:st.grid}))),{start:period,grid:openingGrid}];
+ for(const word of wordPlacements(openingGrid).keys()){
+  const id='crossword-word-'+word.toLowerCase();
+  const css=svg.split('@keyframes '+id+' { ')[1].split(' }\n')[0];
+  const stops=[...css.matchAll(/([\d.]+)% \{ transform:translate\(([\d.]+)px,([\d.]+)px\) scale\(([\d.]+)\) rotate\(([\d.]+)deg\)/g)].map(m=>m.slice(1).map(Number));
+  for(const f of frames){
+   const pose=wordPlacements(f.grid).get(word);assert.ok(pose);
+   const key=stops.filter(x=>x[0]<=f.start/period*100+.0001).at(-1);
+   assert.ok(key && Math.abs(key[1]-pose.x)<.001 && Math.abs(key[2]-pose.y)<.001 && Math.abs(key[3]-pose.pitch)<.001 && key[4]===pose.angle,word);
+  }
+ }
  const keys=[...(svg.match(/@keyframes crossword-cursor \{(.*?)\} \}/)?.[1]??'').matchAll(/([\d.]+)% \{ transform:translate\(([\d.-]+)px/g)].map(m=>[Number(m[1]),Number(m[2])]);
  assert.ok(keys.length>20&&keys[0][0]===0&&keys.at(-1)?.[0]===100);
- assert.ok(keys.every((k,i)=>!i||(k[0]>keys[i-1][0]&&k[1]>=keys[i-1][1])),'the cursor moves forward in time and along the trace');
+ assert.ok(keys.slice(0,-1).every((k,i)=>!i||(k[0]>keys[i-1][0]&&k[1]>=keys[i-1][1])),'the cursor moves forward in time and along the trace');
+ assert.equal(keys.at(-1)[1],keys[0][1],'cursor returns to its opening point');
  assert.doesNotMatch(svg,/NaN|undefined/);
 });
 
