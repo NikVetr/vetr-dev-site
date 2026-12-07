@@ -3,23 +3,24 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { submit } from '../core/index.js';
 import { BALANCED_STYLE, LAYOUT_PRESETS } from '../presets.js';
+import { DEFAULT_STYLE } from '../core/request.js';
 
 const names = readFileSync(new URL('../examples/historical-figures.txt', import.meta.url), 'utf8').trim().split('\n');
 
 test('balanced laser preset improves name widths and horizontal overlap without losing whole twists', () => {
   const baseline = submit({ names });
   const balanced = submit({ names, style: BALANCED_STYLE });
-  const metric = (/** @type {ReturnType<typeof submit>} */ result) => {
+  const metric = (/** @type {ReturnType<typeof submit>} */ result, /** @type {number} */ gap) => {
     const fits = result.tags.map(tag => tag.fit);
     return {
       ratio: fits.reduce((sum, f) => sum + f.w1 / (f.h2 / f.ar3), 0) / fits.length,
       overlap: fits.reduce((sum, f) => {
-        const lowerWidth = f.h2 / f.ar3, lowerStart = f.w2 + 0.2 * f.h2;
+        const lowerWidth = f.h2 / f.ar3, lowerStart = f.w2 + gap * f.h2;
         return sum + (Math.min(f.w1, lowerStart + lowerWidth) - lowerStart) / Math.min(f.w1, lowerWidth);
       }, 0) / fits.length,
     };
   };
-  const old = metric(baseline), now = metric(balanced);
+  const old = metric(baseline, DEFAULT_STYLE.prop_dist), now = metric(balanced, BALANCED_STYLE.prop_dist);
   assert.ok(now.ratio < old.ratio * 0.9);
   assert.ok(now.overlap > 0.89 && now.overlap > old.overlap + 0.1);
   assert.ok(balanced.tags.every(tag => tag.fit.ntwists >= 1));

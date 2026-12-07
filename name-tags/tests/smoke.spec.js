@@ -16,7 +16,7 @@ test('fits the example on load and exposes the API', async ({ page }) => {
   await open(page);
   await expect(page.locator('#name-count')).toHaveText('12 names');
   await expect(page.locator('#status')).toContainText('Done in');
-  await expect(page.locator('#preview svg path')).toHaveCount(12 + 146 + 39); // balanced preset: cell outlines, glyphs, helix pieces
+  await expect(page.locator('#preview svg path')).toHaveCount(12 + 146 + 37); // DNA preset: cell outlines, glyphs, helix pieces
   await expect(page.locator('#downloads button')).toHaveText(['Sheet SVG']);
   const download = page.waitForEvent('download');
   await page.locator('#downloads button').click();
@@ -149,24 +149,34 @@ test('angled corners select their proportions, take a line width and undo as one
   const request = await page.evaluate(() => /** @type {any} */ (window).NameTags.getRequest());
   expect(request.corners).toEqual({ style: 'triangles', line_width: 0.03 });
   expect(request.style.optimizer.ratio_mean_b1_b2b3_w).toBe(0.75);
+  expect(request.style.prop_dist).toBe(0.2);
+  expect(request.style.optimizer.ratio_mean_b1b2_h).toBe(2.5);
   await page.locator('#corners-width').fill('0');
   await page.locator('#generate').click();
   await expect(page.locator('#issues li')).toContainText(['Corner line width']);
   await expect(page.locator('#corners-width')).toHaveAttribute('aria-invalid', 'true');
   await page.locator('#corners-width').fill('0.02');
   await page.locator('#decoration').selectOption('dna');
-  await expect(page.locator('#line-layout')).toHaveValue('balanced');
+  await expect(page.locator('#line-layout')).toHaveValue('dna');
   await page.locator('#undo-replace').click();
   await expect(page.locator('#decoration')).toHaveValue('corners');
   await expect(page.locator('#line-layout')).toHaveValue('corners');
 });
 
-test('balanced default and original proportions round-trip through the request and preset control', async ({ page }) => {
+test('DNA default and original proportions round-trip through the request and preset control', async ({ page }) => {
   await open(page);
   await page.locator('#auto-generate').uncheck();
-  await expect(page.locator('#line-layout')).toHaveValue('balanced');
+  await expect(page.locator('#line-layout')).toHaveValue('dna');
   const first = await page.evaluate(() => /** @type {any} */ (window).NameTags.getRequest());
-  expect(first.style.degree_name_overlap).toBe(0.8);
+  expect(first.style).toMatchObject({
+    degree_name_overlap: 0.78, prop_dist: 0.28,
+    optimizer: {
+      ratio_mean_b1b2_w: 3.02, ratio_sd_b1b2_w: 6.59,
+      ratio_mean_b1b2_h: 5.05, ratio_sd_b1b2_h: 0.75,
+      ratio_mean_b2b3_w: 0.2, ratio_sd_b2b3_w: 0.2,
+      ratio_mean_b1_b2b3_w: 0.98, ratio_sd_b1_b2b3_w: 0.025,
+    },
+  });
   await page.locator('#line-layout').selectOption('original');
   await expect(page.locator('#stale')).toBeVisible();
   await page.locator('#generate').click();
@@ -174,7 +184,7 @@ test('balanced default and original proportions round-trip through the request a
   await expect(page.locator('#preview svg path')).toHaveCount(203);
   const original = await page.evaluate(() => /** @type {any} */ (window).NameTags.exportSvgText());
   await page.evaluate(async request => { await /** @type {any} */ (window).NameTags.submit(request); }, first);
-  await expect(page.locator('#line-layout')).toHaveValue('balanced');
+  await expect(page.locator('#line-layout')).toHaveValue('dna');
   expect(await page.evaluate(() => /** @type {any} */ (window).NameTags.exportSvgText())).not.toBe(original);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await overflow(page)).toBeLessThanOrEqual(0);

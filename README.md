@@ -213,4 +213,4 @@ The shared browser helper also accepts Firefox. These engine checks supplement h
 
 `node --test scripts/landing-art/tests/palette-rendering.browser.mjs` checks visible field pixels in both themes and viewport sizes through optimization and CVD stages. Set `BROWSER_ENGINE` and `PLAYWRIGHT` as above to run other engines. It renders the shipped SVG and stylesheet in memory, including the reused SVG shapes whose paint must work across browser shadow trees.
 
-Name Tags starts with **Balanced lines**, using the existing optimizer with stronger preferences for similar name widths and more horizontal overlap. **Original proportions** restores the historical layout; core/CLI omission retains the original defaults. The named preset is available to scripts through `name-tags/presets.js`.
+Name Tags starts with **DNA proportions**, which favours a taller top line and gives the helix more clearance. **Balanced lines** favours similar name widths. **Original proportions** restores the historical R layout used by default in the core and CLI. All three presets are available to scripts through `name-tags/presets.js`.

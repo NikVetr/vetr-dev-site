@@ -189,6 +189,7 @@ function showInputs(refresh = true) {
   byId('optimizer-panel').hidden = !['dna', 'corners'].includes(el.decoration.value);
   byId('line-layout').value = Object.entries(LAYOUT_PRESETS).find(([, preset]) =>
     (style.degree_name_overlap ?? DEFAULT_STYLE.degree_name_overlap) === preset.degree_name_overlap &&
+    (style.prop_dist ?? DEFAULT_STYLE.prop_dist) === preset.prop_dist &&
     Object.entries(preset.optimizer).every(([key, value]) => (style.optimizer?.[key] ?? DEFAULT_STYLE.optimizer[/** @type {keyof typeof DEFAULT_STYLE.optimizer} */ (key)]) === value)
   )?.[0] ?? 'custom';
   const names = parseNamesText(el.names.value);
@@ -749,7 +750,8 @@ async function loadExample() {
   const text = await response.text();
   if (epoch !== stateEpoch) return;
   const n = parseNamesText(el.names.value).length;
-  replaceNames(parseNamesText(text).join('\n'), { style: structuredClone(LAYOUT_PRESETS.balanced) }, `Replaced your ${n} name${n === 1 ? '' : 's'} with the example.`);
+  const preset = LAYOUT_PRESETS[defaultLayout(el.decoration.value)];
+  replaceNames(parseNamesText(text).join('\n'), { style: structuredClone(preset) }, `Replaced your ${n} name${n === 1 ? '' : 's'} with the example.`);
 }
 byId('load-example').addEventListener('click', loadExample);
 /** Use a named line layout's proportions. @param {string} name */
@@ -757,18 +759,20 @@ function applyLayout(name) {
   const preset = LAYOUT_PRESETS[name];
   if (!preset) throw new Error('Unknown name layout');
   const previous = extraFields.style ?? {};
-  extraFields.style = { ...previous, degree_name_overlap: preset.degree_name_overlap,
+  extraFields.style = { ...previous, ...preset,
     optimizer: { ...previous.optimizer, ...preset.optimizer } };
   showInputs();
 }
 byId('line-layout').addEventListener('change', () => applyLayout(byId('line-layout').value));
-// The angled corners need a top line narrower than the bottom row to turn down beside
-// it: choosing them selects their proportions, and leaving them restores balanced
-// lines, unless the proportions were customized.
+/** @param {string} decoration */
+function defaultLayout(decoration) {
+  if (decoration === 'dna' || decoration === 'corners') return decoration;
+  return 'balanced';
+}
 el.decoration.addEventListener('change', () => {
   const layout = byId('line-layout').value;
-  if (el.decoration.value === 'corners' && (layout === 'balanced' || layout === 'original')) applyLayout('corners');
-  else if (el.decoration.value !== 'corners' && layout === 'corners') applyLayout('balanced');
+  const next = defaultLayout(el.decoration.value);
+  if (layout !== 'custom' && layout !== next && (next !== 'balanced' || layout !== 'original')) applyLayout(next);
 });
 byId('clear-names').addEventListener('click', () => {
   const n = parseNamesText(el.names.value).length;

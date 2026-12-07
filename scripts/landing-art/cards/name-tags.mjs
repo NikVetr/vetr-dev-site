@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { normalizeRequest } from '../../../name-tags/core/request.js';
 import { submit } from '../../../name-tags/core/index.js';
-import { BALANCED_STYLE } from '../../../name-tags/presets.js';
+import { DNA_STYLE } from '../../../name-tags/presets.js';
 import { art, num, simplifyPath } from '../svg.mjs';
 
 const PERIOD = 10;
@@ -13,7 +13,7 @@ export async function build() {
   // A real five-column tray fills the wide card; all fifteen names use the same core fit.
   const names = [...read('historical-figures.txt').trim().split('\n'),'Katherine Johnson','Dorothy Hodgkin','Mary Anning'];
   const tray = {...JSON.parse(read('tray-4x3.json')),name:'landing_5x3',grid:[5,3],page_in:[15,6]};
-  const request={names,tray,style:BALANCED_STYLE};
+  const request={names,tray,style:DNA_STYLE};
   const normalized=normalizeRequest(request);
   /** @type {Parameters<NonNullable<NonNullable<Parameters<typeof submit>[1]>['onFitTrace']>>[1][][]} */
   const traces=[];
