@@ -599,7 +599,7 @@ body:has(dialog[open]) {
   background: var(--page);
 }
 .player-inner {
-  width: min(100%, 56rem);
+  width: 100%;
   margin: auto;
   min-height: 100%;
   display: flex;

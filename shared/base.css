@@ -54,7 +54,7 @@ body {
 }
 
 .container {
-  width: min(100% - 32px, 1240px);
+  width: calc(100% - 32px);
   margin-inline: auto;
 }
 

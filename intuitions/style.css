@@ -316,13 +316,13 @@ dl.stats dd small { font-size: 0.85rem; color: var(--muted); }
 /* ---------- Gallery index ---------- */
 
 /* Keep the teaching pages' narrower reading measure; the index uses the available wall. */
-.gallery-page .container { width: min(100% - 32px, 1760px); }
+.gallery-page .container { width: calc(100% - 32px); }
 .gallery-page .entry-head { padding-top: 1.1rem; }
 .gallery-page .lede { font-size: 1.04rem; }
 .gallery {
   --cols: 1;
   --gap: 0.85rem;
-  --wall-width: min(calc(100vw - 2rem), 1760px);
+  --wall-width: calc(100vw - 2rem);
   --unit: calc((var(--wall-width) - (var(--cols) - 1) * var(--gap)) / var(--cols));
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -380,7 +380,7 @@ dl.stats dd small { font-size: 0.85rem; color: var(--muted); }
 @media (min-width: 900px) {
   .panel-body { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 1.6rem; }
 }
-.panel-side { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.panel-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; align-content: start; min-width: 0; }
 .panel-side .control:first-child { border-top: 0; }
 .panel-side .readout { margin: 0.3rem 0 0; }
 @media (min-width: 900px) {
@@ -422,7 +422,7 @@ dl.stats dd small { font-size: 0.85rem; color: var(--muted); }
 .segmented label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
 .segmented input { accent-color: var(--primary); margin: 0; }
 .panel-side > .control { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; align-items: center; }
-.panel-side > .control:has(input[type="range"]) { display: grid; }
+.panel-side > .control:has(input[type="range"]) { display: grid; grid-template-columns: minmax(0, 1fr); }
 
 .data-row { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; align-items: flex-start; }
 .data-row .table-wrap { flex: none; }
@@ -699,7 +699,7 @@ dl.stats dd small { font-size: 0.85rem; color: var(--muted); }
 .length-grid input { width: 100%; }
 .sub-label { margin: 0.35rem 0 0.15rem; font-size: 0.92rem; color: var(--muted); }
 .panel-side textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; }
-.panel-side > .control.stacked { display: grid; gap: 0.3rem; align-items: start; }
+.panel-side > .control.stacked { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; align-items: start; }
 .step-table td:nth-child(2) { text-align: left; }
 .plot .cell-picked { stroke: var(--ink); stroke-width: 2; }
 
@@ -836,3 +836,7 @@ dl.stats dd small.sim-line { display: block; }
 .plot .energy-threshold-label { fill: var(--alert); font-size: 11px; }
 .plot .energy-path { fill: none; stroke: var(--a); stroke-width: 2; }
 .plot .energy-point { fill: var(--a); stroke: var(--surface); stroke-width: 1; }
+
+.panel-side .control-row { min-width: 0; max-width: 100%; }
+.panel-side .choice-list { min-inline-size: 0; }
+.panel-side select { max-width: 100%; }

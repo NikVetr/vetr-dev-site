@@ -27,7 +27,7 @@
 .title-line { display: flex; align-items: baseline; gap: .35rem; white-space: nowrap; }
 .title-line h1 { margin: 0; font-size: 1.15rem; }
 .demo-kind { font-size: .95rem; font-weight: 500; color: var(--muted); }
-.sim-bar.container { width: min(100% - 32px, 1680px); }
+.sim-bar.container { width: calc(100% - 32px); }
 @media (max-width: 38rem) {
   .site-header { padding-inline: 8px; }
   .site-header .tool-header-actions { gap: .1rem; }
@@ -63,7 +63,7 @@
 .desk {
   display: grid;
   gap: 12px;
-  width: min(100% - 32px, 1680px);
+  width: calc(100% - 32px);
   margin: 0 auto;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas: "monitor monitor" "storage worker" "pool pool";

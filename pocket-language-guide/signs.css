@@ -1,7 +1,7 @@
 .sign-page .site-header .container, #sign-dialog header, .sign-tools, .sign-actions {
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.65rem;
 }
-.sign-workspace { max-width:56rem; margin:auto; padding:1.5rem 1.2rem 3rem; }
+.sign-workspace { margin:auto; padding:1.5rem 1.2rem 3rem; }
 .sign-heading p { margin:0; color:var(--muted); font-size:.9rem; }
 .sign-heading h1 { font-size:clamp(2rem,5vw,3.2rem); line-height:1.07; margin:.25rem 0 1rem; }
 .sign-tabs { display:flex; gap:1.25rem; border-bottom:1px solid var(--line); }

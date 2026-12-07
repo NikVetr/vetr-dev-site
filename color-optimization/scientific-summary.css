@@ -1,5 +1,10 @@
 .science-page { margin: 0; background: #eef1f3; color: #243746; }
 .research-note { box-sizing: border-box; max-width: 850px; margin: 0 auto; padding: 44px 62px; background: #fff; color: #243746; font: 17px/1.65 Georgia, 'Times New Roman', serif; }
+@media screen {
+  .science-page > .research-note { max-width: none; }
+  .science-page .research-note > :not(.note-header) { max-width: 76ch; margin-inline: auto; }
+  .science-page .note-deck { max-width: 76ch; }
+}
 .research-note * { box-sizing: border-box; }
 .research-note a { color: #146279; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .research-note a:focus-visible, .science-toolbar a:focus-visible, .science-toolbar button:focus-visible, .science-help:focus-visible { outline: 3px solid #197b9b; outline-offset: 4px; }
@@ -39,7 +44,7 @@
 .research-note :target { scroll-margin-top: 18px; }
 .note-bibliography li:target { background: #edf5f7; }
 .note-footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 28px; padding-top: 15px; border-top: 1px solid #dbe2e6; font: 11px/1.5 Arial, sans-serif; color: #526471; }
-.science-help { flex: 0 0 auto; width: 30px; height: 30px; border: 1px solid #8094a3; border-radius: 50%; background: #ffffffb3; color: #344b5b; font: 700 17px Georgia, serif; cursor: pointer; padding: 0; }
+.science-help { flex: 0 0 auto; width: 24px; height: 24px; border: 1px solid #8094a3; border-radius: 50%; background: #ffffffb3; color: #344b5b; font: 700 14px Georgia, serif; cursor: pointer; padding: 0; }
 .science-help:hover { background: #fff; border-color: #146279; }
 .science-dialog { width: min(940px, calc(100vw - 40px)); max-width: none; height: min(92dvh, 1100px); max-height: 92dvh; margin: auto; padding: 0; border: 1px solid #ccd7dd; border-radius: 12px; box-shadow: 0 24px 100px #061f354d; background: #fff; color: #243746; overflow: hidden; }
 .science-dialog[open] { display: flex; flex-direction: column; }

@@ -50,7 +50,7 @@ const html = `<!doctype html>
   <link rel="stylesheet" href="/shared/base.css">
   <script src="/shared/theme.js"></script>
   <style>
-    main { max-width: 76rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 4rem); }
+    main { margin: auto; padding: 2rem clamp(1rem, 4vw, 4rem); }
     p { max-width: 65ch; }
     .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
     ul { padding-left: 1.25rem; } li { margin-block: .55rem; } summary { color: var(--muted); cursor: pointer; }

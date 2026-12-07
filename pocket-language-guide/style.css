@@ -90,7 +90,7 @@ h1 { font-size: var(--fs-3); margin: 0 0 var(--space-1); line-height: 1.15; }
 h2 { font-size: var(--fs-2); margin: 0 0 var(--space-2); }
 h3 { font-size: var(--fs-1); margin: 0 0 var(--space-1); }
 
-.container { width: min(100% - 2rem, 1180px); margin-inline: auto; }
+.container { width: calc(100% - 2rem); margin-inline: auto; }
 /* The studio is full-bleed, so the header above it must be too: capped, the brand
    sat 250px inboard of the panel title it labels. Matches `.studio > section`
    padding so the two line up. */
@@ -102,7 +102,7 @@ h3 { font-size: var(--fs-1); margin: 0 0 var(--space-1); }
    layout -- and `.lede` keeps its own 62ch cap, so the sentence does not stretch
    with the grid. The header carries the same class or the brand sits inboard of the
    cards it labels, which is the mistake `.container-wide` above records. */
-.container-gallery { width: min(100% - 2.5rem, 1560px); }
+.container-gallery { width: calc(100% - 2.5rem); }
 .lede { color: var(--muted); max-width: 62ch; margin: 0 0 var(--space-3); }
 /* The gallery's intro is one sentence doing both jobs: it is still the page's `h1`,
    because the document needs one and the brand in the site header is a link rather
@@ -1264,7 +1264,7 @@ dialog.quiz legend { font-size: var(--fs--1); color: var(--muted); padding-inlin
    One column the width the dialog it used to be had, because a prompt cell holds a
    whole phrase in its own script and a matching question shows five of them at once.
    The setup, the questions and the summary take turns in `#drill`. */
-.drill-page { max-width: 44rem; padding-block: var(--space-3) var(--space-4); }
+.drill-page { padding-block: var(--space-3) var(--space-4); }
 .drill-page > h1 { margin-bottom: var(--space-1); }
 .drill-page > .lede { margin-bottom: var(--space-3); }
 /* Under the sticky header when a question scrolls it into view, not behind it. */
@@ -2634,7 +2634,7 @@ dialog.speaker-settings h2 { margin: 0 0 var(--space-1); font-size: var(--fs-2);
 
 /* The signaller: two boxes and one big button. The code is set monospaced and
    large because it is the thing being learned; the received box mirrors it. */
-.signal { max-width: 40rem; padding-block: var(--space-3) var(--space-4); }
+.signal { padding-block: var(--space-3) var(--space-4); }
 .signal-pane { margin-block: var(--space-4); display: grid; gap: var(--space-2); }
 .signal-pane textarea { font: inherit; font-size: var(--fs-1); padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-sm); resize: vertical; }
 .signal-code, .signal-decoded {

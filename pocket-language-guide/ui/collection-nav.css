@@ -18,11 +18,12 @@
    and color, but use one type size even in editors with their own root font size. */
 :root { --site-path-size: 14px; }
 nav.site-path,
-.site-path + :is(h1, .eyebrow, .eyebrow-title, .brand),
+.site-path:not([data-native="none"]) + :is(h1, .eyebrow, .eyebrow-title, .brand),
 .site-path + img + h1,
-.site-path + :is(.demo-name, .path-name-help) > :is(h1, .eyebrow-title),
+.site-path:not([data-native="none"]) + :is(.demo-name, .path-name-help) > :is(h1, .eyebrow-title),
 .site-path + a.brand [data-i18n="nav.brand"],
 .site-path ~ h1 .demo-kind, .site-path + .demo-name .demo-kind { font-size: var(--site-path-size); }
+.brand-heading { display: grid; justify-items: start; gap: .25rem; }
 .path-name-help { display: inline-flex; align-items: center; gap: .5rem; }
 .site-path[hidden] { display: none; }
 /* Where the path is the header's title, it keeps its width: the actions give way instead. */

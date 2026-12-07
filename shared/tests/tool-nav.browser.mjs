@@ -35,7 +35,7 @@ test('native names match the path type, and help stays beside its title when the
   try {
     const base = new URL('/', run.page.url());
     for (const [path, name] of [
-      ['color-optimization/', '.eyebrow-title span'], ['layout-gui/', 'header h1'],
+      ['color-optimization/', '.site-path [aria-current="page"]'], ['layout-gui/', 'header h1'],
       ['sankey/', 'header h1 span'], ['stretch-snack/', 'header h1 strong'],
       ['agent-bar/', '.demo-kind'], ['motrpac-alphabet/', '.site-path [aria-current="page"]'],
     ]) {

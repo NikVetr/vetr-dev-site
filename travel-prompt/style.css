@@ -130,7 +130,7 @@ h3 {
 }
 .mast-inner,
 main {
-  width: min(100%, 96rem);
+  width: 100%;
   margin: auto;
   padding-inline: clamp(1rem, 3.5vw, 3.5rem);
 }
