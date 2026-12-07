@@ -124,9 +124,9 @@ test('both ends travel along open paths and a circular shaft spans half a turn',
   const line = [[0,0,0],[1,0,0]];
   const circle = Array.from({length: 65}, (_, i) => [Math.cos(i*Math.PI/32), Math.sin(i*Math.PI/32), 0]);
   function ends(points, progress, still = false) {
-    let tube;
-    drawArrow({glass(rings) { tube = rings; }}, {points, progress, still, strength:1}, {dark:false, opacity:1});
-    return [tube[0][0], tube.at(-1)[0], tube.at(-4)];
+    let ribbon;
+    drawArrow({glass(rings) { ribbon = rings; }}, {points, progress, still, strength:1}, {dark:false, opacity:1});
+    return [ribbon[0][0], ribbon.at(-1)[0], ribbon.at(-4)];
   }
   const early = ends(line, .2), late = ends(line, .8);
   assert.ok(Math.abs(early[1][0] - .2) < 1e-8 && Math.abs(late[1][0] - .8) < 1e-8);
@@ -142,18 +142,19 @@ test('both ends travel along open paths and a circular shaft spans half a turn',
   }
 });
 
-test('a tight circular cue joins its shaft to a straight conical head', async () => {
+test('a tight circular cue joins a flat ribbon to a straight triangular head', async () => {
   const {drawArrow} = await import('../motion-arrows.js');
   const path = Array.from({length:65}, (_, i) => [.045*Math.cos(i*Math.PI/32), .045*Math.sin(i*Math.PI/32), 0]);
-  let tube;
-  drawArrow({glass(rings) { tube = rings; }}, {points:path, progress:.32, still:false, strength:1}, {dark:false, opacity:1});
-  const [joint, shoulder, middle, [tip]] = tube.slice(-4);
+  let ribbon;
+  drawArrow({glass(rings) { ribbon = rings; }}, {points:path, progress:.32, still:false, strength:1}, {dark:false, opacity:1});
+  assert.ok(ribbon.slice(1,-1).every(edge => edge.length === 2 && edge[0][2] === edge[1][2]));
+  const [joint, shoulder, middle, [tip]] = ribbon.slice(-4);
   const center = ring => [0,1,2].map(k => ring.reduce((sum,p) => sum+p[k], 0)/ring.length);
   const a = center(joint), b = center(shoulder);
-  assert.ok(angle(sub(b,a), sub(tip,b)) < .001, 'shaft enters along the cone axis');
+  assert.ok(angle(sub(b,a), sub(tip,b)) < .001, 'shaft enters along the head axis');
   assert.ok(norm(sub(b,a)) < norm(sub(joint[0],a)), 'flare connects within one shaft radius');
   for (let j=0; j<middle.length; j++) {
-    assert.ok(norm(sub(middle[j], mixPoint(shoulder[j],tip,.5))) < 1e-9, 'each cone edge is straight in 3D');
+    assert.ok(norm(sub(middle[j], mixPoint(shoulder[j],tip,.5))) < 1e-9, 'each head edge is straight in 3D');
   }
 });
 

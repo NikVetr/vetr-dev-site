@@ -201,7 +201,9 @@ function meshBuilder(layer, project) {
     glass(rings, rgba) {
       if (rings.length < 2) return;
       const columns = rings.find((ring) => ring.length > 1)?.length ?? 0;
-      if (columns < 3) return;
+      if (columns < 2) return;
+      // Two vertices per row form an open ribbon. Wider rows wrap into a tube.
+      const edges = columns === 2 ? 1 : columns;
       let previous = 0, wasPole = false;
       for (let row = 0; row < rings.length; row++) {
         const ring = rings[row], pole = ring.length === 1;
@@ -210,7 +212,7 @@ function meshBuilder(layer, project) {
         const start = layer.glassVertices;
         ring.forEach((p, j) => layer.glassVertex(project(p), rgba[row][j]));
         if (row) {
-          for (let j = 0; j < columns; j++) {
+          for (let j = 0; j < edges; j++) {
             const next = (j + 1) % columns;
             const a = previous + (wasPole ? 0 : j), b = previous + (wasPole ? 0 : next);
             const c = start + (pole ? 0 : j), d = start + (pole ? 0 : next);

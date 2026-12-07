@@ -338,10 +338,6 @@ function pointAt(track, distance) {
   return mixPoint(points[lo], points[hi], (distance - at[lo]) / (at[hi] - at[lo] || 1));
 }
 
-const sides = 10;
-const cosines = Array.from({length: sides}, (_, j) => Math.cos((2 * Math.PI * j) / sides));
-const sines = Array.from({length: sides}, (_, j) => Math.sin((2 * Math.PI * j) / sides));
-
 /** Point at effort or contact while preserving the stationary exercise pose.
  * The cue sits on the viewer's side of the target and ends just outside it.
  * @param {number[][]} targets @param {import('./camera.js').Camera} camera @param {(p:number[])=>number[]} project
@@ -361,16 +357,16 @@ export function targetArrows(targets, camera, project, width, height, effort = 0
     const outward = scaledTo(right.map((v,k) => across * v + (k === 1 ? lift : 0)), 1);
     const offset = .045 + .035 * (1 - effort);
     const tip = target.map((v,k) => v + .29 * toward[k] + offset * outward[k]);
-    const tail = tip.map((v,k) => v + .18 * outward[k]);
+    const tail = tip.map((v,k) => v + .24 * outward[k]);
     return {points:[tail, tip], strength:.8 + .2 * effort, progress:1, still:true};
   });
 }
 
-/** A matte tube and cone in scene coordinates.
- * @param {Pick<SurfaceMesh,'glass'>} mesh @param {Arrow} arrow @param {{dark:boolean, opacity:number}} view */
-export function drawArrow(mesh, arrow, {dark, opacity}) {
+/** A flat ribbon along the world-space path, with its width facing the viewer.
+ * @param {Pick<SurfaceMesh,'glass'>} mesh @param {Arrow} arrow @param {{dark:boolean, opacity:number, camera?:Pick<import('./camera.js').Camera,'yaw'|'pitch'>}} view */
+export function drawArrow(mesh, arrow, {dark, opacity, camera = {yaw:0, pitch:0}}) {
   const track = trackFor(arrow.points);
-  const radius = Math.max(0.011, Math.min(0.020, track.total * 0.065));
+  const radius = Math.max(0.017, Math.min(0.030, track.total * 0.095));
   const pigment = dark ? [80, 205, 221] : [34, 158, 184];
   const sample = arrow.progress * (arrow.points.length - 1), i = Math.floor(sample);
   const travelled = track.at[i] + (sample - i) * ((track.at[i + 1] ?? track.at[i]) - track.at[i]);
@@ -391,43 +387,31 @@ export function drawArrow(mesh, arrow, {dark, opacity}) {
   const axis = scaledTo(sub(tip, base), 1);
   // Let a cue emerge at its real proportions during the first few frames.
   const shaftRadius = Math.min(radius, total / 6);
-  const headRadius = 1.75 * shaftRadius;
+  const headRadius = 1.85 * shaftRadius;
   const count = Math.max(4, Math.min(90, Math.ceil(neck / (2 * radius))));
   const points = Array.from({length: count + 1}, (_, j) => {
     const s = neck * j / count, remaining = neck - s;
-    // Ease the last two shaft radii onto the cone axis so the wrist or ankle
+    // Ease the last two shaft radii onto the head’s axis so the wrist or ankle
     // can turn sharply without leaving a kink at the joint.
     if (remaining >= 2 * shaftRadius) return along(s);
     const onAxis = base.map((v, k) => v - remaining * axis[k]);
     return mixPoint(along(s), onAxis, smooth(1 - remaining / (2 * shaftRadius)));
   });
-  const tangents = points.map((_, j) => j === count ? axis :
-    scaledTo(sub(points[j + 1], points[Math.max(j - 1, 0)]), 1));
-  let normal = cross(tangents[0], Math.abs(tangents[0][1]) < .9 ? [0,1,0] : [1,0,0]);
-  const rings = points.map((centre, j) => {
-    const tangent = tangents[j];
-    normal = scaledTo(sub(normal, tangent.map(v => v * dot(normal, tangent))), 1);
-    return {centre, frame:[normal, cross(tangent, normal)],
-      r:shaftRadius * (.4 + .6 * smooth(neck * j / count / (.3 * total)))};
-  });
-  // A short flare joins the shaft to one rigid cone. All head rings use the
-  // same axis and frame, and the tip stays exactly on the movement path.
-  const joint = rings[count], shoulder = mixPoint(base, tip, .12);
-  rings.push({...joint, centre:shoulder, r:headRadius},
-    {...joint, centre:mixPoint(shoulder, tip, .5), r:headRadius / 2},
-    {...joint, centre:tip, r:0});
-  const ink = [...pigment, arrow.strength * opacity];
-  const tube = [[rings[0].centre]], colors = [[ink]];
-  for (const ring of rings) {
-    const [n, b] = ring.frame;
-    const surface = [], material = [];
-    for (let j = 0; j < (ring.r ? sides : 1); j++) {
-      const radial = n.map((v, k) => v * cosines[j] + b[k] * sines[j]);
-      surface.push(ring.centre.map((v, k) => v + ring.r * radial[k]));
-      material.push(ink);
-    }
-    tube.push(surface);
-    colors.push(material);
+  const {yaw,pitch} = camera;
+  const toward = [-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
+  let across = [Math.cos(yaw), 0, Math.sin(yaw)];
+  const ribbon = [[points[0]]];
+  function edgePair(centre, width) {
+    return [-width,width].map(w => centre.map((v,k) => v + w*across[k]));
   }
-  mesh.glass(tube, colors);
+  for (let j=0; j<=count; j++) {
+    const tangent = j === count ? axis : sub(points[j+1],points[Math.max(j-1,0)]);
+    const side = cross(toward,tangent);
+    if (length(side) > 1e-8) across = scaledTo(side,1);
+    ribbon.push(edgePair(points[j],shaftRadius));
+  }
+  const shoulder = mixPoint(base, tip, .12);
+  ribbon.push(edgePair(shoulder,headRadius), edgePair(mixPoint(shoulder,tip,.5), headRadius/2), [tip]);
+  const ink = [...pigment, arrow.strength * opacity];
+  mesh.glass(ribbon, ribbon.map(edge => edge.map(() => ink)));
 }

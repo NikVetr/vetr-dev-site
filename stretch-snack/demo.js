@@ -161,7 +161,7 @@ export function renderMovement(canvas, move, seconds, options = {}) {
   drawSurface(ctx, width, height, project, (mesh) => {
     drawEquipment(mesh, pose, move, options.location, seconds, options.bed, camera.yaw);
     drawTrainer(mesh, pose, move);
-    for (const arrow of arrows) drawArrow(mesh, arrow, {dark, opacity});
+    for (const arrow of arrows) drawArrow(mesh, arrow, {dark, opacity, camera});
   });
   if (lens) drawHandInset(ctx, move, pose, project, scale, width, height, lens, dark, seconds, opacity);
   if (cues && showsToeDetail(move)) drawToeDetail(ctx,move,pose,project,width,height,dark,opacity);
