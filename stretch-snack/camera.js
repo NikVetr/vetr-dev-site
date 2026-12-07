@@ -62,7 +62,7 @@ const angles = {
   'band-open': 0.27, 'side-bend': 0.28, 'trunk-turn': 0.49, 'self-hug': 0.40,
   'ball-back': 1.55, 'back-round': 1.08, 'back-arch': 1.06,
   'palm-forward': 0.25, 'palm-turn': 0.35, 'wrist-bend': 0.83,
-  'glute-squeeze': 2.05, 'seated-pelvic-tilt': 1.08, 'hamstring-lean': 1.04,
+  'glute-squeeze': 1.78, 'seated-pelvic-tilt': 1.08, 'hamstring-lean': 1.04,
   'hip-side': 0.19, 'weight-shift': 0.26, 'knee-squeeze': 0.30,
   'knee-bend': 1.05, 'step-up': 1.09, 'calf-stretch': 1.21,
   'foot-slide': 1.13, 'quad-set': 1.05, 'seated-march': 0.83,
@@ -163,7 +163,8 @@ export function movementCamera(move, {zoom = true, rotation = true} = {}) {
   if (overhead) return frame(1.04, 0.10, 1.34, 1.45);
   if (motion === 'knee-extend' || motion === 'quad-set' || motion === 'hamstring-lean')
     return frame(motion === 'hamstring-lean' ? 0.61 : 0.40, 0.36, 1.40, motion === 'hamstring-lean' ? 1.38 : 0.99);
-  if (motion === 'glute-squeeze' || motion === 'seated-pelvic-tilt') return frame(0.63 + lift, 0.07, 1.16, 0.96);
+  if (motion === 'glute-squeeze') return frame(0.57 + lift, 0.00, 0.89, 0.69);
+  if (motion === 'seated-pelvic-tilt') return frame(0.63 + lift, 0.07, 1.16, 0.96);
   if (motion === 'step-up' || motion === 'calf-stretch' || motion === 'weight-shift') return full;
   // Keep both planted heels and the hand on the fixed rail in the standing demonstration.
   if (motion === 'toe-lift' && !seated) return frame(0.57, 0.15, 1.10, 1.36);

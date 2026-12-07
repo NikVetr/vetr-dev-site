@@ -9,9 +9,9 @@ import {drawToeDetail,lowerBackBallCenter,showsToeDetail} from './movements/lowe
 import { movementCamera, cameraProjection, workingRegion } from './camera.js';
 import { movementPose, movementActivation, movementCycleSeconds, mixPoint } from './pose.js';
 import { drawTrainer, drawHandDetail, handDetailPoints } from './trainer.js';
-import { backBallCenter, backBallRadius, drawEquipment, drawTowel } from './equipment.js';
+import { backBallCenter, drawEquipment, drawTowel } from './equipment.js';
 import { drawSurface } from './surface.js';
-import { motionArrows, drawArrow } from './motion-arrows.js';
+import { motionArrows, drawArrow, targetArrows } from './motion-arrows.js';
 
 /** @typedef {{cx:number,cy:number,radius:number}} HandLens */
 const handEnvelopes = new Map();
@@ -85,12 +85,29 @@ const isometric = new Set(['glute-squeeze', 'knee-squeeze', 'quad-set']);
 /** @type {WeakMap<HTMLCanvasElement, import('./motion-arrows.js').ArrowClock>} */
 const arrowClocks = new WeakMap();
 
-// Holds, massage-ball work and the inset close-ups have cues of their own.
-// Every other movement is shown by arrows in the scene.
-/** @param {import('./pose.js').Movement} move @param {ReturnType<typeof movementPose>} pose @param {HandLens|null} lens */
-function showsArrows(move, pose, lens) {
-  return !lens && !movementActivation(pose, move) && !showsToeDetail(move)
-    && !(!move.family && isometric.has(move.motion)) && move.motion !== 'ball-back';
+// A squeeze or resisted press identifies a muscle or contact point. Aim a cue
+// at that spot while the model holds its pose.
+function cueTargets(move, pose, camera) {
+  const effort = movementActivation(pose, move);
+  if (effort) return effort.points;
+  if (move.motion === 'ball-back') {
+    const center = move.family === 'fixtures' ? fixtureBallCenter(pose, move.animation)
+      : move.family === 'upper' ? upperBackBallCenter(pose)
+      : move.family === 'lower' ? lowerBackBallCenter(pose, move) : backBallCenter(pose);
+    return [center];
+  }
+  if (showsToeDetail(move)) return [pose.legs.find(l => l.s === pose.side).toe];
+  if (move.family || !isometric.has(move.motion)) return [];
+  if (move.motion === 'glute-squeeze') {
+    const leg = pose.legs.find(l => l.s === (Math.sin(camera.yaw) > 0 ? -1 : 1));
+    return [[leg.hip[0] + leg.s * .065, leg.hip[1] + .024, leg.hip[2] - .065]];
+  }
+  const quad = move.motion === 'quad-set';
+  const legs = quad ? pose.legs.filter(l => l.s === pose.side) : pose.legs;
+  return legs.map(l => {
+    const point = mixPoint(l.hip, l.knee, quad ? .64 : .55);
+    return [point[0] - (quad ? 0 : l.s * .045), point[1] + .033, point[2] + .014];
+  });
 }
 
 /** `still` shows the arrows whole and unanimated, for motion-off views.
@@ -133,7 +150,10 @@ export function renderMovement(canvas, move, seconds, options = {}) {
   const cues = !options.preview && opacity > 0;
   const lens = cues && handDetail ? handLens(canvas,move,camera,project,scale,width,height) : null;
   let arrows = [];
-  if (cues && showsArrows(move, pose, lens)) {
+  const targets = cues ? cueTargets(move, pose, camera) : [];
+  if (targets.length) {
+    arrows = targetArrows(targets, camera, project, width, height, options.still ? 1 : pose.activation);
+  } else if (cues) {
     const shown = motionArrows(move, seconds, {still: options.still, previous: arrowClocks.get(canvas)});
     arrowClocks.set(canvas, shown.clock);
     arrows = shown.arrows;
@@ -143,28 +163,14 @@ export function renderMovement(canvas, move, seconds, options = {}) {
     drawTrainer(mesh, pose, move);
     for (const arrow of arrows) drawArrow(mesh, arrow, {dark, opacity});
   });
-  if (cues) drawCue(ctx, move, pose, project, scale, width, height, lens, dark, seconds, opacity);
+  if (lens) drawHandInset(ctx, move, pose, project, scale, width, height, lens, dark, seconds, opacity);
+  if (cues && showsToeDetail(move)) drawToeDetail(ctx,move,pose,project,width,height,dark,opacity);
 }
 
-/** @param {CanvasRenderingContext2D} ctx @param {import('./pose.js').Movement} move @param {ReturnType<typeof movementPose>} pose @param {(p:number[])=>number[]} project @param {number} scale @param {number} width @param {number} height @param {HandLens | null} detail @param {boolean} dark @param {number} seconds @param {number} opacity */
-function drawCue(ctx, move, pose, project, scale, width, height, detail, dark, seconds, opacity) {
-  const group = workingRegion(move),
-    arm = pose.arms[pose.side === 1 ? 1 : 0],
-    leg = pose.legs[pose.side === 1 ? 1 : 0];
-  /** @type {Record<string,number[]>} */
-  const anchors = {
-    head: pose.skull,
-    shoulders: arm.shoulder,
-    arms: arm.elbow,
-    hands: arm.palm,
-    wrists: arm.wrist,
-    body: pose.centre,
-    pelvis: leg.hip,
-    thighs: leg.knee,
-    shins: leg.ankle,
-    feet: leg.toe,
-  };
-  const [x, y] = project(anchors[group] ?? pose.centre);
+/** @param {CanvasRenderingContext2D} ctx @param {import('./pose.js').Movement} move @param {ReturnType<typeof movementPose>} pose @param {(p:number[])=>number[]} project @param {number} scale @param {number} width @param {number} height @param {HandLens} detail @param {boolean} dark @param {number} seconds @param {number} opacity */
+function drawHandInset(ctx, move, pose, project, scale, width, height, detail, dark, seconds, opacity) {
+  const arm = pose.arms[pose.side === 1 ? 1 : 0];
+  const [x, y] = project(arm.palm);
   const ink = dark ? '#ffcd84' : '#8b4e22';
   ctx.save();
   ctx.globalAlpha = opacity;
@@ -173,100 +179,43 @@ function drawCue(ctx, move, pose, project, scale, width, height, detail, dark, s
   ctx.fillStyle = ink;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  if (detail) {
-    const {radius,cx,cy} = detail;
-    const distance = Math.hypot(x-cx,y-cy) || 1;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(cx+(x-cx)*radius/distance,cy+(y-cy)*radius/distance);
-    ctx.globalAlpha = 0.55 * opacity;
-    ctx.stroke();
-    ctx.globalAlpha = opacity;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.fillStyle = dark ? '#1d2635' : '#f8fafd';
-    ctx.fill();
-    ctx.stroke();
-    ctx.save();
-    ctx.clip();
-    const paired = move.motion === 'wrist-stretch' || bothHands.has(move.animation);
-    const points = [handDetailPoints(pose.side)];
-    if (paired) points.push(handDetailPoints(-pose.side));
-    const surfaces = [];
-    // The same generated prop geometry sets the framing and is then painted.
-    const props = {surface(rings,color) {
-      points.push(...rings);
-      surfaces.push({rings,color});
-    }};
-    if (move.motion === 'towel-grip') drawTowel(props,arm.palm);
-    if (move.animation === 'wrist-lift-bottle') drawBottle(props,arm);
-    if (move.family === 'hand-neck') drawHandNeckProps(props,pose,move,seconds);
-    drawSurface(ctx,width,height,handZoom(project,scale,detail,points),mesh => {
-      drawHandDetail(mesh,pose.side);
-      if (paired) drawHandDetail(mesh,-pose.side);
-      for (const {rings,color} of surfaces) mesh.surface(rings,color);
-    });
-    ctx.restore();
-  }
-  const effort = movementActivation(pose, move);
-  if (effort) {
-    const points = effort.points.map(project);
-    for (const [px,py] of points) {
-      ctx.beginPath();
-      ctx.arc(px,py,Math.max(4,scale*0.044),0,2*Math.PI);
-      ctx.fillStyle = ink;
-      ctx.globalAlpha = opacity*(0.10+0.40*pose.activation);
-      ctx.fill();
-      ctx.globalAlpha = opacity;
-      ctx.stroke();
-    }
-    const cycle = movementCycleSeconds(move);
-    const phase = pose.activation < 0.03 ? 'Relax' : pose.activation >= 0.98 ? 'Hold' :
-      (seconds % cycle < cycle / 2 ? 'Tighten' : 'Release');
-    label(ctx,points[0],[effort.label,phase],
-      width,height,dark,pose,project,scale,detail);
-  } else if (detail || (move.family === 'lower' && drawToeDetail(ctx,move,pose,project,width,height,dark,opacity))) {
-    // The magnified hand or foot illustrates the action.
-  } else if (!move.family && isometric.has(move.motion)) {
-    const glutes = move.motion === 'glute-squeeze', quad = move.motion === 'quad-set';
-    const working = quad ? [leg] : pose.legs;
-    const muscles = working.map(l => {
-      if (glutes) return [l.hip[0], l.hip[1] + 0.022, l.hip[2] - 0.073];
-      const point = mixPoint(l.hip, l.knee, quad ? 0.64 : 0.55);
-      return [point[0] - (quad ? 0 : l.s * 0.045), point[1] + 0.033, point[2] + 0.014];
-    });
-    const phase = pose.activation < 0.03 ? 'Relax' : pose.activation >= 0.98 ? 'Hold' :
-      seconds % 4 < 2 ? 'Tighten' : 'Release';
-    const points = muscles.map(project);
-    for (const [i, [px, py]] of points.entries()) {
-      const hip = project(working[i].hip), knee = project(working[i].knee);
-      const angle = glutes ? 0 : Math.atan2(knee[1] - hip[1], knee[0] - hip[0]);
-      const length = glutes ? 0.058 * scale : 0.24 * Math.hypot(knee[1] - hip[1], knee[0] - hip[0]);
-      ctx.beginPath();
-      ctx.ellipse(px, py, Math.max(4, length), Math.max(2.6, scale * (glutes ? 0.048 : 0.030)), angle, 0, Math.PI * 2);
-      ctx.globalAlpha = (0.10 + 0.37 * pose.activation) * opacity;
-      ctx.fill();
-      ctx.globalAlpha = 0.86 * opacity;
-      ctx.stroke();
-    }
-    ctx.globalAlpha = opacity;
-    const target = points.length === 1 ? points[0] : mixPoint(points[0], points[1], 0.5);
-    label(ctx, target, [glutes ? 'Buttocks' : quad ? 'Front thigh' : 'Inner thighs', phase],
-      width, height, dark, pose, project, scale);
-  } else if (move.motion === 'ball-back') {
-    const center = move.family === 'fixtures' ? fixtureBallCenter(pose,move.animation) : move.family === 'upper' ? upperBackBallCenter(pose)
-      : move.family === 'lower' ? lowerBackBallCenter(pose,move) : backBallCenter(pose);
-    const target = project(center);
-    ctx.beginPath();
-    ctx.arc(target[0], target[1], Math.max(3, backBallRadius * scale + 2), 0, Math.PI * 2);
-    ctx.stroke();
-    label(ctx, target, [width < 220 ? 'Ball' : 'Massage ball'], width, height, dark, pose, project, scale);
-  }
+  const {radius,cx,cy} = detail;
+  const distance = Math.hypot(x-cx,y-cy) || 1;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(cx+(x-cx)*radius/distance,cy+(y-cy)*radius/distance);
+  ctx.globalAlpha = 0.55 * opacity;
+  ctx.stroke();
+  ctx.globalAlpha = opacity;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = dark ? '#1d2635' : '#f8fafd';
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.clip();
+  const paired = move.motion === 'wrist-stretch' || bothHands.has(move.animation);
+  const points = [handDetailPoints(pose.side)];
+  if (paired) points.push(handDetailPoints(-pose.side));
+  const surfaces = [];
+  // The same generated prop geometry sets the framing and is then painted.
+  const props = {surface(rings,color) {
+    points.push(...rings);
+    surfaces.push({rings,color});
+  }};
+  if (move.motion === 'towel-grip') drawTowel(props,arm.palm);
+  if (move.animation === 'wrist-lift-bottle') drawBottle(props,arm);
+  if (move.family === 'hand-neck') drawHandNeckProps(props,pose,move,seconds);
+  drawSurface(ctx,width,height,handZoom(project,scale,detail,points),mesh => {
+    drawHandDetail(mesh,pose.side);
+    if (paired) drawHandDetail(mesh,-pose.side);
+    for (const {rings,color} of surfaces) mesh.surface(rings,color);
+  });
+  ctx.restore();
   ctx.restore();
 }
 
-// Reserve space around the posed limbs at the height of each proposed label.
-// This avoids reading pixels back from the drawing surface on every frame.
+// Keep the hand inset clear of the posed limbs.
 function figureSegments(pose) {
   const pelvis = mixPoint(pose.legs[0].hip, pose.legs[1].hip, 0.5);
   const parts = [[pose.crown, pose.neck, 0.083], [pose.neck, pelvis, 0.15]];
@@ -275,51 +224,4 @@ function figureSegments(pose) {
   for (const leg of pose.legs)
     parts.push([leg.hip, leg.knee, 0.079], [leg.knee, leg.ankle, 0.056], [leg.ankle, leg.toe, 0.044]);
   return parts;
-}
-function label(ctx, target, lines, width, height, dark, pose, project, scale, lens = null) {
-  const font = Math.max(10, Math.min(16, height * 0.044, width * 0.055));
-  ctx.font = '600 ' + font + 'px system-ui, sans-serif';
-  const pad = 5, lineHeight = font * 1.19;
-  const w = Math.ceil(Math.max(...lines.map(line => ctx.measureText(line).width))) + 2 * pad;
-  const h = Math.ceil(lines.length * lineHeight) + 2 * pad;
-  const gap = Math.min(46, Math.max(16, height * 0.12));
-  const parts = figureSegments(pose).map(([a,b,r])=>({a:project(a), b:project(b), radius:r*scale}));
-  let bestCost = Infinity, x = 0, y = 0, lineX = 0, lineY = 0;
-  for (const top of [target[1] - h - gap * 0.35, target[1] - h / 2, target[1] + gap * 0.35]) {
-    const ty = Math.max(pad, Math.min(height - h - pad, top));
-    let minX = target[0] - gap, maxX = target[0] + gap;
-    for (const {a,b,radius} of parts) {
-      if (Math.max(a[1],b[1]) + radius < ty || Math.min(a[1],b[1]) - radius > ty+h) continue;
-      const lo = a[1] <= b[1] ? a : b, hi = lo === a ? b : a;
-      const dy = Math.max(1e-5, hi[1] - lo[1]);
-      const start = Math.max(0, Math.min(1, (ty - radius - lo[1]) / dy));
-      const end = Math.max(0, Math.min(1, (ty + h + radius - lo[1]) / dy));
-      const ax = lo[0] + (hi[0]-lo[0]) * start, bx = lo[0] + (hi[0]-lo[0]) * end;
-      minX = Math.min(minX, ax - radius - 3, bx - radius - 3);
-      maxX = Math.max(maxX, ax + radius + 3, bx + radius + 3);
-    }
-    for (const left of [true, false]) {
-      const edge = left ? minX : maxX;
-      const tx = Math.max(pad, Math.min(width-w-pad, left ? edge-w : edge));
-      const lx = left ? tx+w : tx, ly = Math.max(ty+4, Math.min(ty+h-4, target[1]));
-      const dx = lens ? Math.max(tx-lens.cx,0,lens.cx-tx-w) : 0;
-      const dy = lens ? Math.max(ty-lens.cy,0,lens.cy-ty-h) : 0;
-      const overlap = lens ? Math.max(0,lens.radius+4-Math.hypot(dx,dy)) : 0;
-      const cost = Math.hypot(lx-target[0], ly-target[1]) + 8*Math.abs(lx-edge) + 100*overlap;
-      if (cost < bestCost) { bestCost = cost; x = tx; y = ty; lineX = lx; lineY = ly; }
-    }
-  }
-  ctx.beginPath();
-  ctx.moveTo(lineX, lineY);
-  ctx.lineTo(target[0], target[1]);
-  ctx.stroke();
-  ctx.fillStyle = dark ? '#202b3b' : '#fbfcfe';
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 4);
-  ctx.fill();
-  ctx.stroke();
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = dark ? '#ffdcaa' : '#653813';
-  lines.forEach((line, i) => ctx.fillText(line, x + pad, y + pad + (i + 0.5) * lineHeight));
 }

@@ -129,7 +129,9 @@ test('both ends travel along open paths and a circular shaft spans half a turn',
     return [tube[0][0], tube.at(-1)[0], tube.at(-4)];
   }
   const early = ends(line, .2), late = ends(line, .8);
-  assert.ok(late.slice(0,2).every((p,i) => p[0] > early[i][0] + .25));
+  assert.ok(Math.abs(early[1][0] - .2) < 1e-8 && Math.abs(late[1][0] - .8) < 1e-8);
+  assert.ok(late[0][0] > early[0][0]);
+  assert.ok(Math.abs(late[1][0] - late[0][0] - .68) < 1e-8);
   assert.deepEqual(ends(line, .5, true).slice(0,2), line);
   for (const progress of [.1, .35, .65, .9]) {
     const [tail, tip, neck] = ends(circle, progress);

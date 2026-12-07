@@ -41,7 +41,7 @@ const candidates = {
 };
 
 const stillSpan = 0.012; // metres; less travel than this is a hold, not a movement
-const minimumSpan = 0.10; // smaller paths are magnified about their centre to stay legible
+const minimumSpan = 0.145; // smaller paths are magnified about their centre to stay legible
 // Each phase fades in, and out again, over 18% of its length, or 0.2 s if longer.
 const fade = 0.18, shortestFade = 0.2;
 
@@ -112,8 +112,8 @@ function clearance(q, [a, b, radius]) {
 const directions = [];
 for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1])
   if (x || y || z) directions.push(scaledTo([x, y, z], 1));
-const offsets = [0.035, 0.05, 0.065, 0.08, 0.1, 0.12, 0.15, 0.18, 0.22];
-const clear = 0.018; // metres of air between the arrow's centreline and the body volumes
+const offsets = [0.035, 0.05, 0.065, 0.08, 0.1, 0.12, 0.15, 0.18, 0.22, 0.24];
+const clear = 0.055; // metres of air between the arrow's centreline and the body volumes
 
 // Smooth and, if small, enlarge the sampled path, then move it the least
 // distance that clears the body at the start, middle and end of the phase,
@@ -140,6 +140,8 @@ function placePath(samples, poses, {view, inFrame}) {
   const chord = scaledTo(sub(path[path.length - 1], path[0]), 1);
   const along = length(sub(path[path.length - 1], path[0])) > 0.3 * span(path) ? chord : [0, 0, 0];
   const bodies = poses.flatMap(capsules);
+  const flatten = p => p.map((v,k) => v - dot(p, view) * view[k]);
+  const silhouettes = bodies.map(([a,b,r]) => /** @type {[number[], number[], number]} */ ([flatten(a), flatten(b), r]));
   const probe = Array.from({length: 16}, (_, i) => path[Math.round((i * (path.length - 1)) / 15)]);
   // The smallest clearance of the shifted path, or the first one found below `need`.
   /** @param {number[]} shift @param {number} need */
@@ -162,11 +164,18 @@ function placePath(samples, poses, {view, inFrame}) {
       const facing = dot(d, view);
       const score = distance + (facing < 0 ? -0.12 : 0.04) * facing + 0.08 * Math.abs(dot(d, along));
       if (score >= bestScore) break;
-      if (worst(d.map((v) => v * distance), clear) >= clear) {
-        best = d.map((v) => v * distance);
-        bestScore = score;
-        break;
+      const shift = d.map(v => v * distance);
+      if (worst(shift, clear) < clear) continue;
+      // Prefer a visible strip of air beside the body. Depth separation alone
+      // can still leave the cue painted directly over the limb in this view.
+      let air = clear;
+      for (const p of probe) {
+        const q = flatten(p.map((v,k) => v + shift[k]));
+        for (const body of silhouettes) air = Math.min(air, clearance(q, body));
+        if (air < -.025) break;
       }
+      const cost = score + 1.7 * Math.max(0, clear - air);
+      if (cost < bestScore) { best = shift; bestScore = cost; }
     }
   }
   if (!best) {
@@ -174,7 +183,7 @@ function placePath(samples, poses, {view, inFrame}) {
     let roomiest = -Infinity;
     best = [0, 0, 0];
     for (const d of directions) {
-      const shift = d.map((v) => v * 0.12), room = worst(shift, -Infinity) + 0.05 * dot(d, view);
+      const shift = d.map((v) => v * 0.20), room = worst(shift, -Infinity) + 0.05 * dot(d, view);
       if (room > roomiest) { roomiest = room; best = shift; }
     }
   }
@@ -333,11 +342,35 @@ const sides = 10;
 const cosines = Array.from({length: sides}, (_, j) => Math.cos((2 * Math.PI * j) / sides));
 const sines = Array.from({length: sides}, (_, j) => Math.sin((2 * Math.PI * j) / sides));
 
+/** Point at effort or contact while preserving the stationary exercise pose.
+ * The cue sits on the viewer's side of the target and ends just outside it.
+ * @param {number[][]} targets @param {import('./camera.js').Camera} camera @param {(p:number[])=>number[]} project
+ * @param {number} width @param {number} height @param {number} effort
+ * @returns {Arrow[]} */
+export function targetArrows(targets, camera, project, width, height, effort = 0) {
+  const {yaw, pitch} = camera;
+  const right = [Math.cos(yaw), 0, Math.sin(yaw)];
+  const toward = [-Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
+  return targets.map((target, i) => {
+    const side = targets.length === 2
+      ? (dot(sub(target, targets[1-i]), right) >= 0 ? 1 : -1)
+      : (dot(target, right) >= camera.centerZ * right[2] ? 1 : -1);
+    const [px,py] = project(target);
+    const across = (px < width*.24 ? 1 : px > width*.76 ? -1 : side);
+    const lift = py < height*.22 ? -.7 : .7;
+    const outward = scaledTo(right.map((v,k) => across * v + (k === 1 ? lift : 0)), 1);
+    const offset = .045 + .035 * (1 - effort);
+    const tip = target.map((v,k) => v + .29 * toward[k] + offset * outward[k]);
+    const tail = tip.map((v,k) => v + .18 * outward[k]);
+    return {points:[tail, tip], strength:.8 + .2 * effort, progress:1, still:true};
+  });
+}
+
 /** A matte tube and cone in scene coordinates.
  * @param {Pick<SurfaceMesh,'glass'>} mesh @param {Arrow} arrow @param {{dark:boolean, opacity:number}} view */
 export function drawArrow(mesh, arrow, {dark, opacity}) {
   const track = trackFor(arrow.points);
-  const radius = Math.max(0.008, Math.min(0.014, track.total * 0.045));
+  const radius = Math.max(0.011, Math.min(0.020, track.total * 0.065));
   const pigment = dark ? [80, 205, 221] : [34, 158, 184];
   const sample = arrow.progress * (arrow.points.length - 1), i = Math.floor(sample);
   const travelled = track.at[i] + (sample - i) * ((track.at[i + 1] ?? track.at[i]) - track.at[i]);
@@ -345,7 +378,7 @@ export function drawArrow(mesh, arrow, {dark, opacity}) {
   // The tip tracks the joint in demonstration time. On a hinge or reach the
   // shaft trails the joint along the same arc, growing out of the starting pose.
   const halfLoop = track.total / 2;
-  const maxTrail = track.total * 0.5;
+  const maxTrail = track.total * 0.68;
   const total = track.closed ? halfLoop + Math.min(4 * radius, halfLoop * 0.32)
     : arrow.still ? track.total : Math.min(maxTrail, end);
   if (total < 1e-6) return;

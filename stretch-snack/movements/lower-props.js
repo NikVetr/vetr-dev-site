@@ -128,18 +128,11 @@ export function drawLowerProps(mesh, p, move, seconds) {
 
 // A shoe has one forefoot bone. Show the toe and sole actions explicitly in
 // an inset rather than implying that curling the toes rotates the whole ankle.
-const toeShows = {
-  'toe-curl': 'Curl toes',
-  'toe-spread': 'Spread toes',
-  'foot-dome': 'Lift arch',
-  'towel-scrunch': 'Gather towel'
-};
-/** Whether the toe inset, rather than a motion arrow, shows this action. */
-export const showsToeDetail = (move) => move.family === 'lower' && Object.hasOwn(toeShows, move.animation);
+const toeShows = new Set(['toe-curl', 'toe-spread', 'foot-dome', 'towel-scrunch']);
+export const showsToeDetail = (move) => move.family === 'lower' && toeShows.has(move.animation);
 export function drawToeDetail(ctx, move, p, project, width, height, dark, opacity) {
-  const id = move.animation,
-    label = toeShows[id];
-  if (!label) return false;
+  const id = move.animation;
+  if (!showsToeDetail(move)) return false;
   const [x, y] = project(p.legs.find(l => l.s === p.side).toe);
   const radius = Math.min(width * 0.15, height * 0.165, 60);
   const cx = x > width * 0.57 ? radius + 9 : width - radius - 9,
@@ -230,12 +223,6 @@ export function drawToeDetail(ctx, move, p, project, width, height, dark, opacit
       ctx.lineWidth = 0.055;
       ctx.stroke();
     }
-  }
-  if (radius > 30) {
-    ctx.fillStyle = ink;
-    ctx.textAlign = 'center';
-    ctx.font = '600 ' + Math.min(0.255, 12 / radius) + 'px system-ui,sans-serif';
-    ctx.fillText(label, 0, 0.8);
   }
   ctx.restore();
   return true;
