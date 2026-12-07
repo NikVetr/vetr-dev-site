@@ -84,6 +84,7 @@ test('runs the other decorations and reports invalid input', async ({ page }) =>
 
 test('marks the sheets out of date after an edit or a failed run, and their downloads too', async ({ page }) => {
   await open(page);
+  await page.locator('#auto-generate').uncheck();
   await expect(page.locator('#stale')).toBeHidden();
   await page.locator('#names').fill('Changed Name');
   await expect(page.locator('#stale')).toHaveText('Out of date: the names changed since these sheets were made; press Generate to update them.');
@@ -162,6 +163,7 @@ test('angled corners select their proportions, take a line width and undo as one
 
 test('balanced default and original proportions round-trip through the request and preset control', async ({ page }) => {
   await open(page);
+  await page.locator('#auto-generate').uncheck();
   await expect(page.locator('#line-layout')).toHaveValue('balanced');
   const first = await page.evaluate(() => /** @type {any} */ (window).NameTags.getRequest());
   expect(first.style.degree_name_overlap).toBe(0.8);
@@ -255,6 +257,7 @@ test('compact workspace gives the preview most desktop space and keeps phone con
 
 test('short-name DNA failure preserves the previous export and explains explicit text-only recovery', async ({ page }) => {
   await open(page);
+  await page.locator('#auto-generate').uncheck();
   const previous = await page.evaluate(() => /** @type {any} */ (window).NameTags.exportSvgText());
   await page.locator('#names').fill('Li Wu');
   for (const preset of ['original', 'balanced']) {
@@ -270,7 +273,7 @@ test('short-name DNA failure preserves the previous export and explains explicit
   await page.locator('#generate').click();
   await expect(page.locator('#issues')).toBeHidden();
   await expect(page.locator('#stale')).toBeHidden();
-  await expect(page.locator('#preview .tag-caption')).toHaveText('Cell 1 · Li Wu');
+  await expect(page.locator('#preview .tag-caption')).toHaveText(['Cell 1 · Li Wu']);
   await expect(page.locator('#downloads button')).toHaveText('Sheet SVG');
   const bounds = await page.locator('#preview svg').evaluate(svg => {
     const paths = [...svg.querySelectorAll('path')];
@@ -337,4 +340,19 @@ test('a request with a logo per name loads with its logos, and Generate runs it 
   await page.locator('#generate').click();
   await expect(page.locator('#status')).toContainText('Done in');
   await expect(page.locator('#issues')).toBeHidden();
+});
+
+test('auto-update uses the latest edit and keeps manual mode available', async ({page}) => {
+  await open(page);
+  await expect(page.locator('#auto-generate')).toBeChecked();
+  await page.locator('#decoration').selectOption('none');
+  await page.locator('#names').fill('First Name');
+  await page.locator('#names').fill('Ada Lovelace');
+  await expect(page.locator('#stale')).toBeHidden();
+  await expect(page.locator('#preview .tag-caption')).toHaveText(['Cell 1 · Ada Lovelace']);
+  await page.locator('#auto-generate').uncheck();
+  await page.locator('#names').fill('Grace Hopper');
+  await expect(page.locator('#stale')).toBeVisible();
+  await page.locator('#auto-generate').check();
+  await expect(page.locator('#preview .tag-caption')).toHaveText(['Cell 1 · Grace Hopper']);
 });

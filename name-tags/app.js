@@ -32,7 +32,7 @@ const el = {
   decoration: byId('decoration'), font: byId('font'), smallcaps: byId('smallcaps'), logoFileField: byId('logo-file-field'), logoFile: byId('logo-file'),
   logoColorsField: byId('logo-colors-field'), logoColors: byId('logo-colors'), logoStatus: byId('logo-status'), restarts: byId('restarts'), seed: byId('seed'),
   cornersWidthField: byId('corners-width-field'), cornersWidth: byId('corners-width'), cornersStyleField: byId('corners-style-field'), cornersStyle: byId('corners-style'),
-  generate: byId('generate'), stop: byId('stop'), status: byId('status'), issues: byId('issues'), warnings: byId('warnings'),
+  auto: byId('auto-generate'), generate: byId('generate'), stop: byId('stop'), status: byId('status'), issues: byId('issues'), warnings: byId('warnings'),
   noResult: byId('no-result'), result: byId('result'), stale: byId('stale'), sheetChoice: byId('sheet-choice'), sheetOptions: byId('sheet-options'),
   preview: byId('preview'), downloads: byId('downloads'), undoNote: byId('undo-note'), undoText: byId('undo-text'),
   previewView: byId('preview-view'), previewNote: byId('preview-note'),
@@ -63,6 +63,9 @@ let extraFields = {};
 let worker = null;
 /** @type {((error: Error) => void) | null} */
 let cancelRun = null;
+let autoReady = false;
+let pending = 0;
+let automatic = false;
 
 // ---------- request <-> page ----------
 
@@ -150,10 +153,10 @@ function loadRequest(request) {
   logoName = '';
   if (typeof request.tray === 'object') trayName = '';
   el.logoColors.checked = request.logo?.use_file_colors === true;
-  showInputs();
+  showInputs(false);
 }
 
-function showInputs() {
+function showInputs(refresh = true) {
   const style = extraFields.style ?? {};
   byId('line-layout').value = Object.entries(LAYOUT_PRESETS).find(([, preset]) =>
     (style.degree_name_overlap ?? DEFAULT_STYLE.degree_name_overlap) === preset.degree_name_overlap &&
@@ -181,11 +184,28 @@ function showInputs() {
   byId('custom-decoration-controls').hidden = el.decoration.value !== 'dna';
   byId('reset-decoration').hidden = !extraFields.decoration_design;
   byId('decoration-status').textContent = extraFields.decoration_design ? `Custom ${extraFields.decoration_design.mode === 'braid' ? 'braid' : 'helix'}.` : 'Original DNA design.';
+  if (refresh && autoReady && el.auto.checked) scheduleGeneration();
   showStale();
 }
 
+function scheduleGeneration() {
+  stopRun();
+  const inputs = pageInputs();
+  if (!failed && JSON.stringify(inputs) === JSON.stringify(resultInputs)) {
+    el.status.textContent = 'Up to date';
+    return;
+  }
+  el.status.textContent = 'Updating sheets…';
+  pending = window.setTimeout(() => runFromPage(currentRequest(), true), 300);
+}
+el.auto.addEventListener('change', () => {
+  if (el.auto.checked) scheduleGeneration();
+  else if (pending || automatic) { stopRun(); el.status.textContent = 'Stopped'; }
+  showStale();
+});
+
 for (const input of [el.names, el.trayChoice, el.cells, el.decoration, el.font, el.smallcaps, el.logoColors, el.cornersStyle, el.cornersWidth, el.restarts, el.seed]) {
-  input.addEventListener('input', showInputs);
+  input.addEventListener('input', () => showInputs());
 }
 
 const designEditor = decorationEditor({
@@ -221,12 +241,14 @@ function showStale() {
   const reason = result && failed
     ? 'the last run failed (see the problems above). These are the sheets made before it.'
     : what ? `the ${what} changed since these sheets were made; press Generate to update them.` : '';
-  el.stale.hidden = !reason;
+  const updating = Boolean(pending || automatic);
+  el.stale.hidden = !reason || updating;
   el.stale.textContent = reason ? `Out of date: ${reason}` : '';
   el.result.toggleAttribute('data-stale', Boolean(reason));
   for (const button of el.result.querySelectorAll('button[data-label]')) {
     const label = button.dataset.label;
-    button.textContent = reason ? `⚠ Out-of-date ${label}` : label[0].toUpperCase() + label.slice(1);
+    button.disabled = Boolean(reason && updating);
+    button.textContent = reason && !updating ? `⚠ Out-of-date ${label}` : label[0].toUpperCase() + label.slice(1);
   }
   for (const svg of el.preview.querySelectorAll('svg')) {
     svg.setAttribute('aria-label', `${svg.dataset.tagLabel ? `${svg.dataset.tagLabel}; ` : ''}${sheetName()}`);
@@ -351,19 +373,19 @@ for (const input of [el.overlayX, el.overlayY, el.overlayShow]) input.addEventLi
  * @returns {Promise<Result>}
  */
 function run(request) {
-  stopRun();
   const started = performance.now();
-  worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
+  worker ??= new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
   setRunning(true);
   el.status.textContent = 'Starting…';
   return new Promise((resolve, reject) => {
     const finish = () => {
-      worker?.terminate();
-      worker = null;
+      if (worker) { worker.onmessage = null; worker.onerror = null; }
       cancelRun = null;
       setRunning(false);
     };
     cancelRun = (error) => {
+      worker?.terminate();
+      worker = null;
       finish();
       el.status.textContent = 'Stopped';
       reject(error);
@@ -382,6 +404,8 @@ function run(request) {
       }
     };
     /** @type {Worker} */ (worker).onerror = (event) => {
+      worker?.terminate();
+      worker = null;
       finish();
       el.status.textContent = 'Failed';
       reject(new Error(`the worker failed: ${event.message}`));
@@ -391,6 +415,9 @@ function run(request) {
 }
 
 function stopRun() {
+  window.clearTimeout(pending);
+  pending = 0;
+  automatic = false;
   cancelRun?.(new Error('stopped'));
 }
 
@@ -468,7 +495,8 @@ function showWarnings(warnings) {
 }
 
 /** @param {object} request */
-async function runFromPage(request) {
+async function runFromPage(request, auto = false) {
+  stopRun();
   history?.commit();
   const epoch = stateEpoch;
   if (el.trayChoice.value === 'custom' && !customTray) {
@@ -481,11 +509,14 @@ async function runFromPage(request) {
   showIssues([]);
   const inputs = pageInputs();
   try {
+    automatic = auto;
     const next = await run(request);
     if (epoch !== stateEpoch) return;
+    automatic = false;
     showResult(next, request, inputs);
   } catch (error) {
     if (epoch !== stateEpoch || /** @type {Error} */ (error).message === 'stopped') return;
+    automatic = false;
     if (error instanceof NameTagsError) showIssues(error.issues.length ? error.issues : [{ code: error.code, path: '', message: error.message }]);
     else showIssues([{ code: 'internal_error', path: '', message: String(error) }]);
     failed = true;
@@ -495,7 +526,7 @@ async function runFromPage(request) {
 }
 
 el.generate.addEventListener('click', () => runFromPage(currentRequest()));
-el.stop.addEventListener('click', stopRun);
+el.stop.addEventListener('click', () => { stopRun(); showStale(); });
 
 // ---------- result ----------
 
@@ -685,6 +716,7 @@ el.names.addEventListener('input', hideReplacementNote);
    * @param {Record<string, any>} request
    */
   async submit(request) {
+    stopRun();
     history?.commit();
     const epoch = stateEpoch;
     const next = await run(request);
@@ -698,10 +730,11 @@ el.names.addEventListener('input', hideReplacementNote);
   getRequest: currentRequest,
   getResult: () => result,
   exportSvgText,
-  stop: stopRun,
+  stop() { stopRun(); showStale(); },
 };
 
 await loadExample();
+autoReady = true;
 await runFromPage(currentRequest());
 
 document.documentElement.dataset.ready = 'true';
@@ -725,7 +758,7 @@ function restoreWorkspace(saved) {
   customTray = saved.customTray; logoUrl = saved.logoUrl; logoName = saved.logoName; trayName = saved.trayName;
   overlay = saved.overlay; extraFields = structuredClone(saved.extraFields); previewView = saved.previewView;
   restoreForm(historyRoot, saved.form);
-  showInputs();
+  showInputs(false);
   showIssues([]);
   if (saved.result) showResult(saved.result, /** @type {object} */ (saved.resultRequest), /** @type {Inputs} */ (saved.resultInputs));
   else { result = null; resultRequest = null; resultInputs = null; el.result.hidden = true; el.noResult.hidden = false; }
@@ -741,6 +774,10 @@ function restoreWorkspace(saved) {
   }
   renderSheet(); showStale(); hideReplacementNote();
   el.status.textContent = saved.status;
+  if (el.auto.checked && !failed && JSON.stringify(pageInputs()) !== JSON.stringify(resultInputs)) {
+    scheduleGeneration();
+    showStale();
+  }
 }
 history = createHistory({ capture: captureWorkspace, restore: restoreWorkspace,
   equal: (a, b) => a.key === b.key && a.result === b.result && a.resultRequest === b.resultRequest && a.customTray === b.customTray && a.logoUrl === b.logoUrl && a.overlay === b.overlay,

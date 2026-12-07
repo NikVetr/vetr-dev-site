@@ -7,6 +7,7 @@ test('decoration modal keeps drafts isolated, invalidates Apply and restores req
  const b=await openPage('name-tags/',{engine});const{page}=b;
  try{
   await page.waitForSelector('html[data-ready=true]');
+  await page.locator('#auto-generate').uncheck();
   const request=()=>page.evaluate(()=>/** @type {any} */(window).NameTags.getRequest());
   const initial=await request();
   const open=async()=>{await page.locator('#customize-decoration').click();await page.waitForFunction(()=>!/** @type {HTMLButtonElement} */(document.querySelector('#apply-decoration')).disabled);return page.frameLocator('#decoration-editor-host iframe');};

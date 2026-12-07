@@ -367,9 +367,10 @@ function finishTag(m, placed, cell, dimName, style, decoration, fit) {
  * @param {() => number} unif
  * @param {(message: string) => void} warn
  * @param {Parameters<typeof placeRectangles>[3]} [onTrace]
+ * @param {typeof placeRectangles} [fit]
  * @returns {Tag}
  */
-export function layoutDnaTag(m, center, cell, style, meanIar2f, unif, warn, onTrace) {
+export function layoutDnaTag(m, center, cell, style, meanIar2f, unif, warn, onTrace, fit = placeRectangles) {
   const dimName = innerBoxDims(style, cell);
   const propDist = style.prop_dist;
   const opt = style.optimizer;
@@ -392,7 +393,7 @@ export function layoutDnaTag(m, center, cell, style, meanIar2f, unif, warn, onTr
   let info;
   let ntwists = 0;
   for (let attempt = 1; attempt <= 3; attempt++) {
-    rect = placeRectangles(geometry, restarts, unif, onTrace);
+    rect = fit(geometry, restarts, unif, onTrace);
     info = rectInfo(rect, propDist, meanIar2f);
     ntwists = roundHalfEven(info.ar2Factor);
     if (ntwists >= 1) break;

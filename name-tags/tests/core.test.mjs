@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { BALANCED_STYLE } from '../presets.js';
 import { boxCost } from '../core/boxes.js';
 import { polygonArea, ringArea } from '../../shared/polygon.js';
 import { erode, polygonDistance } from '../core/geometry.js';
@@ -209,4 +210,18 @@ test('names beyond a tray-full continue on further sheets', () => {
   const res = submit({ names: ['Ada Lovelace', 'Alan Turing', 'Grace Hopper'], decoration: 'none', tray: { page_in: [6, 3], grid: [2, 1], cell_in: [2.19, 1.22], spacing_in: [0.3, 0], first_center_in: [1.5, 1.5] } });
   assert.deepEqual(res.sheets.map((s) => s.file), ['nametags_names_grid_1.svg', 'nametags_names_grid_2.svg']);
   assert.match(res.sheets[0].svg, /width="6in" height="3in" viewBox="0 0 576 288"/);
+});
+
+test('reused fits produce the same seeded sheets across edits', () => {
+  const request = { names: ['Ada Lovelace', 'Qian Xuesen'], style: BALANCED_STYLE };
+  const fitCache = new Map();
+  const first = submit(request, {fitCache});
+  const count = fitCache.size;
+  assert.ok(count > 0);
+  assert.deepEqual(submit(request, {fitCache}), first);
+  const placed = {...request, decoration: 'corners'};
+  assert.deepEqual(submit(placed, {fitCache}), submit(placed));
+  assert.equal(fitCache.size, count);
+  const changed = {...placed, seed: 2};
+  assert.deepEqual(submit(changed, {fitCache}), submit(changed));
 });
