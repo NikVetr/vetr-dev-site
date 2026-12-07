@@ -17,7 +17,7 @@ import { logoDrawing, readLogo } from './logo.js';
 import { applyCapsRule } from './names.js';
 import { normalizeRequest } from './request.js';
 import { rMersenneTwister } from '../../shared/rng.js';
-import { renderSheet } from './svg.js';
+import { renderCell, renderSheet } from './svg.js';
 import { assignCells } from './tray.js';
 import { missingChars } from './font.js';
 import { customDecoration, fitCustomDecoration } from './decoration.js';
@@ -27,6 +27,8 @@ export { TRAY_PRESETS } from './tray.js';
 export { parseNamesCsv, parseNamesText, splitNameLines } from './names.js';
 
 /**
+ * @typedef {{ signature: string, svg: string, summary: Record<string,any> }} CachedCell
+ * @typedef {{ context: string, cells: Map<number,CachedCell> }} DrawingCache
  * @typedef {{ done: number, total: number, name: string }} Progress
  * @typedef {ReturnType<typeof submit>} Result
  */
@@ -35,9 +37,9 @@ export { parseNamesCsv, parseNamesText, splitNameLines } from './names.js';
  * Validates a request, lays out its names on the tray and draws the sheets.
  * Same request (seed included), same result.
  * @param {unknown} request see api.md
- * @param {{ fitCache?:Map<string, {rect:ReturnType<typeof placeRectangles>, draws:number}>, onProgress?: (progress: Progress) => void, onFitTrace?: (index:number, trace: Parameters<NonNullable<Parameters<typeof layoutDnaTag>[7]>>[0]) => void }} [options] onProgress is called after each tag
+ * @param {{ drawingCache?:DrawingCache, fitCache?:Map<string, {rect:ReturnType<typeof placeRectangles>, draws:number}>, onProgress?: (progress: Progress) => void, onFitTrace?: (index:number, trace: Parameters<NonNullable<Parameters<typeof layoutDnaTag>[7]>>[0]) => void }} [options] onProgress is called after each tag
  */
-export function submit(request, { onProgress, onFitTrace, fitCache } = {}) {
+export function submit(request, { onProgress, onFitTrace, fitCache, drawingCache } = {}) {
   const s = normalizeRequest(request);
   const { tray, style } = s;
   const decorationDesign = s.decoration_design ? customDecoration(s.decoration_design) : null;
@@ -73,7 +75,7 @@ export function submit(request, { onProgress, onFitTrace, fitCache } = {}) {
     return [cx - tray.cell_in[0] / 2, cy - tray.cell_in[1] / 2];
   };
   const progress = (/** @type {number} */ i) => onProgress?.({ done: i + 1, total: s.names.length, name: s.names[i].name });
-  /** @type {import('./svg.js').CellDrawing[]} */
+  /** @type {(import('./svg.js').CellDrawing|string)[]} */
   const drawings = [];
   /** @type {Record<string, any>[]} */
   let tags;
@@ -103,12 +105,39 @@ export function submit(request, { onProgress, onFitTrace, fitCache } = {}) {
       const missing = missingChars(linesList.flat().join(''), family);
       if (missing.length) warnings.push(`${family} has no glyph for ${missing.map((c) => JSON.stringify(c)).join(' ')}; they are drawn as its empty-box glyph`);
       const centers = placements.map((p) => tray.centers[p.cell - 1]);
-      const { measured, meanIar2f } = measureTags(linesList, centers, family, tray.cell_in, tray.page_in, style);
+      // Limit the drawing cache to this roster and its exact engraving geometry.
+      // Per-tag fit dimensions, gap and overlap are compared separately below.
+      if (drawingCache) {
+        const { optimizer, degree_name_overlap, prop_dist, ...textStyle } = style;
+        const context = JSON.stringify([s.names.map(n => n.name), tray.page_in, tray.cell_in, placements, centers,
+          family, textStyle, s.decoration, s.decoration_design, s.corners]);
+        if (context !== drawingCache.context) {
+          drawingCache.cells.clear();
+          drawingCache.context = context;
+        }
+      }
+      const fixedFits = s.names.map(n => n.fixed_fit);
+      const reuse = fixedFits.map((fixed, i) => {
+        const saved = drawingCache?.cells.get(i);
+        return fixed && saved && saved.signature === drawingSignature(fixed, fixed.prop_dist, fixed.degree_name_overlap) ? saved : null;
+      });
+      const { measured, meanIar2f } = measureTags(linesList, centers, family, tray.cell_in, tray.page_in, style, fixedFits, reuse.map(Boolean));
       tags = measured.map((m, i) => {
-        // the helix and the angled corners share the DNA layout; one-line names carry neither
+        const fixed = fixedFits[i];
+        if (fixed) {
+          for (let j = 0; j < fixed.random_draws; j++) rng.unif();
+          draws += fixed.random_draws;
+        }
+        const saved = reuse[i];
+        if (saved) {
+          drawings.push(saved.svg);
+          progress(i);
+          return structuredClone(saved.summary);
+        }
+        if (!m) throw new Error('Missing tag measurements');
         const dna = (s.decoration === 'dna' || s.decoration === 'corners') && m.metrics.length === 2;
         const tag = dna
-          ? layoutDnaTag(m, centers[i], tray.cell_in, style, meanIar2f, rng.unif, (w) => warnings.push(w), onFitTrace ? trace=>onFitTrace(i,trace) : undefined, fit)
+          ? layoutDnaTag(m, centers[i], tray.cell_in, style, meanIar2f, rng.unif, (w) => warnings.push(w), onFitTrace ? trace=>onFitTrace(i,trace) : undefined, fit, fixed)
           : layoutPlainTag(m, centers[i], tray.cell_in, style);
         /** @type {import('./svg.js').Layer[]} */
         const layers = tag.lines.map((l) => ({ kind: 'glyphs', polygons: l.glyphs, dx: adj[0], dy: adj[1] + l.lowerQ }));
@@ -116,9 +145,18 @@ export function submit(request, { onProgress, onFitTrace, fitCache } = {}) {
         if (custom) layers.push({ kind: 'shape', polygons: custom.polygons, dx: 0, dy: 0 }, { kind: 'helix', polygons: custom.underline, dx: 0, dy: 0 });
         else if (dna && s.decoration === 'corners') layers.push({ kind: 'shape', polygons: tagCorners(tag, adj, s.corners), dx: 0, dy: 0 });
         else if (dna) layers.push({ kind: 'helix', polygons: tagHelix(tag, adj).polygons, dx: 0, dy: 0 });
-        drawings.push({ origin: origin(i), layers });
+        const drawing = { origin: origin(i), layers };
+        const summary = { name: s.names[i].name, lines: tag.text, sheet: placements[i].sheet, cell: placements[i].cell, decoration: dna ? s.decoration : 'none', fit: tag.fit, ...(custom ? { decoration_fit: custom.fit } : {}) };
+        if (drawingCache && tag.fit) {
+          const svg = renderCell(tray, drawing);
+          const signature = drawingSignature(tag.fit, fixed?.prop_dist ?? style.prop_dist, fixed?.degree_name_overlap ?? style.degree_name_overlap);
+          drawingCache.cells.set(i, { svg, signature, summary: structuredClone(summary) });
+          drawings.push(svg);
+        } else {
+          drawings.push(drawing);
+        }
         progress(i);
-        return { name: s.names[i].name, lines: tag.text, sheet: placements[i].sheet, cell: placements[i].cell, decoration: dna ? s.decoration : 'none', fit: tag.fit, ...(custom ? { decoration_fit: custom.fit } : {}) };
+        return summary;
       });
     }
   }
@@ -139,4 +177,10 @@ export function submit(request, { onProgress, onFitTrace, fitCache } = {}) {
     ...(s.decoration_design ? { decoration_design: s.decoration_design } : {}),
     ...(decorationDesign?.path ? { decoration_path: decorationDesign.path } : {}),
   };
+}
+
+/** @param {Pick<import('./layout.js').Fit, 'w1'|'w2'|'h2'|'ntwists'|'restarts'|'objective'>} fit
+ * @param {number} gap @param {number} overlap */
+function drawingSignature(fit, gap, overlap) {
+  return JSON.stringify([fit.w1, fit.w2, fit.h2, fit.ntwists, fit.restarts, fit.objective, gap, overlap]);
 }

@@ -13,7 +13,8 @@ import { normalizeRequest as normalizeHelixRequest } from '../../helix/core/requ
  * @typedef {typeof DEFAULT_STYLE} Style
  * @typedef {typeof DEFAULT_HERSHEY_EKG} HersheyEkg
  * @typedef {typeof DEFAULT_CORNERS} Corners
- * @typedef {{ name: string, logo: string | null }} NameEntry
+ * @typedef {{w1:number,w2:number,h2:number,objective:number,restarts:number,ntwists:number,random_draws:number,prop_dist:number,degree_name_overlap:number}} FixedFit
+ * @typedef {{ name: string, logo: string | null, fixed_fit?: FixedFit }} NameEntry
  * @typedef {{ file: string | null, margin_div: number, center_adj_prop: readonly number[], use_file_colors: boolean }} LogoOptions
  * @typedef {{ names: NameEntry[], lines: string[][], tray: import('./tray.js').Tray, cells: number[] | null, font: { family: string },
  *   decoration: 'dna' | 'corners' | 'none' | 'hershey_ekg' | 'logo', decoration_design: ReturnType<typeof normalizeHelixRequest> | null,
@@ -60,7 +61,8 @@ export const DEFAULT_STYLE = Object.freeze({
   lower_Q: true,                   // drop a leading capital Q by 1/8 of its height
   optimizer: Object.freeze({
     restarts: 20,
-    start_w1: 0.5, start_w2: 0.4,
+    start_w1: 0.5, start_w2: 0.4, start_h2: /** @type {number|null} */ (null),
+    mean_iar2f: /** @type {number|null} */ (null),
     big_penalty: 1e3,
     ratio_mean_b1b2_w: 2.5, ratio_sd_b1b2_w: 10,
     ratio_mean_b1b2_h: 2.5, ratio_sd_b1b2_h: 0.75,
@@ -139,11 +141,34 @@ const STYLE_CHECKS = /** @type {Record<string, Check>} */ ({
   thin_smallcaps_first_letter: boolean, raise_J: boolean, lower_Q: boolean,
 });
 const OPTIMIZER_CHECKS = /** @type {Record<string, Check>} */ ({
+  start_h2: v => v === null ? null : number(0, true)(v),
+  mean_iar2f: v => v === null ? null : number(0, true)(v),
   restarts: integer(1, 1000), start_w1: number(0, true), start_w2: number(0, true), big_penalty: number(0, true),
   ratio_mean_b1b2_w: number(), ratio_sd_b1b2_w: number(0, true), ratio_mean_b1b2_h: number(), ratio_sd_b1b2_h: number(0, true),
   ratio_mean_b2b3_w: number(), ratio_sd_b2b3_w: number(0, true), ratio_mean_b1_b2b3_w: number(), ratio_sd_b1_b2b3_w: number(0, true),
   sd_iar2f: number(0, true), iar2f_weight: number(0), mean_ntwists: number(), sd_ntwists: number(0, true), two_stage_iar2f: boolean,
 });
+/** @param {unknown} value @param {string} path @param {Issue[]} issues */
+function readFixedFit(value, path, issues) {
+  const checks = {
+    w1: number(0, true), w2: number(0, true), h2: number(0, true), objective: number(),
+    ntwists: integer(1, 10000), restarts: integer(1, 4000), random_draws: integer(0, 21000),
+    prop_dist: STYLE_CHECKS.prop_dist, degree_name_overlap: STYLE_CHECKS.degree_name_overlap,
+  };
+  if (!isObject(value)) {
+    issues.push({ code: 'wrong_type', path, message: 'must be a fitted layout object' });
+    return undefined;
+  }
+  for (const [key, check] of Object.entries(checks)) {
+    const message = check(value[key]);
+    if (message) issues.push({ code: 'invalid_value', path: `${path}.${key}`, message });
+  }
+  for (const key of Object.keys(value)) {
+    if (!Object.hasOwn(checks, key)) issues.push({ code: 'unknown_field', path: `${path}.${key}`, message: 'unknown fitted layout field' });
+  }
+  return /** @type {FixedFit} */ (value);
+}
+
 const HERSHEY_CHECKS = /** @type {Record<string, Check>} */ ({
   font: (v) => (v === 'HersheyScript' ? null : `"HersheyScript" is the only Hershey font bundled; others are in ${R_REPOSITORY}`),
   r_amp: number(0, true), sampling_rate: integer(20, 10000), stroke_points: integer(8, 5000),
@@ -235,9 +260,11 @@ export function normalizeRequest(request) {
       const p = `names[${i}]`;
       let name = entry;
       let logo = null;
+      let fixedFit;
       if (isObject(entry)) {
-        for (const k of Object.keys(entry)) if (k !== 'name' && k !== 'logo') issues.push({ code: 'unknown_field', path: `${p}.${k}`, message: 'unknown field; a name entry has name and logo' });
+        for (const k of Object.keys(entry)) if (k !== 'name' && k !== 'logo' && k !== 'fixed_fit') issues.push({ code: 'unknown_field', path: `${p}.${k}`, message: 'unknown field; a name entry accepts name, logo and fixed_fit' });
         name = entry.name;
+        if (entry.fixed_fit !== undefined) fixedFit = readFixedFit(entry.fixed_fit, p + '.fixed_fit', issues);
         if (entry.logo !== undefined && entry.logo !== null) {
           if (logoType(entry.logo)) logo = entry.logo;
           else issues.push({ code: 'invalid_value', path: `${p}.logo`, message: LOGO_MESSAGE });
@@ -254,7 +281,7 @@ export function normalizeRequest(request) {
       const split = splitNameLines(name);
       if (typeof split === 'string') issues.push({ code: 'invalid_value', path: p, message: split });
       else {
-        names.push({ name: name.trim(), logo });
+        names.push({ name: name.trim(), logo, ...(fixedFit ? { fixed_fit: fixedFit } : {}) });
         lines.push(split);
       }
     });
@@ -292,6 +319,11 @@ export function normalizeRequest(request) {
 
   const decoration = request.decoration ?? DEFAULTS.decoration;
   if (!DECORATIONS.includes(decoration)) issues.push({ code: 'invalid_value', path: 'decoration', message: `must be ${DECORATIONS.map((d) => JSON.stringify(d)).join(', ')}` });
+  names.forEach((entry, i) => {
+    if (entry.fixed_fit && (lines[i].length !== 2 || !['dna', 'corners'].includes(decoration))) {
+      issues.push({ code: 'conflicting_fields', path: `names[${i}].fixed_fit`, message: 'a fixed fit requires a two-line DNA or angled-corners tag' });
+    }
+  });
   let decorationDesign = null;
   try { decorationDesign = normalizeDecorationDesign(request.decoration_design); }
   catch (error) { if (error instanceof NameTagsError) issues.push(...error.issues); else throw error; }

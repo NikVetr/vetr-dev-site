@@ -46,7 +46,7 @@ const result = submit({ names: ['Ada Lovelace', 'Alan Turing'] }, { onProgress: 
 
 | Field | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `names` | array | (required) | The names, each a string or `{name, logo}` (a logo for that tag; see `logo`). |
+| `names` | array | (required) | A name string or an object with `name`, an optional per-tag `logo`, and an optional `fixed_fit` as described below. |
 | `tray` | string or object | `"keychain_big"` | A preset name or a tray object (see below). |
 | `cells` | array | in order | One cell number per name. A repeated cell starts a new sheet. |
 | `font` | object | `{family: "Inter"}` | `family`: `"Inter"` or `"Source Serif Pro"`, the two bundled families. |
@@ -109,6 +109,8 @@ An irregular tray gives `centers_in`, one `[x, y]` per cell in cell order, inste
 | --- | --- | --- |
 | `restarts` | `20` | BFGS fits per tag (1 to 1,000): the first from the fixed start, the rest from uniform random starts. |
 | `start_w1`, `start_w2` | `0.5`, `0.4` | The fixed start's top-line and helix widths (fractions of the inner box width). |
+| `start_h2` | `null` | Initial decoration height as a fraction of the inner box height. Automatic uses `start_w2 / mean_iar2f`. |
+| `mean_iar2f` | `null` | Width divided by height for one twist. Automatic measures one twist of the helix. |
 | `big_penalty` | `1000` | Weight of the hard-constraint penalties. |
 | `ratio_mean_b1b2_w`, `ratio_sd_b1b2_w` | `2.5`, `10` | Preferred top-line / helix width ratio. |
 | `ratio_mean_b1b2_h`, `ratio_sd_b1b2_h` | `2.5`, `0.75` | Preferred top-line / helix height ratio. |
@@ -117,6 +119,10 @@ An irregular tray gives `centers_in`, one `[x, y]` per cell in cell order, inste
 | `sd_iar2f`, `iar2f_weight` | `0.2`, `1` | Pull towards a whole number of helix twists. |
 | `mean_ntwists`, `sd_ntwists` | `1.4`, `0.35` | Preferred number of twists. |
 | `two_stage_iar2f` | `true` | Fit first without the whole-twist pull, then once with it from the best start. |
+
+**Tuning selected tags.** In the Used tags view, each two-line DNA or angled-corners tag has a checkbox. Select all and Deselect all apply across sheets. With Auto-update enabled, releasing an optimizer slider or committing an exact value refits the checked tags. With Auto-update off, Generate applies the changes. Selection alone schedules no fit. Changing the names, tray, font, decoration type or text measurements requires a new fit for the sheet.
+
+Request JSON captures the displayed sheet, including the last solved dimensions for each unchecked tag. Its `names[i].fixed_fit` contains `w1`, `w2`, `h2`, `objective`, `ntwists`, `restarts`, the original `prop_dist` and `degree_name_overlap`, and `random_draws` to advance the seeded sequence for later tags. Use that request with the same names, text metrics and tray to reproduce each tag through the browser, core or CLI. Remove an entry’s `fixed_fit` to optimize it again.
 
 **Hershey EKG** (`hershey_ekg`; the defaults are R's `default_hershey_ekg()`): `font` (`"HersheyScript"`, the only one bundled), `r_amp` (`0.7`, the heartbeat's R-wave height), `sampling_rate` (`800`), `stroke_points` (`200`, points per smoothed stroke), `smoothing_var_thresh` (`0.9999`), `bottom_line_lwd` and `top_line_lwd` (`0.01`, `0.0075`, pen widths), `lwd_pow`, `tail_pow`, `tail_prop_floor` (`2`, `2`, `0.5`), `top_scale` (`1.85`), `top_raise` (`0.75`) and `lowercase_bottom_line` (`true`). The script font has glyphs for printable ASCII except `@ < > [ ] { } \ ^ _`, and for the ISO-Latin-1 letters, which it draws without their accents, as R does.
 

@@ -77,6 +77,8 @@ Stan Studio’s source/specification view shares its LaTeX equation generator wi
 
 ## Shared decoration editor
 
+For optimizer edits, the Name Tags page passes saved rectangle dimensions for unchecked entries in the worker request. The core restores those boxes and advances the seeded generator by their original draw counts. The worker also reuses the rendered SVG for a held cell when the sheet geometry, artwork and saved fit still match. This also lets the CLI replay a sheet containing fits from several rounds of tuning.
+
 Name Tags embeds the standalone Helix editor in a modal. Same-origin, source-checked messages carry a validated draft; pending or invalid edits disable Apply. Apply creates one Name Tags history entry, while Cancel discards the draft. The shared Helix drawing API supplies filled geometry for uniform fitting into the existing reserved decoration box, leaving the default optimizer and underline gaps intact.
 
 Helix’s optional path stage resamples and smooths an open guide through Signature’s shared numerical helpers, builds a checked tangent/normal frame, and maps the existing strand geometry along it. Curvature and nearby sections constrain band width, reported in the result and UI. The GUI, API and CLI use the same path validation and drawing pipeline; SVG styles and PNG export use that result. The original straight generators remain the default.

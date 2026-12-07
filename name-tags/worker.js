@@ -10,10 +10,11 @@
 const core = import('./core/index.js');
 
 const fitCache = new Map();
+const drawingCache = { context: '', cells: new Map() };
 self.onmessage = async (/** @type {MessageEvent} */ { data }) => {
   try {
     const { submit } = await core;
-    const result = submit(data.request, { fitCache, onProgress: (progress) => self.postMessage({ type: 'progress', progress }) });
+    const result = submit(data.request, { fitCache, drawingCache, onProgress: (progress) => self.postMessage({ type: 'progress', progress }) });
     self.postMessage({ type: 'result', result });
   } catch (error) {
     // a NameTagsError carries its own JSON; anything else is a bug or a failed load

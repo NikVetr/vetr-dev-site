@@ -74,6 +74,10 @@
             <option value="tags">Used tags</option>
             <option value="sheet">Full sheet</option>
           </select>
+          <span id="fit-selection">
+            <button id="select-tags" type="button">Select all</button>
+            <button id="deselect-tags" type="button">Deselect all</button>
+          </span>
           <span id="preview-note" class="muted">Individual tags for inspection; downloads keep their full-sheet positions.</span>
         </div>
         <figure id="preview" class="preview stale-dim" tabindex="0" aria-label="Tag previews"></figure>
@@ -130,9 +134,12 @@
           <input id="corners-width" type="number" min="0.01" max="0.1" step="0.005" value="0.02">
         </label>
         <label id="logo-colors-field" class="check wide-setting" hidden><input id="logo-colors" type="checkbox"> Keep the SVG's colours</label>
-        <label>Optimizer restarts per tag
+        <div class="restart-setting">
+          <label for="restarts">Optimizer restarts per tag</label>
           <input id="restarts" type="number" min="1" max="1000" step="1" value="20">
-        </label>
+          <input id="range-restarts" type="range" aria-label="Optimizer restarts per tag" min="1" max="1000" step="1" value="20">
+          <output id="restart-preview" for="range-restarts" hidden></output>
+        </div>
         <label>Seed
           <input id="seed" type="number" min="-2147483647" max="2147483647" step="1" value="1">
         </label>
@@ -144,6 +151,11 @@
         </div>
         <p id="decoration-status" class="muted hint">Original DNA design.</p>
       </div>
+      <details class="design-notes" id="optimizer-panel">
+        <summary>Optimizer settings</summary>
+        <p class="muted hint">Release a slider or enter an exact value. Smaller tolerances pull the fit closer to the preferred ratio. Auto uses the measured helix proportions. Changing names, tray geometry, font or decoration type refits the sheet.</p>
+        <div id="optimizer-controls"></div>
+      </details>
       <details class="design-notes">
         <summary>Line layout and capitals</summary>
         <p id="line-layout-hint" class="muted hint">Balanced lines favours similar name widths and more horizontal overlap, with a smaller helix beside the lower line. Narrow top line keeps the top line about three quarters of the lower row's width, so the angled corner can turn down beside it; choosing Angled corners selects it.</p>

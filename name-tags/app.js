@@ -8,12 +8,14 @@ import { parseNamesCsv, parseNamesText } from './core/names.js';
 import { DEFAULT_CORNERS, DEFAULT_STYLE, NameTagsError, trayIssues } from './core/request.js';
 import { TRAY_PRESETS } from './core/tray.js';
 import { LAYOUT_PRESETS } from './presets.js';
+import { optimizerControls } from './optimizer-controls.js';
+import { entryKeys, keepUncheckedFits, measurementKey } from './selected-fits.js';
 import { decorationEditor } from './decoration-editor.js';
 
 /**
  * @typedef {import('./core/index.js').Result} Result
  * @typedef {import('./core/request.js').Issue} Issue
- * @typedef {{ names: string, tray: string, design: string }} Inputs
+ * @typedef {{ names: string, tray: string, design: string, measurements: string }} Inputs
  */
 
 /** Request fields the page's inputs set; any others from a loaded request are kept as they were. */
@@ -47,6 +49,10 @@ let resultInputs = null;
 /** Whether the last run since those sheets failed. */
 let failed = false;
 let shownSheet = 0;
+/** @type {Set<string>} */
+let unchecked = new Set();
+/** @type {string[]} */
+let resultKeys = [];
 let previewView = 'tags';
 /** @type {Record<string, any> | null} */
 let customTray = null;
@@ -121,6 +127,22 @@ function currentRequest() {
   return request;
 }
 
+/** Apply the current selection only when the old measurements still fit this sheet. */
+function scopedRequest() {
+  const request = currentRequest();
+  return result && resultRequest && resultInputs?.measurements === measurementKey(request)
+    ? keepUncheckedFits(request, resultRequest, result.tags, unchecked) : request;
+}
+
+const syncOptimizer = optimizerControls(byId('optimizer-controls'), (key, value) => {
+  history?.commit();
+  const style = extraFields.style ??= {};
+  if (key === 'prop_dist' || key === 'degree_name_overlap') style[key] = value;
+  else (style.optimizer ??= {})[key] = value;
+  showInputs();
+  history?.commit('Tune optimizer');
+});
+
 /** Shows a request in the inputs (window.NameTags.submit). @param {Record<string, any>} request */
 function loadRequest(request) {
   extraFields = Object.fromEntries(Object.entries(request).filter(([k]) => !PAGE_FIELDS.includes(k)));
@@ -134,6 +156,9 @@ function loadRequest(request) {
   // the box shows names only; a name's own logo is kept here (see namesWithLogos)
   const entries = request.names.map((/** @type {any} */ n) => (typeof n === 'string' ? { name: n.trim(), logo: null } : { name: n.name.trim(), logo: n.logo ?? null }));
   if (entries.some((/** @type {any} */ n) => n.logo)) extraFields.names = entries;
+  const keys = entryKeys(entries.map((/** @type {any} */ entry) => entry.name));
+  unchecked = new Set(keys.filter((key, i) => request.names[i].fixed_fit));
+  shownSheet = 0;
   el.cornersWidth.value = String(request.corners?.line_width ?? DEFAULT_CORNERS.line_width);
   el.cornersStyle.value = request.corners?.style ?? DEFAULT_CORNERS.style;
   el.names.value = request.names.map((/** @type {any} */ n) => (typeof n === 'string' ? n : n.name)).join('\n');
@@ -158,6 +183,10 @@ function loadRequest(request) {
 
 function showInputs(refresh = true) {
   const style = extraFields.style ?? {};
+  syncOptimizer(style);
+  byId('range-restarts').value = el.restarts.value;
+  byId('restart-preview').hidden = true;
+  byId('optimizer-panel').hidden = !['dna', 'corners'].includes(el.decoration.value);
   byId('line-layout').value = Object.entries(LAYOUT_PRESETS).find(([, preset]) =>
     (style.degree_name_overlap ?? DEFAULT_STYLE.degree_name_overlap) === preset.degree_name_overlap &&
     Object.entries(preset.optimizer).every(([key, value]) => (style.optimizer?.[key] ?? DEFAULT_STYLE.optimizer[/** @type {keyof typeof DEFAULT_STYLE.optimizer} */ (key)]) === value)
@@ -196,7 +225,7 @@ function scheduleGeneration() {
     return;
   }
   el.status.textContent = 'Updating sheets…';
-  pending = window.setTimeout(() => runFromPage(currentRequest(), true), 300);
+  pending = window.setTimeout(() => runFromPage(scopedRequest(), true), 300);
 }
 el.auto.addEventListener('change', () => {
   if (el.auto.checked) scheduleGeneration();
@@ -207,6 +236,18 @@ el.auto.addEventListener('change', () => {
 for (const input of [el.names, el.trayChoice, el.cells, el.decoration, el.font, el.smallcaps, el.logoColors, el.cornersStyle, el.cornersWidth, el.restarts, el.seed]) {
   input.addEventListener('input', () => showInputs());
 }
+
+const restartSlider = byId('range-restarts');
+restartSlider.addEventListener('input', () => {
+  byId('restart-preview').textContent = restartSlider.value;
+  byId('restart-preview').hidden = false;
+});
+restartSlider.addEventListener('change', () => {
+  history?.commit();
+  el.restarts.value = restartSlider.value;
+  showInputs();
+  history?.commit('Set restarts');
+});
 
 const designEditor = decorationEditor({
   getRequest: () => extraFields.decoration_design ?? null,
@@ -226,8 +267,9 @@ byId('reset-decoration').addEventListener('click', () => {
 
 /** The page's inputs, by the card they are on, to tell whether the sheets on view still match them. @returns {Inputs} */
 function pageInputs() {
-  const { names, tray, cells, ...design } = currentRequest();
-  return { names: JSON.stringify(names), tray: JSON.stringify([tray, cells]), design: JSON.stringify(design) };
+  const request = currentRequest();
+  const { names, tray, cells, ...design } = request;
+  return { names: JSON.stringify(names), tray: JSON.stringify([tray, cells]), design: JSON.stringify(design), measurements: measurementKey(request) };
 }
 
 /**
@@ -525,7 +567,7 @@ async function runFromPage(request, auto = false) {
   history?.commit('Generate');
 }
 
-el.generate.addEventListener('click', () => runFromPage(currentRequest()));
+el.generate.addEventListener('click', () => runFromPage(scopedRequest()));
 el.stop.addEventListener('click', () => { stopRun(); showStale(); });
 
 // ---------- result ----------
@@ -536,12 +578,14 @@ function showResult(next, request, inputs) {
   resultRequest = request;
   resultInputs = inputs;
   failed = false;
-  shownSheet = 0;
+  shownSheet = Math.min(shownSheet, next.sheets.length - 1);
+  resultKeys = entryKeys(next.tags.map(tag => tag.name));
+  unchecked = new Set(resultKeys.filter(key => unchecked.has(key)));
   showWarnings(next.warnings);
   el.sheetChoice.hidden = next.sheets.length < 2;
   el.sheetOptions.replaceChildren(...next.sheets.map((sheet, i) => {
     const label = document.createElement('label');
-    const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'sheet', value: String(i), checked: i === 0 });
+    const input = Object.assign(document.createElement('input'), { type: 'radio', name: 'sheet', value: String(i), checked: i === shownSheet });
     label.append(input, ` ${sheet.sheet}`);
     return label;
   }));
@@ -583,11 +627,11 @@ function renderSheet() {
   el.previewView.value = view;
   el.previewView.disabled = Boolean(showOverlay);
   el.preview.dataset.view = view;
-  el.previewNote.textContent = showOverlay
+  byId('fit-selection').hidden = view !== 'tags';
+  updateSelection();
+  if (view === 'sheet') el.previewNote.textContent = showOverlay
     ? 'Full sheet shown for tray alignment. Hide the overlay to inspect individual tags.'
-    : view === 'tags'
-      ? 'Individual tags for inspection; downloads keep their full-sheet positions.'
-      : `${result.tray.page_in.join(' × ')} in — exact sheet size and tag positions.`;
+    : `${result.tray.page_in.join(' × ')} in — exact sheet size and tag positions.`;
   if (overlay && showOverlay) {
     const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
     const x = Number.isFinite(el.overlayX.valueAsNumber) ? el.overlayX.valueAsNumber : 0;
@@ -598,6 +642,35 @@ function renderSheet() {
     inspectTags(svg);
   }
 }
+
+function updateSelection() {
+  const fittable = resultKeys.filter((_, i) => result?.tags[i].fit);
+  const selected = fittable.filter(key => !unchecked.has(key)).length;
+  if (el.preview.dataset.view === 'tags') el.previewNote.textContent = fittable.length
+    ? `${selected} of ${fittable.length} selected across sheets. Checked tags refit on the next optimizer change or Generate.`
+    : 'These tags use a layout that does not require optimization.';
+  byId('select-tags').disabled = selected === fittable.length;
+  byId('deselect-tags').disabled = selected === 0;
+  for (const box of el.preview.querySelectorAll('input[data-fit-index]')) {
+    box.checked = !unchecked.has(resultKeys[Number(box.dataset.fitIndex)]);
+  }
+}
+for (const [id, select] of /** @type {[string, boolean][]} */ ([['select-tags', true], ['deselect-tags', false]])) {
+  byId(id).addEventListener('click', () => {
+    unchecked = select ? new Set() : new Set(resultKeys.filter((_, i) => result?.tags[i].fit));
+    updateSelection();
+    history?.commit('Select tags');
+  });
+}
+el.preview.addEventListener('change', (/** @type {Event} */ event) => {
+  const box = /** @type {HTMLInputElement} */ (event.target);
+  if (box.dataset.fitIndex === undefined) return;
+  const key = resultKeys[Number(box.dataset.fitIndex)];
+  if (box.checked) unchecked.delete(key);
+  else unchecked.add(key);
+  updateSelection();
+  history?.commit('Select tags');
+});
 
 /** Reframe the sheet's own drawing nodes, leaving result/export SVGs untouched.
  * Each registration outline begins one cell in core/svg.js's sheet format.
@@ -611,7 +684,8 @@ function inspectTags(sheet) {
     if (child.matches('path[fill="none"][stroke="#333333"]')) cells.push([]);
     if (cells.length) cells.at(-1)?.push(/** @type {SVGGraphicsElement} */ (child));
   }
-  const tags = result.tags.filter(tag => tag.sheet === result?.sheets[shownSheet].sheet);
+  const indices = result.tags.flatMap((tag, index) => tag.sheet === result?.sheets[shownSheet].sheet ? [index] : []);
+  const tags = indices.map(index => /** @type {Result} */ (result).tags[index]);
   if (cells.length !== tags.length) throw new Error('The sheet drawings do not match its tag list.');
   const previews = cells.map((nodes, i) => {
     const boxes = nodes.map(node => node.getBBox());
@@ -625,7 +699,16 @@ function inspectTags(sheet) {
     svg.dataset.tagLabel = `Cell ${tags[i].cell}: ${tags[i].name}`;
     svg.setAttribute('aria-label', `${svg.dataset.tagLabel}; ${sheetName()}`);
     svg.append(...nodes.map(node => node.cloneNode(true)));
-    const caption = Object.assign(document.createElement('p'), { className: 'tag-caption', textContent: `Cell ${tags[i].cell} · ${tags[i].name}` });
+    const caption = Object.assign(document.createElement('label'), { className: 'tag-caption' });
+    if (tags[i].fit) {
+      const box = Object.assign(document.createElement('input'), { type: 'checkbox', checked: !unchecked.has(resultKeys[indices[i]]) });
+      box.dataset.fitIndex = String(indices[i]);
+      caption.append(box);
+    } else {
+      caption.title = 'This tag uses a layout that does not require optimization';
+      caption.append(Object.assign(document.createElement('input'), { type: 'checkbox', disabled: true }));
+    }
+    caption.append(`Cell ${tags[i].cell} · ${tags[i].name}`);
     const preview = Object.assign(document.createElement('div'), { className: 'tag-preview' });
     preview.append(svg, caption);
     return preview;
@@ -727,7 +810,7 @@ el.names.addEventListener('input', hideReplacementNote);
     history?.commit('Load result');
     return next;
   },
-  getRequest: currentRequest,
+  getRequest: scopedRequest,
   getResult: () => result,
   exportSvgText,
   stop() { stopRun(); showStale(); },
@@ -741,14 +824,14 @@ document.documentElement.dataset.ready = 'true';
 
 // ---------- reversible workspace ----------
 const historyRoot = /** @type {HTMLElement} */ (document.querySelector('main'));
-const historyFilter = (/** @type {Element} */ field) => !field.closest('#sheet-options');
+const historyFilter = (/** @type {Element} */ field) => !field.closest('#sheet-options, #optimizer-controls, #preview, #range-restarts');
 function captureWorkspace() {
   const form = captureForm(historyRoot, { filter: historyFilter });
   const invalid = [...historyRoot.querySelectorAll('[aria-invalid=true]')].map(field => ({ id: field.id, described: field.getAttribute('aria-describedby') }));
   const feedback = ['issues', 'warnings', 'overlay-status'].map(id => ({ id, html: byId(id).innerHTML, hidden: byId(id).hidden }));
-  return { form, feedback, invalid, result, resultRequest, resultInputs, failed, shownSheet, previewView,
+  return { form, feedback, invalid, unchecked: [...unchecked], result, resultRequest, resultInputs, failed, shownSheet, previewView,
     customTray, logoUrl, logoName, trayName, overlay, extraFields: structuredClone(extraFields), status: el.status.textContent,
-    key: JSON.stringify([form, feedback, invalid, failed, shownSheet, previewView, extraFields, logoName, trayName]) };
+    key: JSON.stringify([form, feedback, invalid, [...unchecked], failed, shownSheet, previewView, extraFields, logoName, trayName]) };
 }
 /** @param {ReturnType<typeof captureWorkspace>} saved */
 function restoreWorkspace(saved) {
@@ -757,6 +840,7 @@ function restoreWorkspace(saved) {
   stopRun();
   customTray = saved.customTray; logoUrl = saved.logoUrl; logoName = saved.logoName; trayName = saved.trayName;
   overlay = saved.overlay; extraFields = structuredClone(saved.extraFields); previewView = saved.previewView;
+  unchecked = new Set(saved.unchecked);
   restoreForm(historyRoot, saved.form);
   showInputs(false);
   showIssues([]);
@@ -786,4 +870,4 @@ history = createHistory({ capture: captureWorkspace, restore: restoreWorkspace,
 byId('undo-replace').addEventListener('click', () => history?.undo());
 byId('redo').addEventListener('click', () => history?.redo());
 bindHistoryShortcuts(history);
-bindFormHistory(history, { root: historyRoot, filter: field => !field.matches('input[type=file]') });
+bindFormHistory(history, { root: historyRoot, filter: field => !field.matches('input[type=file]') && !field.closest('#optimizer-controls, #preview, #range-restarts') });

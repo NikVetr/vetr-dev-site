@@ -84,3 +84,20 @@
   .preview[data-view="tags"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 320px; }
   .name-tags-workspace > .results-card { position: static; }
 }
+
+#optimizer-controls fieldset { min-width: 0; margin: 12px 0; padding: 0; border: 0; }
+#optimizer-controls legend { padding: 0; font-weight: 650; }
+.fitter-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 2px 8px; align-items: center; margin-block: 8px; }
+.fitter-row > label:first-child { grid-column: 1 / -1; }
+.fitter-row:has(.fitter-auto) > label:first-child { grid-column: 1; }
+.fitter-row input[type=range] { grid-column: 1; width: 100%; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; }
+.fitter-row input[type=number] { min-width: 0; width: 100%; padding: 3px 5px; }
+.fitter-auto, .tag-caption { display: flex; align-items: center; gap: 5px; width: fit-content; }
+.fitter-auto input, .tag-caption input { margin: 0; accent-color: var(--accent); }
+.tag-caption:has(input), .fitter-auto { cursor: pointer; }
+#fit-selection button { font-size: 12px; }
+
+.restart-setting { min-width: 0; }
+.restart-setting input { width: 100%; }
+.restart-setting input[type=range] { margin: 4px 0 0; padding: 0; accent-color: var(--accent); }
+.restart-setting output { font-size: 12px; }

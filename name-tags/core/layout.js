@@ -11,7 +11,7 @@
 // SVG device with R's default 4% axis padding, whose width is truncated to
 // whole points (so 1 inch is about 1.08 units, slightly more across than up).
 
-import { placeRectangles, rectInfo } from './boxes.js';
+import { placeRectangles, rectangleGeometry, rectInfo } from './boxes.js';
 import { advance, capAscent, lineOutlines } from './font.js';
 import { dnaShape } from '../../shared/helix.js';
 import { bounds, polygonArea } from '../../shared/polygon.js';
@@ -75,9 +75,10 @@ export function measureDevice(page) {
  * line_metrics: the size and offset of each line before any fitting (also
  * the final arrangement when there is no decoration).
  * @param {string[]} lines @param {number[]} dimName @param {Style} style
+ * @param {number} [overlapTarget]
  * @returns {LineMetric[]}
  */
-export function lineMetrics(lines, dimName, style) {
+export function lineMetrics(lines, dimName, style, overlapTarget = style.degree_name_overlap) {
   const nn = lines.length;
   const nw = lines.map(strwidthIn);
   const nhs = lines.map(() => LINE_HEIGHT_IN);
@@ -111,9 +112,9 @@ export function lineMetrics(lines, dimName, style) {
     const rb = dx.map((d, i) => d + newNw[i] / 2);
     const overlap = rb[0] - lb[1];
     const prop = newNw.map((w) => overlap / w);
-    if (Math.max(...prop) < style.degree_name_overlap) {
+    if (Math.max(...prop) < overlapTarget) {
       const which = Math.abs(prop[1]) > Math.abs(prop[0]) ? 1 : 0;
-      const shiftIn = newNw[which] * style.degree_name_overlap - overlap;
+      const shiftIn = newNw[which] * overlapTarget - overlap;
       const room = [dimName[0] / 2 - rb[0], dimName[0] / 2 - -lb[1]];
       const each = room.map((r) => (r < shiftIn / 2 ? r : shiftIn / 2));
       dx[0] += each[0];
@@ -276,14 +277,16 @@ function lineGlyphs(text, center, cex, family, style, smallcapsOn, scaleBy, devi
  * measure_tags: every tag's line metrics and glyph outlines, placed at its
  * cell, plus the small-caps scale and one helix twist's aspect ratio.
  * @param {string[][]} linesList @param {number[][]} centers @param {string} family @param {number[]} cell @param {number[]} page @param {Style} style
+ * @param {(import('./request.js').FixedFit|undefined)[]} [fixedFits]
+ * @param {boolean[]} [alreadyDrawn]
  */
-export function measureTags(linesList, centers, family, cell, page, style) {
+export function measureTags(linesList, centers, family, cell, page, style, fixedFits = [], alreadyDrawn = []) {
   const dimName = innerBoxDims(style, cell);
   const device = measureDevice(page);
   const scaleBy = style.smallcaps ? smallcapsScale(linesList.flat(), family, style.smallcaps_reference_face) : 1;
-  /** @type {Measured[]} */
   const measured = linesList.map((lines, i) => {
-    const metrics = lineMetrics(lines, dimName, style);
+    if (alreadyDrawn[i]) return null;
+    const metrics = lineMetrics(lines, dimName, style, fixedFits[i]?.degree_name_overlap);
     const smallcapsOn = style.smallcaps && metrics[0].text === toUpper(metrics[0].text);
     return {
       metrics,
@@ -368,12 +371,14 @@ function finishTag(m, placed, cell, dimName, style, decoration, fit) {
  * @param {(message: string) => void} warn
  * @param {Parameters<typeof placeRectangles>[3]} [onTrace]
  * @param {typeof placeRectangles} [fit]
+ * @param {import('./request.js').FixedFit} [fixed]
  * @returns {Tag}
  */
-export function layoutDnaTag(m, center, cell, style, meanIar2f, unif, warn, onTrace, fit = placeRectangles) {
+export function layoutDnaTag(m, center, cell, style, meanIar2f, unif, warn, onTrace, fit = placeRectangles, fixed) {
   const dimName = innerBoxDims(style, cell);
-  const propDist = style.prop_dist;
+  const propDist = fixed?.prop_dist ?? style.prop_dist;
   const opt = style.optimizer;
+  meanIar2f = opt.mean_iar2f ?? meanIar2f;
   const totalWidth = 1;
   const totalHeight = dimName[1] / dimName[0];
   const [l1x0, l1y0, l1x1, l1y1] = glyphsBounds(m.glyphs[0].glyphs);
@@ -388,13 +393,15 @@ export function layoutDnaTag(m, center, cell, style, meanIar2f, unif, warn, onTr
   const geometry = { propDist, totalWidth, totalHeight, ar1, ar3, meanIar2f, opt };
   // A helix needs at least one twist; a fit with fewer is a poor local
   // optimum, so search again with twice the restarts (at most twice).
-  let restarts = opt.restarts;
-  let rect;
-  let info;
-  let ntwists = 0;
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  let restarts = fixed?.restarts ?? opt.restarts;
+  let rect = fixed ? {
+    ...rectangleGeometry(fixed.w1, fixed.w2, fixed.h2, ar1, ar3, propDist),
+    objective: fixed.objective, runs: [],
+  } : null;
+  let ntwists = fixed?.ntwists ?? 0;
+  for (let attempt = 1; !fixed && attempt <= 3; attempt++) {
     rect = fit(geometry, restarts, unif, onTrace);
-    info = rectInfo(rect, propDist, meanIar2f);
+    const info = rectInfo(rect, propDist, meanIar2f);
     ntwists = roundHalfEven(info.ar2Factor);
     if (ntwists >= 1) break;
     const name = m.metrics.map((x) => x.text).join(' ');
@@ -406,7 +413,7 @@ export function layoutDnaTag(m, center, cell, style, meanIar2f, unif, warn, onTr
     warn(`"${name}": fit had no whole helix twist; retrying with ${restarts} restarts`);
   }
   const r = /** @type {import('./boxes.js').Rectangles} */ (rect);
-  const ri = /** @type {ReturnType<typeof rectInfo>} */ (info);
+  const ri = rectInfo(r, propDist, meanIar2f);
 
   const inner = centeredBox(cell, dimName);
   const spanX = [inner[0], inner[2]];

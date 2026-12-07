@@ -69,7 +69,7 @@ export function boxCost({ propDist, totalWidth, totalHeight, ar1, ar3, meanIar2f
 export function placeRectangles(geometry, nrep, unif, onTrace) {
   const { propDist, totalWidth, totalHeight, ar1, ar3, meanIar2f, opt } = geometry;
   const control = { maxit: 1000 };
-  const fixedStart = [opt.start_w1 * totalWidth, opt.start_w2 * totalWidth, opt.start_w2 / meanIar2f * totalHeight];
+  const fixedStart = [opt.start_w1 * totalWidth, opt.start_w2 * totalWidth, (opt.start_h2 ?? opt.start_w2 / meanIar2f) * totalHeight];
   /** @type {import('./optim.js').BfgsResult[]} */
   const runs = [];
   let start = fixedStart;
@@ -93,15 +93,20 @@ export function placeRectangles(geometry, nrep, unif, onTrace) {
   onTrace?.({geometry:{...geometry,opt:{...opt}},stage:2,run:1,steps,result:{...final,par:final.par.slice()}});
   runs.push(final);
   const [w1, w2, h2] = final.par;
+  return { ...rectangleGeometry(w1, w2, h2, ar1, ar3, propDist), objective: final.value, runs };
+}
+
+/** Rebuild the three boxes from their independent dimensions, for both fresh and fixed fits.
+ * @param {number} w1 @param {number} w2 @param {number} h2 @param {number} ar1 @param {number} ar3 @param {number} propDist */
+export function rectangleGeometry(w1, w2, h2, ar1, ar3, propDist) {
   const h1 = ar1 * w1;
   const w3 = h2 / ar3;
   const y2 = h1 + propDist * h2;
   return {
-    objective: final.value, w1, w2, h2, h1, w3, h3: h2,
+    w1, w2, h2, h1, w3, h3: h2,
     b1: { x: 0, y: 0, width: w1, height: h1 },
     b2: { x: 0, y: y2, width: w2, height: h2 },
     b3: { x: w2 + propDist * h2, y: y2, width: w3, height: h2 },
-    runs,
   };
 }
 
