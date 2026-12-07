@@ -72,7 +72,7 @@ export async function build() {
   const body = `<foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" class="logo-layout">
     <div class="group"><span>MotRPAC alphabet</span><div class="glyphs">
     ${letters.map((letter,k)=>`<svg xmlns="http://www.w3.org/2000/svg" ${viewBox(boxes[k])}>${letter.shapes.map((g,i)=>`<g class="piece-${k}-${i}" style="transform-origin:${num(g.x+g.width/2)}px ${num(g.y+g.height/2)}px">${g.markup}${i===1?`<g class="selection selection-${k}" fill="white" stroke="#396e9c" stroke-width="24"><rect x="${num(g.x-40)}" y="${num(g.y-40)}" width="${num(g.width+80)}" height="${num(g.height+80)}" fill="none" stroke-dasharray="50 35"/>${[[g.x-40,g.y-40],[g.x+g.width+40,g.y-40],[g.x-40,g.y+g.height+40],[g.x+g.width+40,g.y+g.height+40]].map(([x,y])=>`<rect x="${num(x-35)}" y="${num(y-35)}" width="70" height="70"/>`).join('')}</g>`:''}</g>`).join('')}</svg>`).join('')}
-    </div></div><div class="group"><span>Mattlab</span><svg xmlns="http://www.w3.org/2000/svg" ${viewBox(logoBox)}>${faces}</svg></div></div></foreignObject>`;
+    </div></div><div class="group"><span>Mattlab alphabet</span><svg xmlns="http://www.w3.org/2000/svg" ${viewBox(logoBox)}>${faces}</svg></div></div></foreignObject>`;
   const loop = letters.flatMap((letter,k)=>letter.shapes.map((g,i)=>{
     const dx=(i%2?1:-1)*(110+i*25),dy=(i%3-1)*180,scale=.65+(i%3)*.1,start=4+k*14+i*2,end=start+12;
     return `& .piece-${k}-${i} { animation: ${name}-piece-${k}-${i} 9s ease-in-out infinite; }
