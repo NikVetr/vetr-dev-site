@@ -304,7 +304,7 @@
      360px phone can no longer fit two columns and falls to one, which is twelve rows
      and a board that scrolls. 10rem is the only floor that gives two columns at
      360px and four at 740px. */
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--board-column-floor, 10rem), 1fr));
   /* Explicitly one content-sized row first, so a node's heading takes the height of
      a line rather than the height of a button -- `grid-auto-rows: 1fr` applies to
      the implicit rows after it, which are the ones holding buttons. Harmless on a
@@ -315,50 +315,18 @@
   min-block-size: 0;
 }
 
-/* **A board is a board on a desktop too, not a window full of columns.**
-   `grid-auto-rows: 1fr` shares the height between the rows, which is exactly right on
-   a phone -- and once the page was given a definite height so that every row would be
-   on screen, it started doing the same thing to a 1000px window. Twelve buttons came
-   out as eight towers 147px wide and 435px tall, with `Please call the police` set
-   one word per line. Reported as "I am not sure the desktop view works", and it did
-   not.
-
-   So past the width where a phone stops being the shape, the grid is a panel: capped,
-   centred, and no taller than a board wants to be. The cap is expressed in `rem` so
-   it is a number of buttons rather than a number of pixels, and it moves with the
-   reader's text size like everything else here. */
+/* A wide board keeps phrases in four columns and replies in up to five.
+   A tall tablet can leave space above and below so short labels stay in reach. */
 @media (min-width: 46rem) {
-  .board-main { align-items: center; justify-content: center; }
+  .board-main, .board-stage { justify-content: center; }
   .board-grid {
-    inline-size: min(100%, 48rem);
-    max-block-size: min(100%, 40rem);
+    --board-column-floor: max(10rem, calc((100% - 3 * var(--space-2)) / 4));
+    max-height: min(100%, 82vw);
   }
-  .board-status, .board-bar { inline-size: min(100%, 48rem); }
-  /* The answers are the same kind of grid on the same kind of screen, and were the
-     same eight towers: 167 wide by 387 tall. Wider than the board's own panel,
-     because there are more of them and they hold whole sentences. */
-  .board-stage { align-items: center; justify-content: center; }
   .board-answers {
-    inline-size: min(100%, 60rem);
-    max-block-size: min(100%, 34rem);
+    --board-column-floor: max(10rem, calc((100% - 4 * var(--space-2)) / 5));
+    max-height: min(100%, 70vw);
   }
-  /* The question over the answers is capped so it lines up with the panel under it.
-     **The message is not, and must not be.** It is one sentence shown as large as the
-     screen allows, to be read across a counter -- capping its box to 60rem on a
-     1680px window would have the fitter shrink `最近的医院在哪里？` from 150px to about
-     100 for no reason. It is the one thing here that wants the whole width.
-     (It was in this rule and had no effect, because `.board-message`'s own
-     `inline-size: 100%` is declared later in the file and a media query adds no
-     specificity. Measured at 1658px wide, which is what sent me looking.) */
-  .board-asked { inline-size: min(100%, 60rem); }
-  /* The sentence's box and the owner's foot take the whole width whatever the
-     screen: the centring above is for the answers. Turned, a centred box would size
-     itself to the sentence's columns and carry Reply off the edge with it. */
-  .board-read, .board-foot { align-self: stretch; }
-  /* The way out stays at the reading edge rather than centring with everything else
-     -- it is a way *back*, and in the middle it reads as one more answer. Lined up
-     with the panel's own edge, which on a wide screen is nowhere near the screen's. */
-  .board-back { margin-inline-start: max(0px, calc((100% - 60rem) / 2)); }
 }
 
 .board-cell {
@@ -881,7 +849,7 @@ mark.board-cell-found { background: none; color: var(--accent); font-weight: 700
 .board-answers {
   flex: 1 1 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(var(--board-column-floor, 10rem), 1fr));
   grid-auto-rows: 1fr;
   gap: var(--space-2);
   min-block-size: 0;

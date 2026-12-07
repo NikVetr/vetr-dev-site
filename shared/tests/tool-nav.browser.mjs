@@ -296,3 +296,26 @@ test('on a phone the folded path opens from the keyboard, lists its segments and
     assert.deepEqual(run.errors, []);
   } finally { await run.close(); }
 });
+
+test('workspace and header content reach both gutters on a 4K display', async () => {
+  const width = 3840;
+  const app = await openPage('tools/', {width, height:2160});
+  try {
+    for (const [path, header, workspace] of [
+      ['b64/', 'main > header', 'main'],
+      ['name-tags/', '.header-row', '.name-tags-workspace'],
+      ['intuitions/threshold-model/', '.header-row', 'main'],
+      ['travel-prompt/', '.mast-inner', 'main'],
+      ['pocket-language-guide/signs.html', '.site-header > .container', '.sign-workspace'],
+      ['pocket-language-guide/conversation.html?target=zh-Hans&source=en&board=emergency', '.board-header', '.board-grid'],
+    ]) {
+      await app.page.goto(new URL('/'+path, app.page.url()).href);
+      for (const selector of [header, workspace]) {
+        const rect = await app.page.locator(selector).boundingBox();
+        assert.ok(rect && rect.x >= 0 && rect.x <= 96 && rect.x + rect.width >= width - 96,
+          path+' '+selector+' should span the viewport between the page gutters');
+      }
+      assert.equal(await app.page.evaluate(() => document.documentElement.scrollWidth), width, path);
+    }
+  } finally { await app.close(); }
+});

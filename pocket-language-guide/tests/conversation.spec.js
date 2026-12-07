@@ -2374,7 +2374,7 @@ test('Reply is the one control drawn for the stranger, and the answers fit sidew
   expect(grid.columns).toBeGreaterThanOrEqual(5);
 });
 
-test('a board is a board at every size, not a window full of columns', async ({ page }) => {
+test('phrase and reply boards fill the width and keep their cells readable', async ({ page }) => {
   // **Reported as "I am not sure the desktop view of converse works", and it did not.**
   // `grid-auto-rows: 1fr` shares the height between the rows, which is right on a
   // phone — and once the page was given a definite height so that every row would be
@@ -2384,7 +2384,7 @@ test('a board is a board at every size, not a window full of columns', async ({ 
   // twelve buttons divide evenly on a screen held sideways and low enough that a
   // 360px phone still fits two, and 10rem is the only value that is both.
   for (const [w, h, name] of /** @type {[number,number,string][]} */ ([
-    [1680, 1000, 'a wide desktop'], [1280, 800, 'a laptop'], [820, 1180, 'a tablet'],
+    [3840, 2160, 'a 4K desktop'], [1680, 1000, 'a wide desktop'], [1280, 800, 'a laptop'], [820, 1180, 'a tablet'],
     [740, 360, 'a phone held sideways'], [390, 844, 'a phone'], [360, 640, 'a small phone'],
   ])) {
     await page.setViewportSize({ width: w, height: h });
@@ -2412,10 +2412,9 @@ test('a board is a board at every size, not a window full of columns', async ({ 
     expect(shape.aspect, name).toBeGreaterThan(0.5);
     // And the whole grid is on the screen, which is what the definite height bought.
     expect(shape.past, name).toBeLessThanOrEqual(0);
-    // The other half of the wide-screen answer: the grid is capped and centred
-    // rather than stretched. Without the cap the two ends of a row on a 1680px
-    // monitor are an arm's length apart, which is not a board either.
-    expect(shape.gridWidth, name).toBeLessThanOrEqual(Math.min(w, 800));
+    // Fill the screen between the app gutters, with a stable number of columns.
+    expect(shape.gridWidth, name).toBeGreaterThanOrEqual(w - 32);
+    expect(shape.columns, name).toBeLessThanOrEqual(4);
     expect(shape.offCentre, name).toBeLessThanOrEqual(1);
   }
 
