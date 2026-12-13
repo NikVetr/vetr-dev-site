@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
 
+const engine = /** @type {'chromium' | 'webkit' | 'firefox'} */ (process.env.BROWSER_ENGINE || 'chromium');
+
 for (const resetEachStep of [false, true]) {
   test(resetEachStep ? 'restore the prerequisites of every tour step on a phone' : 'complete the Agent Bar tour at the visitor’s pace', async () => {
-    const app = await openPage('agent-bar/?tour', { engine: process.env.BROWSER_ENGINE || 'chromium', width: resetEachStep ? 390 : 1440, height: 900, touch: resetEachStep });
+    const app = await openPage('agent-bar/?tour', { engine, width: resetEachStep ? 390 : 1440, height: 900, touch: resetEachStep });
     const { page } = app;
     page.setDefaultTimeout(8000);
     try {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.evaluate(() => window.AgentBarDemo.pause());
+      await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.pause());
       const next = page.locator('[data-tour="next"]');
       const reset = page.getByRole('button', { name: 'Reset step' });
       const chats = page.locator('.tracker-bar-chats');
@@ -33,7 +35,7 @@ for (const resetEachStep of [false, true]) {
         await page.waitForFunction(i => document.querySelector('.tour-panel-step').textContent === 'Step ' + (i + 1) + ' of 12', i);
         if (resetEachStep) {
           await page.evaluate(() => {
-            const demo = window.AgentBarDemo;
+            const demo = /** @type {any} */ (window).AgentBarDemo;
             demo.sim.acknowledge(demo.sim.state.rows.map(r => r.key));
             demo.sim.setting('focusedClick', 'place');
             demo.open('info');
@@ -46,7 +48,7 @@ for (const resetEachStep of [false, true]) {
             const position = () => page.locator('.tour-unit').evaluate(el => getComputedStyle(el).transform);
             const from = await position();
             await click(chats);
-            await page.evaluate(() => window.AgentBarDemo.tick(2));
+            await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tick(2));
             await page.waitForTimeout(650);
             assert.equal(await position(), from, 'opening Chats and ticking the demo keep the panel in place');
             break;
@@ -71,14 +73,14 @@ for (const resetEachStep of [false, true]) {
           case 9:
             await click(page.getByRole('button', { name: 'Allow', exact: true }));
             assert.ok(await next.isDisabled(), 'the QC step needs the note to have arrived');
-            await page.evaluate(() => window.AgentBarDemo.tick(8));
+            await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tick(8));
             break;
           case 10:
             await click(page.locator('[data-win="terminal:4417"] .suggest').first());
             break;
         }
         assert.ok(await next.isEnabled(), 'the requested action unlocks step ' + (i + 1));
-        assert.equal(await page.evaluate(() => window.AgentBarDemo.tour.state().step), i);
+        assert.equal(await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tour.state().step), i);
         await click(next);
       }
       await marked(page.getByRole('button', { name: 'Done', exact: true }));
@@ -87,3 +89,62 @@ for (const resetEachStep of [false, true]) {
     } finally { await app.close(); }
   });
 }
+
+test('a delayed tour explains the highlighted counts as the simulation advances', async () => {
+  const app = await openPage('agent-bar/?notour', { engine });
+  const { page } = app;
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      const demo = /** @type {any} */ (window).AgentBarDemo;
+      demo.pause();
+      demo.tick(100);
+      demo.tour.start();
+    });
+    const instruction = page.locator('.tour-panel-body');
+    assert.match(await page.locator('.tracker-bar-chats[data-tour-target]').innerText(), /4\s*\/\s*5/);
+    assert.match(await instruction.innerText(), /review.*open/);
+    assert.doesNotMatch(await instruction.innerText(), /\d+\s*\/\s*\d+/);
+    await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tour.go(5));
+    const queues = page.locator('[data-part="queues"][data-tour-target]');
+    assert.match(await queues.innerText(), /2\s*\/\s*3/);
+    await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tick(80));
+    assert.match(await queues.innerText(), /3\s*\/\s*3/);
+    assert.match(await instruction.innerText(), /finished.*tracked/);
+    assert.doesNotMatch(await instruction.innerText(), /\d+\s*\/\s*\d+/);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('inviting Monte out on a small phone leaves History search clear', async () => {
+  const app = await openPage('agent-bar/?tour', { engine, width: 320, height: 568, touch: true });
+  const { page } = app;
+  page.setDefaultTimeout(5000);
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      const demo = /** @type {any} */ (window).AgentBarDemo;
+      demo.pause();
+      demo.tour.go(6);
+      demo.tour.reset();
+      demo.open('history');
+      // Focus scrolls to different positions across browsers. Center the field
+      // so the panel has space for a peek, but not a full hanging pose.
+      const input = /** @type {HTMLInputElement} */ (document.querySelector('.tracker-search'));
+      input.focus();
+      input.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    const search = page.locator('.tracker-search[data-tour-target]');
+    await page.locator('.tour-peek[data-edge="bottom"]:not([hidden])').waitFor();
+    await search.tap();
+    const pet = page.locator('.tour-pet:not([hidden])');
+    await pet.press('Space');
+    assert.equal(await pet.getAttribute('aria-expanded'), 'false');
+    const { guide, target } = await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tour.geometry());
+    assert.ok(guide.out.bottom <= target.top, 'Monte stays above the highlighted search field');
+    await search.tap();
+    await page.keyboard.type('warmup step');
+    assert.ok(await page.locator('[data-tour="next"]').isEnabled());
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});

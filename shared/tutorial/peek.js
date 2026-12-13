@@ -12,12 +12,13 @@ import { motionEnabled, rigMotion } from '../motion.js';
 export const EDGES = /** @type {const} */ (['top', 'right', 'bottom', 'left']);
 /** @typedef {'top' | 'right' | 'bottom' | 'left'} Edge */
 /** @typedef {{left: number, top: number, right: number, bottom: number}} Box */
-/** @typedef {{edge: Edge, x: number, y: number, point?: string}} Spot where a scene's canvas sits, relative to the panel's corner */
+/** @typedef {{edge: Edge, x: number, y: number, point?: string, canEmerge?: boolean}} Spot where a scene's canvas sits, relative to the panel's corner */
 /**
  * @typedef {object} EdgeGeometry in CSS pixels, relative to the scene canvas's top-left corner
  * @property {Box} panel the scene's own panel, which is laid over the real one
  * @property {Box} out what shows past the panel's edge at the peek: head and paws
  * @property {Box} over what shows over the panel at the peek: the paws' grip
+ * @property {{out: Box, over: Box}} [visit] space for the climb and greeting, including the return along the same path
  * @property {number} angle the character's rotation in the scene, in degrees (for its gaze)
  * @property {Array<{action: string, x: number, y: number, dx: number, dy: number, out: Box, over: Box}>} points the arm direction and swept area of each exposed point
  * @property {string} silhouette the exposed pixels of the resting pose as a CSS polygon
@@ -189,6 +190,10 @@ function interactiveScene(/** @type {any} */ barrier, /** @type {any} */ gesture
   }) };
   const outside = measurePeek(scene, size, [scene.states[held]]);
   outside.angle = scene.inspect(scene.states[held]).actor.angle;
+  // Keep the click silhouette at the held pose, but reserve room for the whole visit.
+  const poses = [...keys, ...scene.actions.hello.keyframes].map(({ pose }) => scene.states[pose]);
+  const { out, over } = measurePeek(scene, size, poses);
+  geometry.visit = { out, over };
   return { scene, geometry, outside };
 }
 
@@ -335,7 +340,7 @@ export function createPeekGuide(container, character, { onReady } = {}) {
     roundTrip = false;
     const g = outside.get(edge);
     const pos = host.getBoundingClientRect();
-    if (nextOut && (pos.left + g.out.left < 0 || pos.left + g.out.right > document.documentElement.clientWidth ||
+    if (nextOut && (!current?.canEmerge || pos.left + g.out.left < 0 || pos.left + g.out.right > document.documentElement.clientWidth ||
         pos.top + g.out.top < 0 || pos.top + g.out.bottom > innerHeight)) {
       playGesture('acknowledge');
       return;
@@ -427,6 +432,15 @@ export function createPeekGuide(container, character, { onReady } = {}) {
       if (same) {
         current = spot;
         if (!spot) return retracting;
+        // A menu can open or the panel can grow without changing the peek's anchor.
+        if (!spot.canEmerge && (stance === 'out' || stance === 'emerging')) {
+          playing++;
+          stance = 'peek';
+          describePet(false);
+          pet.style.clipPath = geometry[spot.edge].silhouette;
+          players.get(spot.edge).player.setPose('peek', { duration: 0 });
+          peeking = true;
+        }
         if (pointing.startsWith('point-') && pointing !== spot.point && visible) {
           players.get(visible.edge).player.setPose('peek', { duration: 0 });
         }

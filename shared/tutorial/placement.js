@@ -79,8 +79,10 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
       && !avoid.some((b) => meets(grow(out, 1), b)) && !inside.some((b) => meets(grow(over, 1), b));
   };
   const withPoint = (/** @type {Spot} */ s) => {
-    if (!target) return s;
     const g = geometry[s.edge];
+    // A safe peek may have too little clearance to climb out when tapped.
+    s.canEmerge = !!g.visit && works(s, g.visit);
+    if (!target) return s;
     let best = -Infinity;
     for (const point of g.points) {
       // Intersect a ray starting at the extended wrist with the target on both axes.
@@ -125,15 +127,16 @@ export function peekSpot({ geometry, panel, target = null, reveal = [], blocked,
     // Nearest the target along the edge first.
     const head = (/** @type {Spot} */ s) => ({ x: panel.left + s.x + (g.out.left + g.out.right) / 2, y: panel.top + s.y + (g.out.top + g.out.bottom) / 2 });
     spots.sort((a, b) => Math.hypot(head(a).x - toward.x, head(a).y - toward.y) - Math.hypot(head(b).x - toward.x, head(b).y - toward.y));
-    let nearest = null;
+    let nearest = null, visit = null;
     for (const spot of spots) {
       if (nearest && Math.hypot(spot.x - nearest.x, spot.y - nearest.y) > 80) continue;
       if (!works(spot)) continue;
       withPoint(spot);
       if (spot.point) return spot;
       nearest ??= spot;
+      if (spot.canEmerge) visit ??= spot;
     }
-    fallback ??= nearest;
+    fallback ??= visit ?? nearest;
     // The neighbouring edge can give a clear shot when the first edge only allows a peek.
     // Keep the facing peek in preference to reaching around the far side of the panel.
     if (fallback && (!target || edge !== order[0])) return fallback;
@@ -167,7 +170,10 @@ export function arrangeBeside({ target, reveal = [], w, h, geometry, blocked, in
     return { panel, spot: spotFor(panel, previous?.spot) };
   }
   const keep = union([target, ...reveal]);
-  const room = 64;   // for the guide's head past the panel's edge
+  // Keep the panel close to a single control. When a second region must also
+  // stay visible and the panel can only stack below it, leave room to stand.
+  const stacked = reveal.length && keep.right - keep.left + w + gap > bounds.right - bounds.left;
+  const room = stacked ? 96 : 64;
   if (previous?.spot) {
     const p = box(previous.panel.left, previous.panel.top, w, h);
     const inBounds = p.left >= bounds.left && p.top >= bounds.top && p.right <= bounds.right && p.bottom <= bounds.bottom;

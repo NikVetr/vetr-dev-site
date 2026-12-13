@@ -27,7 +27,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
 
   /** Each step: where Monte goes, what it says, what counts as having tried it, and what it says then. */
   const steps = [
-    { target: () => q('.tracker-bar-chats'), text: 'This is a pretend Ubuntu desktop with Agent Bar in its top bar. <b>✳ 3 / 5</b> means three of the five open Claude chats need review; ⌘ is Codex. Click the counts to open the dropdown.',
+    { target: () => q('.tracker-bar-chats'), text: 'Click the highlighted <b>chat counts</b>. Each pair shows how many chats need review out of all open chats for that agent (✳ Claude, ⌘ Codex).',
       done: (k, d) => k === 'open' && d.view === 'conversations', already: () => ui.open === 'menu' && ui.view === 'conversations',
       cheer: 'That is every open chat, by project and window.' },
     { target: () => shortcut('tune'), before: closeMenu, text: 'These review buttons are chats that need you, one button per project, the longest waiting first. Click <b>✳ sampler-study</b>.',
@@ -46,7 +46,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
         answerKey = key(name);
       },
       done: (k, d) => k === 'prompt' && d.key === answerKey, cheer: 'Working now. Opening a chat from Agent Bar, or writing to it, clears its review.' },
-    { target: () => q('[data-part="queues"]'), text: 'Each part of the top bar opens its own tab. Click <b>Q 0 / 3</b>, the finished job queues, for Queues, then look through the other tabs.',
+    { target: () => q('[data-part="queues"]'), text: 'Click the highlighted <b>Q</b> in the top bar to open <b>Queues</b>. The first number counts finished job queues. The second counts all tracked queues.',
       done: (k, d) => k === 'open' && d.view === 'queues', cheer: 'Queues and Cluster follow the optional ROTA job scheduler.' },
     { target: () => (ui.view === 'history' && q('.tracker-search')) || q('.tracker-popup [data-view="history"]') || q('.tracker-bar-chats'), before: () => { if (ui.open !== 'menu') openMenu('queues'); },
       text: 'In <b>History</b>, search for words you or an agent wrote. Open History and type <b>warmup step</b> in the search box.',
