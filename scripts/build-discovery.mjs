@@ -47,7 +47,9 @@ const html = `<!doctype html>
   <title>Tools and API documentation · vetr.dev</title>
   <meta name="description" content="Find a vetr.dev tool by task, jump to an individual experiment, or open its API guide for inputs, examples and command-line use.">
   <link rel="canonical" href="${origin}/tools/">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
   <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/shared/tool-nav.css">
   <script src="/shared/theme.js"></script>
   <style>
     main { margin: auto; padding: 2rem clamp(1rem, 4vw, 4rem); }
@@ -57,7 +59,7 @@ const html = `<!doctype html>
   </style>
 </head>
 <body><main>
-  <nav aria-label="Breadcrumb"><a href="/">vetr.dev</a></nav>
+  <nav aria-label="Breadcrumb"><a class="site-home" href="/">vetr.dev</a></nav>
   <h1>Tools and APIs</h1>
   <p>Each API guide includes instructions and examples. If you use an API, please credit vetr.dev by naming the tool and linking to its page.</p>
   <p><a href="/llms.txt">API index for agents</a> · <a href="/LICENSE.md">Usage terms</a></p>

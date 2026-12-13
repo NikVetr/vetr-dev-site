@@ -32,6 +32,19 @@ nav.site-path,
 .site-path li { display: flex; align-items: baseline; gap: .4em; }
 .site-path-sep { color: color-mix(in srgb, currentColor 55%, transparent); }
 .site-path-end { margin-inline-start: .4em; }
+/* Keep the mark inside the existing home link, with the header's own contrast. */
+.site-home, .site-path > ol > li:first-child > a { white-space: nowrap; }
+.site-home::before, .site-path > ol > li:first-child > a::before {
+  content: "";
+  display: inline-block;
+  width: var(--site-mark-size, 1.35em);
+  aspect-ratio: 1;
+  vertical-align: middle;
+  margin-inline-end: .3em;
+  background: currentColor;
+  mask: url(./probit.svg) center / contain no-repeat;
+}
+.site-home::before { background: var(--text, currentColor); }
 .site-path > ol a { color: color-mix(in srgb, currentColor 72%, transparent); text-decoration: none; border-radius: .25rem; }
 .site-path > ol a:hover { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .site-path [aria-current="page"] { font-weight: 600; }
@@ -67,6 +80,11 @@ nav.site-path,
   .site-path-end { margin-inline-start: .3em; }
   .site-path-fold { display: none !important; }
   .site-path-toggle { display: flex !important; }
+}
+@media (max-width: 22.5rem) {
+  .site-path { --site-mark-size: 1.1em; }
+  .site-path > ol, .site-path > ol > li { gap: .18em; }
+  .site-path-end { margin-inline-start: .18em; }
 }
 /* data-fold="wide": a dense header folds the middle up to small laptops too. */
 @media (min-width: 48rem) and (max-width: 74.99rem) {

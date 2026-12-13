@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 /** Site-wide files and the local copies made of them in ui/. */
 const COPIES = [
   ['tool-nav.css', 'collection-nav.css'], ['tool-nav.js', 'collection-nav.js'],
+  ['probit.svg', 'probit.svg'],
   ['light-switch.css', 'light-switch.css'], ['light-switch.js', 'light-switch.js'],
   ['run-guard.js', 'run-guard.js'], ['site-map.js', 'site-map.js'],
 ];

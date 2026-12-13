@@ -1,5 +1,5 @@
 // Activate the complete shell together so returning visitors get the current renderer on reload.
-const version = 'stretch-snack-27';
+const version = 'stretch-snack-28';
 const shell = [
   './index.html',
   './style.css',
@@ -54,6 +54,7 @@ const shell = [
   '../shared/request.js',
   '../shared/theme.js',
   '../shared/tool-nav.css',
+  '../shared/probit.svg',
   '../shared/tool-nav.js',
   '../shared/site-map.js',
 ].map((path) => new URL(path, self.location.href).href);

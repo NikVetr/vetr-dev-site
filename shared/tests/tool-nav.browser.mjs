@@ -164,7 +164,10 @@ test('each mapped page carries the path element, and Sankey serves current copie
       }
     }
   }
-  for (const [source, copy] of [['shared/tool-nav.js', 'sankey/js/tool-nav.js'], ['shared/tool-nav.css', 'sankey/css/tool-nav.css'], ['shared/site-map.js', 'sankey/js/site-map.js']]) {
+  for (const [source, copy] of [
+    ['shared/tool-nav.js', 'sankey/js/tool-nav.js'], ['shared/tool-nav.css', 'sankey/css/tool-nav.css'],
+    ['shared/site-map.js', 'sankey/js/site-map.js'], ['shared/probit.svg', 'sankey/css/probit.svg'],
+  ]) {
     assert.equal(await read(copy), await read(source), `copy ${source} to ${copy}`);
   }
 });

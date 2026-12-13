@@ -100,6 +100,13 @@ html { scroll-padding-top: calc(3rem + env(safe-area-inset-top)); }
   background: var(--bg); border-bottom: 1px solid var(--border);
 }
 .mobile-bar > a { color: var(--text); text-decoration: none; font-size: 1rem; font-weight: 700; padding-block: .5rem; }
+.mobile-bar .site-home { --site-mark-size: 1.75rem; }
+@media (max-width: 25rem) {
+  .mobile-bar .site-home { --site-mark-size: 1.35rem; font-size: .9rem; }
+}
+@media (max-width: 22.5rem) {
+  .mobile-bar { --gutter-left: max(.5rem, env(safe-area-inset-left)); --gutter-right: max(.5rem, env(safe-area-inset-right)); }
+}
 .mobile-bar :focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 3px; }
 .masthead h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

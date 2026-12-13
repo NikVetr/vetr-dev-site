@@ -5,13 +5,17 @@
 .site-switch label { position: relative; z-index: 1; margin-block-end: -.55rem; padding-block-start: .35rem; color: var(--muted); font-size: .72rem; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; }
 .site-switches .theme-switch { min-height: 44px; padding-block: .55rem .3rem; }
 .site-switches .theme-switch:disabled { opacity: .5; cursor: default; }
-/* Three switches share a phone's bar: narrower tracks and marks, and below 360 px the knob and the track's colour
+/* Three switches share a phone's bar: narrower tracks and marks, and below 380 px the knob and the track's colour
    alone tell on from off. */
-@media (max-width: 27.5rem) {
+@media (max-width: 32rem) {
   .site-switches .theme-switch { gap: .2rem; padding-inline: .1rem; }
   .site-switches .theme-switch svg { inline-size: .9rem; block-size: .9rem; }
   .site-switches .theme-switch-track { inline-size: 2.3rem; }
 }
-@media (max-width: 22.4rem) {
+@media (max-width: 23.74rem) {
   .site-switches .theme-switch svg { display: none; }
+}
+@media (max-width: 22.5rem) {
+  .site-switches { gap: .25rem; }
+  .site-switch label { font-size: .67rem; }
 }

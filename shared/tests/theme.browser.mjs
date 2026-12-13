@@ -42,6 +42,23 @@ test('invalid stored themes follow the system, which remains live until a choice
   } finally { await app.close(); }
 });
 
+test('the site favicon follows the theme without replacing app icons', async () => {
+  const app = await openPage('');
+  try {
+    const { page } = app;
+    const icon = page.locator('link[rel="icon"]');
+    assert.equal(await icon.getAttribute('href'), '/assets/favicon-light.svg');
+    await page.locator('#theme-toggle').click();
+    assert.equal(await icon.getAttribute('href'), '/assets/favicon-dark.svg');
+    await page.reload();
+    assert.equal(await icon.getAttribute('href'), '/assets/favicon-dark.svg');
+    await page.goto(new URL('/agent-bar/', page.url()).href);
+    assert.equal(await icon.getAttribute('href'), 'agent-bar-color.svg');
+    await page.locator('#theme-toggle').click();
+    assert.equal(await icon.getAttribute('href'), 'agent-bar-color.svg');
+  } finally { await app.close(); }
+});
+
 test('unavailable storage still permits the page theme toggle', async () => {
   const app = await openPage('forecast-calibration/');
   try {

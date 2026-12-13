@@ -33,7 +33,7 @@ const CODE_DIRS = ['core', 'render', 'ui'];
 /** Individual files the app cannot start without. */
 const ENTRY_FILES = [
   'index.html', 'sheet.html', 'customize.html', 'conversation.html', 'signal.html', 'drill.html', 'signs.html', 'signs.css',
-  'style.css', 'conversation.css', 'ui/collection-nav.css', 'ui/light-switch.css',
+  'style.css', 'conversation.css', 'ui/collection-nav.css', 'ui/probit.svg', 'ui/light-switch.css',
   'favicon.svg', 'manifest.webmanifest',
   'vendor/fontkit.esm.js', 'vendor/pdf-lib.esm.js',
   'data/presets.json', 'data/icons.json', 'data/coverage.json', 'data/native.json',

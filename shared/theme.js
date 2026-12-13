@@ -28,6 +28,12 @@
     return null;
   };
   const current = () => chosen() ?? (system.matches ? 'dark' : 'light');
+  // The default SVG follows the browser. A site override also needs to work
+  // when the browser tab and the page have opposite color schemes.
+  const siteIcon = document.querySelector('link[rel="icon"][href="/favicon.svg"]');
+  function showSiteIcon() {
+    if (siteIcon instanceof HTMLLinkElement) siteIcon.href = `/assets/favicon-${root.dataset.theme}.svg`;
+  }
 
   function showToggle() {
     const button = document.getElementById('theme-toggle');
@@ -45,11 +51,13 @@
   /** @param {string} theme */
   function apply(theme) {
     root.dataset.theme = theme;
+    showSiteIcon();
     showToggle();
     document.dispatchEvent(new CustomEvent('themechange', { detail: theme }));
   }
 
   root.dataset.theme = current();
+  showSiteIcon();
   system.addEventListener('change', () => { if (!chosen()) apply(current()); });
   document.addEventListener('DOMContentLoaded', async () => {
     showToggle();
