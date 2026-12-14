@@ -39,6 +39,7 @@ body {
 }
 
 body.dark {
+    --site-mark: var(--site-mark-dark);
     --bg: #1d1d1d;
     --fg: #e2e2e2;
     --border: #bdbdbd;

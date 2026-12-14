@@ -304,6 +304,7 @@ label { display: block; }
    face is live SVG and takes the dark theme properly. */
 :root[data-theme="dark"] .card-thumb-button img.card-thumb { border: 1px solid var(--line); filter: invert(0.9) hue-rotate(180deg); }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .site-path { --site-mark: var(--site-mark-dark); }
   :root:not([data-theme="light"]) .card-thumb-button img.card-thumb { border: 1px solid var(--line); filter: invert(0.9) hue-rotate(180deg); }
 }
 

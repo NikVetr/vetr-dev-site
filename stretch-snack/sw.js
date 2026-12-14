@@ -1,5 +1,5 @@
 // Activate the complete shell together so returning visitors get the current renderer on reload.
-const version = 'stretch-snack-28';
+const version = 'stretch-snack-29';
 const shell = [
   './index.html',
   './style.css',
