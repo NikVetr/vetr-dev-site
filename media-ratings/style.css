@@ -2138,3 +2138,20 @@ body {
 .group-differences li { padding:.3rem 0; border-bottom:1px solid var(--edge); }
 .group-differences li span { display:block; color:var(--muted); font-size:.8rem; }
 #catalog-limit { border-inline-start:3px solid var(--edge); padding:.4rem .65rem; margin:.55rem 0; }
+
+/* Keep the highlight inside rows clipped by the scrolling recommendation lists. */
+body [data-tour-target] {
+  outline: 3px solid #f4c36a;
+  outline-offset: -2px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px #47350e, 0 0 8px rgb(244 195 106 / 55%);
+}
+body :is(#search, .choices, summary)[data-tour-target] { outline-offset: 2px; }
+.tutorial-panel .tour-step-reset { font-size: 12px; min-height: 28px; padding: 3px 8px; }
+.tutorial-panel .tour-panel-body > p { margin: 0 0 6px; }
+.tutorial-panel .tour-panel-nav button { font-size: 13px; padding: 4px 8px; }
+@media (max-width: 360px), (max-height: 540px) {
+  .tutorial-layer .tutorial-panel { font-size: 14px; line-height: 1.35; padding: 8px 10px; }
+  .tutorial-panel .tour-panel-nav button { padding-inline: 6px; }
+  .tutorial-panel .tour-panel-nav:has([data-tour="replay"]:not([hidden])) [data-tour="next"] { display: none; }
+}

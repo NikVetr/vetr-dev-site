@@ -96,6 +96,62 @@ test('overlap and on-demand evidence retain both orientations and large cohort t
   assert.deepEqual(jointCounts(sharded, 'c', 'b'), jointCounts(data, 'c', 'b'));
 });
 
+test('the rating tutorial waits for real answers, follows manual updates and keeps ratings on replay', async () => {
+  const app = await openPage('rating-prediction/');
+  const { page } = app;
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => localStorage.setItem('vetr:tutorials', 'on'));
+    await page.reload();
+    await page.click('.tutorial-offer [data-answer="yes"]');
+    const next = page.locator('[data-tour="next"]');
+    const highlighted = selector => page.locator(selector + '[data-tour-target]').waitFor();
+    await highlighted('#search');
+    await page.press('.tutorial-panel', 'ArrowRight');
+    await page.fill('#search', 'no such movie');
+    assert.ok(await next.isDisabled());
+    await page.click('.tour-step-reset');
+    assert.equal(await page.inputValue('#search'), '');
+    await page.uncheck('#auto');
+    await page.fill('#search', 'speed');
+    await next.click();
+    await highlighted('#library .choices');
+    assert.ok(await next.isDisabled());
+    await page.click('[data-tour-target] input[value="4"]');
+    await highlighted('[data-tour="next"]');
+    await next.click();
+    await highlighted('#apply');
+    await page.click('#apply');
+    await highlighted('.information .board-head');
+    await next.click();
+    await highlighted('[data-key="expected"] .rank');
+    await page.click('[data-tour-target]');
+    await highlighted('[data-tour="next"]');
+    const back = page.locator('[data-tour="back"]');
+    await back.click();
+    await back.click();
+    assert.equal(await page.inputValue('#search'), 'speed');
+    await next.click();
+    await next.click();
+    await highlighted('[data-key="expected"] .rank');
+    await page.click('[data-tour-target]');
+    await next.click();
+    await highlighted('#distribution summary');
+    await page.click('[data-tour-target]');
+    await next.click();
+    await highlighted('#exchange summary');
+    await page.click('[data-tour="end"]');
+    await page.click('.tutorial-offer-trigger');
+    await page.click('.tutorial-offer [data-answer="yes"]');
+    await highlighted('#search');
+    await page.press('.tutorial-panel', 'Escape');
+    await page.locator('.tutorial-panel').waitFor({ state: 'hidden' });
+    assert.equal(await page.inputValue('#rated-list input:checked'), '4');
+    assert.equal(await page.locator('[data-tour-target]').count(), 0);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
 test('catalog edits feed all rankings, detail and co-ratings at the chosen update time', async () => {
   const app = await openPage('rating-prediction/');
   const { page } = app;

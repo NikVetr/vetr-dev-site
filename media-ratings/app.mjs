@@ -1575,7 +1575,9 @@ el('boards').onclick = (event) => {
   inspectItem(id, false);
   const closing = inline && openRating?.trigger === action;
   closeRatingChoices();
-  reveal(selected, !inline);
+  // On phones the tour continues in Recommendations. Keep the chosen title
+  // in view instead of moving focus back up to its rating controls.
+  reveal(selected, !inline && !btn.hasAttribute('data-tour-target'));
   if (inline && !closing) showRatingChoices(row);
 };
 el('boards').onchange = (event) => {
@@ -1785,6 +1787,7 @@ async function openCatalog(key, file = null, replace = false) {
     if (seq === revision) {
       install(key, s);
       setCatalogAddress(key, replace);
+      void import('./tutorial.mjs').then(({ catalogReady }) => catalogReady(mountShelfChoices));
     }
   } catch (e) {
     if (seq === revision) {
