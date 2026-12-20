@@ -1,0 +1,26 @@
+# Electronic Anthropology
+
+Explore recorded affiliations among effective altruism organizations and their neighbors. Serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1` and open [the page](http://127.0.0.1:8000/electronic-anthropology/). No build or server-side data processing is needed. The URL is public and deliberately absent from the site directory and sitemap.
+
+**Play** accumulates organizations and connections through each year. The first frame groups 2010 and earlier. The final **All years** frame includes undated evidence. Scroll over the timeline to step, drag the map to pan and scroll over the map to zoom. Use **Find** or select a node to inspect its connections. In **Settings**, change role filters, evidence quality, node area, colors, labels and pointer magnification.
+
+## Data and interpretation
+
+`prepare.py` reads selected checksummed tables directly from the Expansion 23 ZIP with Python 3.10+. The site serves one curated projection in `data/network.json`. Run the following from this folder to regenerate it. Omit the second line and the backslash for public data only.
+
+```sh
+python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
+  --private ~/Downloads/electronic-anthropology-relationships.json
+```
+
+The optional private output is created exclusively, outside the checkout. Open it through **Settings → Personal relationships → Open local file**. It contains counts of disclosed paths by organization pair, role patterns and type. Neither file contains person identifiers or source URLs. The local overlay is held in memory for the tab. Keep it out of Git and public hosting. One relationship can support multiple paths. Its date and status can be unknown. Paths are drawn only in All years and are excluded from professional metrics.
+
+The professional source is `analysis/results/round23/current_adjudicated_role_audit.csv`. Group observations by stable person ID and organization family. For each role layer take the earliest year of supported activity, using the end of the possible window if there is no guaranteed point. Missing bounds enter only at All years. Repeated positions and sources count once per person and family under each filter. A pair enters when one person has a qualifying observation at both ends. This measures cumulative recorded affiliations. It does not establish simultaneous service, a career move or decision authority.
+
+The public representation aggregates those counts using common date patterns. Each pattern holds years for staff, leadership, board and other roles, then the same four without indexed-only evidence. Zero denotes no observation, and 2027 encodes All years. Each node holds the family name, group index, full-map coordinates, pairs of pattern index and count, then the core coordinates when available. Links are sorted groups of five numbers giving two family indices, their two pattern indices and a count. There is no key for linking people across pairs.
+
+The fixed coordinates and groups come from the retained Expansion 22 SMACOF exports. The 38-family view uses direct overlaps. The full layout uses Katz proximity and reached its iteration cap. Distances are approximate. All-time weights for the primary families match the retained map. Node metrics use the selected scope and the current release. The dated history is sparse and source coverage is uneven.
+
+## Development
+
+Both the browser and [JSON CLI](api.md) use `core/network.js`. The UI holds annual summaries for the selected filters. Canvas rendering runs on demand. Run `node --test`, `tsc -p tsconfig.json` and `node tests/browser.mjs` from this folder. The last command uses the site's Playwright runner. No dependencies need to be installed in this folder.

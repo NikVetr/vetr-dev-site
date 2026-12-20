@@ -1,0 +1,117 @@
+// One time bucket per year. The last bucket also admits affiliations with no date.
+export const FIRST = 2010;
+export const LAST = 2026;
+export const ALL = LAST + 1;
+export const periods = Array.from({length: ALL - FIRST + 1}, (_, i) => FIRST + i);
+export const periodName = (/** @type {number} */ year) =>
+  year === ALL ? 'All years' : year === FIRST ? '≤ 2010' : String(year);
+
+/** @typedef {[string,number,number,number,number[],number?,number?]} Family */
+/** @typedef {{nodes: Family[], patterns: number[][], core:number, beta:number, links:number[], groups:string[], dataset:string, version:number}} Dataset */
+/** @typedef {{scope?:string, roles?:string, excludeIndexed?:boolean, through?:number|'all'}} Request */
+/** @typedef {{a:number,b:number,weight:number}} Link */
+/** @typedef {[number,number,number,number,string,number]} Path */
+/** @typedef {{dataset:string, paths:Path[]}} Overlay */
+/** @typedef {ReturnType<typeof submit>} Graph */
+
+export const roles = {
+  all: [0,1,2,3], teamBoard: [0,1,2], team: [0,1], leadershipBoard: [1,2], leadership: [1], board: [2]
+};
+
+/** @param {Dataset} data @param {Request} request */
+function criteria(data, request) {
+  if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('Expected a request object.');
+  const {scope = 'core', roles: role = 'all', excludeIndexed = false, through = 'all'} = request;
+  if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed'].includes(k))) throw new Error('Unknown request field.');
+  if (scope !== 'core' && scope !== 'all') throw new Error('Choose core or all for scope.');
+  if (typeof role !== 'string' || !Object.hasOwn(roles,role)) throw new Error('Unknown role filter.');
+  if (typeof excludeIndexed !== 'boolean') throw new Error('excludeIndexed must be a boolean.');
+  const year = through === 'all' ? ALL : through;
+  if (through !== 'all' && (!Number.isInteger(year) || year < FIRST || year > LAST)) throw new Error('Choose 2010–2026 or all.');
+  const layers = roles[/** @type {keyof typeof roles} */ (role)];
+  const starts = data.patterns.map(v => Math.min(...layers.map(k => v[k + (excludeIndexed ? 4 : 0)] || Infinity)));
+  return {year, starts, limit:scope === 'core' ? data.core : data.nodes.length};
+}
+
+/** Fixed attenuation from the retained sensitivity analysis. Each filtered graph is
+ * a subgraph of the full reference graph, where beta times spectral radius is 0.5.
+ * @param {number} n @param {Link[]} edges @param {number} beta */
+function katz(n, edges, beta) {
+  let values = new Float64Array(n).fill(1), next = new Float64Array(n);
+  for (let step = 0; step < 100; step++) {
+    next.fill(1);
+    for (const {a,b,weight} of edges) {
+      next[a] += beta * weight * values[b];
+      next[b] += beta * weight * values[a];
+    }
+    let delta = 0;
+    for (let i = 0; i < n; i++) delta = Math.max(delta, Math.abs(next[i]-values[i]));
+    if (delta < 1e-12) return next;
+    [values, next] = [next, values];
+  }
+  throw new Error('Katz centrality did not converge.');
+}
+
+/** @param {Dataset} data @param {Request} [request] */
+export function submit(data, request = {}) {
+  const {year,starts,limit} = criteria(data,request);
+  const nodes = data.nodes.slice(0,limit).map(([name,group,x,y,members,cx,cy],id) => {
+    let people = 0;
+    for (let i=0;i<members.length;i+=2) {
+      if (starts[members[i]] <= year) people += members[i+1];
+    }
+    return {id, name, group:data.groups[group], x:limit===data.core ? Number(cx) : x,
+      y:limit===data.core ? Number(cy) : y, people, degree:0, strength:0, katz:0};
+  });
+  /** @type {Link[]} */
+  const edges = [];
+  const v = data.links;
+  for (let i=0;i<v.length;i+=5) {
+    const a=v[i], b=v[i+1];
+    if (a >= limit) break;
+    if (b >= limit || starts[v[i+2]] > year || starts[v[i+3]] > year) continue;
+    const last = edges.at(-1);
+    if (last && last.a===a && last.b===b) last.weight+=v[i+4];
+    else {
+      edges.push({a,b,weight:v[i+4]});
+      nodes[a].degree++;
+      nodes[b].degree++;
+    }
+    nodes[a].strength+=v[i+4];
+    nodes[b].strength+=v[i+4];
+  }
+  const scores = katz(limit,edges,data.beta);
+  for (const node of nodes) node.katz = node.people ? scores[node.id] : 0;
+  return {through:year===ALL?'all':year, nodes, edges, count:nodes.filter(n=>n.people>0).length};
+}
+
+/** @param {Dataset} data @param {Overlay} file */
+export function validateOverlay(data,file) {
+  const index = (/** @type {number} */ v, /** @type {number} */ n) => Number.isInteger(v) && v>=0 && v<n;
+  if (file?.dataset !== data.dataset || !Array.isArray(file.paths) || !file.paths.length ||
+      !file.paths.every(row => {
+        if (!Array.isArray(row) || row.length!==6) return false;
+        const [a,b,x,y,t,w]=row;
+        return index(a,data.nodes.length) && index(b,data.nodes.length) && a<b &&
+          index(x,data.patterns.length) && index(y,data.patterns.length) &&
+          typeof t==='string' && /^[a-z_]{1,50}$/.test(t) && Number.isSafeInteger(w) && w>0;
+      })) throw new Error('Choose the local relationship file for this dataset.');
+  return file;
+}
+
+/** Private disclosures do not date simultaneous service. Keep them out of
+ * the professional metrics and every historical frame.
+ * @param {Dataset} data @param {Overlay} file @param {Request} request @param {string} kind */
+export function personalLinks(data,file,request,kind) {
+  const {year,starts,limit}=criteria(data,request);
+  /** @type {Link[]} */
+  const edges=[];
+  if (year !== ALL) return edges;
+  for (const [a,b,x,y,type,w] of file.paths) {
+    if (b>=limit || starts[x]>year || starts[y]>year || (kind!=='all' && kind!==type)) continue;
+    const last=edges.at(-1);
+    if (last && last.a===a && last.b===b) last.weight+=w;
+    else edges.push({a,b,weight:w});
+  }
+  return edges;
+}

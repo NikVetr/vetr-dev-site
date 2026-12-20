@@ -1,0 +1,146 @@
+"""Build the public organization projection and optionally a separate local overlay."""
+
+import argparse
+import csv
+import hashlib
+import io
+import itertools
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+from zipfile import ZipFile
+
+HERE = Path(__file__).resolve().parent
+ROOT = 'ea-network-expansion23/'
+GROUPS = ['Core EA', 'Funders / giving', 'AI / rationality', 'Animal welfare', 'Global health', 'Context']
+LAYERS = ['staff', 'leadership', 'board', 'other']
+# The final position is a category, never a calendar year.
+ALL = 2027
+AUDIT = 'analysis/results/round23/current_adjudicated_role_audit.csv'
+
+
+def read_rows(bundle: ZipFile, path: str, manifest: dict):
+    content = bundle.read(ROOT + path)
+    if hashlib.sha256(content).hexdigest() != manifest[path]:
+        raise ValueError(f'Invalid checksum for {path}')
+    return list(csv.DictReader(io.StringIO(content.decode('utf-8-sig'))))
+
+
+def write_json(path: Path, data: dict):
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n')
+    print(f'{path} ({path.stat().st_size:,} bytes)')
+
+
+def projection(read):
+    catalog = read('mds/organization_centrality.csv')
+    catalog.sort(key=lambda r: (r['primary'] != 'True', r['name']))
+    ids = {r['name']: i for i, r in enumerate(catalog)}
+    core = sum(r['primary'] == 'True' for r in catalog)
+    coords = {(r['layout'], r['organization']): [round(float(r['x']), 6), round(float(r['y']), 6)]
+              for r in read('mds/layout_coordinates.csv')}
+
+    # Each vector records the first usable year by role, with and without index snippets.
+    # 0 = no qualifying role. Conservative period-only evidence enters at the upper bound.
+    people = defaultdict(dict)
+    for r in read(AUDIT):
+        family = ids[r['org_family']]
+        years = people[r['person_id']].setdefault(family, [0] * 8)
+        stamp = r['guaranteed_start'] or r['possible_end']
+        year = int(stamp[:4]) if stamp else ALL
+        if stamp and year >= ALL:
+            raise ValueError(f'Unexpected year {year}')
+        k = LAYERS.index(r['network_layer'])
+        years[k] = min(years[k] or ALL, year)
+        if r['indexed_only'] == 'False':
+            years[k+4] = min(years[k+4] or ALL, year)
+        elif r['indexed_only'] != 'True':
+            raise ValueError('Missing access flag')
+
+    # Pattern numbers encode common date/role combinations, never a person key.
+    patterns = {}
+    members = [Counter() for _ in catalog]
+    shared = Counter()
+    for roles in people.values():
+        for f, years in sorted(roles.items()):
+            key = tuple(years)
+            roles[f] = patterns.setdefault(key, len(patterns))
+            members[f][roles[f]] += 1
+        for a, b in itertools.combinations(sorted(roles), 2):
+            shared[a, b, roles[a], roles[b]] += 1
+
+    nodes = []
+    for i, record in enumerate(catalog):
+        name = record['name']
+        if not members[i] or bool(i < core) != (record['group'] != 'Context'):
+            raise ValueError(f'Invalid family {name}')
+        nodes.append([name, GROUPS.index(record['group']), *coords['all_katz', name],
+                      list(itertools.chain.from_iterable(sorted(members[i].items()))),
+                      *(coords['primary_direct', name] if i < core else [])])
+
+    links = []
+    weights = Counter()
+    for (a, b, lhs, rhs), count in sorted(shared.items()):
+        links.extend([a, b, lhs, rhs, count])
+        weights[a, b] += count
+    pairs = read('network_pairs.csv')
+    for r in pairs:
+        key = tuple(sorted((ids[r['organization_a']], ids[r['organization_b']])))
+        if weights[key] != int(r['public_shared_people']):
+            raise ValueError(f'Weight mismatch for {key}')
+    if (core, len(ids), len(people), len(pairs), len(weights)) != (38, 4959, 2341, 703, 40272):
+        raise ValueError('Unexpected Expansion 23 projection')
+    beta = next(float(r['beta']) for r in read('analysis/results/round22/sensitivity_scenarios.csv')
+                if r['scenario_id'] == 'all_public__primary_only__a50')
+    return dict(version=23, core=core, groups=GROUPS, beta=beta, nodes=nodes,
+                patterns=list(patterns), links=links), people
+
+
+def local_overlay(read, people, fingerprint):
+    # One disclosure group can span many pairs. Keep only counts by family, role and type.
+    paths = Counter()
+    seen = set()
+    for r in read('relationships.csv'):
+        key = r['relationship_group_id']
+        if key in seen or r['user_supplied'] != 'False':
+            continue
+        seen.add(key)
+        for a, x in people.get(r['person_a_id'], {}).items():
+            for b, y in people.get(r['person_b_id'], {}).items():
+                if a != b:
+                    pair = (a, b, x, y) if a < b else (b, a, y, x)
+                    paths[(*pair, r['relationship_type'])] += 1
+    if len({p[:2] for p in paths}) != 2923:
+        raise ValueError('Personal path count differs from the reviewed release')
+    return dict(dataset=fingerprint, paths=[[*key, v] for key, v in sorted(paths.items())])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('archive', type=Path)
+    parser.add_argument('--private', type=Path, help='Write local relationship overlay outside the site')
+    args = parser.parse_args()
+    if args.private and args.private.resolve().is_relative_to(HERE.parent):
+        parser.error('Keep private files outside the site checkout.')
+    csv.field_size_limit(10**8)
+    with ZipFile(args.archive) as bundle:
+        manifest = json.loads(bundle.read(ROOT + 'manifest_sha256.json'))
+        if manifest['expansion'] != 23:
+            raise ValueError('Expected Expansion 23')
+        hashes = {r['path']: r['sha256'] for r in manifest['files']}
+
+        def read(path):
+            return read_rows(bundle, path, hashes)
+
+        data, people = projection(read)
+        data['dataset'] = hashes[AUDIT]
+        if args.private:
+            overlay = local_overlay(read, people, data['dataset'])
+            with args.private.open('x', encoding='utf-8') as f:
+                args.private.chmod(0o600)
+                json.dump(overlay, f, separators=(',', ':'))
+            print(f'Private overlay saved to {args.private}')
+        write_json(HERE / 'data/network.json', data)
+
+
+if __name__ == '__main__':
+    main()

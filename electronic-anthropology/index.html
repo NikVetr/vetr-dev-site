@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Explore how recorded professional affiliations connect effective altruism organizations over time.">
+  <title>Electronic Anthropology — EA organization network</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/tool-nav.css">
+  <link rel="stylesheet" href="../shared/light-switch.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../shared/theme.js"></script>
+  <script src="../shared/tool-nav.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <nav class="site-path" aria-label="Breadcrumb" hidden></nav>
+    <a href="/" class="site-home">vetr.dev</a><span class="slash" aria-hidden="true">/</span>
+    <h1>Electronic Anthropology</h1>
+  </div>
+  <div id="scope" class="switch" role="group" aria-label="Organization coverage">
+    <button id="core" aria-pressed="true">Core <b>38</b></button>
+    <button id="all" aria-pressed="false">All <b>4,959</b></button>
+  </div>
+  <div class="actions">
+    <button id="find" title="Find an organization (/)" aria-label="Find an organization"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><span>Find</span></button>
+    <button id="settings" title="Display and filters" aria-label="Settings" aria-expanded="false" aria-controls="options"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg><span>Settings</span></button>
+    <button id="about" title="About the data and controls" aria-label="About the data and controls"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6q-1.5.8-1.5 2.4M12 17h.01"/></svg></button>
+    <button id="theme-toggle" data-light-switch type="button" aria-label="Dark mode"></button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Organization network">
+    <canvas id="map" aria-label="Interactive map of shared professional affiliations. Use Find for keyboard access to every visible organization."></canvas>
+    <div id="summary">
+      <h2>Effective altruism &amp; adjacent organizations</h2>
+      <p id="totals" aria-live="polite">Loading affiliations…</p>
+      <div id="filter-note"></div>
+    </div>
+    <div id="key">
+      <div id="groups"></div>
+      <div id="size-key"></div>
+      <div class="line-key"><i></i>Shared people</div>
+      <div class="line-key" id="private-key" hidden><i></i>Personal paths</div>
+    </div>
+    <div id="zoom">
+      <button id="in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="fit" title="Fit network" aria-label="Fit network"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+    </div>
+    <div id="tip" hidden></div>
+    <div id="notice" role="alert" hidden></div>
+  </section>
+  <aside id="options" hidden aria-label="Network settings">
+    <div class="panel-title"><h2>Settings</h2><button data-close aria-label="Close settings">×</button></div>
+    <div class="panel-body">
+      <label>Roles at both organizations
+        <select id="roles">
+          <option value="all">All professional affiliations</option>
+          <option value="teamBoard">Staff, leadership &amp; board</option>
+          <option value="team">Staff &amp; leadership</option>
+          <option value="leadershipBoard">Leadership &amp; board</option>
+          <option value="leadership">Leadership only</option>
+          <option value="board">Board only</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="exclude">Exclude index-only evidence</label>
+      <hr>
+      <label>Circle area
+        <select id="size">
+          <option value="people">Recorded people</option>
+          <option value="degree">Number of connections</option>
+          <option value="strength">Weighted connections</option>
+          <option value="katz">Katz centrality</option>
+          <option value="equal">Equal circles</option>
+        </select>
+      </label>
+      <label>Color
+        <select id="color">
+          <option value="group">Organization group</option>
+          <option value="age">First evidence in this view</option>
+          <option value="plain">Single color</option>
+        </select>
+      </label>
+      <label>Names
+        <select id="labels"><option value="auto">Fit to space</option><option value="hover">On hover or selection</option></select>
+      </label>
+      <label class="check"><input type="checkbox" checked id="lens">Magnify near pointer</label>
+      <hr>
+      <h3>Personal relationships</h3>
+      <p class="note">Open a local overlay to see counts by relationship type. It stays in this tab and appears only in All years.</p>
+      <label class="file-button">Open local file<input type="file" id="upload" accept="application/json,.json"></label>
+      <p class="note" id="file-status" role="status"></p>
+      <div id="personal-options" hidden>
+        <label class="check"><input id="show-paths" type="checkbox">Show personal paths</label>
+        <label>Relationship type<select id="kind"></select></label>
+        <button id="clear-file">Remove local data</button>
+      </div>
+    </div>
+  </aside>
+  <aside id="inspect" hidden aria-label="Organization details">
+    <div class="panel-title"><h2 id="name"></h2><button data-close aria-label="Close details">×</button></div>
+    <div class="panel-body">
+      <p id="category"></p>
+      <dl id="stats"></dl>
+      <h3>Connections over time</h3>
+      <div id="spark"></div>
+      <div class="ends"><span>≤ 2010</span><span>2026 · All</span></div>
+      <h3 id="neighbors-title">Shared people</h3>
+      <div id="neighbors"></div>
+      <button id="more" hidden>Show more</button>
+    </div>
+  </aside>
+</main>
+<footer>
+  <button id="play" aria-label="Play" title="Play cumulative history (Space)" disabled><svg viewBox="0 0 24 24"><path id="play-symbol" d="M7 4 20 12 7 20Z"/></svg></button>
+  <div id="time"><output id="period" for="year">All years</output><small id="meaning">Includes undated</small></div>
+  <div id="timeline">
+    <div id="bars" aria-hidden="true"></div>
+    <input type="range" id="year" min="2010" max="2027" step="1" value="2027" aria-label="Cumulative affiliations through year">
+    <div id="ticks" aria-hidden="true"></div>
+  </div>
+  <select id="speed" title="Playback speed" aria-label="Playback speed">
+    <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+  </select>
+</footer>
+<dialog id="finder" aria-labelledby="search-label">
+  <div class="panel-title"><h2 id="search-label">Find an organization</h2><button data-close aria-label="Close search">×</button></div>
+  <div class="panel-body">
+    <input type="search" id="query" placeholder="Name or abbreviation" aria-label="Name or abbreviation" autocomplete="off">
+    <div id="results"></div>
+  </div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="panel-title"><h2 id="guide-title">Reading this map</h2><button data-close aria-label="Close help">×</button></div>
+  <div class="panel-body">
+    <p>Each circle is an organization family. A line means at least one person has a recorded professional affiliation at both ends. Thicker lines mean more shared people. A link alone cannot establish a direct move, simultaneous service, influence or favoritism.</p>
+    <h3>How the network grows</h3>
+    <p>Play builds a cumulative history. Organizations appear with their first dated evidence. Connections appear once the same person has evidence on both sides. Earlier affiliations stay visible. A date can be a roster observation, the start of a supported interval or the end of a reporting window. It need not be a hiring date.</p>
+    <p>The first step includes everything through 2010. Many rosters were captured in 2026, so that year's increase reflects coverage. The final <b>All years</b> step adds undated affiliations separately. The bars show cumulative linked pairs. A gap can mean missing evidence.</p>
+    <h3>Explore</h3>
+    <p>Hover to magnify, click or tap to inspect, drag to pan, and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel. Search covers the current view.</p>
+    <h3>Scope and measurement</h3>
+    <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. Broad affiliations include advisory roles and program participation. “Index-only” means evidence from a search index.</p>
+    <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>
+    <p>Positions use fixed two-dimensional SMACOF layouts. Core uses direct overlap. All uses Katz proximity, including indirect connections. The full layout reached its iteration limit, so nearby dots can be misleading. Select an organization to check the counts.</p>
+    <h3>Source</h3>
+    <p>EA network research archive, Expansion 23, December 2026. Professional counts use public-source records, deduplicated within each person and organization family. Positions come from the retained Expansion 22 maps. The optional local overlay counts disclosed personal paths. One relationship may create multiple paths. Dates and current relationship status are often unknown. Personal paths never affect professional scores.</p>
+  </div>
+</dialog>
+<noscript>Enable JavaScript to explore this network.</noscript>
+</body></html>

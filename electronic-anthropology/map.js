@@ -1,0 +1,345 @@
+/** @typedef {import('./core/network.js').Graph} Graph */
+/** @typedef {Graph['nodes'][number]} Org */
+/** @typedef {import('./core/network.js').Link} Link */
+/** @typedef {{x:number,y:number,r:number}} Point */
+/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, lens:boolean}} Style */
+export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
+const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
+  'Animal Alliance Asia','ACE','Anthropic','BERI','CFAR','CEA','Coefficient Giving','Effective Ventures',
+  'Epoch AI','Evidence Action','FAR AI','FTX Future Fund','Faunalytics','Forecasting Research Inst.',
+  'Forethought','Founders Pledge','FHI','GiveDirectly','GiveWell','GWWC','Good Ventures','Leverage Research',
+  'Lightcone','Longview Philanthropy','METR','MIRI','OpenAI','Redwood Research','Rethink Charity',
+  'Rethink Charity Canada','Rethink Priorities','The Life You Can Save','Wild Animal Initiative'];
+export const labelFor = (/** @type {Org} */ n) => shortNames[n.id] || n.name;
+export const format = (/** @type {number} */ n) => n.toLocaleString('en-US');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (/** @type {number} */ x) => Math.max(0, Math.min(1,x));
+const ease = (/** @type {number} */ t) => t*t*(3-2*t);
+const dark = () => document.documentElement.dataset.theme==='dark';
+
+export function palette() {
+  return dark() ? ['#75bbff','#eec261','#b194f8','#f58c54','#3dc6af','#92a8b9'] :
+    ['#2878ba','#bb881e','#8656b1','#dc6931','#15927f','#8499a9'];
+}
+export function agePalette() {
+  return dark()?['#72cfed','#61c9ab','#e3b965','#abb3bf']:['#195d9d','#168a78','#c68c26','#8d9ba9'];
+}
+
+/** @param {HTMLCanvasElement} canvas @param {HTMLElement} tip
+ * @param {(id:number)=>void} onSelect */
+export function networkMap(canvas,tip,onSelect) {
+  const context=canvas.getContext('2d');
+  if (!context) throw new Error('A 2D canvas is required.');
+  const ctx=context;
+  let width=0, height=0, dpi=1, scale=1, tx=0, ty=0;
+  /** @type {Graph} */
+  let graph;
+  /** @type {Style} */
+  let style;
+  /** @type {Link[]} */
+  let paths=[];
+  /** @type {Point[]} */
+  let points=[];
+  /** @type {number[]} */
+  let first=[];
+  /** @type {number[]} */ let priority=[];
+  /** @type {number[]} */ let oldRadius=[];
+  /** @type {number[]} */ let target=[];
+  /** @type {Set<number>} */
+  let oldEdges=new Set();
+  let selection=-1, hover=-1, start=0, duration=0, raf=0;
+  let px=-1,py=-1, lensX=-1,lensY=-1,power=0;
+  let paper='', ink='', wire='', personal='';
+  /** @type {string[]} */
+  let colors=[];
+  function theme() {
+    const css=getComputedStyle(canvas);
+    [paper,ink,wire,personal]=['--bg','--text','--wire','--personal'].map(k=>css.getPropertyValue(k).trim());
+    if (!graph) return;
+    const groups=palette(), age=agePalette();
+    colors=graph.nodes.map((node,i)=>{
+      if (style.color==='plain') return groups[0];
+      if (style.color==='age') return age[first[i]<=2015?0:first[i]<=2020?1:first[i]<=2026?2:3];
+      return groups[dataGroups.indexOf(node.group)];
+    });
+  }
+  /** @type {string[]} */
+  let dataGroups=[];
+  function schedule() {
+    if (graph && !raf) raf=requestAnimationFrame(paint);
+  }
+  function resize() {
+    width=canvas.clientWidth; height=canvas.clientHeight;
+    dpi=Math.min(2,devicePixelRatio || 1);
+    canvas.width=Math.round(width*dpi); canvas.height=Math.round(height*dpi);
+    ctx.setTransform(dpi,0,0,dpi,0,0);
+    schedule();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  const isWide=()=>graph.nodes.length>38;
+  function geometry() {
+    const narrow=width<720 && height>width;
+    const hPad=narrow?143:height<350?42:78;
+    const wPad=width<600?42:135;
+    const w=Math.max(110,width-wPad), h=Math.max(100,height-hPad);
+    const factor=Math.min(w/(isWide()?1.58:1.51),h/(isWide()?1.58:1.43));
+    return {factor:factor*scale,cx:width/2+tx-(isWide()?0:.051*factor*scale),
+      cy:height/2+ty+(isWide()?0:.032*factor*scale)-(narrow?28:0),
+      size:Math.min(1.2,Math.max(.54,Math.min(w,h)/620))*Math.pow(scale,.38)};
+  }
+  /** @param {Org} n */
+  function radius(n) {
+    if (!n.people) return 0;
+    if (style.size==='equal') return isWide()?2.4:8;
+    const k=isWide()?{people:1.42,degree:.84,strength:.69,katz:2.3}:{people:1.44,degree:3.25,strength:1.82,katz:10.2};
+    return n[style.size] ? k[style.size]*Math.sqrt(n[style.size]) : 3.8;
+  }
+  /** @param {Graph} next @param {number[]} years @param {string[]} groups
+   * @param {Style} settings @param {Link[]} personalPaths @param {number} selected
+   * @param {number} ms */
+  function show(next,years,groups,settings,personalPaths,selected,ms) {
+    const reset=!graph || graph.nodes.length!==next.nodes.length;
+    if (reset) {
+      tx=ty=0; scale=1;
+      points=next.nodes.map(()=>({x:0,y:0,r:0}));
+    }
+    oldRadius=reset?next.nodes.map(()=>0):target;
+    oldEdges=new Set(!reset && ms?graph.edges.map(e=>e.a*next.nodes.length+e.b):[]);
+    graph=next;style=settings;paths=personalPaths;first=years;selection=selected;dataGroups=groups;
+    target=graph.nodes.map(radius);
+    priority=graph.nodes.filter(n=>n.people).sort((a,b)=>(Number(a.id>=38)-Number(b.id>=38))||b.people-a.people).map(n=>n.id);
+    start=performance.now();duration=reduced.matches?0:ms;
+    theme(); schedule();
+  }
+  /** @param {number} t */
+  function project(t) {
+    const {cx,cy,factor,size}=geometry();
+    const influence=Math.min(isWide()?122:148,width*.29);
+    let closest=Infinity;
+    hover=-1;
+    for (const n of graph.nodes) {
+      const i=n.id, p=points[i];
+      // Stagger arrivals inside a year only for display. Their order has no date meaning.
+      const delay=oldRadius[i]===0 ? ((i*47)%97)/320 : 0;
+      const growth=ease(clamp((t-delay)/(1-delay)));
+      p.r=(oldRadius[i]+(target[i]-oldRadius[i])*growth)*size;
+      if (!p.r) continue;
+      p.x=cx+n.x*factor;
+      p.y=cy-n.y*factor;
+      if (power>.001) {
+        const dx=p.x-lensX,dy=p.y-lensY;
+        const amount=Math.max(0,1-Math.sqrt(dx*dx+dy*dy)/influence)**2 * power;
+        p.x+=dx*amount*1.24;
+        p.y+=dy*amount*1.24;
+        p.r*=1+amount*(isWide()?1.1:.45);
+      }
+      if (px>=0 && n.people) {
+        const distance=Math.hypot(p.x-px,p.y-py);
+        if (distance<Math.max(p.r+3,isWide()?10:15) && distance<closest) {
+          closest=distance;hover=i;
+        }
+      }
+    }
+  }
+  /** @param {Link[]} links @param {number} t @param {number} focus @param {boolean} privateLayer
+   * @param {Set<number>} neighbors */
+  function drawLinks(links,t,focus,privateLayer,neighbors) {
+    const wide=isWide();
+    ctx.strokeStyle=privateLayer?personal:wire;
+    if(privateLayer) ctx.setLineDash([4,4]);
+    // Batch the many thin background links. Only the active neighborhood needs individual strokes.
+    if (wide && focus<0) {
+      ctx.beginPath();
+      ctx.globalAlpha=(privateLayer?.35:dark()?.079:.051);
+      ctx.lineWidth=(privateLayer?.85:.48)*Math.min(2,Math.sqrt(scale));
+      let batch=0;
+      for (const {a,b} of links) {
+        const p=points[a], q=points[b];
+        if(!p.r || !q.r)continue;
+        ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+        if (++batch===240) {ctx.stroke();ctx.beginPath();batch=0;}
+      }
+      ctx.stroke();
+    }
+    for(const {a,b,weight} of links) {
+      const incident=focus===a||focus===b;
+      if (wide && !incident && (focus>=0 || b>=38)) continue;
+      const p=points[a],q=points[b];
+      if (!p.r || !q.r) continue;
+      if (incident) neighbors.add(focus===a?b:a);
+      const grow=(t===1 || oldEdges.has(a*graph.nodes.length+b))?1:ease(clamp((t-.13)/.87));
+      if (incident && !privateLayer) ctx.strokeStyle=colors[focus];
+      else ctx.strokeStyle=privateLayer?personal:wire;
+      ctx.globalAlpha=grow*(incident?(wide?.58:.86):focus>=0?.048:privateLayer?.7:wide?.25:Math.min(.62,.22+.043*weight));
+      ctx.lineWidth=Math.sqrt(weight)*(privateLayer?1.25:incident?(wide?.95:1.46):wide?.55:1.05);
+      const dx=(q.x-p.x)*(1-grow)/2,dy=(q.y-p.y)*(1-grow)/2;
+      ctx.beginPath();ctx.moveTo(p.x+dx,p.y+dy);ctx.lineTo(q.x-dx,q.y-dy);ctx.stroke();
+    }
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
+  /** @param {number} i @param {boolean} primary @param {boolean} active @param {boolean} dim */
+  function dot(i,primary,active,dim) {
+    const {x,y,r}=points[i];
+    if (!r || x+r<0 || y+r<0 || x-r>width || y-r>height) return;
+    const color=colors[i];
+    ctx.globalAlpha=dim?.24:1;
+    if (active) {
+      ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);
+      ctx.lineWidth=1.8;ctx.strokeStyle=color;ctx.stroke();
+    }
+    const hollow=(style.size==='degree'||style.size==='strength') && !graph.nodes[i].degree;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=hollow?paper:color;
+    if (!primary && !active) ctx.globalAlpha*=.75;
+    ctx.fill();
+    if (primary || active || r>=4) {
+      ctx.strokeStyle=hollow?color:paper;ctx.lineWidth=r<5?1:1.85;ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  /** @param {number} focus @param {Set<number>} neighbors */
+  function drawNames(focus,neighbors) {
+    const wide=isWide(), mobile=width<680 || height<400;
+    const font=mobile?11:wide?12:13;
+    ctx.font='550 '+font+'px system-ui, sans-serif';
+    ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=paper;ctx.fillStyle=ink;
+    const boxes=[[0,0,width<680?width:245,height<400?32:mobile?48:110],[0,height-(height<400?0:mobile?103:191),mobile?width:172,height],[width-65,height-155,width,height]];
+    for (const i of priority) {
+      const {x,y,r}=points[i];
+      if ((i<38 || i===focus) && r>0) boxes.push([x-r-2,y-r-2,x+r+2,y+r+2]);
+    }
+    const order=focus<0?priority:[focus,...neighbors];
+    let painted=0;
+    for (const i of order) {
+      if ((!style.labels && i!==focus) || (i===hover && !tip.hidden))continue;
+      if (painted>=(mobile?14:wide?22:38)) break;
+      const {x,y,r}=points[i];
+      if (!r || x<0 || y<0 || x>width || y>height)continue;
+      const name=i===0 && focus<0 ? '80k' : labelFor(graph.nodes[i]);
+      const w=ctx.measureText(name).width;
+      const offset=r+6;
+      const right=[x+offset,y],left=[x-offset-w,y];
+      const sides=x>=width/2?[right,left]:[left,right];
+      const vertical=[[x-w/2,y-offset-font*.5],[x-w/2,y+offset+font*.5]];
+      for (const [l,m] of [...sides,...vertical]) {
+        const a=l-3,b=m-font*.65,c=l+w+3,d=m+font*.65;
+        if (a<3||c>width-3||b<2||d>height-2||boxes.some(([x1,y1,x2,y2])=>a<x2&&c>x1&&b<y2&&d>y1))continue;
+        boxes.push([a,b,c,d]);ctx.strokeText(name,l,m);ctx.fillText(name,l,m);painted++;break;
+      }
+    }
+  }
+  /** @param {number} now */
+  function paint(now) {
+    raf=0;
+    const t=duration?clamp((now-start)/duration):1;
+    const desired=px>=0 && style.lens && !reduced.matches ? 1:0;
+    power+=(desired-power)*.33;
+    if(Math.abs(power-desired)<.005) power=desired;
+    if(px>=0) {lensX=px;lensY=py;}
+    project(t);
+    const focus=hover>=0?hover:selection;
+    ctx.clearRect(0,0,width,height);
+    const neighbors=new Set();
+    drawLinks(graph.edges,t,focus,false,neighbors);
+    if (paths.length)drawLinks(paths,t,focus,true,neighbors);
+    // One fill for the thousands of small, identically colored context dots.
+    const batch=isWide() && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
+    if(batch) {
+      ctx.fillStyle=colors[38];ctx.globalAlpha=focus<0?.72:.25;ctx.beginPath();
+      for (let i=38;i<points.length;i++) {
+        const {x,y,r}=points[i];
+        if(r>0 && r<4 && i!==focus && !neighbors.has(i)) {
+          ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2);
+        }
+      }
+      ctx.fill();ctx.globalAlpha=1;
+    }
+    for (let i=points.length-1;i>=0;i--) {
+      if(batch && i>=38 && points[i].r<4 && !neighbors.has(i)) continue;
+      if(i!==focus)dot(i,i<38,false,focus>=0&&!neighbors.has(i));
+    }
+    // A short expanding outline calls attention to newly documented core families.
+    if (t<1 && !isWide()) {
+      for (const id of priority) {
+        const {x,y,r}=points[id];
+        if (oldRadius[id] || !r) continue;
+        ctx.beginPath();ctx.arc(x,y,r+t*17,0,Math.PI*2);
+        ctx.strokeStyle=colors[id];ctx.globalAlpha=(1-t)*.7;ctx.lineWidth=1.7;ctx.stroke();
+      }
+      ctx.globalAlpha=1;
+    }
+    if (focus>=0)dot(focus,focus<38,true,false);
+    tip.hidden=hover<0;
+    canvas.style.cursor=hover>=0?'pointer':'grab';
+    if(hover>=0) {
+      const node=graph.nodes[hover];
+      const title=document.createElement('strong'),details=document.createElement('small');
+      title.textContent=node.name;
+      details.textContent=format(node.people)+' recorded · '+format(node.degree)+' links · Katz '+node.katz.toFixed(2);
+      tip.replaceChildren(title,details);
+      const p=points[hover];
+      tip.style.left=Math.max(4,Math.min(width-tip.offsetWidth-4,p.x-tip.offsetWidth/2))+'px';
+      const y=p.y-p.r-tip.offsetHeight-12;
+      tip.style.top=Math.min(height-tip.offsetHeight-3,y>0?y:p.y+p.r+12)+'px';
+    }
+    drawNames(focus,neighbors);
+    if (t<1 || desired!==power) schedule();
+  }
+  function leave(){ px=py=-1;schedule(); }
+  function fit(){scale=1;tx=ty=0;leave();}
+  function zoom(/** @type {number} */ ratio,x=width/2,y=height/2) {
+    const next=Math.max(.5,Math.min(24,scale*ratio));
+    const f=next/scale;
+    tx=tx*f+(x-width/2)*(1-f);ty=ty*f+(y-height/2)*(1-f);
+    scale=next;schedule();
+  }
+  function center(/** @type {number} */ id) {
+    if (!graph?.nodes[id])return;
+    if(isWide())scale=Math.max(3,scale);
+    const {cx,cy,factor}=geometry();
+    tx=width/2-cx-graph.nodes[id].x*factor;ty=height/2-cy+graph.nodes[id].y*factor;
+    leave();
+  }
+  /** @type {Map<number,{x:number,y:number}>} */
+  const pointers=new Map();
+  let dragged=0;
+  canvas.addEventListener('pointerdown',e=>{
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+    dragged=pointers.size>1?10:0;
+  });
+  canvas.addEventListener('pointermove',e=>{
+    const x=e.offsetX,y=e.offsetY,prev=pointers.get(e.pointerId);
+    if (!prev) {
+      if(e.pointerType!=='touch'){px=x;py=y;schedule();}
+      return;
+    }
+    const dx=x-prev.x,dy=y-prev.y;
+    dragged+=Math.hypot(dx,dy);
+    if(pointers.size===2) {
+      const other=[...pointers.values()].find(p=>p!==prev);
+      if(other)zoom(Math.hypot(x-other.x,y-other.y)/Math.max(1,Math.hypot(prev.x-other.x,prev.y-other.y)),
+        (x+other.x)/2,(y+other.y)/2);
+    } else if (dragged>4) { tx+=dx;ty+=dy; }
+    prev.x=x;prev.y=y;leave();
+  });
+  canvas.addEventListener('pointerup',e=>{
+    pointers.delete(e.pointerId);
+    if (dragged>4 || !graph) return;
+    let best=-1,closest=Infinity;
+    points.forEach(({x,y,r},i)=>{
+      const d=Math.hypot(x-e.offsetX,y-e.offsetY);
+      if (r && graph.nodes[i].people && d<closest && d<=Math.max(e.pointerType==='touch'?18:12,r+4)) {
+        best=i;closest=d;
+      }
+    });
+    leave();onSelect(best);
+  });
+  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);leave();});
+  canvas.addEventListener('pointerleave',leave);
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault(); zoom(Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0017)),e.offsetX,e.offsetY);
+  },{passive:false});
+  return {show,fit,zoom,center};
+}
