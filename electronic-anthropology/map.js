@@ -2,7 +2,7 @@
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
 /** @typedef {{x:number,y:number,r:number,u:number,v:number,z:number,dx:number,dy:number,sizeRatio:number,baseRadius:number,inside:boolean}} Point */
-/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number}} Style */
+/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number, gradient:boolean, boundary:boolean, radius:number, warp:number, zoom:number}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
 const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
   'Animal Alliance Asia','ACE','Anthropic','BERI','CFAR','CEA','Coefficient Giving','Effective Ventures',
@@ -63,12 +63,12 @@ export function networkMap(canvas,tip,onSelect) {
   let range=0,yaw=0,pitch=0,lastPaint=0;
   /** @type {Set<number>} */ const moving=new Set();
   /** @type {string[]} */ let labelColors=[];
-  let paper='', ink='', wire='', personal='';
+  let paper='', ink='', wire='', personal='',grid='';
   /** @type {string[]} */
   let colors=[];
   function theme() {
     const css=getComputedStyle(canvas);
-    [paper,ink,wire,personal]=['--bg','--text','--wire','--personal'].map(k=>css.getPropertyValue(k).trim());
+    [paper,ink,wire,personal,grid]=['--bg','--text','--wire','--personal','--dot'].map(k=>css.getPropertyValue(k).trim());
     if (!graph) return;
     const groups=palette(), age=agePalette();
     colors=graph.nodes.map((node,i)=>{
@@ -137,14 +137,22 @@ export function networkMap(canvas,tip,onSelect) {
     start=performance.now();duration=style.animate?ms:0;
     theme(); schedule();
   }
-  // This radial transform remains monotone. A node under the pointer stays put,
-  // while neighbors spread out and settle smoothly at the rim.
-  function magnify(/** @type {number} */ x, /** @type {number} */ y) {
-    const d2=x*x+y*y;
-    return d2>=range*range?0:2.48*power*(1-Math.sqrt(d2)/range)**2;
+  // Above 100% compose two monotone passes so points never cross the rim.
+  function warp(/** @type {number} */ distance) {
+    if(distance>=1)return 0;
+    const amount=2.48*power*(1-distance)**2;
+    if(style.warp<=1)return amount*style.warp;
+    const k=1+amount;
+    return k*(1+2.48*power*(style.warp-1)*(1-distance*k)**2)-1;
   }
-  function bubble() {
-    if(!power)return;
+  function background() {
+    ctx.fillStyle=grid;ctx.beginPath();
+    for(let x=width/2%23;x<width;x+=23)for(let y=height/2%23;y<height;y+=23){
+      const dx=x-lensX,dy=y-lensY,k=power?warp(Math.hypot(dx,dy)/range):0;
+      ctx.rect(x+dx*k-.8,y+dy*k-.8,1.6,1.6);
+    }
+    ctx.fill();
+    if(!power || !style.boundary)return;
     const glow=ctx.createRadialGradient(lensX,lensY,0,lensX,lensY,range);
     glow.addColorStop(0,dark()?'#79e6de21':'#defbf67a');
     glow.addColorStop(.82,dark()?'#75cfdf09':'#b4def021');
@@ -158,7 +166,7 @@ export function networkMap(canvas,tip,onSelect) {
   /** @param {number} t */
   function project(t) {
     const {cx,cy,factor,size}=geometry();
-    range=Math.min(228,width*.38,height*.46);
+    range=style.radius*Math.min(228,width*.38,height*.46);
     let closest=Infinity;
     hover=-1;
     for (const n of graph.nodes) {
@@ -175,11 +183,12 @@ export function networkMap(canvas,tip,onSelect) {
       p.inside=false;
       if (power>.001) {
         const dx=p.x-lensX,dy=p.y-lensY;
-        const amount=magnify(dx,dy);
-        p.inside=amount>0;
+        const distance=Math.hypot(dx,dy)/range;
+        const amount=warp(distance);
+        p.inside=distance<1;
         p.x+=dx*amount;
         p.y+=dy*amount;
-        p.r*=1+amount*(isWide()?.94:.72);
+        if(p.inside)p.r*=1+style.zoom*2.48*power*(1-distance)**2*(isWide()?.94:.72);
       }
       if (px>=0 && n.people) {
         const distance=Math.hypot(p.x-px,p.y-py);
@@ -255,7 +264,7 @@ export function networkMap(canvas,tip,onSelect) {
     const steps=Math.max(1,Math.min(140,Math.ceil(Math.hypot(dx,dy)*grow/12)));
     for(let j=0;j<=steps;j++){
       const x=p.u+dx*(trim+grow*j/steps)-lensX,y=p.v+dy*(trim+grow*j/steps)-lensY;
-      const k=1+magnify(x,y);
+      const k=1+warp(Math.hypot(x,y)/range);
       if(j)ctx.lineTo(lensX+x*k,lensY+y*k);
       else ctx.moveTo(lensX+x*k,lensY+y*k);
     }
@@ -278,10 +287,21 @@ export function networkMap(canvas,tip,onSelect) {
       const u=curved?p.u:p.x,v=curved?p.v:p.y;
       const dx=(curved?q.u:q.x)-u,dy=(curved?q.v:q.y)-v;
       const k=clamp(((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy));
-      const d=((x-u-k*dx)**2+(y-v-k*dy)**2)*(curved?(1+2.48*power)**2:1);
+      const d=((x-u-k*dx)**2+(y-v-k*dy)**2)*(curved?(1+warp(0))**2:1);
       if(d<best){hit=link;best=d;}
     }
     return hit;
+  }
+  /** @param {number} a @param {number} b @param {boolean} privateLayer @param {string} fallback */
+  function lineColor(a,b,privateLayer,fallback) {
+    if(!style.gradient)return fallback;
+    if(colors[a]===colors[b] && !privateLayer)return colors[a];
+    const p=points[a],q=points[b];
+    const blend=ctx.createLinearGradient(p.x,p.y,q.x,q.y);
+    blend.addColorStop(.13,colors[a]);
+    if(privateLayer)blend.addColorStop(.5,personal);
+    blend.addColorStop(.87,colors[b]);
+    return blend;
   }
   /** @param {Link[]} links @param {number} t @param {number} focus @param {boolean} privateLayer
    * @param {Set<number>} neighbors */
@@ -289,30 +309,53 @@ export function networkMap(canvas,tip,onSelect) {
     const wide=isWide();
     ctx.strokeStyle=privateLayer?personal:wire;
     if(privateLayer) ctx.setLineDash([4,4]);
-    // Batch the many thin background links. Only the active neighborhood needs individual strokes.
-    if (wide && focus<0) {
-      ctx.beginPath();
-      ctx.globalAlpha=(privateLayer?.35:dark()?.079:.051);
-      ctx.lineWidth=style.edgeScale*(privateLayer?.85:.48)*Math.min(2,Math.sqrt(scale));
-      let batch=0;
+    // Batch faint single-person peripheral links by hue. Sample five stops on
+    // mixed lines to avoid thousands of unique gradient objects per frame.
+    const batch=wide && focus<0 && !privateLayer;
+    if (batch) {
+      /** @type {Map<string,Path2D>} */ const stripes=new Map();
+      /** @type {Map<string,string[]>} */ const ramps=new Map();
+      function strokeBatch(){
+        for(const [color,path] of stripes){ctx.strokeStyle=color;ctx.stroke(path);}
+        stripes.clear();
+      }
+      /** @param {string} color @param {number} x @param {number} y @param {number} u @param {number} v */
+      function add(color,x,y,u,v){
+        let path=stripes.get(color);
+        if(!path){path=new Path2D();stripes.set(color,path);}
+        path.moveTo(x,y);path.lineTo(u,v);
+      }
+      ctx.globalAlpha=dark()?.079:.051;
+      ctx.lineWidth=style.edgeScale*.48*Math.min(2,Math.sqrt(scale));
+      let count=0;
       for (const {a,b,weight} of links) {
         if(weight!==1 || b<38)continue;
         const p=points[a], q=points[b];
         if(!p.r || !q.r)continue;
-        ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
-        if (++batch===240) {ctx.stroke();ctx.beginPath();batch=0;}
+        if(!style.gradient || colors[a]===colors[b])add(style.gradient?colors[a]:wire,p.x,p.y,q.x,q.y);
+        else {
+          const key=colors[a]+colors[b];
+          let ramp=ramps.get(key);
+          if(!ramp){
+            ramp=[0,1,2,3,4].map(k=>'rgb('+[1,3,5].map(i=>Math.round(
+              ((4-k)*parseInt(colors[a].slice(i,i+2),16)+k*parseInt(colors[b].slice(i,i+2),16))/4)).join(',')+')');
+            ramps.set(key,ramp);
+          }
+          const dx=(q.x-p.x)/5,dy=(q.y-p.y)/5;
+          for(let j=0;j<5;j++)add(ramp[j],p.x+j*dx,p.y+j*dy,p.x+(j+1)*dx,p.y+(j+1)*dy);
+        }
+        if(++count%500===0)strokeBatch();
       }
-      ctx.stroke();
+      strokeBatch();
     }
     for(const {a,b,weight} of links) {
       const incident=focus===a||focus===b;
-      if (wide && !incident && (focus>=0 || (b>=38 && weight===1))) continue;
+      if (wide && !incident && (focus>=0 || (batch && b>=38 && weight===1))) continue;
       const p=points[a],q=points[b];
       if (!p.r || !q.r) continue;
       if (incident) neighbors.add(focus===a?b:a);
       const grow=(t===1 || oldEdges.has(a*graph.nodes.length+b))?1:ease(clamp((t-.13)/.87));
-      if (incident && !privateLayer) ctx.strokeStyle=colors[focus];
-      else ctx.strokeStyle=privateLayer?personal:wire;
+      ctx.strokeStyle=lineColor(a,b,privateLayer,privateLayer?personal:incident?colors[focus]:wire);
       ctx.globalAlpha=grow*(incident?(wide?.58:.86):focus>=0?.048:wide&&b>=38?(privateLayer?.38:.09):privateLayer?.7:wide?.25:Math.min(.62,.22+.043*weight));
       ctx.lineWidth=style.edgeScale*transform(weight,style.edgeLaw)*(privateLayer?1.25:incident?(wide?.95:1.46):wide?.55:1.05);
       ctx.beginPath();segment(p,q,grow);ctx.stroke();
@@ -403,14 +446,14 @@ export function networkMap(canvas,tip,onSelect) {
     const edge=hover<0 && px>=0?pickLink(px,py):null;
     const pair=edge??(other>=0 && hover<0?{a:selection,b:other}:null);
     ctx.clearRect(0,0,width,height);
-    bubble();
+    background();
     const neighbors=new Set();
     drawLinks(graph.edges,t,focus,false,neighbors);
     if (paths.length)drawLinks(paths,t,focus,true,neighbors);
     if(pair) {
       const {a,b}=pair;
       const personalPath=paths.some(e=>e.a===a&&e.b===b || e.a===b&&e.b===a);
-      ctx.strokeStyle=personalPath?personal:ink;
+      ctx.strokeStyle=lineColor(a,b,personalPath,personalPath?personal:ink);
       if(personalPath)ctx.setLineDash([6,4]);
       ctx.lineWidth=Math.max(1.5,3.5*style.edgeScale);ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
     }

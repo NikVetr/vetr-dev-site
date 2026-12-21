@@ -8,6 +8,8 @@ The top-right **Animations** switch uses the shared vetr.dev preference. It foll
 
 On a desktop the right-hand settings panel stays visible during inspection. Drag 3D views to rotate or Shift-drag to pan. Fit resets orientation and zoom. The lens labels nearby nodes as space permits. If neighbors fall outside the viewport, hovering scales their projected positions by one common factor about the hovered organization. This preserves directions and distance ratios within the neighborhood. Both effects can be disabled for distance comparisons. Node area and edge width have independent linear, square-root and log transforms. The sliders multiply node diameter and line width.
 
+Adjust **Radius** to change the area of the hover lens, **Warp** to spread positions and **Zoom** to enlarge circles. Each starts at 100% of the original effect. **Show bubble boundary** starts off. Solid lines blend endpoint colors. Dashed lines include pink at the center. To keep the full map responsive, single-person peripheral links in the background sample five color steps. Focused links use continuous gradients. Turn off **Blend endpoint colors** to use neutral professional lines and pink personal paths.
+
 ## Private research view
 
 Open the private link on any device or paste it under **Settings → People & personal relationships**. **People** lists individuals with qualifying roles. Expand a name to see titles, dates of evidence and source links. For a pair, both organizations must qualify. **Personal** lists disclosures in All years. On a single organization this includes disclosures for which only one participant has an organization in the dataset. On a pair it shows paths between people with qualifying roles at opposite ends.

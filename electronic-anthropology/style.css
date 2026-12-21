@@ -62,8 +62,7 @@ h1 { font-size: 20px; font-weight: 640; letter-spacing: -.04em; }
 .actions button:not(#theme-toggle),.panel-title button { border-color: transparent; padding: 6px 8px; }
 .actions button[aria-expanded=true] { background: var(--primary-soft); color: var(--primary); }
 main { position: relative; min-height: 0; display: flex; }
-#stage { position: relative; min-width: 0; flex: 1; isolation: isolate; overflow: clip;
-  background: radial-gradient(circle, var(--dot) .75px, transparent 1px) center/23px 23px; }
+#stage { position: relative; min-width: 0; flex: 1; isolation: isolate; overflow: clip; }
 #map { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 #map:active { cursor: grabbing; }
 #summary,#key,#zoom,#tip,#notice { position: absolute; }
@@ -78,6 +77,7 @@ main { position: relative; min-height: 0; display: flex; }
 #size-key::before { content: ""; width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid currentColor; border-radius: 50%; }
 .line-key i { width: 13px; border-top: 2px solid var(--wire); }
 #private-key i { border-top: 2px dashed var(--personal); }
+#shared-key.blend i { width:22px; height:2px; border:none; background:linear-gradient(90deg,var(--left),var(--right)); }
 #zoom { right: 20px; bottom: 24px; display: grid; border: 1px solid var(--border); border-radius: 7px; box-shadow: var(--soft-shadow); }
 #zoom button { border: none; width: 35px; border-radius: 0; }
 #zoom button+button { border-top: 1px solid var(--border); }
@@ -219,6 +219,8 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 #options .scale { display:grid; grid-template-columns:54px minmax(0,1fr) 42px; gap:6px; align-items:center; }
 .scale input { width:100%; margin:0; min-width:0; cursor:pointer; }
 .scale output { font-size:13px; text-align:right; color:var(--muted); letter-spacing:0; }
+#lens-settings { margin:0; padding:0; min-width:0; border:none; }
+#lens-settings:disabled { opacity:.6; }
 #layout-note { margin:-4px 0 12px; font-size:12px; }
 .citations { display:grid; gap:4px; padding:0 0 13px 15px; }
 .records .citations small { margin:0; }

@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -47,7 +47,7 @@
     <div id="key">
       <div id="groups"></div>
       <div id="size-key"></div>
-      <div class="line-key"><i></i>Shared people</div>
+      <div class="line-key" id="shared-key"><i></i>Shared people</div>
       <div class="line-key" id="private-key" hidden><i></i>Personal paths</div>
     </div>
     <div id="zoom">
@@ -115,8 +115,16 @@
       </label>
       </div>
       <label class="check"><input type="checkbox" checked id="colored">Match names to node colors</label>
+      <label class="check"><input type="checkbox" checked id="gradient">Blend endpoint colors along lines</label>
+      <hr>
       <label class="check"><input type="checkbox" checked id="lens">Bubble lens on hover</label>
       <p class="note" id="motion-note" hidden>Turn on Animations above to enable the hover lens and smooth transitions.</p>
+      <fieldset id="lens-settings" aria-label="Bubble lens">
+        <label class="scale">Radius <input id="radius-scale" type="range" min="20" max="200" step="5" value="100"><output id="radius-pct" for="radius-scale">100%</output></label>
+        <label class="scale">Warp <input id="warp-scale" type="range" min="0" max="200" step="5" value="100"><output id="warp-pct" for="warp-scale">100%</output></label>
+        <label class="scale">Zoom <input id="zoom-scale" type="range" min="0" max="250" step="5" value="100"><output id="zoom-pct" for="zoom-scale">100%</output></label>
+        <label class="check"><input type="checkbox" id="boundary">Show bubble boundary</label>
+      </fieldset>
       <label class="check"><input type="checkbox" checked id="pull">Pull offscreen neighbors into view</label>
       <hr>
       <h3>People &amp; personal relationships</h3>
@@ -185,6 +193,7 @@
     <h3>Explore</h3>
     <p>Hover to magnify. Click a circle to pin an organization. Only lines connected to that pin respond to hover and clicks. Choose a neighbor in the side panel to inspect a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel. Search covers the current view.</p>
     <p>The Animations switch overrides your device’s reduced-motion preference. Your choice also applies to other vetr.dev pages that use this setting. With animations off, playback steps through years immediately and the hover lens stays off.</p>
+    <p>Radius sets the area affected by the lens. Warp spreads positions apart and Zoom enlarges circles. Each slider starts at 100% of the original effect. The optional boundary shows the lens area. Lines blend the colors of their endpoints. Dashed lines have a pink center and represent personal paths.</p>
     <p>The private link unlocks people and sources in this tab. A person on a professional link has qualifying roles at both ends. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
     <h3>Scope and measurement</h3>
     <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. Broad affiliations include advisory roles and program participation. “Index-only” means evidence from a search index.</p>

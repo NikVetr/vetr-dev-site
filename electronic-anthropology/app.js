@@ -47,6 +47,7 @@ function run(data) {
     motion.show();
     motion.button.title='Animations '+(on?'on':'off')+(motionChoice()===null?' · Following device preference':' · Saved site preference');
     input('lens').disabled=!on;
+    input('lens-settings').disabled=!on || !input('lens').checked;
     field('motion-note').hidden=on;
     if(timeline.length)paint(0);
   }
@@ -62,6 +63,8 @@ function run(data) {
     size:/** @type {keyof typeof sizeNames} */ (select('size').value), color:select('color').value,
     animate:motionEnabled(),labels:select('labels').value==='auto',lens:input('lens').checked,colored:input('colored').checked,
     pull:input('pull').checked,pan:input('pan').checked,nodeLaw:select('node-law').value,edgeLaw:select('edge-law').value,
+    boundary:input('boundary').checked,gradient:input('gradient').checked,
+    radius:input('radius-scale').valueAsNumber/100,warp:input('warp-scale').valueAsNumber/100,zoom:input('zoom-scale').valueAsNumber/100,
     nodeScale:input('node-scale').valueAsNumber/100,edgeScale:input('edge-scale').valueAsNumber/100
   });
   /** @param {number} ms */
@@ -71,6 +74,10 @@ function run(data) {
     const age=appearance.color==='age';
     const names=age?['Through 2015','2016–20','2021–26','Undated only']:data.groups.slice(0,scope==='core'?5:6);
     const colors=age?agePalette():palette();
+    const key=field('shared-key');
+    key.classList.toggle('blend',appearance.gradient);
+    key.style.setProperty('--left',colors[0]);
+    key.style.setProperty('--right',colors[appearance.color==='plain'?0:2]);
     field('groups').replaceChildren(...(appearance.color==='plain'?[]:names.map((name,i)=>
       el('div',{},[el('i',{style:'background:'+colors[i]}),name]))));
     field('size-key').textContent=sizeNames[appearance.size]+(appearance.size==='equal' || appearance.nodeLaw==='linear'?'':' · '+appearance.nodeLaw);
@@ -235,10 +242,11 @@ function run(data) {
     stop();scope=id;selected=other=-1;inspector.hidden=true;rebuild();
   };
   for(const id of ['roles','exclude','layout'])field(id).onchange=()=>{stop();rebuild();};
-  for(const id of ['size','labels','lens','color','node-law','edge-law','colored','pan','pull']) {
+  field('lens').onchange=syncMotion;
+  for(const id of ['size','labels','boundary','gradient','color','node-law','edge-law','colored','pan','pull']) {
     field(id).onchange=()=>paint(id==='size'||id==='node-law'?350:0);
   }
-  for(const id of ['node','edge'])input(id+'-scale').oninput=()=>{
+  for(const id of ['node','edge','radius','warp','zoom'])input(id+'-scale').oninput=()=>{
     field(id+'-pct').textContent=input(id+'-scale').value+'%';
     paint(0);
   };
