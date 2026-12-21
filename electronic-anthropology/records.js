@@ -1,5 +1,6 @@
 import {el} from '../shared/dom.js';
-import {inspectPeople} from './core/research.js';
+import {inspectPeople,searchKey} from './core/research.js';
+import {labelFor,format} from './map.js';
 import {ALL} from './core/network.js';
 
 /** @typedef {import('./core/research.js').Research} Research */
@@ -24,58 +25,165 @@ function evidence(org,rows) {
   return list;
 }
 
+/** @typedef {import('./core/research.js').Directory} Directory */
+/** @typedef {import('./core/research.js').Trace} Trace */
+/** @typedef {import('./core/research.js').Disclosure} Disclosure */
+/** @typedef {(id:number)=>void} Choose */
+
+/** @param {string} name @param {number} id @param {Choose} select */
+function personButton(name,id,select) {
+  const button=el('button',{class:'person-link',title:'Show affiliations and paths on map'},[name]);
+  button.onclick=()=>select(id);
+  return button;
+}
+
+/** @param {Disclosure} tie */
+function tieLabel([,,type,status]) {
+  return (status==='former'?'Former · ':status.startsWith('historical')?'Historical · ':'')+type.replaceAll('_',' ');
+}
+
+/** @param {Disclosure} tie */
+function citations([,,,,indexed,url,sources]) {
+  const box=el('div',{class:'citations'});
+  for(const [link,tier,indexOnly,locator] of sources??[[url,'Source',indexed,'']]) {
+    const text=indexOnly?'Index only':tier.replaceAll('_',' ');
+    box.append(source(link,text.charAt(0).toUpperCase()+text.slice(1)));
+    if(locator)box.append(el('small',{},[locator]));
+  }
+  return box;
+}
+
 /** @param {HTMLElement} box @param {Dataset} data @param {Research} records
  * @param {Request} request @param {number} a @param {number} b @param {string} kind
- * @param {boolean} personal */
-export function showRecords(box,data,records,request,a,b,kind,personal) {
+ * @param {boolean} personal @param {Choose} select */
+export function showRecords(box,data,records,request,a,b,kind,personal,select) {
   const {people,left,right,paths}=inspectPeople(data,records,request,a,b,kind);
   const org=data.nodes[a][0],other=b>=0?data.nodes[b][0]:'';
-  const list=el('div',{class:'records'});
   if(personal) {
+    const list=el('div',{class:'records'});
     box.append(el('p',{class:'note'},['These provisional reports may be historical, disputed or mistaken. '+
       (b<0?'The first person has a role here.':'Each person has a role at the organization shown.')]));
     for(const {tie,from,to} of paths) {
-      const [, ,type,status,indexed,url,sources]=tie;
-      const label=(status==='former'?'Former · ':status.startsWith('historical')?'Historical · ':'')+type.replaceAll('_',' ');
       const detail=el('details',{},[
-        el('summary',{},[el('b',{},[records.names[from]+' & '+records.names[to]]),el('small',{class:'tie'},[label])]),
-        evidence(org,left.get(from)??[])
+        el('summary',{},[el('b',{},[records.names[from]+' & '+records.names[to]]),el('small',{class:'tie'},[tieLabel(tie)])]),
+        personButton(records.names[from],from,select),evidence(org,left.get(from)??[]),
+        personButton(records.names[to],to,select)
       ]);
       const otherRoles=(right??left).get(to);
-      if(otherRoles) detail.append(evidence(other||org,otherRoles));
-      const citations=el('div',{class:'citations'});
-      for(const [link,tier,indexOnly,locator] of sources??[[url,'Source',indexed,'']]) {
-        const text=indexOnly?'Index only':tier.replaceAll('_',' ');
-        citations.append(source(link,text.charAt(0).toUpperCase()+text.slice(1)));
-        if(locator)citations.append(el('small',{},[locator]));
-      }
-      list.append(el('section',{},[detail,citations]));
+      if(otherRoles)detail.append(evidence(other||org,otherRoles));
+      list.append(el('section',{},[detail,citations(tie)]));
     }
     if(!paths.length)list.textContent='No disclosures for this selection.';
-  } else {
-    box.append(el('p',{class:'note'},[people.length+(b>=0?' shared':' recorded')+
-      (people.length===1?' person':' people')+'. Open a name for provisional roles and source links. Dates indicate evidence and may differ from hiring dates.']));
-    const more=el('button',{},['Show more people']);
-    let count=0;
-    function append() {
-      for(const p of people.slice(count,count+30)) {
-        const roles=left.get(p)??[], otherRoles=right?.get(p);
-        const detail=el('details',{},[el('summary',{},[
-          el('b',{},[records.names[p]]),el('small',{},[roles[0][4]+(otherRoles?' · '+otherRoles[0][4]:'')])
-        ])]);
-        detail.ontoggle=()=>{
-          if(!detail.hasAttribute('open') || detail.children.length>1)return;
-          detail.append(evidence(org,roles));
-          if(otherRoles)detail.append(evidence(other,otherRoles));
-        };
-        list.append(detail);
-      }
-      count+=30;
-      more.hidden=count>=people.length;
-    }
-    append();more.onclick=append;
-    box.append(list,more);
+    box.append(list);
     return;
   }
+  const body=el('tbody');
+  const table=el('table',{class:'roster records','aria-label':right?'People at both organizations':'People at this organization'},[
+    el('thead',{},[el('tr',{},[el('th',{scope:'col'},['Name']),el('th',{scope:'col'},['Role & evidence'])])]),body
+  ]);
+  const more=el('button',{},['Show more people']);
+  const query=/** @type {HTMLInputElement} */ (el('input',{type:'search',placeholder:'Filter people','aria-label':'Filter roster',autocomplete:'off',spellcheck:'false'}));
+  let matches=people,count=0;
+  function append() {
+    for(const p of matches.slice(count,count+30)) {
+      const roles=left.get(p)??[],otherRoles=right?.get(p);
+      const person=personButton(records.names[p],p,select);
+      const role=el('details',{},[el('summary',{},[roles[0][4]+(otherRoles?' · '+otherRoles[0][4]:'')])]);
+      role.ontoggle=()=>{
+        if(!role.hasAttribute('open') || role.children.length>1)return;
+        role.append(evidence(org,roles));
+        if(otherRoles)role.append(evidence(other,otherRoles));
+      };
+      const row=el('tr',{},[el('td',{},[person]),el('td',{},[role])]);
+      row.onclick=e=>{if(e.target instanceof HTMLTableCellElement)person.click();};
+      body.append(row);
+    }
+    count+=30;
+    more.hidden=count>=matches.length;
+    table.hidden=!matches.length;
+  }
+  const summary=el('p',{class:'note'});
+  function filter(){
+    const words=searchKey(query.value).split(' ');
+    matches=people.filter(p=>words.every(word=>searchKey(records.names[p]).includes(word)));
+    summary.textContent=(matches.length===people.length?'':matches.length+' of ')+people.length+
+      (right?' shared':' recorded')+(people.length===1?' person':' people')+'. Select a name to map their connections or a role to see sources.';
+    count=0;body.replaceChildren();append();
+  }
+  filter();more.onclick=append;query.oninput=filter;
+  box.append(summary);
+  if(people.length>10)box.append(query);
+  box.append(table,more);
+}
+
+/** @param {HTMLElement} box @param {Dataset} data @param {Directory} directory
+ * @param {Trace} trace @param {Choose} choosePerson @param {Choose} chooseOrg */
+export function showTrace(box,data,directory,trace,choosePerson,chooseOrg) {
+  const {roles,edges,paths,disclosures}=trace;
+  const list=el('div',{class:'records profile'});
+  const total=directory.people[trace.id].roles.size;
+  const note=el('p',{class:'note'},[!total?'No recorded affiliation. There are no organization links to draw.':
+    !roles.size?'No affiliations match this view.':
+    edges.length===0 && !paths.length?'One affiliation is visible. Two distinct organizations are needed for a line.':
+    'Rings mark this person’s affiliations. Solid lines join them. Dashed lines show links through another person’s reported relationship with them.']);
+  list.append(el('h3',{},[format(roles.size)+' of '+format(total)+(total===1?' organization':' organizations')]),note);
+  const first=(/** @type {Role[]} */ rows)=>Math.min(...rows.map(row=>row[2]));
+  for(const [id,rows] of [...roles].sort((a,b)=>first(a[1])-first(b[1]))){
+    const when=first(rows);
+    const button=el('button',{class:'visit-org'},[data.nodes[id][0]+' →']);
+    button.onclick=()=>chooseOrg(id);
+    list.append(el('section',{},[button,el('details',{},[
+      el('summary',{},[(when===ALL?'Undated':'By '+when)+' · '+rows[0][4]]),
+      evidence(data.nodes[id][0],rows)
+    ])]));
+  }
+  if(disclosures.length)list.append(el('h3',{},['Personal disclosures']),el('p',{class:'note'},[
+    'Provisional, undated disclosures. Some may have no matching organization pair.']));
+  for(const {tie,other,otherRoles} of disclosures){
+    const title=personButton(directory.people[other].name,other,choosePerson);
+    const detail=el('details',{},[el('summary',{class:'tie'},[tieLabel(tie)]),citations(tie)]);
+    for(const [org,rows] of otherRoles)detail.append(evidence(data.nodes[org][0],rows));
+    list.append(el('section',{},[title,detail]));
+  }
   box.append(list);
+}
+
+/** @param {HTMLElement} results @param {import('./core/network.js').Graph} graph
+ * @param {Dataset} data @param {Directory|null} directory @param {string} query @param {string} mode
+ * @param {Choose} chooseOrg @param {Choose} choosePerson */
+export function findRecords(results,graph,data,directory,query,mode,chooseOrg,choosePerson) {
+  const text=searchKey(query),words=text.split(' ');
+  /** @param {string} key */
+  const rank=key=>key===text?0:key.startsWith(text)?1:words.every(w=>key.includes(w))?2:3;
+  /** @type {{score:number,id:number,name:string,person:boolean}[]} */ const hits=[];
+  if(mode!=='people')for(const n of graph.nodes) {
+    if(!n.people)continue;
+    const score=Math.min(rank(searchKey(n.name)),rank(searchKey(labelFor(n))));
+    if(score<3)hits.push({score,id:n.id,name:n.name,person:false});
+  }
+  if(directory && mode!=='orgs')directory.people.forEach(({key,name},id)=>{
+    const score=rank(key);
+    if(score<3)hits.push({score,id,name,person:true});
+  });
+  hits.sort((a,b)=>a.score-b.score||a.name.localeCompare(b.name));
+  const more=el('button',{},['Show more results']);
+  let count=0;
+  function append(){
+    more.remove();
+    for(const {person,id,name} of hits.slice(count,count+60)) {
+      const button=el('button');
+      if(person && directory) {
+        const orgs=[...directory.people[id].roles.keys()];
+        const summary=orgs.length?orgs.slice(0,2).map(i=>data.nodes[i][0]).join(' · ')+(orgs.length>2?' +'+(orgs.length-2):''):'No recorded affiliation';
+        button.append(el('span',{},[name,el('small',{},[summary])]),el('b',{},['Person']));
+      } else button.append(el('span',{},[name]),el('b',{},[format(graph.nodes[id].degree)+' links']));
+      button.onclick=()=>(person?choosePerson:chooseOrg)(id);
+      results.append(button);
+    }
+    count+=60;
+    if(hits.length>count)results.append(more);
+  }
+  results.replaceChildren();results.scrollTop=0;
+  if(!hits.length)results.textContent=mode==='people'?'No matching person.':'No matches. Organization results follow the current filters.';
+  more.onclick=append;append();
 }

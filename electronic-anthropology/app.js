@@ -1,10 +1,10 @@
 import {el} from '../shared/dom.js';
 import {lightSwitch} from '../shared/light-switch.js';
 import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../shared/motion.js';
-import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks} from './core/network.js';
-import {networkMap, labelFor, format, sizeNames, palette, agePalette} from './map.js';
-import {decryptResearch} from './core/research.js';
-import {showRecords} from './records.js';
+import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks,neighborhood} from './core/network.js';
+import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
+import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
+import {showRecords,showTrace,findRecords} from './records.js';
 
 // Take the key out of the address bar before fetching application data.
 let accessKey=new URLSearchParams(location.hash.slice(1)).get('research');
@@ -33,6 +33,9 @@ function run(data) {
   /** @type {Link[]} */ let personal=[];
   /** @type {import('./core/network.js').Overlay | null} */ let overlay=null;
   /** @type {import('./core/research.js').Research | null} */ let research=null;
+  /** @type {import('./core/research.js').Directory | null} */ let directory=null;
+  /** @type {import('./core/research.js').Trace | null} */ let trace=null;
+  let person=-1,returnOrg=-1,returnPerson=-1,mode='both';
   let scope='core',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
   const graph=()=>timeline[year-FIRST];
   const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked,layout:select('layout').value});
@@ -47,7 +50,7 @@ function run(data) {
     motion.show();
     motion.button.title='Animations '+(on?'on':'off')+(motionChoice()===null?' · Following device preference':' · Saved site preference');
     input('lens').disabled=!on;
-    input('lens-settings').disabled=!on || !input('lens').checked;
+    field('lens-settings').toggleAttribute('disabled',!on || !input('lens').checked);
     field('motion-note').hidden=on;
     if(timeline.length)paint(0);
   }
@@ -70,7 +73,7 @@ function run(data) {
   /** @param {number} ms */
   function paint(ms) {
     const appearance=style();
-    map.show(graph(),first,data.groups,appearance,personal,selected,other,ms);
+    map.show(graph(),first,data.groups,appearance,personal,selected,other,ms,trace);
     const age=appearance.color==='age';
     const names=age?['Through 2015','2016–20','2021–26','Undated only']:data.groups.slice(0,scope==='core'?5:6);
     const colors=age?agePalette():palette();
@@ -81,11 +84,53 @@ function run(data) {
     field('groups').replaceChildren(...(appearance.color==='plain'?[]:names.map((name,i)=>
       el('div',{},[el('i',{style:'background:'+colors[i]}),name]))));
     field('size-key').textContent=sizeNames[appearance.size]+(appearance.size==='equal' || appearance.nodeLaw==='linear'?'':' · '+appearance.nodeLaw);
-    field('private-key').hidden=!personal.length;
+    field('private-key').hidden=!(trace?.paths??personal).length;
   }
+  function plots(){
+    const max=Math.max(1,timeline.at(-1)?.nodes[selected].degree??1);
+    const spark=field('spark');
+    const captions=timeline.map((g,i)=>periodName(i+FIRST)+' · '+g.nodes[selected].degree+' links');
+    spark.setAttribute('aria-label',captions.join(', '));
+    spark.replaceChildren(...timeline.map((frame,i)=>{
+      const v=frame.nodes[selected].degree;
+      return el('i',{class:i+FIRST<=year?'active':'',title:captions[i],style:'height:'+v*100/max+'%'});
+    }));
+    const {hops,unreachable,connected,possible,clustering}=neighborhood(graph(),selected);
+    const counts=[hops[0]??0,hops[1]??0,hops.slice(2).reduce((a,b)=>a+b,0),unreachable];
+    const peak=Math.max(...counts,1);
+    field('distances').replaceChildren(...counts.map((value,i)=>el('div',{},[
+      ['1 step','2 steps','3+ steps','None'][i],
+      el('i',{style:'width:'+100*value/peak+'%'}),el('span',{},[format(value)])
+    ])));
+    const percent=clustering===null?'':(clustering*100).toFixed(1)+'%';
+    field('clustering').replaceChildren(...(clustering===null?['Clustering needs at least two neighbors.']:[
+      el('div',{},['Local clustering',el('b',{},[percent])]),
+      el('div',{class:'track'},[el('i',{style:'width:'+percent})]),
+      format(connected)+' of '+format(possible)+' neighbor pairs are linked.'
+    ]));
+  }
+  const plotToggle=field('plot-toggle');
+  plotToggle.onclick=()=>plotToggle.setAttribute('aria-expanded',String(plotToggle.getAttribute('aria-expanded')!=='true'));
   function details() {
     const records=field('records');
     records.replaceChildren();
+    const back=field('person-return');
+    const canReturn=returnOrg>=0 && graph().nodes[returnOrg]?.people;
+    back.hidden=!directory || !(person>=0?canReturn:returnPerson>=0&&selected>=0);
+    back.textContent=back.hidden?'':'← '+(person>=0?data.nodes[returnOrg][0]:directory?.people[returnPerson].name);
+    field('person-map').hidden=person<0;
+    field('full-record').hidden=person<0 || (scope==='all' && year===ALL && select('roles').value==='all' && !input('exclude').checked);
+    field('resume').hidden=person<0 || !inspector.hidden;
+    field('resume').textContent=person<0?'':directory?.people[person].name+' · Details';
+    if(trace && directory){
+      field('name').textContent=directory.people[person].name;
+      field('category').textContent=periodName(year)+' · '+format(trace.edges.length)+' professional '+
+        (trace.edges.length===1?'link':'links')+(trace.paths.length?' · '+format(trace.paths.length)+(trace.paths.length===1?' personal pair':' personal pairs'):'');
+      for(const panel of ['organization','tabs','connections'])field(panel).hidden=true;
+      field('endpoints').replaceChildren();
+      showTrace(records,data,directory,trace,focusPerson,id=>inspect(id,true));
+      return;
+    }
     if (selected<0)return;
     const n=graph().nodes[selected];
     if (!n?.people) {selected=other=-1;inspector.hidden=true;return;}
@@ -121,7 +166,7 @@ function run(data) {
     }));
     field('connections').hidden=tab!=='Links';
     if(research && tab!=='Links')
-      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal');
+      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal',focusPerson);
     if(pair) {
       field('name').textContent='Connection';
       field('category').textContent=periodName(year)+' · '+pair.shared+(pair.shared===1?' shared person':' shared people')+
@@ -141,11 +186,7 @@ function run(data) {
       ['Recorded people',format(n.people)],['Connections',format(n.degree)],
       ['Weighted links',format(n.strength)],['Katz centrality',n.katz.toFixed(3)]
     ].map(([name,value])=>el('div',{},[el('dt',{},[name]),el('dd',{},[value])])));
-    const max=Math.max(1,timeline.at(-1)?.nodes[selected].degree??1);
-    field('spark').replaceChildren(...timeline.map((frame,i)=>{
-      const v=frame.nodes[selected].degree;
-      return el('i',{class:i+FIRST<=year?'active':'',title:periodName(i+FIRST)+' · '+v+' links',style:'height:'+v*100/max+'%'});
-    }));
+    plots();
     field('neighbors-title').textContent=personal.length?'Shared people · personal paths':'Shared people';
     field('neighbors').replaceChildren(...rows.slice(0,limit).map(row=>{
       const button=el('button',{},[el('span',{},[graph().nodes[row.id].name]),el('b',{},[row.shared])]);
@@ -160,6 +201,7 @@ function run(data) {
     const frame=graph();
     personal=overlay && input('show-paths').checked ? personalLinks(data,overlay,
       request(),select('kind').value):[];
+    trace=directory && person>=0?tracePerson(data,directory,request(),person,input('show-paths').checked?select('kind').value:''):null;
     slider.value=String(year);
     slider.setAttribute('aria-valuetext',periodName(year));
     field('period').textContent=periodName(year);
@@ -169,7 +211,8 @@ function run(data) {
     if(research)messages.push('Private view');
     if(select('roles').value!=='all')messages.push(select('roles').selectedOptions[0].text);
     if(input('exclude').checked)messages.push('Index-only excluded');
-    if(overlay && input('show-paths').checked)messages.push(year===ALL?
+    if(trace)messages.push('One person · '+format(trace.nodes.size)+' highlighted organizations');
+    else if(overlay && input('show-paths').checked)messages.push(year===ALL?
       format(personal.length)+' pairs with personal paths':'Personal paths in All years only');
     field('filter-note').textContent=messages.join(' · ');
     for(const [i,bar] of [...field('bars').children].entries())bar.classList.toggle('active',i+FIRST<=year);
@@ -212,36 +255,80 @@ function run(data) {
     timer=window.setTimeout(advance,interval());
   }
   function closePanel() {
-    selected=other=-1;inspector.hidden=true;options.hidden=!pinned.matches;
-    field('records').replaceChildren();
-    field('settings').setAttribute('aria-expanded','false');
-    paint(0);
+    const reset=person>=0;
+    person=selected=other=returnOrg=returnPerson=-1;
+    inspector.hidden=true;options.hidden=!pinned.matches;
+    field('settings').setAttribute('aria-expanded',String(pinned.matches));
+    field('name').textContent=field('category').textContent='';
+    refresh();
+    if(reset)map.fit();
+  }
+  function openDetails(){
+    stop();
+    field('settings').setAttribute('aria-expanded',String(pinned.matches));
+    options.hidden=!pinned.matches;inspector.hidden=false;inspector.scrollTop=0;
   }
   /** @param {number} id @param {boolean} center @param {number} [neighbor] */
   function inspect(id,center,neighbor=-1) {
-    stop(); selected=id;other=neighbor;limit=18;tab=other<0?'Links':'People';
-    field('settings').setAttribute('aria-expanded','false');
-    options.hidden=!pinned.matches;inspector.hidden=false;inspector.scrollTop=0;
-    details();paint(0);
+    if(person>=0)returnPerson=person;
+    person=-1;selected=id;other=neighbor;limit=18;tab=research?'People':'Links';
+    openDetails();refresh();
     if(center)map.center(id);
   }
-  function search() {
-    const text=input('query').value.toLowerCase().trim();
-    const found=graph().nodes.filter(n=>n.people && (n.name.toLowerCase().includes(text)||labelFor(n).toLowerCase().includes(text)));
-    const results=field('results');
-    results.replaceChildren(...found.slice(0,75).map(n=>{
-      const item=el('button',{},[el('span',{},[n.name]),el('b',{},[format(n.degree)])]);
-      item.onclick=()=>{finder.close();inspect(n.id,true);};
-      return item;
-    }));
-    if(!found.length)results.textContent='No results in this view. Try All organizations or All years.';
-    if(found.length>75)results.append(el('p',{class:'note'},['Showing 75 of '+format(found.length)+'. Type more to narrow the list.']));
+  /** @param {number} id */
+  function focusPerson(id) {
+    if(!directory)return;
+    if(selected>=0)returnOrg=selected;
+    person=id;selected=other=-1;
+    openDetails();
+    // Expand only if an affiliation or a displayed personal path would fall outside Core.
+    const full=tracePerson(data,directory,{scope:'all'},person,input('show-paths').checked?select('kind').value:'');
+    if(scope==='core' && [...full.nodes].some(i=>i>=data.core)){
+      scope='all';rebuild();
+    } else refresh();
+    map.fit();
   }
+  field('person-return').onclick=()=>person>=0?inspect(returnOrg,true):focusPerson(returnPerson);
+  field('full-record').onclick=()=>{
+    stop();year=ALL;scope='all';select('roles').value='all';input('exclude').checked=false;
+    rebuild();map.fit();
+  };
+  field('person-map').onclick=()=>{
+    inspector.hidden=true;field('resume').hidden=false;map.fit();
+  };
+  field('resume').onclick=()=>focusPerson(person);
+  function search() {
+    findRecords(field('results'),graph(),data,directory,input('query').value,mode,
+      id=>{finder.close();inspect(id,true);},
+      id=>{finder.close();focusPerson(id);});
+  }
+  function syncFinder(){
+    const label=directory?'Find an organization or person':'Find an organization';
+    field('search-label').textContent=label;
+    field('find').setAttribute('aria-label',label);field('find').title=label+' (/)';
+    field('search-mode').hidden=!directory;
+    field('search-note').textContent=directory?'Search all '+format(directory.people.length)+' people. Organization results follow your current filters.':
+      'Organization results follow your filters. Use your private link to search people.';
+    mode='both';
+    for(const button of field('search-mode').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===mode));
+    if(finder.open)search();
+  }
+  for(const button of field('search-mode').querySelectorAll('button')){
+    button.onclick=()=>{
+      mode=button.value;
+      for(const b of field('search-mode').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+      search();input('query').focus();
+    };
+  }
+  finder.addEventListener('close',()=>{input('query').value='';field('results').replaceChildren();});
+  syncFinder();
   for(const id of ['core','all'])field(id).onclick=()=>{
     if (id===scope)return;
-    stop();scope=id;selected=other=-1;inspector.hidden=true;rebuild();
+    stop();scope=id;selected=other=-1;
+    if(person<0){inspector.hidden=true;returnPerson=-1;}
+    rebuild();if(person>=0)map.fit();
   };
-  for(const id of ['roles','exclude','layout'])field(id).onchange=()=>{stop();rebuild();};
+  for(const id of ['roles','exclude','layout'])field(id).onchange=()=>{stop();rebuild();if(person>=0)map.fit();};
   field('lens').onchange=syncMotion;
   for(const id of ['size','labels','boundary','gradient','color','node-law','edge-law','colored','pan','pull']) {
     field(id).onchange=()=>paint(id==='size'||id==='node-law'?350:0);
@@ -257,12 +344,14 @@ function run(data) {
   dock();pinned.addEventListener('change',dock);
   field('settings').onclick=()=>{
     const open=options.hidden;
-    closePanel();options.hidden=!open;
+    if(person<0)closePanel();
+    else {inspector.hidden=open;field('resume').hidden=true;}
+    options.hidden=!open;
     field('settings').setAttribute('aria-expanded',String(open));
   };
   field('more').onclick=()=>{limit+=40;details();};
   field('find').onclick=()=>{
-    stop();input('query').value='';search();finder.showModal();input('query').focus();
+    stop();input('query').value='';syncFinder();search();finder.showModal();input('query').focus();
   };
   input('query').oninput=search;
   input('query').addEventListener('keydown',e=>{
@@ -272,7 +361,9 @@ function run(data) {
   field('provisional').onclick=()=>field('about').click();
   for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',()=>{
     const dialog=button.closest('dialog');
-    if(dialog)dialog.close();else closePanel();
+    if(dialog)dialog.close();
+    else if(options.contains(button) && person>=0)field('settings').click();
+    else closePanel();
   });
   for(const dialog of [guide,finder])dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
   field('in').onclick=()=>map.zoom(1.32);
@@ -291,7 +382,7 @@ function run(data) {
   document.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||finder.open||guide.open)return;
     if(e.key==='Escape'){if(other>=0)inspect(selected,false);else closePanel();return;}
-    if(e.target===input('private-link'))return;
+    if(e.target instanceof HTMLInputElement && e.target!==slider)return;
     if(e.code==='Slash'){e.preventDefault();field('find').click();}
     if(e.code==='Space' && !e.repeat && (e.target===document.body || e.target===slider)){
       e.preventDefault();toggle();
@@ -300,10 +391,13 @@ function run(data) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   document.addEventListener('themechange',()=>paint(0));
   field('clear-file').onclick=()=>{
-    research=null;overlay=null;input('show-paths').checked=false;
+    directory=research=overlay=null;input('show-paths').checked=false;
+    input('query').value='';field('results').replaceChildren();syncFinder();
+    closePanel();
+    options.hidden=false;field('settings').setAttribute('aria-expanded','true');
     field('access').hidden=false;
     field('file-status').textContent='';field('personal-options').hidden=true;
-    select('kind').replaceChildren();refresh();
+    select('kind').replaceChildren();
   };
   /** @param {import('./core/network.js').Overlay} next */
   function activate(next) {
@@ -327,7 +421,7 @@ function run(data) {
       const response=await fetch('./data/research.bin',{cache:'no-store'});
       if(!response.ok)throw new Error();
       research=await decryptResearch(data,token,await response.arrayBuffer());
-      activate(research);
+      directory=indexPeople(research);syncFinder();activate(research);
     } catch {
       if(options.hidden)field('settings').click();
       field('file-status').scrollIntoView({block:'nearest'});
@@ -349,8 +443,11 @@ function run(data) {
       field('file-status').textContent=error instanceof SyntaxError?'Invalid JSON file.':String(error);
     }
   };
-  field('show-paths').onchange=()=>{if(input('show-paths').checked){stop();year=ALL;}refresh();};
-  select('kind').onchange=()=>refresh();
+  field('show-paths').onchange=()=>{
+    if(input('show-paths').checked){stop();year=ALL;}
+    refresh();if(person>=0)map.fit();
+  };
+  select('kind').onchange=()=>{refresh();if(person>=0)map.fit();};
   rebuild();play.disabled=false;
   if(accessKey!==null){void unlock(accessKey);accessKey=null;}
 }

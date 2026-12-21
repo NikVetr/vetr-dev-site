@@ -45,6 +45,8 @@ export function networkMap(canvas,tip,onSelect) {
   let width=0, height=0, dpi=1, scale=1, tx=0, ty=0;
   /** @type {Graph} */
   let graph;
+  /** @type {import('./core/research.js').Trace | null} */
+  let trace=null;
   /** @type {Style} */
   let style;
   /** @type {Link[]} */
@@ -122,8 +124,8 @@ export function networkMap(canvas,tip,onSelect) {
   }
   /** @param {Graph} next @param {number[]} years @param {string[]} groups
    * @param {Style} settings @param {Link[]} personalPaths @param {number} selected
-   * @param {number} neighbor @param {number} ms */
-  function show(next,years,groups,settings,personalPaths,selected,neighbor,ms) {
+   * @param {number} neighbor @param {number} ms @param {import('./core/research.js').Trace | null} person */
+  function show(next,years,groups,settings,personalPaths,selected,neighbor,ms,person) {
     const reset=!graph || graph.nodes.length!==next.nodes.length || graph.layout!==next.layout;
     if (reset) {
       tx=ty=yaw=pitch=0; scale=1;moving.clear();
@@ -131,7 +133,7 @@ export function networkMap(canvas,tip,onSelect) {
     }
     oldRadius=reset?next.nodes.map(()=>0):target;
     oldEdges=new Set(!reset && ms?graph.edges.map(e=>e.a*next.nodes.length+e.b):[]);
-    graph=next;style=settings;paths=personalPaths;first=years;selection=selected;other=neighbor;dataGroups=groups;
+    graph=next;style=settings;paths=personalPaths;first=years;selection=selected;other=neighbor;dataGroups=groups;trace=person;
     target=graph.nodes.map(radius);
     priority=graph.nodes.filter(n=>n.people).sort((a,b)=>(Number(a.id>=38)-Number(b.id>=38))||b.people-a.people).map(n=>n.id);
     start=performance.now();duration=style.animate?ms:0;
@@ -175,6 +177,7 @@ export function networkMap(canvas,tip,onSelect) {
       const delay=oldRadius[i]===0 ? ((i*47)%97)/320 : 0;
       const growth=ease(clamp((t-delay)/(1-delay)));
       p.r=p.baseRadius=(oldRadius[i]+(target[i]-oldRadius[i])*growth)*size;
+      if(trace?.nodes.has(i))p.r=p.baseRadius=Math.max(p.r,4*growth);
       if (!p.r) continue;
       const pos=rotate(n);
       p.x=p.u=cx+pos.x*factor;
@@ -198,10 +201,13 @@ export function networkMap(canvas,tip,onSelect) {
       }
     }
   }
+  const obstacles=Array.from(document.querySelectorAll('#summary,#key,#zoom,#resume,#tip'));
   function reserved() {
-    const mobile=width<680 || height<400;
-    return [[0,0,width<680?width:245,height<400?52:mobile?76:158],
-      [0,height-(height<400?0:mobile?103:191),mobile?width:185,height],[width-65,height-155,width,height]];
+    return obstacles.flatMap(item=>{
+      if(!(item instanceof HTMLElement)||item.hidden)return [];
+      const x=item.offsetLeft,y=item.offsetTop;
+      return [[x-5,y-4,x+item.offsetWidth+5,y+item.offsetHeight+4]];
+    });
   }
   // Use the same similarity transform for every neighbor, including those
   // already on screen. Measure offsets before the nonlinear hover lens.
@@ -213,7 +219,7 @@ export function networkMap(canvas,tip,onSelect) {
     /** @type {Set<number>} */ const linked=new Set();
     let fit=1;
     if(anchor && style.pull) {
-      for(const group of [graph.edges,paths])for(const {a,b} of group) {
+      for(const group of [trace?.edges??graph.edges,trace?.paths??paths])for(const {a,b} of group) {
         if(a===hover)linked.add(b);
         if(b===hover)linked.add(a);
       }
@@ -311,7 +317,7 @@ export function networkMap(canvas,tip,onSelect) {
     if(privateLayer) ctx.setLineDash([4,4]);
     // Batch faint single-person peripheral links by hue. Sample five stops on
     // mixed lines to avoid thousands of unique gradient objects per frame.
-    const batch=wide && focus<0 && !privateLayer;
+    const batch=wide && focus<0 && !privateLayer && !trace;
     if (batch) {
       /** @type {Map<string,Path2D>} */ const stripes=new Map();
       /** @type {Map<string,string[]>} */ const ramps=new Map();
@@ -350,6 +356,15 @@ export function networkMap(canvas,tip,onSelect) {
     }
     for(const {a,b,weight} of links) {
       const incident=focus===a||focus===b;
+      if(trace){
+        const p=points[a],q=points[b];
+        if(!p.r||!q.r)continue;
+        ctx.strokeStyle=lineColor(a,b,privateLayer,privateLayer?personal:wire);
+        ctx.globalAlpha=incident?.98:links.length>100?.32:.86;
+        ctx.lineWidth=style.edgeScale*(privateLayer?2.4:2)*(incident?1.5:1);
+        ctx.beginPath();segment(p,q,t);ctx.stroke();
+        continue;
+      }
       if (wide && !incident && (focus>=0 || (batch && b>=38 && weight===1))) continue;
       const p=points[a],q=points[b];
       if (!p.r || !q.r) continue;
@@ -367,7 +382,7 @@ export function networkMap(canvas,tip,onSelect) {
     const {x,y,r}=points[i];
     if (!r || x+r<0 || y+r<0 || x-r>width || y-r>height) return;
     const color=colors[i];
-    ctx.globalAlpha=(dim?.24:1)*(spatial()&&!active?clamp(.86+.26*points[i].z):1);
+    ctx.globalAlpha=(dim?(trace?.13:.24):1)*(spatial()&&!active?clamp(.86+.26*points[i].z):1);
     if (active) {
       ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);
       ctx.lineWidth=1.8;ctx.strokeStyle=color;ctx.stroke();
@@ -389,20 +404,19 @@ export function networkMap(canvas,tip,onSelect) {
     ctx.font='550 '+font+'px system-ui, sans-serif';
     ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=paper;ctx.fillStyle=ink;
     const boxes=reserved();
-    if(!tip.hidden)boxes.push([tip.offsetLeft,tip.offsetTop,tip.offsetLeft+tip.offsetWidth,tip.offsetTop+tip.offsetHeight]);
     for (const i of priority) {
       const {x,y,r}=points[i];
-      if ((i<38 || i===focus) && r>0) boxes.push([x-r-2,y-r-2,x+r+2,y+r+2]);
+      if (((trace?trace.nodes.has(i):i<38) || i===focus) && r>0) boxes.push([x-r-2,y-r-2,x+r+2,y+r+2]);
     }
     const lens=power?priority.filter(i=>points[i].inside):[];
     if(wide) lens.sort((a,b)=>{
       const p=points[a],q=points[b];
       return (p.x-lensX)**2+(p.y-lensY)**2-(q.x-lensX)**2-(q.y-lensY)**2;
     });
-    const order=new Set([...(focus>=0?[focus]:[]),...lens,...moving,...(focus<0?priority:neighbors)]);
+    const order=new Set([...(focus>=0?[focus]:[]),...(trace?.nodes??[]),...lens,...moving,...(focus<0&&!trace?priority:neighbors)]);
     let painted=0;
     for (const i of order) {
-      const local=points[i].inside || moving.has(i);
+      const local=points[i].inside || moving.has(i) || trace?.nodes.has(i);
       if ((!style.labels && i!==focus && !local) || (i===hover && !tip.hidden))continue;
       if (painted>=(mobile?18:wide?32:38)) break;
       const {x,y,r}=points[i];
@@ -410,7 +424,7 @@ export function networkMap(canvas,tip,onSelect) {
       const name=i===0 && focus<0 && !local ? '80k' : labelFor(graph.nodes[i]);
       ctx.fillStyle=style.colored?labelColors[i]:ink;
       const w=ctx.measureText(name).width;
-      const offset=r+6;
+      const offset=r+(trace?.roles.has(i)?9:6);
       const right=[x+offset,y],left=[x-offset-w,y];
       const sides=x>=width/2?[right,left]:[left,right];
       const vertical=[[x-w/2,y-offset-font*.5],[x-w/2,y+offset+font*.5]];
@@ -447,9 +461,11 @@ export function networkMap(canvas,tip,onSelect) {
     const pair=edge??(other>=0 && hover<0?{a:selection,b:other}:null);
     ctx.clearRect(0,0,width,height);
     background();
-    const neighbors=new Set();
-    drawLinks(graph.edges,t,focus,false,neighbors);
-    if (paths.length)drawLinks(paths,t,focus,true,neighbors);
+    const neighbors=trace?.nodes??new Set();
+    if(!trace) {
+      drawLinks(graph.edges,t,focus,false,neighbors);
+      if (paths.length)drawLinks(paths,t,focus,true,neighbors);
+    }
     if(pair) {
       const {a,b}=pair;
       const personalPath=paths.some(e=>e.a===a&&e.b===b || e.a===b&&e.b===a);
@@ -460,7 +476,7 @@ export function networkMap(canvas,tip,onSelect) {
     // One fill for the thousands of small, identically colored context dots.
     const batch=isWide() && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
     if(batch) {
-      ctx.fillStyle=colors[38];ctx.globalAlpha=focus<0?.72:.25;ctx.beginPath();
+      ctx.fillStyle=colors[38];ctx.globalAlpha=trace?.115:focus<0?.72:.25;ctx.beginPath();
       for (let i=38;i<points.length;i++) {
         const {x,y,r}=points[i];
         if(r>0 && r<4 && i!==focus && !neighbors.has(i)) {
@@ -473,7 +489,7 @@ export function networkMap(canvas,tip,onSelect) {
     for (let j=0;j<(depth?.length??points.length);j++) {
       const i=depth?depth[j]:points.length-j-1;
       if(batch && i>=38 && points[i].r<4 && !neighbors.has(i)) continue;
-      if(i!==focus)dot(i,i<38,false,focus>=0&&!neighbors.has(i)&&!points[i].inside);
+      if(i!==focus && !trace?.nodes.has(i))dot(i,i<38,false,!!trace || (focus>=0&&!neighbors.has(i)&&!points[i].inside));
     }
     // A short expanding outline calls attention to newly documented core families.
     if (t<1 && !isWide()) {
@@ -484,6 +500,11 @@ export function networkMap(canvas,tip,onSelect) {
         ctx.strokeStyle=colors[id];ctx.globalAlpha=(1-t)*.7;ctx.lineWidth=1.7;ctx.stroke();
       }
       ctx.globalAlpha=1;
+    }
+    if(trace){
+      drawLinks(trace.edges,t,focus,false,neighbors);
+      drawLinks(trace.paths,t,focus,true,neighbors);
+      for(const id of trace.nodes)dot(id,true,trace.roles.has(id),false);
     }
     if (focus>=0)dot(focus,focus<38,true,false);
     if(pair)for(const id of [pair.a,pair.b])dot(id,id<38,true,false);
@@ -513,7 +534,22 @@ export function networkMap(canvas,tip,onSelect) {
     if (t<1 || desired!==power || reeling) schedule();
   }
   function leave(){ px=py=-1;schedule(); }
-  function fit(){scale=1;tx=ty=yaw=pitch=0;leave();}
+  function fit(){
+    scale=1;tx=ty=yaw=pitch=0;leave();
+    if(!trace?.nodes.size)return;
+    // A new inspector may have just changed the available width.
+    if(width!==canvas.clientWidth || height!==canvas.clientHeight)resize();
+    const orgs=[...trace.nodes].map(i=>graph.nodes[i]);
+    const xs=orgs.map(n=>n.x),ys=orgs.map(n=>n.y);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const base=geometry().factor;
+    const top=height<400?34:width<680?78:102,bottom=height<400?26:100;
+    scale=Math.max(.5,Math.min(isWide()?7:2.5,Math.max(100,width-146)/(base*(x1-x0)),
+      Math.max(85,height-top-bottom)/(base*(y1-y0))));
+    const {cx,cy,factor}=geometry();
+    tx=width/2-cx-(x0+x1)*factor/2;
+    ty=(height+top-bottom)/2-cy+(y0+y1)*factor/2;
+  }
   function zoom(/** @type {number} */ ratio,x=width/2,y=height/2) {
     const next=Math.max(.5,Math.min(24,scale*ratio));
     const f=next/scale;
