@@ -1,6 +1,12 @@
 import {el} from '../shared/dom.js';
 import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks} from './core/network.js';
 import {networkMap, labelFor, format, sizeNames, palette, agePalette} from './map.js';
+import {decryptResearch} from './core/research.js';
+import {showRecords} from './records.js';
+
+// Take the key out of the address bar before fetching application data.
+let accessKey=new URLSearchParams(location.hash.slice(1)).get('research');
+if(accessKey!==null) history.replaceState(null,'',location.pathname+location.search);
 
 /** @param {string} id */
 function field(id) {
@@ -23,12 +29,15 @@ function run(data) {
   /** @type {number[]} */ let first=[];
   /** @type {Link[]} */ let personal=[];
   /** @type {import('./core/network.js').Overlay | null} */ let overlay=null;
-  let scope='core',year=ALL,selected=-1,limit=18,timer=0;
+  /** @type {import('./core/research.js').Research | null} */ let research=null;
+  let scope='core',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
   const graph=()=>timeline[year-FIRST];
   const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked});
-  const map=networkMap(/** @type {HTMLCanvasElement} */ (field('map')),field('tip'),id=>{
-    if(id<0 || selected===id) closePanel();
-    else inspect(id,false);
+  const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
+  input('lens').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const map=networkMap(/** @type {HTMLCanvasElement} */ (field('map')),field('tip'),(id,neighbor)=>{
+    if(id<0 || (selected===id && other===neighbor)) closePanel();
+    else inspect(id,false,neighbor);
   });
   const api=Object.freeze({submit:(/** @type {import('./core/network.js').Request} */ request)=>submit(data,request)});
   Object.assign(window,{ElectronicAnthropology:api});
@@ -39,7 +48,7 @@ function run(data) {
   /** @param {number} ms */
   function paint(ms) {
     const appearance=style();
-    map.show(graph(),first,data.groups,appearance,personal,selected,ms);
+    map.show(graph(),first,data.groups,appearance,personal,selected,other,ms);
     const age=appearance.color==='age';
     const names=age?['Through 2015','2016–20','2021–26','Undated only']:data.groups.slice(0,scope==='core'?5:6);
     const colors=age?agePalette():palette();
@@ -49,9 +58,11 @@ function run(data) {
     field('private-key').hidden=!personal.length;
   }
   function details() {
+    const records=field('records');
+    records.replaceChildren();
     if (selected<0)return;
     const n=graph().nodes[selected];
-    if (!n?.people) {selected=-1;inspector.hidden=true;return;}
+    if (!n?.people) {selected=other=-1;inspector.hidden=true;return;}
     /** @type {Map<number,{id:number,shared:number,paths:number}>} */
     const links = new Map();
     for(const [type,edges] of Object.entries({shared:graph().edges,paths:personal})) {
@@ -63,6 +74,39 @@ function run(data) {
         else row.paths=edge.weight;
         links.set(id,row);
       }
+    }
+    const pair=links.get(other);
+    if(!pair)other=-1;
+    const endpoints=field('endpoints');
+    endpoints.replaceChildren();
+    field('organization').hidden=!!pair;
+    const pathsEnabled=year===ALL && input('show-paths').checked;
+    const tabs=pair?[]:['Links'];
+    if(research) {
+      if(!pair || pair.shared)tabs.push('People');
+      if(pathsEnabled && (!pair || pair.paths))tabs.push('Personal');
+    }
+    if(!tabs.includes(tab))tab=tabs[0]??'';
+    field('tabs').hidden=tabs.length<2;
+    field('tabs').replaceChildren(...tabs.map(t=>{
+      const button=el('button',{'aria-pressed':String(t===tab)},[t]);
+      button.onclick=()=>{stop();tab=t;details();};
+      return button;
+    }));
+    field('connections').hidden=tab!=='Links';
+    if(research && tab!=='Links')
+      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal');
+    if(pair) {
+      field('name').textContent='Connection';
+      field('category').textContent=periodName(year)+' · '+pair.shared+(pair.shared===1?' shared person':' shared people')+
+        (pair.paths?' · '+pair.paths+(pair.paths===1?' personal path':' personal paths'):'');
+      for(const id of [selected,other]){
+        const button=el('button',{},[graph().nodes[id].name+' →']);
+        button.onclick=()=>inspect(id,true);
+        endpoints.append(button);
+      }
+      if(!research)records.append(el('p',{class:'note'},['Open the private link to see individual records and sources.']));
+      return;
     }
     const rows=[...links.values()].sort((a,b)=>b.shared-a.shared||b.paths-a.paths);
     field('name').textContent=n.name;
@@ -80,7 +124,7 @@ function run(data) {
     field('neighbors').replaceChildren(...rows.slice(0,limit).map(row=>{
       const button=el('button',{},[el('span',{},[graph().nodes[row.id].name]),el('b',{},[row.shared])]);
       if(row.paths)button.append(el('em',{},[row.paths+' '+(row.paths===1?'path':'paths')]));
-      button.onclick=()=>inspect(row.id,true);
+      button.onclick=()=>inspect(selected,false,row.id);
       return button;
     }));
     if (!rows.length)field('neighbors').textContent='No recorded links under these filters.';
@@ -89,13 +133,14 @@ function run(data) {
   function refresh(ms=0) {
     const frame=graph();
     personal=overlay && input('show-paths').checked ? personalLinks(data,overlay,
-      {...filters(),through:year===ALL?'all':year},select('kind').value):[];
+      request(),select('kind').value):[];
     slider.value=String(year);
     slider.setAttribute('aria-valuetext',periodName(year));
     field('period').textContent=periodName(year);
     field('meaning').textContent=year===ALL?'Includes undated':'Cumulative';
     field('totals').textContent=format(frame.count)+' organizations · '+format(frame.edges.length)+' links';
     const messages=[];
+    if(research)messages.push('Private view');
     if(select('roles').value!=='all')messages.push(select('roles').selectedOptions[0].text);
     if(input('exclude').checked)messages.push('Index-only excluded');
     if(overlay && input('show-paths').checked)messages.push(year===ALL?
@@ -136,13 +181,14 @@ function run(data) {
     timer=window.setTimeout(advance,interval());
   }
   function closePanel() {
-    selected=-1;inspector.hidden=true;options.hidden=true;
+    selected=other=-1;inspector.hidden=true;options.hidden=true;
+    field('records').replaceChildren();
     field('settings').setAttribute('aria-expanded','false');
     paint(0);
   }
-  /** @param {number} id @param {boolean} center */
-  function inspect(id,center) {
-    stop(); selected=id;limit=18;
+  /** @param {number} id @param {boolean} center @param {number} [neighbor] */
+  function inspect(id,center,neighbor=-1) {
+    stop(); selected=id;other=neighbor;limit=18;tab=other<0?'Links':'People';
     field('settings').setAttribute('aria-expanded','false');
     options.hidden=true;inspector.hidden=false;inspector.scrollTop=0;
     details();paint(0);
@@ -162,7 +208,7 @@ function run(data) {
   }
   for(const id of ['core','all'])field(id).onclick=()=>{
     if (id===scope)return;
-    stop();scope=id;selected=-1;inspector.hidden=true;rebuild();
+    stop();scope=id;selected=other=-1;inspector.hidden=true;rebuild();
   };
   for(const id of ['roles','exclude'])field(id).onchange=()=>{stop();rebuild();};
   for(const id of ['size','labels','lens','color'])field(id).onchange=()=>paint(id==='size'?350:0);
@@ -176,7 +222,9 @@ function run(data) {
     stop();input('query').value='';search();finder.showModal();input('query').focus();
   };
   input('query').oninput=search;
-  input('query').addEventListener('keydown',e=>{if(e.key==='Enter')field('results').querySelector('button')?.click();});
+  input('query').addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();field('results').querySelector('button')?.click();}
+  });
   field('about').onclick=()=>{stop(); guide.showModal();};
   for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',()=>{
     const dialog=button.closest('dialog');
@@ -198,7 +246,8 @@ function run(data) {
   }
   document.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||finder.open||guide.open)return;
-    if(e.key==='Escape'){closePanel();return;}
+    if(e.key==='Escape'){if(other>=0)inspect(selected,false);else closePanel();return;}
+    if(e.target===input('private-link'))return;
     if(e.code==='Slash'){e.preventDefault();field('find').click();}
     if(e.code==='Space' && !e.repeat && (e.target===document.body || e.target===slider)){
       e.preventDefault();toggle();
@@ -207,24 +256,50 @@ function run(data) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   document.addEventListener('themechange',()=>paint(0));
   field('clear-file').onclick=()=>{
-    overlay=null;input('show-paths').checked=false;
+    research=null;overlay=null;input('show-paths').checked=false;
+    field('access').hidden=false;
     field('file-status').textContent='';field('personal-options').hidden=true;
     select('kind').replaceChildren();refresh();
   };
+  /** @param {import('./core/network.js').Overlay} next */
+  function activate(next) {
+    const types=[...new Set(next.paths.map(row=>row[4]))].sort();
+    select('kind').replaceChildren(new Option('All disclosures','all'),
+      ...types.map(t=>new Option(t.replaceAll('_',' '),t)));
+    overlay=next;
+    field('file-status').textContent=research?'Private view unlocked until you lock or reload. Personal paths appear in All years.':'Loaded for this tab only.';
+    field('clear-file').textContent=research?'Lock private view':'Remove local data';
+    field('personal-options').hidden=false;
+    field('access').hidden=true;
+    input('private-link').value='';
+    input('show-paths').checked=true;stop();year=ALL;refresh();
+  }
+  /** @param {string} token */
+  async function unlock(token) {
+    input('private-link').value='';
+    field('file-status').textContent='Opening private view…';
+    input('unlock').disabled=input('upload').disabled=true;
+    try{
+      const response=await fetch('./data/research.bin',{cache:'no-store'});
+      if(!response.ok)throw new Error();
+      research=await decryptResearch(data,token,await response.arrayBuffer());
+      activate(research);
+    } catch {
+      if(options.hidden)field('settings').click();
+      field('file-status').textContent='Could not unlock this dataset. Check the private link and try again.';
+    } finally {
+      input('unlock').disabled=input('upload').disabled=false;
+    }
+  }
+  field('unlock').onclick=()=>unlock(input('private-link').value.trim().split('#research=').at(-1)??'');
+  input('private-link').onkeydown=e=>{if(e.key==='Enter')field('unlock').click();};
   input('upload').onchange=async()=>{
     const file=input('upload').files?.[0];
     if(!file)return;
     input('upload').value='';stop();
     try{
       if(file.size>2_000_000)throw new Error('The local overlay must be smaller than 2 MB.');
-      const next=validateOverlay(data,JSON.parse(await file.text()));
-      const types=[...new Set(next.paths.map(row=>row[4]))].sort();
-      select('kind').replaceChildren(new Option('All disclosures','all'),
-        ...types.map(t=>new Option(t.replaceAll('_',' '),t)));
-      overlay=next;
-      field('file-status').textContent='Loaded for this tab only.';
-      field('personal-options').hidden=false;
-      input('show-paths').checked=true;year=ALL;refresh();
+      activate(validateOverlay(data,JSON.parse(await file.text())));
     } catch (error) {
       field('file-status').textContent=error instanceof SyntaxError?'Invalid JSON file.':String(error);
     }
@@ -232,6 +307,7 @@ function run(data) {
   field('show-paths').onchange=()=>{if(input('show-paths').checked){stop();year=ALL;}refresh();};
   select('kind').onchange=()=>refresh();
   rebuild();play.disabled=false;
+  if(accessKey!==null){void unlock(accessKey);accessKey=null;}
 }
 
 try {

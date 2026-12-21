@@ -1,7 +1,7 @@
 /** @typedef {import('./core/network.js').Graph} Graph */
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
-/** @typedef {{x:number,y:number,r:number}} Point */
+/** @typedef {{x:number,y:number,r:number,u:number,v:number}} Point */
 /** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, lens:boolean}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
 const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
@@ -26,7 +26,7 @@ export function agePalette() {
 }
 
 /** @param {HTMLCanvasElement} canvas @param {HTMLElement} tip
- * @param {(id:number)=>void} onSelect */
+ * @param {(id:number,neighbor:number)=>void} onSelect */
 export function networkMap(canvas,tip,onSelect) {
   const context=canvas.getContext('2d');
   if (!context) throw new Error('A 2D canvas is required.');
@@ -47,8 +47,9 @@ export function networkMap(canvas,tip,onSelect) {
   /** @type {number[]} */ let target=[];
   /** @type {Set<number>} */
   let oldEdges=new Set();
-  let selection=-1, hover=-1, start=0, duration=0, raf=0;
+  let selection=-1, other=-1, hover=-1, start=0, duration=0, raf=0;
   let px=-1,py=-1, lensX=-1,lensY=-1,power=0;
+  let range=0;
   let paper='', ink='', wire='', personal='';
   /** @type {string[]} */
   let colors=[];
@@ -97,25 +98,43 @@ export function networkMap(canvas,tip,onSelect) {
   }
   /** @param {Graph} next @param {number[]} years @param {string[]} groups
    * @param {Style} settings @param {Link[]} personalPaths @param {number} selected
-   * @param {number} ms */
-  function show(next,years,groups,settings,personalPaths,selected,ms) {
+   * @param {number} neighbor @param {number} ms */
+  function show(next,years,groups,settings,personalPaths,selected,neighbor,ms) {
     const reset=!graph || graph.nodes.length!==next.nodes.length;
     if (reset) {
       tx=ty=0; scale=1;
-      points=next.nodes.map(()=>({x:0,y:0,r:0}));
+      points=next.nodes.map(()=>({x:0,y:0,r:0,u:0,v:0}));
     }
     oldRadius=reset?next.nodes.map(()=>0):target;
     oldEdges=new Set(!reset && ms?graph.edges.map(e=>e.a*next.nodes.length+e.b):[]);
-    graph=next;style=settings;paths=personalPaths;first=years;selection=selected;dataGroups=groups;
+    graph=next;style=settings;paths=personalPaths;first=years;selection=selected;other=neighbor;dataGroups=groups;
     target=graph.nodes.map(radius);
     priority=graph.nodes.filter(n=>n.people).sort((a,b)=>(Number(a.id>=38)-Number(b.id>=38))||b.people-a.people).map(n=>n.id);
     start=performance.now();duration=reduced.matches?0:ms;
     theme(); schedule();
   }
+  // This radial transform remains monotone. A node under the pointer stays put,
+  // while neighbors spread out and settle smoothly at the rim.
+  function magnify(/** @type {number} */ x, /** @type {number} */ y) {
+    const d2=x*x+y*y;
+    return d2>=range*range?0:2.48*power*(1-Math.sqrt(d2)/range)**2;
+  }
+  function bubble() {
+    if(!power)return;
+    const glow=ctx.createRadialGradient(lensX,lensY,0,lensX,lensY,range);
+    glow.addColorStop(0,dark()?'#79e6de21':'#defbf67a');
+    glow.addColorStop(.82,dark()?'#75cfdf09':'#b4def021');
+    glow.addColorStop(.98,dark()?'#79dede28':'#75babe38');
+    glow.addColorStop(1,'transparent');
+    ctx.globalAlpha=power;
+    ctx.fillStyle=glow;ctx.beginPath();ctx.arc(lensX,lensY,range,0,2*Math.PI);ctx.fill();
+    ctx.strokeStyle=wire;ctx.globalAlpha=power*.28;ctx.lineWidth=1;ctx.stroke();
+    ctx.globalAlpha=1;
+  }
   /** @param {number} t */
   function project(t) {
     const {cx,cy,factor,size}=geometry();
-    const influence=Math.min(isWide()?122:148,width*.29);
+    range=Math.min(228,width*.38,height*.46);
     let closest=Infinity;
     hover=-1;
     for (const n of graph.nodes) {
@@ -125,14 +144,14 @@ export function networkMap(canvas,tip,onSelect) {
       const growth=ease(clamp((t-delay)/(1-delay)));
       p.r=(oldRadius[i]+(target[i]-oldRadius[i])*growth)*size;
       if (!p.r) continue;
-      p.x=cx+n.x*factor;
-      p.y=cy-n.y*factor;
+      p.x=p.u=cx+n.x*factor;
+      p.y=p.v=cy-n.y*factor;
       if (power>.001) {
         const dx=p.x-lensX,dy=p.y-lensY;
-        const amount=Math.max(0,1-Math.sqrt(dx*dx+dy*dy)/influence)**2 * power;
-        p.x+=dx*amount*1.24;
-        p.y+=dy*amount*1.24;
-        p.r*=1+amount*(isWide()?1.1:.45);
+        const amount=magnify(dx,dy);
+        p.x+=dx*amount;
+        p.y+=dy*amount;
+        p.r*=1+amount*(isWide()?.94:.72);
       }
       if (px>=0 && n.people) {
         const distance=Math.hypot(p.x-px,p.y-py);
@@ -141,6 +160,47 @@ export function networkMap(canvas,tip,onSelect) {
         }
       }
     }
+  }
+  // Sample the same lens along core links so they bend with the nodes.
+  // The full cloud keeps straight, batched segments for interactive frame rates.
+  /** @param {Point} p @param {Point} q */
+  function segment(p,q,grow=1) {
+    const trim=(1-grow)*.5;
+    if(!power || isWide()){
+      const dx=(q.x-p.x)*trim,dy=(q.y-p.y)*trim;
+      ctx.moveTo(p.x+dx,p.y+dy);ctx.lineTo(q.x-dx,q.y-dy);
+      return;
+    }
+    const dx=q.u-p.u,dy=q.v-p.v;
+    const steps=Math.max(1,Math.min(140,Math.ceil(Math.hypot(dx,dy)*grow/12)));
+    for(let j=0;j<=steps;j++){
+      const x=p.u+dx*(trim+grow*j/steps)-lensX,y=p.v+dy*(trim+grow*j/steps)-lensY;
+      const k=1+magnify(x,y);
+      if(j)ctx.lineTo(lensX+x*k,lensY+y*k);
+      else ctx.moveTo(lensX+x*k,lensY+y*k);
+    }
+  }
+  /** @param {number} x @param {number} y */
+  function pickLink(x,y,tolerance=5) {
+    const warped=power && !isWide();
+    // At the lens center, test the inverse image of the pointer against the
+    // straight line. Touch input and the wide view use the visible segments.
+    const radius=tolerance/(warped?1+2.48*power:1);
+    let best=radius*radius;
+    /** @type {Link | null} */
+    let hit=null;
+    for(const links of [paths,graph.edges]) for(const link of links) {
+      const {a,b}=link;
+      if(selection>=0 && a!==selection && b!==selection)continue;
+      const p=points[a],q=points[b];
+      if(!p.r || !q.r || !graph.nodes[a].people || !graph.nodes[b].people)continue;
+      const u=warped?p.u:p.x,v=warped?p.v:p.y;
+      const dx=(warped?q.u:q.x)-u,dy=(warped?q.v:q.y)-v;
+      const k=clamp(((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy));
+      const d=(x-u-k*dx)**2+(y-v-k*dy)**2;
+      if(d<best){hit=link;best=d;}
+    }
+    return hit;
   }
   /** @param {Link[]} links @param {number} t @param {number} focus @param {boolean} privateLayer
    * @param {Set<number>} neighbors */
@@ -173,8 +233,7 @@ export function networkMap(canvas,tip,onSelect) {
       else ctx.strokeStyle=privateLayer?personal:wire;
       ctx.globalAlpha=grow*(incident?(wide?.58:.86):focus>=0?.048:privateLayer?.7:wide?.25:Math.min(.62,.22+.043*weight));
       ctx.lineWidth=Math.sqrt(weight)*(privateLayer?1.25:incident?(wide?.95:1.46):wide?.55:1.05);
-      const dx=(q.x-p.x)*(1-grow)/2,dy=(q.y-p.y)*(1-grow)/2;
-      ctx.beginPath();ctx.moveTo(p.x+dx,p.y+dy);ctx.lineTo(q.x-dx,q.y-dy);ctx.stroke();
+      ctx.beginPath();segment(p,q,grow);ctx.stroke();
     }
     ctx.setLineDash([]);ctx.globalAlpha=1;
   }
@@ -233,16 +292,26 @@ export function networkMap(canvas,tip,onSelect) {
   function paint(now) {
     raf=0;
     const t=duration?clamp((now-start)/duration):1;
-    const desired=px>=0 && style.lens && !reduced.matches ? 1:0;
+    const desired=px>=0 && style.lens ? 1:0;
     power+=(desired-power)*.33;
     if(Math.abs(power-desired)<.005) power=desired;
     if(px>=0) {lensX=px;lensY=py;}
     project(t);
     const focus=hover>=0?hover:selection;
+    const edge=hover<0 && px>=0?pickLink(px,py):null;
+    const pair=edge??(other>=0 && hover<0?{a:selection,b:other}:null);
     ctx.clearRect(0,0,width,height);
+    bubble();
     const neighbors=new Set();
     drawLinks(graph.edges,t,focus,false,neighbors);
     if (paths.length)drawLinks(paths,t,focus,true,neighbors);
+    if(pair) {
+      const {a,b}=pair;
+      const personalPath=paths.some(e=>e.a===a&&e.b===b || e.a===b&&e.b===a);
+      ctx.strokeStyle=personalPath?personal:ink;
+      if(personalPath)ctx.setLineDash([6,4]);
+      ctx.lineWidth=3.5;ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
+    }
     // One fill for the thousands of small, identically colored context dots.
     const batch=isWide() && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
     if(batch) {
@@ -270,15 +339,25 @@ export function networkMap(canvas,tip,onSelect) {
       ctx.globalAlpha=1;
     }
     if (focus>=0)dot(focus,focus<38,true,false);
-    tip.hidden=hover<0;
-    canvas.style.cursor=hover>=0?'pointer':'grab';
-    if(hover>=0) {
-      const node=graph.nodes[hover];
+    if(pair)for(const id of [pair.a,pair.b])dot(id,id<38,true,false);
+    tip.hidden=hover<0 && !edge;
+    canvas.style.cursor=tip.hidden?'grab':'pointer';
+    if(!tip.hidden) {
       const title=document.createElement('strong'),details=document.createElement('small');
-      title.textContent=node.name;
-      details.textContent=format(node.people)+' recorded · '+format(node.degree)+' links · Katz '+node.katz.toFixed(2);
+      if(edge) {
+        const {a,b}=edge;
+        title.textContent=labelFor(graph.nodes[a])+' ↔ '+labelFor(graph.nodes[b]);
+        const shared=graph.edges.find(e=>e.a===a&&e.b===b)?.weight??0;
+        const count=paths.find(e=>e.a===a&&e.b===b)?.weight??0;
+        details.textContent=shared+(shared===1?' shared person':' shared people')+
+          (count?' · '+count+(count===1?' personal path':' personal paths'):'');
+      } else {
+        const node=graph.nodes[hover];
+        title.textContent=node.name;
+        details.textContent=format(node.people)+' recorded · '+format(node.degree)+' links · Katz '+node.katz.toFixed(2);
+      }
       tip.replaceChildren(title,details);
-      const p=points[hover];
+      const p=edge?{x:px,y:py,r:10}:points[hover];
       tip.style.left=Math.max(4,Math.min(width-tip.offsetWidth-4,p.x-tip.offsetWidth/2))+'px';
       const y=p.y-p.r-tip.offsetHeight-12;
       tip.style.top=Math.min(height-tip.offsetHeight-3,y>0?y:p.y+p.r+12)+'px';
@@ -334,7 +413,10 @@ export function networkMap(canvas,tip,onSelect) {
         best=i;closest=d;
       }
     });
-    leave();onSelect(best);
+    const edge=best<0?pickLink(e.offsetX,e.offsetY,e.pointerType==='touch'?10:5):null;
+    leave();
+    if(edge && selection===edge.b)onSelect(edge.b,edge.a);
+    else onSelect(edge?.a??best,edge?.b??-1);
   });
   canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);leave();});
   canvas.addEventListener('pointerleave',leave);

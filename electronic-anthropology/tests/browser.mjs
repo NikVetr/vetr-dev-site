@@ -15,6 +15,17 @@ try {
   assert.equal(simulated,47);
   const pos=await page.locator('#map').boundingBox();
   const nodeX=pos.x+pos.width/2-5, nodeY=pos.y+pos.height/2-33;
+  // Open the rendered CEA–Lightcone line through the lens, then go to an endpoint.
+  await page.mouse.move(nodeX-88,nodeY+3);
+  await page.locator('#tip').filter({hasText:'CEA ↔ Lightcone'}).waitFor({timeout:3000});
+  await page.mouse.click(nodeX-88,nodeY+3);
+  assert.match(await page.locator('#category').textContent(),/4 shared people/);
+  assert.equal(await page.locator('#endpoints button').count(),2);
+  await page.locator('#endpoints button').first().click();
+  assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
+  await page.keyboard.press('Escape');
+  await page.locator('#fit').click();
+  await page.waitForFunction(()=>document.querySelector('canvas')?.clientWidth===1400);
   await page.mouse.move(nodeX,nodeY);
   await page.locator('#tip').waitFor({state:'visible',timeout:3000});
   await page.mouse.click(nodeX,nodeY);
@@ -23,6 +34,7 @@ try {
   await page.locator('#find').click();
   await page.locator('#query').fill('GiveWell');
   await page.locator('#query').press('Enter');
+  assert.equal(await page.locator('#finder').isVisible(),false);
   assert.equal(await page.locator('#name').textContent(),'GiveWell');
   await page.keyboard.press('Escape');
   await page.locator('#fit').click();

@@ -19,7 +19,7 @@ export const roles = {
 };
 
 /** @param {Dataset} data @param {Request} request */
-function criteria(data, request) {
+export function criteria(data, request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('Expected a request object.');
   const {scope = 'core', roles: role = 'all', excludeIndexed = false, through = 'all'} = request;
   if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed'].includes(k))) throw new Error('Unknown request field.');
@@ -30,7 +30,7 @@ function criteria(data, request) {
   if (through !== 'all' && (!Number.isInteger(year) || year < FIRST || year > LAST)) throw new Error('Choose 2010–2026 or all.');
   const layers = roles[/** @type {keyof typeof roles} */ (role)];
   const starts = data.patterns.map(v => Math.min(...layers.map(k => v[k + (excludeIndexed ? 4 : 0)] || Infinity)));
-  return {year, starts, limit:scope === 'core' ? data.core : data.nodes.length};
+  return {year, starts, layers, excludeIndexed, limit:scope === 'core' ? data.core : data.nodes.length};
 }
 
 /** Fixed attenuation from the retained sensitivity analysis. Each filtered graph is

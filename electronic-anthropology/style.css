@@ -152,3 +152,22 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
   header {padding-inline:6px;}
   #time small {display:none;}
 }
+#private-link { min-width:0; width:100%; }
+#unlock { background:var(--primary); color:var(--surface); margin-right:5px; }
+#inspect { overflow-wrap:anywhere; }
+#tabs { display:flex; width:100%; padding:3px; gap:2px; margin:16px 0 12px; }
+#tabs button { flex:1; min-height:32px; padding-inline:4px; font-size:13px; }
+#endpoints { display:grid; gap:5px; }
+#endpoints button { text-align:left; justify-content:flex-start; }
+#records .note { margin-top:12px; }
+.records details { border-top:1px solid var(--border); padding-bottom:8px; }
+.records summary { cursor:pointer; padding:10px 0 3px; }
+.records small { display:block; color:var(--muted); font-size:12px; margin:3px 0 0 15px; }
+.records .tie { color:var(--personal); text-transform:capitalize; }
+.records summary:hover,.records summary::marker,.records a { color:var(--primary); }
+.records a { font-size:13px; text-underline-offset:2px; }
+.evidence { background:var(--surface-2); font-size:13px; margin-top:6px; border-radius:5px; padding:8px 11px; }
+.evidence div { margin-top:6px; }
+.evidence small { margin-left:0; }
+#neighbors button span { min-width:0; }
+@media(min-width:801px) { #inspect { width:min(390px,38vw); } }

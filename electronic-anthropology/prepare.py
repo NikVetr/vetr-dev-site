@@ -1,11 +1,14 @@
 """Build the public organization projection and optionally a separate local overlay."""
 
 import argparse
+import base64
 import csv
+import gzip
 import hashlib
 import io
 import itertools
 import json
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 from zipfile import ZipFile
@@ -31,6 +34,14 @@ def write_json(path: Path, data: dict):
     print(f'{path} ({path.stat().st_size:,} bytes)')
 
 
+def bucket(row):
+    stamp = row['guaranteed_start'] or row['possible_end']
+    year = int(stamp[:4]) if stamp else ALL
+    if stamp and year >= ALL:
+        raise ValueError(f'Unexpected year {year}')
+    return year
+
+
 def projection(read):
     catalog = read('mds/organization_centrality.csv')
     catalog.sort(key=lambda r: (r['primary'] != 'True', r['name']))
@@ -45,10 +56,7 @@ def projection(read):
     for r in read(AUDIT):
         family = ids[r['org_family']]
         years = people[r['person_id']].setdefault(family, [0] * 8)
-        stamp = r['guaranteed_start'] or r['possible_end']
-        year = int(stamp[:4]) if stamp else ALL
-        if stamp and year >= ALL:
-            raise ValueError(f'Unexpected year {year}')
+        year = bucket(r)
         k = LAYERS.index(r['network_layer'])
         years[k] = min(years[k] or ALL, year)
         if r['indexed_only'] == 'False':
@@ -95,15 +103,20 @@ def projection(read):
                 patterns=list(patterns), links=links), people
 
 
-def local_overlay(read, people, fingerprint):
-    # One disclosure group can span many pairs. Keep only counts by family, role and type.
-    paths = Counter()
+def disclosures(read):
     seen = set()
     for r in read('relationships.csv'):
         key = r['relationship_group_id']
         if key in seen or r['user_supplied'] != 'False':
             continue
         seen.add(key)
+        yield r
+
+
+def local_overlay(rows, people, fingerprint):
+    # One disclosure group can span many pairs. Keep only counts by family, role and type.
+    paths = Counter()
+    for r in rows:
         for a, x in people.get(r['person_a_id'], {}).items():
             for b, y in people.get(r['person_b_id'], {}).items():
                 if a != b:
@@ -114,12 +127,42 @@ def local_overlay(read, people, fingerprint):
     return dict(dataset=fingerprint, paths=[[*key, v] for key, v in sorted(paths.items())])
 
 
+def research_data(read, data, rows, overlay):
+    names = {r['person_id']: r['name'] for r in read('people.csv')}
+    ids = {key: i for i, key in enumerate(names)}
+    families = {node[0]: i for i, node in enumerate(data['nodes'])}
+    roles = [[] for _ in families]
+    for r in read(AUDIT):
+        roles[families[r['org_family']]].append([
+            ids[r['person_id']], LAYERS.index(r['network_layer']), bucket(r),
+            r['indexed_only'] == 'True', r['role_title'], r['source_url']])
+    ties = [[ids[r['person_a_id']], ids[r['person_b_id']], r['relationship_type'],
+             r['relationship_status'], r['indexed_only'] == 'True', r['source_url']] for r in rows]
+    return dict(**overlay, names=list(names.values()), roles=roles, ties=ties)
+
+
+def encrypt_research(records: dict, link: Path):
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    key = AESGCM.generate_key(bit_length=256)
+    nonce = os.urandom(12)
+    packed = gzip.compress(json.dumps(records, separators=(',', ':')).encode())
+    encrypted = nonce + AESGCM(key).encrypt(nonce, packed, records['dataset'].encode())
+    token = base64.urlsafe_b64encode(key).decode().rstrip('=')
+    path = HERE / 'data' / 'research.bin'
+    with os.fdopen(os.open(link, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
+        f.write(f'https://vetr.dev/electronic-anthropology/#research={token}\n')
+    path.write_bytes(encrypted)
+    print(f'Encrypted {len(encrypted):,} bytes. Private access link saved to {link}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--private', type=Path, help='Write local relationship overlay outside the site')
+    parser.add_argument('--research-link', type=Path, help='Encrypt the research view and write a new private link outside the site')
     args = parser.parse_args()
-    if args.private and args.private.resolve().is_relative_to(HERE.parent):
+    if any(p and p.resolve().is_relative_to(HERE.parent) for p in (args.private, args.research_link)):
         parser.error('Keep private files outside the site checkout.')
     csv.field_size_limit(10**8)
     with ZipFile(args.archive) as bundle:
@@ -133,12 +176,15 @@ def main():
 
         data, people = projection(read)
         data['dataset'] = hashes[AUDIT]
-        if args.private:
-            overlay = local_overlay(read, people, data['dataset'])
-            with args.private.open('x', encoding='utf-8') as f:
-                args.private.chmod(0o600)
-                json.dump(overlay, f, separators=(',', ':'))
-            print(f'Private overlay saved to {args.private}')
+        if args.private or args.research_link:
+            rows = list(disclosures(read))
+            overlay = local_overlay(rows, people, data['dataset'])
+            if args.private:
+                with os.fdopen(os.open(args.private, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
+                    json.dump(overlay, f, separators=(',', ':'))
+                print(f'Private overlay saved to {args.private}')
+            if args.research_link:
+                encrypt_research(research_data(read, data, rows, overlay), args.research_link)
         write_json(HERE / 'data/network.json', data)
 
 

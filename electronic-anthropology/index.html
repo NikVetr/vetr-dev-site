@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body>
 <header>
@@ -90,11 +90,15 @@
       <label>Names
         <select id="labels"><option value="auto">Fit to space</option><option value="hover">On hover or selection</option></select>
       </label>
-      <label class="check"><input type="checkbox" checked id="lens">Magnify near pointer</label>
+      <label class="check"><input type="checkbox" checked id="lens">Bubble lens on hover</label>
       <hr>
-      <h3>Personal relationships</h3>
-      <p class="note">Open a local overlay to see counts by relationship type. It stays in this tab and appears only in All years.</p>
-      <label class="file-button">Open local file<input type="file" id="upload" accept="application/json,.json"></label>
+      <h3>People &amp; personal relationships</h3>
+      <div id="access">
+        <p class="note">Use your private link to see names, sources and personal paths in this tab. A local overlay shows counts only.</p>
+        <label>Private link<input type="password" id="private-link" autocomplete="off" spellcheck="false" placeholder="Paste private link"></label>
+        <button id="unlock">Unlock</button>
+        <label class="file-button">Open local file<input type="file" id="upload" accept="application/json,.json"></label>
+      </div>
       <p class="note" id="file-status" role="status"></p>
       <div id="personal-options" hidden>
         <label class="check"><input id="show-paths" type="checkbox">Show personal paths</label>
@@ -103,17 +107,24 @@
       </div>
     </div>
   </aside>
-  <aside id="inspect" hidden aria-label="Organization details">
+  <aside id="inspect" hidden aria-label="Network details">
     <div class="panel-title"><h2 id="name"></h2><button data-close aria-label="Close details">×</button></div>
     <div class="panel-body">
       <p id="category"></p>
-      <dl id="stats"></dl>
-      <h3>Connections over time</h3>
-      <div id="spark"></div>
-      <div class="ends"><span>≤ 2010</span><span>2026 · All</span></div>
-      <h3 id="neighbors-title">Shared people</h3>
-      <div id="neighbors"></div>
-      <button id="more" hidden>Show more</button>
+      <div id="organization">
+        <dl id="stats"></dl>
+        <h3>Connections over time</h3>
+        <div id="spark"></div>
+        <div class="ends"><span>≤ 2010</span><span>2026 · All</span></div>
+      </div>
+      <div id="endpoints"></div>
+      <div id="tabs" class="switch" role="group" aria-label="Inspect records" hidden></div>
+      <div id="connections">
+        <h3 id="neighbors-title">Shared people</h3>
+        <div id="neighbors"></div>
+        <button id="more" hidden>Show more</button>
+      </div>
+      <div id="records"></div>
     </div>
   </aside>
 </main>
@@ -144,13 +155,14 @@
     <p>Play builds a cumulative history. Organizations appear with their first dated evidence. Connections appear once the same person has evidence on both sides. Earlier affiliations stay visible. A date can be a roster observation, the start of a supported interval or the end of a reporting window. It need not be a hiring date.</p>
     <p>The first step includes everything through 2010. Many rosters were captured in 2026, so that year's increase reflects coverage. The final <b>All years</b> step adds undated affiliations separately. The bars show cumulative linked pairs. A gap can mean missing evidence.</p>
     <h3>Explore</h3>
-    <p>Hover to magnify, click or tap to inspect, drag to pan, and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel. Search covers the current view.</p>
+    <p>Hover to magnify. Click a circle for the organization or a line for the pair. Select a neighbor in the side panel to reach a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel. Search covers the current view.</p>
+    <p>The private link unlocks people and sources in this tab. A person on a professional link has qualifying roles at both ends. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
     <h3>Scope and measurement</h3>
     <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. Broad affiliations include advisory roles and program participation. “Index-only” means evidence from a search index.</p>
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>
     <p>Positions use fixed two-dimensional SMACOF layouts. Core uses direct overlap. All uses Katz proximity, including indirect connections. The full layout reached its iteration limit, so nearby dots can be misleading. Select an organization to check the counts.</p>
     <h3>Source</h3>
-    <p>EA network research archive, Expansion 23, December 2026. Professional counts use public-source records, deduplicated within each person and organization family. Positions come from the retained Expansion 22 maps. The optional local overlay counts disclosed personal paths. One relationship may create multiple paths. Dates and current relationship status are often unknown. Personal paths never affect professional scores.</p>
+    <p>EA network research archive, Expansion 23, December 2026. Professional counts use public-source records, deduplicated within each person and organization family. Positions come from the retained Expansion 22 maps. One personal disclosure may create multiple paths. Dates and current relationship status are often unknown. Personal paths never affect professional scores.</p>
   </div>
 </dialog>
 <noscript>Enable JavaScript to explore this network.</noscript>

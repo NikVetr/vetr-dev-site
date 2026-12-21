@@ -2,7 +2,22 @@
 
 Explore recorded affiliations among effective altruism organizations and their neighbors. Serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1` and open [the page](http://127.0.0.1:8000/electronic-anthropology/). No build or server-side data processing is needed. The URL is public and deliberately absent from the site directory and sitemap.
 
-**Play** accumulates organizations and connections through each year. The first frame groups 2010 and earlier. The final **All years** frame includes undated evidence. Scroll over the timeline to step, drag the map to pan and scroll over the map to zoom. Use **Find** or select a node to inspect its connections. In **Settings**, change role filters, evidence quality, node area, colors, labels and pointer magnification.
+**Play** accumulates organizations and connections through each year. The first frame groups 2010 and earlier. The final **All years** frame includes undated evidence. Scroll over the timeline to step, drag the map to pan and scroll over the map to zoom. Hover to magnify. Use **Find** or select a node to inspect its connections. Select a line or a neighbor in **Links** to inspect that pair. In **Settings**, change role filters, evidence quality, node area, colors, labels and pointer magnification.
+
+## Private research view
+
+Open the private link on any device or paste it under **Settings → People & personal relationships**. **People** lists individuals with qualifying roles. Expand a name to see titles, dates of evidence and source links. For a pair, both organizations must qualify. **Personal** lists disclosures in All years. On a single organization this includes disclosures for which only one participant has an organization in the dataset. On a pair it shows paths between people with qualifying roles at opposite ends.
+
+Treat the link as a password. Anyone with it can read the entire research extract. The fragment carries the decryption key. The page clears the fragment, fetches the encrypted file, and decrypts it in the browser. Use **Lock private view** or reload to return to the aggregate graph. Keep a separate copy of the original link. Devices, browser history or services used to share the link may retain it.
+
+To generate a new encrypted extract, install Python's `cryptography` package in the preparation environment and choose an unused path outside the site for the new link.
+
+```sh
+python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
+  --research-link ~/Downloads/electronic-anthropology-private-link.txt
+```
+
+This replaces `data/research.bin` using a fresh AES-256-GCM key, a 12-byte nonce and the audit checksum as associated data. Only the ciphertext file belongs in the site. To retire remote access remove the encrypted file from the deployment. Old links can still unlock copies of their matching file, including copies in Git history.
 
 ## Data and interpretation
 
@@ -13,7 +28,7 @@ python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
   --private ~/Downloads/electronic-anthropology-relationships.json
 ```
 
-The optional private output is created exclusively, outside the checkout. Open it through **Settings → Personal relationships → Open local file**. It contains counts of disclosed paths by organization pair, role patterns and type. Neither file contains person identifiers or source URLs. The local overlay is held in memory for the tab. Keep it out of Git and public hosting. One relationship can support multiple paths. Its date and status can be unknown. Paths are drawn only in All years and are excluded from professional metrics.
+The optional `--private` output is a separate counts-only overlay. Open it through **Settings → People & personal relationships → Open local file**. It contains counts of disclosed paths by organization pair, role patterns and type. Both the counts-only overlay and public JSON omit person identifiers and source URLs. Keep local overlays out of Git and public hosting. One relationship can support multiple paths. Its date and status can be unknown. Paths are drawn only in All years and are excluded from professional metrics.
 
 The professional source is `analysis/results/round23/current_adjudicated_role_audit.csv`. Group observations by stable person ID and organization family. For each role layer take the earliest year of supported activity, using the end of the possible window if there is no guaranteed point. Missing bounds enter only at All years. Repeated positions and sources count once per person and family under each filter. A pair enters when one person has a qualifying observation at both ends. This measures cumulative recorded affiliations. It does not establish simultaneous service, a career move or decision authority.
 
