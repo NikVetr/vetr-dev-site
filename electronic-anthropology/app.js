@@ -207,8 +207,8 @@ function run(data) {
     }));
     field('connections').hidden=tab!=='Links';
     if(tab==='Rosters' && history)showRosters(records,history);
-    else if(research && tab!=='Links')
-      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal',focusPerson);
+    else if(research && directory && tab!=='Links')
+      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal',focusPerson,directory);
     if(pair) {
       field('name').textContent='Connection';
       field('category').textContent=periodName(year)+' · '+pair.shared+(pair.shared===1?' shared person':' shared people')+
@@ -327,7 +327,7 @@ function run(data) {
     if(reset)map.fit();
   }
   function openDetails(){
-    stop();
+    pause();
     field('settings').setAttribute('aria-expanded',String(pinned.matches));
     options.hidden=!pinned.matches;inspector.hidden=false;inspector.scrollTop=0;
   }

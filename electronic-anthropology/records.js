@@ -1,7 +1,7 @@
 import {el} from '../shared/dom.js';
-import {inspectPeople,searchKey} from './core/research.js';
+import {inspectPeople,searchKey,personRoles} from './core/research.js';
 import {labelFor,format} from './map.js';
-import {ALL} from './core/network.js';
+import {ALL,criteria} from './core/network.js';
 
 /** @typedef {import('./core/research.js').Research} Research */
 /** @typedef {import('./core/research.js').Role} Role */
@@ -103,7 +103,7 @@ function roleLine(label,rows){
     roles.push(name+(year===ALL?' (undated)':' (by '+year+')'));
   }
   const flagged=rows.some(row=>row[6] && 'flag' in row[6]);
-  return el('div',{},[el('b',{},[label]),' · '+roles.join(', '),flagged?' · Under review':'']);
+  return el('div',{class:'role-line'},[el('b',{},[label]),' · '+(roles.join(', ')||'No role in this view'),flagged?' · Under review':'']);
 }
 
 /** @param {HTMLElement} box @param {Dataset} data @param {Research} records
@@ -145,22 +145,26 @@ function citations([,,,,indexed,url,sources]) {
 
 /** @param {HTMLElement} box @param {Dataset} data @param {Research} records
  * @param {Request} request @param {number} a @param {number} b @param {string} kind
- * @param {boolean} personal @param {Choose} select */
-export function showRecords(box,data,records,request,a,b,kind,personal,select) {
+ * @param {boolean} personal @param {Choose} select @param {Directory} directory */
+export function showRecords(box,data,records,request,a,b,kind,personal,select,directory) {
   const {people,left,right,paths}=inspectPeople(data,records,request,a,b,kind);
   const org=data.nodes[a][0],other=b>=0?data.nodes[b][0]:'';
   if(personal) {
     const list=el('div',{class:'records'});
-    box.append(el('p',{class:'note'},['These provisional reports may be historical, disputed or mistaken. '+
-      (b<0?'The first person has a role here.':'Each person has a role at the organization shown.')]));
+    const filter=criteria(data,request);
+    box.append(el('p',{class:'note'},['Provisional reports may be historical, disputed or mistaken. Expand for role evidence.']));
     for(const {tie,from,to} of paths) {
-      const detail=el('details',{},[
-        el('summary',{},[el('b',{},[relationship(tie,from,records.names[from],records.names[to])]),el('small',{class:'tie'},[tieLabel(tie)])]),
-        personButton(records.names[from],from,select),evidence(org,left.get(from)??[]),
-        personButton(records.names[to],to,select)
+      const first=records.names[from],second=records.names[to];
+      const origin=left.get(from)??[];
+      const destinations=right?new Map([[b,right.get(to)??[]]]):personRoles(directory,filter,to);
+      const heading=el('summary',{},[
+        el('b',{},[relationship(tie,from,first,second)]),el('small',{class:'tie'},[tieLabel(tie)]),
+        roleLine(first+' at '+org,origin)
       ]);
-      const otherRoles=(right??left).get(to);
-      if(otherRoles)detail.append(evidence(other||org,otherRoles));
+      for(const [id,rows] of destinations)heading.append(roleLine(second+' at '+data.nodes[id][0],rows));
+      if(!destinations.size)heading.append(roleLine(second,[]));
+      const detail=el('details',{},[heading,personButton(first,from,select),evidence(org,origin),personButton(second,to,select)]);
+      for(const [id,rows] of destinations)detail.append(evidence(data.nodes[id][0],rows));
       list.append(el('section',{},[detail,citations(tie)]));
     }
     if(!paths.length)list.textContent='No disclosures for this selection.';
@@ -178,7 +182,8 @@ export function showRecords(box,data,records,request,a,b,kind,personal,select) {
     for(const p of matches.slice(count,count+30)) {
       const roles=left.get(p)??[],otherRoles=right?.get(p);
       const person=personButton(records.names[p],p,select);
-      const role=el('details',{},[el('summary',{},[roles[0][4]+(otherRoles?' · '+otherRoles[0][4]:'')])]);
+      const role=el('details',{},[el('summary',{},otherRoles?
+        [roleLine(org,roles),roleLine(other,otherRoles)]:[roles[0][4]])]);
       role.ontoggle=()=>{
         if(!role.hasAttribute('open') || role.children.length>1)return;
         role.append(evidence(org,roles));
@@ -230,7 +235,13 @@ export function showTrace(box,data,directory,trace,choosePerson,chooseOrg) {
     'Provisional, undated disclosures. Some may have no matching organization pair.']));
   for(const {tie,other,otherRoles} of disclosures){
     const title=personButton(directory.people[other].name,other,choosePerson);
-    const detail=el('details',{},[el('summary',{class:'tie'},[tieLabel(tie)]),citations(tie)]);
+    const first=directory.people[trace.id].name,second=directory.people[other].name;
+    const detail=el('details',{},[el('summary',{},[relationship(tie,trace.id,first,second)+' · '+tieLabel(tie)])]);
+    for(const [name,at] of /** @type {[string,Map<number,Role[]>][]} */ ([[first,roles],[second,otherRoles]])){
+      for(const [org,rows] of at)detail.append(roleLine(name+' at '+data.nodes[org][0],rows));
+      if(!at.size)detail.append(roleLine(name,[]));
+    }
+    detail.append(citations(tie));
     for(const [org,rows] of otherRoles)detail.append(evidence(data.nodes[org][0],rows));
     list.append(el('section',{},[title,detail]));
   }

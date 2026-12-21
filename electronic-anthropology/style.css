@@ -339,3 +339,26 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
   #chart-caption { display:none; }
   #chart-key { margin-top:1px; }
 }
+
+/* The map keeps its full footprint when a pin opens its details. */
+@media(min-width:1000px) and (min-height:551px) {
+  main:has(#map:not([hidden])):has(#inspect:not([hidden])) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(284px,22vw,332px);
+    grid-template-rows:58% minmax(0,1fr);
+  }
+  main:has(#map:not([hidden])) #stage { grid-area:1 / 1 / 3 / 2; }
+  main:has(#map:not([hidden])) #inspect {
+    grid-area:1 / 2; width:100%; border:0; border-left:1px solid var(--border); border-bottom:1px solid var(--border);
+  }
+  main:has(#map:not([hidden])) #options { grid-area:2 / 2; }
+  main:has(#map:not([hidden])) #inspect .panel-body { padding:10px 16px 18px; }
+}
+@media(max-width:999px),(max-height:550px) {
+  main:has(#map:not([hidden])) #inspect {
+    position:absolute; bottom:0; top:auto; right:0; width:min(360px,100%);
+    max-height:46%; z-index:3; border-top:1px solid var(--border); box-shadow:var(--soft-shadow);
+  }
+}
+#records .role-line { margin:5px 0; font-size:12px; line-height:1.4; color:var(--muted); }
+#records .role-line b { color:var(--text); }

@@ -70,6 +70,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   let selection=-1, other=-1, hover=-1, start=0, duration=0, raf=0;
   let px=-1,py=-1, lensX=-1,lensY=-1,power=0;
   let range=0,yaw=0,pitch=0,lastPaint=0;
+  /** @type {Map<number,{owner:number,x:number,y:number,r:number,start:number}>} */
+  const journeys=new Map();
+  /** @type {Link[][]} */ let incident=[];
+  /** @type {number[]} */ let prominence=[];
   /** @type {Set<number>} */ const moving=new Set();
   /** @type {Anchor|null} */ let held=null;
   /** @type {Anchor|null} */ let pending=null;
@@ -154,12 +158,16 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
    * @param {Graph|null} [from] @param {number} [progress] */
   function show(next,years,groups,settings,personalPaths,selected,neighbor,ms,person,from,progress=1) {
     const reset=!graph || graph.nodes.length!==next.nodes.length || graph.layout!==next.layout;
-    leave();
-    if(reset || selection!==selected) {
+    const changed=graph!==next;
+    // A click commits the current projection. Showing its records must not
+    // start a second camera, lens or fade transition.
+    if(!reset && selected>=0 && held?.id===selected && graph===next)clearPreview();
+    else leave();
+    if(reset) {
       goal=selected;weights=previous=new Map([[selected,1]]);fadeStart=0;
     }
     if (reset) {
-      resetCamera(next);moving.clear();annotations.clear();
+      resetCamera(next);moving.clear();journeys.clear();annotations.clear();
       points=next.nodes.map(({id})=>({id,x:0,y:0,r:0,u:0,v:0,z:0,lastX:0,lastY:0,lastR:0,baseRadius:0,inside:false}));
     }
     const prior=from===undefined?(reset?null:graph):from;
@@ -171,6 +179,12 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       if(from===undefined)for(const e of paths)oldEdges.set(-1-e.a*next.nodes.length-e.b,e.weight);
     }
     playhead=progress;
+    if(changed || paths!==personalPaths || trace!==person){
+      incident=next.nodes.map(()=>[]);prominence=next.nodes.map(()=>0);
+      for(const group of [person?.paths??personalPaths,person?.edges??next.edges]){
+        for(const link of group){incident[link.a].push(link);incident[link.b].push(link);}
+      }
+    }
     graph=next;paths=personalPaths;first=years;selection=selected;other=neighbor;dataGroups=groups;trace=person;
     target=graph.nodes.map(radius);
     priority=graph.nodes.filter(n=>n.people).sort((a,b)=>(Number(a.id>=38)-Number(b.id>=38))||b.people-a.people).map(n=>n.id);
@@ -281,34 +295,46 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     });
     return best;
   }
+  function anchor(/** @type {number} */ id){
+    const {x,y,r}=points[id];
+    return {id,x,y,r,reach:Math.max(r+3,isWide()?10:15)};
+  }
   /** @param {number} x @param {number} y */
   function aim(x,y) {
     pointerX=x;pointerY=y;
     const id=displayedNode(x,y);
-    const link=id<0?pickLink(x,y):null;
+    const link=other<0 && id<0?pickLink(x,y):null;
     const key=link?'edge'+link.a+','+link.b:'node'+id;
     if(key===candidate && dwell)return;
     clearTimeout(dwell);dwell=0;pending=null;candidate=key;
-    if(key===activeKey) {
-      px=x;py=y;
-      if(edge)positionTip();
-      schedule();return;
+    if(selection>=0 && (held || id!==selection || other>=0)){
+      // The lens has its own stationary center. A pointer over a strand
+      // may preview its records without moving the locked neighborhood.
+      if(link && link===edge){positionTip();return;}
+      if(edge){edge=null;updateTip();schedule();}
+      canvas.style.cursor=id>=0 || link?'pointer':'grab';
+      if(link)dwell=window.setTimeout(()=>{
+        dwell=0;edge=link;updateTip();schedule();
+      },125);
+      return;
     }
-    if(id>=0) {
-      const p=points[id];
-      pending={id,x:p.x,y:p.y,r:p.r,reach:Math.max(p.r+3,isWide()?10:15)};
+    if(key===activeKey){
+      px=x;py=y;schedule();return;
     }
+    if(id<0 && hover>=0){
+      // Withdraw the old lens in place before following open space again.
+      hover=-1;held=null;px=py=-1;activeKey='';schedule();
+    }
+    if(id>=0)pending=anchor(id);
     dwell=window.setTimeout(()=>{
       dwell=0;activeKey=key;
-      px=pointerX;py=pointerY;
-      hover=id;edge=link;
-      // Keep the pinned node in place while inspecting one of its lines.
-      if(!link || held?.id!==selection)held=pending;
-      pending=null;
-      updateTip();schedule();
-    },250);
+      px=pointerX;py=pointerY;hover=id;
+      held=pending;pending=null;
+      canvas.style.cursor=id<0?'grab':'pointer';
+      schedule();
+    },125);
   }
-  const obstacles=Array.from(document.querySelectorAll('#summary,#key,#zoom,#resume,#tip'));
+  const obstacles=Array.from(document.querySelectorAll('#summary,#key,#zoom,#resume'));
   function reserved() {
     return obstacles.flatMap(item=>{
       if(!(item instanceof HTMLElement)||item.hidden)return [];
@@ -320,13 +346,11 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   // already on screen. Measure offsets before the nonlinear hover lens.
   /** @param {number} now @param {Anchor|null} hit */
   function reel(now,hit) {
-    const step=style.animate?1-Math.exp(-Math.min(42,now-lastPaint)/90):1;
-    lastPaint=now;
     /** @type {Set<number>} */ const linked=new Set();
     let fit=1;
     if(hit) {
       const anchor=points[hit.id];
-      for(const group of [trace?.edges??graph.edges,trace?.paths??paths])for(const {a,b} of group) {
+      for(const {a,b} of incident[hit.id]) {
         if(a===hit.id)linked.add(b);
         if(b===hit.id)linked.add(a);
       }
@@ -353,10 +377,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     let active=false;
     for(const id of moving) {
       const p=points[id];
-      if(!p.r){moving.delete(id);continue;}
+      if(!p.r){moving.delete(id);journeys.delete(id);continue;}
       const fixed=hit?.id===id?hit:pending?.id===id?pending:null;
       if(fixed){
-        p.x=fixed.x;p.y=fixed.y;
+        journeys.delete(id);p.x=fixed.x;p.y=fixed.y;
         if(fixed===pending || linked.size)p.r=fixed.r;
         continue;
       }
@@ -364,14 +388,20 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       const x=pull?hit.x+fit*(p.u-points[hit.id].u):p.x;
       const y=pull?hit.y+fit*(p.v-points[hit.id].v):p.y;
       const r=pull?p.baseRadius*Math.pow(fit,.38):p.r;
-      const gap=Math.abs(x-p.lastX)+Math.abs(y-p.lastY)+Math.abs(r-p.lastR);
-      if(gap<.1 || step===1) {
+      const owner=pull?hit.id:-1;
+      let journey=journeys.get(id);
+      if(!journey || journey.owner!==owner){
+        journey={owner,x:p.lastX,y:p.lastY,r:p.lastR,start:now};
+        journeys.set(id,journey);
+      }
+      const f=style.animate?ease(clamp((now-journey.start)/540)):1;
+      if(f===1){
         p.x=x;p.y=y;p.r=r;
-        if(!pull)moving.delete(id);
-      } else {
-        p.x=p.lastX+(x-p.lastX)*step;
-        p.y=p.lastY+(y-p.lastY)*step;
-        p.r=p.lastR+(r-p.lastR)*step;
+        if(!pull){moving.delete(id);journeys.delete(id);}
+      }else{
+        p.x=journey.x+(x-journey.x)*f;
+        p.y=journey.y+(y-journey.y)*f;
+        p.r=journey.r+(r-journey.r)*f;
         active=true;
       }
     }
@@ -412,9 +442,9 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     let best=tolerance*tolerance;
     /** @type {Link | null} */
     let hit=null;
-    for(const links of [paths,graph.edges]) for(const link of links) {
+    for(const link of incident[selection]) {
       const {a,b}=link;
-      if(a!==selection && b!==selection)continue;
+
       const p=points[a],q=points[b];
       if(!p.r || !q.r || !graph.nodes[a].people || !graph.nodes[b].people)continue;
       const curved=warped && !moving.has(a) && !moving.has(b);
@@ -563,7 +593,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     const color=colors[i];
     const z=points[i].z;
     const depth=sphere()?(z<0?.32:.9+.1*z):clamp(.86+.26*z);
-    ctx.globalAlpha=(dim?(trace?.13:.24+.76*(weights.get(-1)??0)):1)*(spatial()&&!active?depth:1);
+    const visible=clamp((weights.get(-1)??0)+prominence[i]);
+    ctx.globalAlpha=(dim?(trace?.13:.24+.76*visible):1)*(spatial()&&!active?depth:1);
     if (active) {
       ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);
       ctx.lineWidth=1.8;ctx.strokeStyle=color;ctx.stroke();
@@ -604,7 +635,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     for (const i of order) {
       const local=points[i].inside || moving.has(i) || trace?.nodes.has(i);
       if(sphere() && points[i].z<0 && i!==focus && !local && !neighbors.has(i))continue;
-      if ((!style.labels && i!==focus && !local) || (i===hover && !tip.hidden))continue;
+      if (!style.labels && i!==focus && !local)continue;
       if (painted>=(mobile?18:wide?32:38)) break;
       const {x,y,r}=points[i];
       if (!r || x<0 || y<0 || x>width || y>height)continue;
@@ -669,14 +700,30 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     raf=0;
     const t=duration?clamp((now-start)/duration):style.animate?playhead:1;
     const desired=style.animate && px>=0 && style.lens ? 1:0;
-    power=style.animate?power+(desired-power)*.33:0;
+    const dt=now-lastPaint>120?16:Math.max(1,now-lastPaint);
+    lastPaint=now;
+    const follow=1-Math.exp(-dt/62);
+    power=style.animate?power+(desired-power)*follow:0;
     if(Math.abs(power-desired)<.005) power=desired;
-    if(px>=0) {lensX=px;lensY=py;}
+    let following=false;
+    if(px>=0){
+      following=power>follow+.001 && Math.hypot(px-lensX,py-lensY)>.25;
+      lensX=following?lensX+(px-lensX)*follow:px;
+      lensY=following?lensY+(py-lensY)*follow:py;
+    }
     project(t);
     const reeling=reel(now,style.pull?held:null);
     const focus=hover>=0?hover:selection;
     const fading=fade(now,focus);
-    const pair=edge??(other>=0 && hover<0?{a:selection,b:other}:null);
+    const pair=other>=0?{a:selection,b:other}:edge;
+    // Blend the old and new neighborhoods too, so their circles do not
+    // flash dim when the focus changes or is released.
+    prominence.fill(0);
+    for(const [id,value] of weights)if(id>=0){
+      prominence[id]+=value;
+      const peers=new Set(incident[id].map(e=>e.a===id?e.b:e.a));
+      for(const neighbor of peers)prominence[neighbor]+=value;
+    }
     ctx.clearRect(0,0,width,height);
     background();
     const neighbors=trace?.nodes??new Set();
@@ -732,37 +779,32 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     if (focus>=0)dot(focus,focus<38,true,false);
     if(pair)for(const id of [pair.a,pair.b])dot(id,id<38,true,false);
     const gliding=drawNames(focus,neighbors,now);
-    if ((duration && t<1) || desired!==power || reeling || fading || gliding) schedule();
+    if ((duration && t<1) || desired!==power || following || reeling || fading || gliding) schedule();
   }
   const preview=document.createElement('div');
   preview.className='edge-people';
   function updateTip(){
     preview.replaceChildren();
     tip.classList.remove('expanded');
-    tip.hidden=hover<0 && !edge;
-    canvas.style.cursor=tip.hidden?'grab':'pointer';
-    if(!tip.hidden) {
+    tip.hidden=!edge;
+    tip.replaceChildren();
+    canvas.style.cursor=edge?'pointer':'grab';
+    if(edge){
       const title=document.createElement('strong'),details=document.createElement('small');
-      if(edge) {
-        const {a,b}=edge;
-        const neighbor=a===selection?b:a;
-        title.textContent=labelFor(graph.nodes[selection])+' ↔ '+labelFor(graph.nodes[neighbor]);
-        const shared=graph.edges.find(e=>e.a===a&&e.b===b)?.weight??0;
-        const count=paths.find(e=>e.a===a&&e.b===b)?.weight??0;
-        details.textContent=shared+(shared===1?' shared person':' shared people')+
-          (count?' · '+count+(count===1?' personal path':' personal paths'):'');
-        edgePeople(preview,selection,neighbor);
-      } else {
-        const node=graph.nodes[hover];
-        title.textContent=node.name;
-        details.textContent=format(node.people)+' recorded · '+format(node.degree)+' links · Katz '+node.katz.toFixed(2);
-      }
+      const {a,b}=edge;
+      const neighbor=a===selection?b:a;
+      title.textContent=labelFor(graph.nodes[selection])+' ↔ '+labelFor(graph.nodes[neighbor]);
+      const shared=graph.edges.find(e=>e.a===a&&e.b===b)?.weight??0;
+      const count=paths.find(e=>e.a===a&&e.b===b)?.weight??0;
+      details.textContent=shared+(shared===1?' shared person':' shared people')+
+        (count?' · '+count+(count===1?' personal path':' personal paths'):'');
+      edgePeople(preview,selection,neighbor);
       tip.replaceChildren(title,details);
       if(preview.childElementCount){
         tip.classList.add('expanded');
         const help=document.createElement('small');
         tip.append(preview,help);
-        help.textContent='Click the line for sources';
+        help.textContent='Click to lock the line and inspect sources';
         preview.scrollTop=0;
         if(preview.scrollHeight>preview.clientHeight)help.prepend('Wheel to scroll · ');
       }
@@ -770,25 +812,27 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
   }
   function positionTip(){
-    const p=edge?{x:px,y:py,r:10}:points[hover];
+    const p={x:pointerX,y:pointerY,r:10};
     const w=tip.offsetWidth,h=tip.offsetHeight;
     let x=p.x-w/2,y=p.y-p.r-h-12;
-    if(edge && y<4 && p.y+p.r+h+16>height && (p.x>w+18 || width-p.x>w+18)) {
+    if(y<4 && p.y+p.r+h+16>height && (p.x>w+18 || width-p.x>w+18)) {
       x=p.x>width/2?p.x-w-14:p.x+14;
       y=p.y-h/2;
     } else if(y<4 && p.y<height/2)y=p.y+p.r+12;
     tip.style.left=Math.max(4,Math.min(width-w-4,x))+'px';
     tip.style.top=Math.max(4,Math.min(height-h-4,y))+'px';
   }
-  function leave(){
+  function clearPreview(){
     clearTimeout(dwell);dwell=0;candidate=activeKey='';
-    px=py=hover=-1;held=pending=edge=null;
-    tip.replaceChildren();updateTip();schedule();
+    hover=-1;pending=edge=null;updateTip();
+  }
+  function leave(){
+    clearPreview();px=py=-1;held=null;schedule();
   }
   // A camera reset changes the coordinate system. Do not reel a node from
   // its old screen coordinates or hit-test against the previous projection.
   function redrawCamera(){
-    moving.clear();power=0;leave();
+    moving.clear();journeys.clear();power=0;leave();
     cancelAnimationFrame(raf);
     paint(performance.now());
   }
@@ -836,7 +880,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     const {cx,cy,factor}=geometry();
     const pos=rotate(graph.nodes[id]);
     tx+=width/2-cx-pos.x*factor;ty+=height/2-cy+pos.y*factor;
-    leave();
+    redrawCamera();
   }
   /** @type {Map<number,{x:number,y:number}>} */
   const pointers=new Map();
@@ -862,20 +906,30 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       if(spatial() && !e.shiftKey && !style.pan){yaw+=dx*.009;pitch-=dy*.009;}
       else { tx+=dx;ty+=dy; }
     }
-    prev.x=x;prev.y=y;leave();
+    prev.x=x;prev.y=y;if(dragged>4)leave();
   });
   canvas.addEventListener('pointerup',e=>{
     pointers.delete(e.pointerId);
     if (dragged>4 || !graph) return;
     // Clicks use displayed geometry immediately, independently of dwell.
     const best=displayedNode(e.offsetX,e.offsetY,e.pointerType==='touch');
-    const edge=best<0?pickLink(e.offsetX,e.offsetY,e.pointerType==='touch'?10:5):null;
-    leave();
-    if(edge && selection===edge.b)onSelect(edge.b,edge.a);
-    else onSelect(edge?.a??best,edge?.b??-1);
+    const strand=best<0?pickLink(e.offsetX,e.offsetY,e.pointerType==='touch'?10:5):null;
+    if(strand){
+      const neighbor=selection===strand.a?strand.b:strand.a;
+      onSelect(selection,neighbor===other?-1:neighbor);
+      return;
+    }
+    if(best>=0 && held?.id!==best){
+      held=pending?.id===best?pending:anchor(best);
+      px=py=-1;
+    }
+    onSelect(best,-1);
   });
   canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);leave();});
-  canvas.addEventListener('pointerleave',leave);
+  canvas.addEventListener('pointerleave',()=>{
+    if(selection<0)leave();
+    else {clearPreview();schedule();}
+  });
   canvas.addEventListener('wheel',e=>{
     e.preventDefault();
     if(edge && !e.ctrlKey && preview.scrollHeight>preview.clientHeight){

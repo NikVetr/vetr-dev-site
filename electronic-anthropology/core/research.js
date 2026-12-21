@@ -54,6 +54,17 @@ export function indexPeople(records) {
 /** @typedef {ReturnType<typeof indexPeople>} Directory */
 /** @typedef {ReturnType<typeof tracePerson>} Trace */
 
+/** @param {Directory} directory @param {ReturnType<typeof criteria>} filter @param {number} person */
+export function personRoles(directory,filter,person){
+  /** @type {Map<number,Role[]>} */ const result=new Map();
+  for(const [org,rows] of directory.people[person].roles) {
+    if(org>=filter.limit)continue;
+    const valid=rows.filter(row=>qualifies(row,filter));
+    if(valid.length)result.set(org,valid);
+  }
+  return result;
+}
+
 /** Project one person's observations onto the same organization pairs as the aggregate graph.
  * @param {Dataset} data @param {Directory} directory @param {Request} request
  * @param {number} id @param {string} kind */
@@ -61,16 +72,7 @@ export function tracePerson(data,directory,request,id,kind='all') {
   const filter=criteria(data,request);
   const {people,ties}=directory;
   if(!Number.isInteger(id)||!people[id])throw new Error('Unknown person.');
-  /** @param {number} person */
-  function affiliations(person) {
-    /** @type {Map<number,Role[]>} */ const result=new Map();
-    for(const [org,rows] of people[person].roles) {
-      if(org>=filter.limit)continue;
-      const valid=rows.filter(row=>qualifies(row,filter));
-      if(valid.length)result.set(org,valid);
-    }
-    return result;
-  }
+  const affiliations=(/** @type {number} */ person)=>personRoles(directory,filter,person);
   const roles=affiliations(id),nodes=new Set(roles.keys());
   const edges=[];
   for(const a of roles.keys()) for(const b of roles.keys()) if(a<b)edges.push({a,b,weight:1});

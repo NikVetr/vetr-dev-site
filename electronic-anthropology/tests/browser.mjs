@@ -23,7 +23,7 @@ try {
   assert.equal(await page.locator('#zoom-scale').inputValue(),'10');
   // Short passes should never take focus. Longer ones fade unrelated lines.
   await page.mouse.move(nodeX,nodeY);
-  await page.waitForTimeout(110);
+  await page.waitForTimeout(65);
   assert.ok(await page.locator('#tip').isHidden());
   // The CEA–Lightcone line is inert until one endpoint is pinned.
   await page.mouse.move(nodeX-88,nodeY+3);
@@ -34,7 +34,7 @@ try {
   await page.mouse.click(nodeX,nodeY);
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
   const pinned=await page.locator('#map').boundingBox();
-  // The left inspector reduces the available width. Target the same line at the new scale.
+  assert.deepEqual(pinned,pos,'Opening details must preserve the viewport');
   const factor=Math.min((pinned.width-135)/1.51,(pinned.height-78)/1.43);
   const edgeX=pinned.x+pinned.width/2+factor*(.75*data.nodes[10][5]+.25*data.nodes[27][5]-.051);
   const edgeY=pinned.y+pinned.height/2-factor*(.75*data.nodes[10][6]+.25*data.nodes[27][6]-.032);
@@ -43,7 +43,10 @@ try {
   assert.equal(await page.locator('#tip section').count(),0);
   await page.mouse.click(edgeX,edgeY);
   assert.match(await page.locator('#category').textContent(),/5 shared people/);
+  await page.mouse.move(nodeX+160,nodeY);
+  await page.waitForTimeout(200);
   assert.equal(await page.locator('#endpoints button').count(),2);
+  assert.ok(await page.locator('#tip').isHidden());
   await page.locator('#endpoints button').first().click();
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
   await page.keyboard.press('Escape');
@@ -65,7 +68,8 @@ try {
     };
   });
   await page.mouse.move(nodeX,nodeY);
-  await page.locator('#tip').waitFor({state:'visible',timeout:3000});
+  await page.waitForTimeout(200);
+  assert.ok(await page.locator('#tip').isHidden());
   await page.waitForFunction(()=>(/** @type {any} */(window)).frames.at(-1)?.[1]<.05);
   const frames=await page.evaluate(()=>(/** @type {any} */(window)).frames);
   const mid=frames.filter((/** @type {number[]} */ [,alpha])=>alpha>.09 && alpha<.21);
@@ -97,7 +101,8 @@ try {
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
   const first=await page.evaluate(()=>(/** @type {any} */(window)).rings.splice(0).at(-1));
   await page.mouse.move(pinned.x+first[0]+10,pinned.y+first[1]+2);
-  await page.locator('#tip').filter({hasText:'GiveWell'}).waitFor();
+  await page.waitForTimeout(180);
+  assert.ok(await page.locator('#tip').isHidden());
   await page.waitForFunction(()=>(/** @type {any} */(window)).rings.length>=8);
   await page.mouse.move(pinned.x+first[0]-4,pinned.y+first[1]);
   await page.waitForFunction(()=>(/** @type {any} */(window)).rings.length>=16);

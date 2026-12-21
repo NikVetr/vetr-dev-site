@@ -45,6 +45,12 @@ try {
   assert.match(await tip.locator('.personal').textContent(),/Élodie Example described Sam Sample as a friend · Historical/);
   assert.deepEqual(await tip.locator('.personal div').allTextContents(),[
     'Sam Sample at CEA · Director (by 2020)','Élodie Example at Lightcone · Program associate (by 2024)']);
+  await page.mouse.click(edgeX,edgeY);
+  await page.mouse.move(10,10);
+  assert.match(await page.locator('.roster summary').first().textContent(),/Centre for Effective Altruism.*Program associate.*Lightcone.*Program associate/);
+  await page.locator('#tabs button',{hasText:'Personal'}).click();
+  assert.match(await page.locator('#records summary').first().textContent(),/Sam Sample at Centre for Effective Altruism.*Director.*Élodie Example at Lightcone.*Program associate/);
+  await page.keyboard.press('Escape');
   await page.locator('#show-paths').uncheck();
   assert.equal(await tip.textContent(),'');
   await page.mouse.move(edgeX,edgeY);
