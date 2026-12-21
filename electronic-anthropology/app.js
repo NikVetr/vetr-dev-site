@@ -4,7 +4,7 @@ import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../share
 import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks,neighborhood,spatialLayout} from './core/network.js';
 import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
 import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
-import {showRecords,showTrace,findRecords,showRosters} from './records.js';
+import {showRecords,showTrace,findRecords,showRosters,showEdgePeople} from './records.js';
 
 // Take the key out of the address bar before fetching application data.
 let accessKey=new URLSearchParams(location.hash.slice(1)).get('research');
@@ -59,6 +59,9 @@ function run(data) {
   const map=networkMap(/** @type {HTMLCanvasElement} */ (field('map')),field('tip'),(id,neighbor)=>{
     if(id<0 || (selected===id && other===neighbor)) closePanel();
     else inspect(id,false,neighbor);
+  },(box,a,b)=>{
+    if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],
+      input('show-paths').checked?select('kind').value:'');
   });
   const api=Object.freeze({submit:(/** @type {import('./core/network.js').Request} */ request)=>submit(data,request)});
   Object.assign(window,{ElectronicAnthropology:api});

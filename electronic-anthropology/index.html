@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="app.js?v=7"></script>
 </head>
 <body>
 <header>
@@ -123,8 +123,8 @@
       <p class="note" id="motion-note" hidden>Turn on Animations above to enable the hover lens and smooth transitions.</p>
       <fieldset id="lens-settings" aria-label="Bubble lens">
         <label class="scale">Radius <input id="radius-scale" type="range" min="20" max="200" step="5" value="100"><output id="radius-pct" for="radius-scale">100%</output></label>
-        <label class="scale">Warp <input id="warp-scale" type="range" min="0" max="200" step="5" value="100"><output id="warp-pct" for="warp-scale">100%</output></label>
-        <label class="scale">Zoom <input id="zoom-scale" type="range" min="0" max="250" step="5" value="100"><output id="zoom-pct" for="zoom-scale">100%</output></label>
+        <label class="scale">Warp <input id="warp-scale" type="range" min="0" max="200" step="5" value="10"><output id="warp-pct" for="warp-scale">10%</output></label>
+        <label class="scale">Zoom <input id="zoom-scale" type="range" min="0" max="250" step="5" value="10"><output id="zoom-pct" for="zoom-scale">10%</output></label>
         <label class="check"><input type="checkbox" id="boundary">Show bubble boundary</label>
       </fieldset>
       <label class="check"><input type="checkbox" checked id="pull">Pull offscreen neighbors into view</label>
@@ -214,11 +214,12 @@
     <p>Play builds a cumulative history. Organizations appear with their first dated evidence. Connections appear once the same person has evidence on both sides. Earlier affiliations stay visible. A date can be a roster observation, the start of a supported interval or the end of a reporting window. It need not be a hiring date.</p>
     <p>The first step includes everything through 2010. Many rosters were captured in 2026, so that year's increase reflects coverage. The final <b>All years</b> step adds undated affiliations separately. The bars show cumulative linked pairs. A gap can mean missing evidence.</p>
     <h3>Explore</h3>
-    <p>Hover to magnify. Click a circle to pin an organization. Only lines connected to that pin respond to hover and clicks. Choose a neighbor in the side panel to inspect a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel.</p>
+    <p>Pause over a circle for a quarter second to focus. Other lines fade over the next three quarters of a second. Click a circle to pin an organization. Only lines connected to that pin respond to hover and clicks. Choose a neighbor in the side panel to inspect a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel.</p>
+    <p>In the private view, hover over a pinned line to see names, roles and reported personal paths. Keep the pointer on the line and scroll to read a longer list. Click for sources. Arrows between organizations show which affiliation has earlier dated evidence. Roles can overlap, and records can be incomplete.</p>
     <p>The direct links chart shows how many other organizations share at least one recorded person over time. The striped bar includes undated roles. The shortest paths chart counts other organizations one, two or at least three links away. None means no path connects them. Local clustering measures how often two neighbors share someone. Each plot uses professional links only, regardless of weight. One person with three affiliations can create a triangle.</p>
     <p>Find searches the organizations in view and everyone in the unlocked directory. Select a name here or in a roster to see only their links. Circled nodes show their own affiliations. The map expands to All if their record extends outside Core. Role, evidence and year filters still apply. Use Fit to frame the highlighted nodes.</p>
     <p>The Animations switch overrides your device’s reduced-motion preference. Your choice also applies to other vetr.dev pages that use this setting. With animations off, playback steps through years immediately and the hover lens stays off.</p>
-    <p>Radius sets the area affected by the lens. Warp spreads positions apart and Zoom enlarges circles. Each slider starts at 100% of the original effect. The optional boundary shows the lens area. Lines blend the colors of their endpoints. Dashed lines have a pink center and represent personal paths.</p>
+    <p>Radius sets the area affected by the lens. Warp spreads positions apart and Zoom enlarges circles. Warp and Zoom start at 10%. Radius starts at 100%. The optional boundary shows the lens area. Lines blend the colors of their endpoints. Dashed lines have a pink center and represent personal paths.</p>
     <p>The private link unlocks people and sources in this tab. A person on a professional link has qualifying roles at both ends. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
     <h3>Scope and measurement</h3>
     <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. The Other category can include advisory roles, participation in programs, scholarships and pledges. Select Staff, leadership &amp; board to focus on those roles. “Index-only” means evidence from a search index.</p>

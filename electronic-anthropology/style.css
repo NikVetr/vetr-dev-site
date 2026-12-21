@@ -85,6 +85,15 @@ main { position: relative; min-height: 0; display: flex; }
 #zoom button:last-child { border-radius: 0 0 6px 6px; }
 #tip { z-index: 2; max-width: min(285px,90%); padding: 10px 14px; color: var(--surface); background: var(--text); border-radius: 7px; pointer-events: none; box-shadow: var(--soft-shadow); }
 #tip small { font-size: 12px; display: block; margin-top: 2px; }
+#tip.expanded {
+  display:flex; flex-direction:column; width:385px; max-width:94%; max-height:min(480px,75%,max(230px,50% - 24px));
+  box-sizing:border-box; overflow-wrap:anywhere; line-height:1.4;
+}
+.edge-people { margin:8px 0 4px; overflow-y:auto; scrollbar-width:thin; font-size:13px; }
+.edge-people small { color:color-mix(in srgb,var(--surface) 80%,var(--text)); }
+.edge-people section { margin:4px 8px 6px 0; border-top:1px solid color-mix(in srgb,var(--surface) 22%,transparent); padding:6px 0 2px; }
+.edge-people section div { font-size:12px; margin-top:2px; }
+.edge-people .personal strong { color:light-dark(#ffc5da,#8a224a); }
 #notice { top: 45%; left: 50%; transform: translate(-50%,-50%); background: var(--surface); padding: 12px; border-radius: 6px; color: var(--alert); }
 aside, dialog { background: var(--surface); color: var(--text); padding: 0; border: none; font-size: 14px; }
 aside { width: min(340px,35vw); border-left: 1px solid var(--border); overflow: auto; }

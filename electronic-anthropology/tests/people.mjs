@@ -9,11 +9,12 @@ const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.ur
 const names=['Élodie Example','Sam Sample','No Roster','Peripheral Only'];
 const roles=data.nodes.map(()=>[]);
 for(const org of [10,11,27,60])roles[org].push([0,0,2025,false,'Program associate','https://example.org/source']);
+roles[27][0][2]=2024;
 roles[10].push([1,1,2020,false,'Director','']);
 roles[35].push([1,0,2020,false,'Staff','']);
 roles[52].push([3,0,2020,false,'Staff','']);
-const records={dataset:data.dataset,names,roles,ties:[[0,1,'friends','historical',false,'https://example.org/link']],
-  paths:[[10,35,0,0,'friends',1]]};
+const records={dataset:data.dataset,names,roles,ties:[[0,1,'friends','historical',false,'https://example.org/link',[],[['a_describes_b',true]]]],
+  paths:[[10,35,0,0,'friends',1],[10,27,0,0,'friends',1]]};
 const key=randomBytes(32),nonce=randomBytes(12);
 const cipher=createCipheriv('aes-256-gcm',key,nonce);
 cipher.setAAD(Buffer.from(data.dataset));
@@ -32,6 +33,24 @@ try {
     await page.locator('#query').press('Enter');
   };
   await find('CEA');
+  await page.locator('#fit').click();
+  const map=await page.locator('#map').boundingBox();
+  const factor=Math.min((map.width-135)/1.51,(map.height-78)/1.43);
+  const edgeX=map.x+map.width/2+factor*(.75*data.nodes[10][5]+.25*data.nodes[27][5]-.051);
+  const edgeY=map.y+map.height/2-factor*(.75*data.nodes[10][6]+.25*data.nodes[27][6]-.032);
+  await page.mouse.move(edgeX,edgeY);
+  const tip=page.locator('#tip');
+  await tip.locator('.personal').waitFor();
+  assert.match(await tip.locator('.professional').textContent(),/Élodie Example · Lightcone → CEA/);
+  assert.match(await tip.locator('.personal').textContent(),/Élodie Example described Sam Sample as a friend · Historical/);
+  assert.deepEqual(await tip.locator('.personal div').allTextContents(),[
+    'Sam Sample at CEA · Director (by 2020)','Élodie Example at Lightcone · Program associate (by 2024)']);
+  await page.locator('#show-paths').uncheck();
+  assert.equal(await tip.textContent(),'');
+  await page.mouse.move(edgeX,edgeY);
+  await tip.locator('.professional').waitFor();
+  assert.equal(await tip.locator('.personal').count(),0);
+  await page.locator('#show-paths').check();
   assert.equal(await page.locator('.roster tbody tr').count(),2);
   assert.deepEqual(await page.locator('#distances span').allTextContents(),['30','7','0','0']);
   assert.match(await page.locator('#clustering').textContent(),/of 435 neighbor pairs/);

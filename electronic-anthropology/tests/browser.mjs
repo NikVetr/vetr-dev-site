@@ -19,9 +19,15 @@ try {
   assert.ok(await page.locator('#guide .caution').isVisible());
   await page.keyboard.press('Escape');
   const nodeX=pos.x+pos.width/2-5, nodeY=pos.y+pos.height/2-33;
+  assert.equal(await page.locator('#warp-scale').inputValue(),'10');
+  assert.equal(await page.locator('#zoom-scale').inputValue(),'10');
+  // Short passes should never take focus. Longer ones fade unrelated lines.
+  await page.mouse.move(nodeX,nodeY);
+  await page.waitForTimeout(110);
+  assert.ok(await page.locator('#tip').isHidden());
   // The CEA–Lightcone line is inert until one endpoint is pinned.
   await page.mouse.move(nodeX-88,nodeY+3);
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  await page.waitForTimeout(310);
   assert.ok(await page.locator('#tip').isHidden());
   await page.mouse.click(nodeX-88,nodeY+3);
   assert.ok(await page.locator('#inspect').isHidden());
@@ -34,6 +40,7 @@ try {
   const edgeY=pinned.y+pinned.height/2-factor*(.75*data.nodes[10][6]+.25*data.nodes[27][6]-.032);
   await page.mouse.move(edgeX,edgeY);
   await page.locator('#tip').filter({hasText:'CEA ↔ Lightcone'}).waitFor({timeout:3000});
+  assert.equal(await page.locator('#tip section').count(),0);
   await page.mouse.click(edgeX,edgeY);
   assert.match(await page.locator('#category').textContent(),/5 shared people/);
   assert.equal(await page.locator('#endpoints button').count(),2);
@@ -42,8 +49,27 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('#fit').click();
   await page.waitForFunction((/** @type {number} */ width)=>document.querySelector('canvas')?.clientWidth===width,Math.round(pos.width));
+  // The first strokes in each frame are the graph's links.
+  await page.evaluate(()=>{
+    const ctx=document.querySelector('canvas')?.getContext('2d');
+    if(!ctx)throw Error('Missing map');
+    const clear=ctx.clearRect.bind(ctx),stroke=ctx.stroke.bind(ctx);
+    /** @type {number[][]} */ const frames=[];
+    Object.assign(window,{frames});
+    let strokes=0;
+    ctx.clearRect=(...args)=>{frames.push([performance.now(),1]);strokes=0;clear(...args);};
+    ctx.stroke=(/** @type {Path2D|undefined} */ path=undefined)=>{
+      const frame=frames.at(-1);
+      if(frame && ++strokes<=265)frame[1]=Math.min(frame[1],ctx.globalAlpha);
+      if(path)stroke(path);else stroke();
+    };
+  });
   await page.mouse.move(nodeX,nodeY);
   await page.locator('#tip').waitFor({state:'visible',timeout:3000});
+  await page.waitForFunction(()=>(/** @type {any} */(window)).frames.at(-1)?.[1]<.05);
+  const frames=await page.evaluate(()=>(/** @type {any} */(window)).frames);
+  const mid=frames.filter((/** @type {number[]} */ [,alpha])=>alpha>.09 && alpha<.21);
+  assert.ok(mid.length>1 && frames.at(-1)[0]-mid[0][0]>300);
   await page.mouse.click(nodeX,nodeY);
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
   assert.ok(await page.locator('#options').isVisible());
@@ -71,12 +97,13 @@ try {
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
   const first=await page.evaluate(()=>(/** @type {any} */(window)).rings.splice(0).at(-1));
   await page.mouse.move(pinned.x+first[0]+10,pinned.y+first[1]+2);
+  await page.locator('#tip').filter({hasText:'GiveWell'}).waitFor();
   await page.waitForFunction(()=>(/** @type {any} */(window)).rings.length>=8);
   await page.mouse.move(pinned.x+first[0]-4,pinned.y+first[1]);
   await page.waitForFunction(()=>(/** @type {any} */(window)).rings.length>=16);
   const rings=await page.evaluate(()=>(/** @type {any} */(window)).rings);
   assert.ok(rings.every((/** @type {number[]} */ [x,y])=>Math.hypot(x-first[0],y-first[1])<.01));
-  assert.ok(rings.at(-1)[2]<first[2]);
+  assert.ok(rings.every((/** @type {number[]} */ p)=>Math.abs(p[2]-first[2])<.01));
   await page.mouse.move(0,0);
   await page.keyboard.press('Escape');
   await page.locator('#fit').click();

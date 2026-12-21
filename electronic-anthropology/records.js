@@ -7,6 +7,7 @@ import {ALL} from './core/network.js';
 /** @typedef {import('./core/research.js').Role} Role */
 /** @typedef {import('./core/network.js').Dataset} Dataset */
 /** @typedef {import('./core/network.js').Request} Request */
+/** @typedef {import('./core/network.js').Graph['nodes'][number]} Org */
 
 /** @param {string} url @param {string} text */
 function source(url,text) {
@@ -74,6 +75,63 @@ function tieLabel([,,type,status]) {
   return (status==='former'?'Former · ':status.startsWith('historical')?'Historical · ':'')+type.replaceAll('_',' ');
 }
 
+// The source's A and B can differ both from the stored pair and the pin order.
+/** @param {Disclosure} tie @param {number} from @param {string} first @param {string} second */
+function relationship(tie,from,first,second) {
+  const [code,forward]=tie[7]?.[0]??['undirected',true];
+  const [a,b]=(from===tie[0])===forward?[first,second]:[second,first];
+  switch(code){
+    case 'a_is_child_of_b':return a+' · child of '+b;
+    case 'a_is_grandchild_of_b':return a+' · grandchild of '+b;
+    case 'b_uncle_of_a':return b+' · uncle of '+a;
+    case 'a_landlord_of_b':return a+' · landlord of '+b;
+    case 'a_describes_b':return a+' described '+b+' as a friend';
+    case 'biography_reports_a_as_friend_of_b':return a+' described as a friend of '+b+' in a biography';
+    default:return first+' ↔ '+second;
+  }
+}
+
+const firstYear=(/** @type {Role[]} */ rows)=>Math.min(...rows.map(row=>row[2]));
+
+/** @param {string} label @param {Role[]} rows */
+function roleLine(label,rows){
+  const seen=new Set(),roles=[];
+  for(const [,layer,year,,title] of rows.toSorted((x,y)=>x[2]-y[2])){
+    const name=title||['Staff','Leadership','Board','Other'][layer];
+    if(seen.has(name))continue;
+    seen.add(name);
+    roles.push(name+(year===ALL?' (undated)':' (by '+year+')'));
+  }
+  const flagged=rows.some(row=>row[6] && 'flag' in row[6]);
+  return el('div',{},[el('b',{},[label]),' · '+roles.join(', '),flagged?' · Under review':'']);
+}
+
+/** @param {HTMLElement} box @param {Dataset} data @param {Research} records
+ * @param {Request} request @param {Org} a @param {Org} b @param {string} kind */
+export function showEdgePeople(box,data,records,request,a,b,kind) {
+  const {people,left,right,paths}=inspectPeople(data,records,request,a.id,b.id,kind);
+  if(!right)throw new Error('Missing second organization.');
+  const one=labelFor(a),two=labelFor(b);
+  if(paths.length)box.append(el('small',{},['Personal paths · provisional reports']));
+  for(const {tie,from,to} of paths){
+    const first=records.names[from],second=records.names[to];
+    box.append(el('section',{class:'personal'},[
+      el('strong',{},[relationship(tie,from,first,second)]),' · '+tieLabel(tie),
+      roleLine(first+' at '+one,left.get(from)??[]),roleLine(second+' at '+two,right.get(to)??[])
+    ]));
+  }
+  if(people.length)box.append(el('small',{},['Shared people · arrows show the order of first records. They can’t establish a move.']));
+  for(const id of people){
+    const x=left.get(id)??[],y=right.get(id)??[];
+    const start=firstYear(x),end=firstYear(y);
+    const order=start===ALL || end===ALL?'Order unknown':start===end?'Same year':
+      start<end?one+' → '+two:two+' → '+one;
+    box.append(el('section',{class:'professional'},[
+      el('strong',{},[records.names[id]]),' · '+order,roleLine(one,x),roleLine(two,y)
+    ]));
+  }
+}
+
 /** @param {Disclosure} tie */
 function citations([,,,,indexed,url,sources]) {
   const box=el('div',{class:'citations'});
@@ -97,7 +155,7 @@ export function showRecords(box,data,records,request,a,b,kind,personal,select) {
       (b<0?'The first person has a role here.':'Each person has a role at the organization shown.')]));
     for(const {tie,from,to} of paths) {
       const detail=el('details',{},[
-        el('summary',{},[el('b',{},[records.names[from]+' & '+records.names[to]]),el('small',{class:'tie'},[tieLabel(tie)])]),
+        el('summary',{},[el('b',{},[relationship(tie,from,records.names[from],records.names[to])]),el('small',{class:'tie'},[tieLabel(tie)])]),
         personButton(records.names[from],from,select),evidence(org,left.get(from)??[]),
         personButton(records.names[to],to,select)
       ]);
@@ -159,9 +217,8 @@ export function showTrace(box,data,directory,trace,choosePerson,chooseOrg) {
     edges.length===0 && !paths.length?'One affiliation is visible. Two distinct organizations are needed for a line.':
     'Rings mark this person’s affiliations. Solid lines join them. Dashed lines show links through another person’s reported relationship with them.']);
   list.append(el('h3',{},[format(roles.size)+' of '+format(total)+(total===1?' organization':' organizations')]),note);
-  const first=(/** @type {Role[]} */ rows)=>Math.min(...rows.map(row=>row[2]));
-  for(const [id,rows] of [...roles].sort((a,b)=>first(a[1])-first(b[1]))){
-    const when=first(rows);
+  for(const [id,rows] of [...roles].sort((a,b)=>firstYear(a[1])-firstYear(b[1]))){
+    const when=firstYear(rows);
     const button=el('button',{class:'visit-org'},[data.nodes[id][0]+' →']);
     button.onclick=()=>chooseOrg(id);
     list.append(el('section',{},[button,el('details',{},[
