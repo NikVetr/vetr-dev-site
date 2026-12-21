@@ -8,7 +8,7 @@ export const periodName = (/** @type {number} */ year) =>
 
 /** @typedef {[string,number,number,number,number[],number?,number?]} Family */
 /** @typedef {{dataset:string,core:Record<string,number[][]>,all:Record<string,number[][]>}} Layouts */
-/** @typedef {{nodes: Family[], patterns: number[][], core:number, beta:number, links:number[], groups:string[], dataset:string, version:number, layouts?:Layouts}} Dataset */
+/** @typedef {{nodes: Family[], patterns: number[][], core:number, beta:number, links:number[], groups:string[], dataset:string, version:number, layoutDataset?:string, layouts?:Layouts}} Dataset */
 /** @typedef {{scope?:string, roles?:string, excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
 /** @typedef {{a:number,b:number,weight:number}} Link */
 /** @typedef {[number,number,number,number,string,number]} Path */
@@ -39,7 +39,7 @@ export function criteria(data, request) {
   const source=layout==='smacofSphere'?'smacof3':layout;
   const coords=source==='smacof'?null:data.layouts?.[scope][source];
   if (layout!=='smacof' && (typeof source!=='string' || !/^(smacof3|(force|tsne)[23])$/.test(source) ||
-    data.layouts?.dataset!==data.dataset || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
+    data.layouts?.dataset!==(data.layoutDataset??data.dataset) || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
   return {year, starts, layers, excludeIndexed, limit,coords,layout};
 }
 

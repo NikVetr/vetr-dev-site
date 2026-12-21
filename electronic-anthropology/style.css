@@ -283,6 +283,13 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 .profile section { border-top:1px solid var(--border); padding:6px 0; }
 .profile summary { padding:3px 0; font-size:13px; }
 .profile .citations { padding:5px 0; }
+.records .finding, .transcription, .review { font-size:13px; margin-top:8px; border-top:1px solid var(--border); }
+.records .finding summary, .transcription summary, .review summary { padding:6px 0; color:var(--primary); cursor:pointer; }
+.transcription small { display:block; color:var(--muted); }
+.transcription p { margin:7px 0; }
+.review section { margin-top:10px; }
+#tabs:has(button:nth-child(4)) { display:grid; grid-template-columns:1fr 1fr; }
+.roster .finding { margin-left:0; }
 #full-record,#person-map { font-size:13px; margin-right:4px; }
 #person-return { display:block; }
 #resume { position:absolute; z-index:2; top:7px; right:7px; max-width:45%; color:var(--primary); }

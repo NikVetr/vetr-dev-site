@@ -7,12 +7,12 @@ const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.ur
 const {page,errors,close}=await openPage('electronic-anthropology/',{width:1400,height:900});
 try {
   const totals=()=>page.locator('#totals').textContent();
-  assert.equal(await totals(),'38 organizations · 257 links');
+  assert.equal(await totals(),'38 organizations · 265 links');
   const simulated=await page.evaluate(()=>{
     const api=/** @type {Window & {ElectronicAnthropology:{submit:(r:object)=>{edges:unknown[]}}}} */ (/** @type {unknown} */ (window));
     return api.ElectronicAnthropology.submit({through:2025}).edges.length;
   });
-  assert.equal(simulated,47);
+  assert.equal(simulated,164);
   const pos=await page.locator('#map').boundingBox();
   assert.ok(await page.locator('#options').isVisible());
   await page.locator('#provisional').click();
@@ -35,7 +35,7 @@ try {
   await page.mouse.move(edgeX,edgeY);
   await page.locator('#tip').filter({hasText:'CEA ↔ Lightcone'}).waitFor({timeout:3000});
   await page.mouse.click(edgeX,edgeY);
-  assert.match(await page.locator('#category').textContent(),/4 shared people/);
+  assert.match(await page.locator('#category').textContent(),/5 shared people/);
   assert.equal(await page.locator('#endpoints button').count(),2);
   await page.locator('#endpoints button').first().click();
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
@@ -109,18 +109,18 @@ try {
   await page.locator('#play').click();
   await page.waitForFunction(()=>document.querySelector('#period')?.textContent==='2015');
   await page.locator('#play').click();
-  assert.match(await totals(),/organizations · (8|9) links/);
+  assert.match(await totals(),/organizations · (32|37) links/);
   await page.locator('#year').press('End');
   await page.locator('#year').press('ArrowLeft');
-  assert.equal(await totals(),'38 organizations · 120 links');
+  assert.equal(await totals(),'38 organizations · 234 links');
   await page.locator('#year').press('End');
   await page.locator('#all').click();
-  assert.equal(await totals(),'4,959 organizations · 40,272 links');
+  assert.equal(await totals(),'4,959 organizations · 40,860 links');
   await page.locator('#core').click();
   for(const layout of ['force2','force3','tsne2','tsne3','smacof3','smacofSphere','smacof']){
     await page.locator('#layout').selectOption(layout);
     assert.equal(await page.locator('#rotation').isVisible(),layout.endsWith('3')||layout==='smacofSphere');
-    assert.equal(await totals(),'38 organizations · 257 links');
+    assert.equal(await totals(),'38 organizations · 265 links');
   }
   await page.locator('#node-law').selectOption('log');
   await page.locator('#edge-law').selectOption('linear');
@@ -129,7 +129,7 @@ try {
   assert.equal(await page.locator('#node-pct').textContent(),'250%');
   assert.equal(await page.locator('#edge-pct').textContent(),'10%');
   await page.locator('#roles').selectOption('board');
-  assert.match(await totals(),/35 links$/);
+  assert.match(await totals(),/36 links$/);
   await page.locator('#roles').selectOption('all');
   for (const size of ['degree','strength','katz','equal','people']) await page.locator('#size').selectOption(size);
   /** @type {string[]} */ const traffic=[];

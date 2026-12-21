@@ -6,7 +6,7 @@ From this folder with Node 22 or later, run
 echo '{"scope":"core","through":2025}' | node cli.mjs
 ```
 
-Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` after loading the network. Both return 32 represented families and 47 professional links for this example.
+Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` after loading the network. Both return 38 represented families and 164 professional links for this example.
 
 | Input | Values | Default |
 | --- | --- | --- |

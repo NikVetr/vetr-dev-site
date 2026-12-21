@@ -26,21 +26,29 @@ To generate a new encrypted extract, install Python's `cryptography` package in 
 
 ```sh
 python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
+  --results ~/Downloads/research-results.zip --dispatch ../tmp/electronic-anthropology-research \
   --research-link ~/Downloads/electronic-anthropology-private-link.txt
 ```
 
-This replaces `data/research.bin` using a fresh AES-256-GCM key, a 12-byte nonce and the audit checksum as associated data. Only the ciphertext file belongs in the site. To retire remote access remove the encrypted file from the deployment. Old links can still unlock copies of their matching file, including copies in Git history.
+This replaces `data/research.bin` using a fresh AES-256-GCM key, a 12-byte nonce and the dataset fingerprint as associated data. Only the ciphertext file belongs in the site. To retire remote access remove the encrypted file from the deployment. Old links can still unlock copies of their matching file, including copies in Git history.
 
 To refresh the same dataset for existing link holders use `--reuse-link` with their link file. The exporter checks that it unlocks the current file and generates a new nonce. Relationship evidence groups preserve the individual disclosure URLs, source type, locator when available and supplementary URLs. Treat reported identities, roles and relationships as provisional. External links may move or require access.
 
 ## Data and interpretation
 
-`prepare.py` reads selected checksummed tables directly from the Expansion 23 ZIP with Python 3.10+. The site serves one curated projection in `data/network.json`. Run the following from this folder to regenerate it. Omit the second line and the backslash for public data only.
+From this folder regenerate the combined projection and encrypted extract for the current private link with Python 3.10+ and `cryptography`. Keep the existing public and encrypted data together until the exporter verifies the link. The dispatch directory supplies the original `ownership.csv` and `assignments/R01/WORKLIST.csv`.
 
 ```sh
 python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
-  --private ~/Downloads/electronic-anthropology-relationships.json
+  --results ~/Downloads/research-results.zip --dispatch ../tmp/electronic-anthropology-research \
+  --reuse-link ~/Downloads/electronic-anthropology-private-link.txt
 ```
+
+The importer checks the Expansion 23 manifest, the exact research ZIP digest, packet ownership, progress, source and observation joins, and section totals. The graph adds 3,467 source observations from **add** and **confirm** claims with reviewed or partial progress, a known family, a consistent person and organization reference, direct, archived or secondary evidence, a locator, support and an identity basis. It excludes planned and future assertions. For timing it uses the reported start, otherwise a dated observation or endpoint, otherwise the upper year of a simple bounded reporting window. Free-form windows without a usable bound enter only in All years. Citations retain the original precision and limitations. Other roles include broad program participation and pledges.
+
+Open the private **People** table and expand a role for its research notes. **Outside the graph** on a person lists the remaining 1,303 claims, including proposed corrections, disputes and unmatched families. Affected baseline observations carry a review flag. No person IDs were combined or roles silently removed. **Rosters** in All years covers 45 sections at 15 organizations. The 540 printed entries remain transcriptions with their own sources and limitations. Handoffs and search logs stay in the original ZIP.
+
+The dataset fingerprint binds the updated projection to this research release. Prior counts-only overlays have different pattern indices. Add `--private` with an unused filename outside this checkout to write a matching overlay.
 
 The optional `--private` output is a separate counts-only overlay. Open it through **Settings → People & personal relationships → Open local file**. It contains counts of disclosed paths by organization pair, role patterns and type. Both the counts-only overlay and public JSON omit person identifiers and source URLs. Keep local overlays out of Git and public hosting. One relationship can support multiple paths. Its date and status can be unknown. Paths are drawn only in All years and are excluded from professional metrics.
 
@@ -48,13 +56,13 @@ The professional source is `analysis/results/round23/current_adjudicated_role_au
 
 The public representation aggregates those counts using common date patterns. Each pattern holds years for staff, leadership, board and other roles, then the same four without indexed-only evidence. Zero denotes no observation, and 2027 encodes All years. Each node holds the family name, group index, full-map coordinates, pairs of pattern index and count, then the core coordinates when available. Links are sorted groups of five numbers giving two family indices, their two pattern indices and a count. There is no key for linking people across pairs.
 
-The default coordinates and groups come from the retained Expansion 22 SMACOF exports. The 38-family view uses direct overlaps. The full layout uses Katz proximity and reached its iteration cap. Distances are approximate. All-time weights for the primary families match the retained map. Node metrics use the selected scope and the current release. The dated history is sparse and source coverage is uneven.
+The default coordinates and groups come from the retained Expansion 22 SMACOF exports. The 38-family view uses direct overlaps. The full layout uses Katz proximity and reached its iteration cap. Distances are approximate. The follow-up keeps these reference coordinates and the original Katz attenuation. Counts, centrality and the nearest-neighbor check use the updated links. Node metrics use the selected scope and the current release. The dated history is sparse and source coverage is uneven.
 
 ## Alternative layouts
 
 Choose **SMACOF · 2.5D sphere** to project the centered 3D fit radially onto a unit sphere. This view preserves directions and removes variation in distance from the center. Lines are chords. Faint nodes lie on the far side. Drag to rotate, Shift-drag to pan or use **Find** to turn an organization toward you. Overlap in the screen projection can hide a large angular separation. The nearest-neighbor check uses distances between the projected points in three dimensions, which rank neighbors in the same order as great-circle distance.
 
-After preparing public data, run `Rscript layouts.R` followed by `uv run --python 3.12 smacof3.py` to regenerate `data/layouts.json`. The published force and t-SNE coordinates used R 4.6.1, igraph 2.3.4, Rtsne 0.17 and jsonlite 2.0.0. The Python script pins its dependencies inline. Each scope uses all years and all professional roles. Changing filters preserves positions. The browser projects 3D coordinates orthographically.
+To reproduce the frozen layouts, prepare the Expansion 23 baseline in a separate working copy with only the archive argument, then run `Rscript layouts.R` followed by `uv run --python 3.12 smacof3.py` to regenerate `data/layouts.json`. The published force and t-SNE coordinates used R 4.6.1, igraph 2.3.4, Rtsne 0.17 and jsonlite 2.0.0. The Python script pins its dependencies inline. Each scope uses all years and all professional roles. Changing filters preserves positions. The browser projects 3D coordinates orthographically.
 
 Metric SMACOF in 3D uses the same dissimilarities as the 2D maps, with off-diagonal distances equal to one divided by the square root of one plus affinity. Core uses direct shared-person weights. All uses the full Katz affinity matrix with the archive's attenuation. Core takes the lowest raw stress of four starts. All starts from the archived 2D coordinates with seeded depth. Each result is rotated to align with its 2D map and scaled uniformly for display. Stress-1 was 0.234 for Core (336 iterations) and 0.352 for All (310 iterations). Lower overall stress need not improve nearest-neighbor link recovery.
 

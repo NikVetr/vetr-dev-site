@@ -4,7 +4,7 @@ import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../share
 import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks,neighborhood,spatialLayout} from './core/network.js';
 import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
 import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
-import {showRecords,showTrace,findRecords} from './records.js';
+import {showRecords,showTrace,findRecords,showRosters} from './records.js';
 
 // Take the key out of the address bar before fetching application data.
 let accessKey=new URLSearchParams(location.hash.slice(1)).get('research');
@@ -153,9 +153,11 @@ function run(data) {
     field('organization').hidden=!!pair;
     const pathsEnabled=year===ALL && input('show-paths').checked;
     const tabs=pair?[]:['Links'];
+    const history=research?.sections?.[selected];
     if(research) {
       if(!pair || pair.shared)tabs.push('People');
       if(pathsEnabled && (!pair || pair.paths))tabs.push('Personal');
+      if(!pair && history && year===ALL)tabs.push('Rosters');
     }
     if(!tabs.includes(tab))tab=tabs[0]??'';
     field('tabs').hidden=tabs.length<2;
@@ -165,7 +167,8 @@ function run(data) {
       return button;
     }));
     field('connections').hidden=tab!=='Links';
-    if(research && tab!=='Links')
+    if(tab==='Rosters' && history)showRosters(records,history);
+    else if(research && tab!=='Links')
       showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal',focusPerson);
     if(pair) {
       field('name').textContent='Connection';
@@ -459,7 +462,7 @@ try {
     if(!response.ok)throw new Error('Could not load '+file+' ('+response.status+').');
     return response.json();
   }));
-  if(data.dataset!==layouts.dataset)throw new Error('Layout version mismatch. Reload the page.');
+  if((data.layoutDataset??data.dataset)!==layouts.dataset)throw new Error('Layout version mismatch. Reload the page.');
   run({...data,layouts});
 } catch (error) {
   field('totals').textContent='Network unavailable';

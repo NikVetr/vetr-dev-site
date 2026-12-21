@@ -2,10 +2,13 @@ import {ALL,criteria,validateOverlay} from './network.js';
 
 /** @typedef {import('./network.js').Dataset} Dataset */
 /** @typedef {import('./network.js').Request} Request */
-/** @typedef {[person:number,layer:number,year:number,indexed:boolean,title:string,url:string]} Role */
+/** @typedef {{id:string,access:string,locator:string,dates:string,basis:string,support:string,limit:string}} Finding */
+/** @typedef {Finding & {title:string,org:string,url:string,reason:string}} Review */
+/** @typedef {{year:string,section:string,entity:string,basis:string,scope:string,status:string,omissions:string,entries:string[][],sources:string[]}} Roster */
+/** @typedef {[person:number,layer:number,year:number,indexed:boolean,title:string,url:string,evidence?:Finding|{flag:string}]} Role */
 /** @typedef {[url:string,tier:string,indexed:boolean,locator:string]} Citation */
-/** @typedef {[first:number,second:number,type:string,status:string,indexed:boolean,url:string,sources?:Citation[]]} Disclosure */
-/** @typedef {import('./network.js').Overlay & {names:string[], roles:Role[][], ties:Disclosure[]}} Research */
+/** @typedef {[first:number,second:number,type:string,status:string,indexed:boolean,url:string,sources?:Citation[],directions?:[string,boolean][]]} Disclosure */
+/** @typedef {import('./network.js').Overlay & {names:string[], roles:Role[][], ties:Disclosure[],reviews?:Record<number,Review[]>,sections?:Record<number,Roster[]>}} Research */
 
 /** @param {Dataset} data @param {string} token @param {ArrayBuffer} file
  * @returns {Promise<Research>} */
@@ -46,7 +49,7 @@ export function indexPeople(records) {
       roles.set(org,list);
     }
   });
-  return {people,ties:records.ties};
+  return {people,ties:records.ties,reviews:records.reviews};
 }
 /** @typedef {ReturnType<typeof indexPeople>} Directory */
 /** @typedef {ReturnType<typeof tracePerson>} Trace */

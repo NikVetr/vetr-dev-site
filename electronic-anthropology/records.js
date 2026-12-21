@@ -14,15 +14,47 @@ function source(url,text) {
     [text+' · '+new URL(url).hostname.replace(/^www\./,'')+' ↗']) : el('span',{},[text]);
 }
 
+/** @param {import('./core/research.js').Finding} item */
+function finding(item){
+  const detail=el('details',{class:'finding'},[el('summary',{},['Research note · '+item.id])]);
+  for(const line of [item.dates,item.basis,item.locator,item.support,item.limit]){
+    if(line)detail.append(el('div',{},[line]));
+  }
+  return detail;
+}
+
 /** @param {string} org @param {Role[]} rows */
 function evidence(org,rows) {
   const list=el('div',{class:'evidence'},[el('strong',{},[org])]);
-  for (const [,layer,year,indexed,title,url] of rows.toSorted((a,b)=>a[2]-b[2])) {
+  for (const [,layer,year,indexed,title,url,item] of rows.toSorted((a,b)=>a[2]-b[2])) {
     const when=year===ALL?'Undated':'By '+year;
     const role=['Staff','Leadership','Board','Other'][layer];
-    list.append(el('div',{},[title]),el('small',{},[role+' · '+when+' · ',source(url,indexed?'Index only':'Source')]));
+    const label=item && 'access' in item && item.access==='secondary'?'Secondary':indexed?'Index only':'Source';
+    list.append(el('div',{},[title]),el('small',{},[role+' · '+when+' · ',source(url,label)]));
+    if(item)list.append('flag' in item?el('small',{class:'tie'},[item.flag+' · See person for review']):finding(item));
   }
   return list;
+}
+
+/** @param {HTMLElement} box @param {import('./core/research.js').Roster[]} sections */
+export function showRosters(box,sections){
+  box.append(el('p',{class:'note'},['Historical transcriptions. Names have not been matched to individual IDs. These lists do not add graph links.']));
+  for(const section of sections){
+    const label=section.year+' · '+section.section+' · '+section.entries.length+' entries';
+    const panel=el('details',{class:'transcription'},[
+      el('summary',{},[label,el('small',{},[section.status.replaceAll('_',' ')])]),
+      el('strong',{},[section.entity])
+    ]);
+    for(const text of [section.scope,section.basis,section.omissions])if(text)panel.append(el('p',{},[text]));
+    const sources=el('details',{},[el('summary',{},['Section sources'])]);
+    for(const url of section.sources)sources.append(el('div',{},[source(url,'Source')]));
+    if(section.sources.length)panel.append(sources);
+    for(const [name,title,capacity,url,access,locator,uncertainty] of section.entries){
+      panel.append(el('div',{class:'evidence'},[el('strong',{},[name]),el('div',{},[title||capacity]),
+        el('small',{},[source(url,access.replaceAll('_',' ')),' · '+locator]),el('div',{},[uncertainty])]));
+    }
+    box.append(panel);
+  }
 }
 
 /** @typedef {import('./core/research.js').Directory} Directory */
@@ -144,6 +176,18 @@ export function showTrace(box,data,directory,trace,choosePerson,chooseOrg) {
     const detail=el('details',{},[el('summary',{class:'tie'},[tieLabel(tie)]),citations(tie)]);
     for(const [org,rows] of otherRoles)detail.append(evidence(data.nodes[org][0],rows));
     list.append(el('section',{},[title,detail]));
+  }
+  const reviews=directory.reviews?.[trace.id];
+  if(reviews?.length){
+    const pending=el('details',{class:'review'},[
+      el('summary',{},['Outside the graph · '+reviews.length]),
+      el('p',{class:'note'},['All years and roles. These research notes require review or refer to organizations outside the map. They do not change the graph.'])
+    ]);
+    for(const item of reviews){
+      pending.append(el('section',{},[el('strong',{},[item.reason]),el('div',{},[[item.org,item.title].filter(Boolean).join(' · ')]),
+        source(item.url,item.access.replaceAll('_',' ')),finding(item)]));
+    }
+    list.append(pending);
   }
   box.append(list);
 }

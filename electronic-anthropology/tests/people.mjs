@@ -33,8 +33,8 @@ try {
   };
   await find('CEA');
   assert.equal(await page.locator('.roster tbody tr').count(),2);
-  assert.deepEqual(await page.locator('#distances span').allTextContents(),['29','8','0','0']);
-  assert.match(await page.locator('#clustering').textContent(),/of 406 neighbor pairs/);
+  assert.deepEqual(await page.locator('#distances span').allTextContents(),['30','7','0','0']);
+  assert.match(await page.locator('#clustering').textContent(),/of 435 neighbor pairs/);
   await page.locator('.roster summary').first().click();
   assert.equal(await page.locator('.evidence a').first().getAttribute('href'),'https://example.org/source');
   // Count actual line strokes on each frame. Circles and label leaders use different widths.

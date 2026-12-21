@@ -62,17 +62,17 @@ test('layout alternatives change coordinates alone, including depth in 3D',()=>{
 test('all years reproduces the public family counts and reference Katz score',()=>{
   const full=submit(data);
   assert.equal(full.count,38);
-  assert.equal(full.edges.length,257);
-  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),749);
-  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),2469);
-  assert(Math.abs(full.nodes[11].katz-1.97943208393135)<1e-10);
-  assert.equal(submit(data,{roles:'board'}).edges.length,35);
-  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,185);
-  assert.equal(submit(data,{excludeIndexed:true}).edges.length,248);
+  assert.equal(full.edges.length,265);
+  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),833);
+  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),2518);
+  assert(Math.abs(full.nodes[11].katz-2.101570170688368)<1e-10);
+  assert.equal(submit(data,{roles:'board'}).edges.length,36);
+  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,194);
+  assert.equal(submit(data,{excludeIndexed:true}).edges.length,262);
   const wide=submit(data,{scope:'all'});
   assert.equal(wide.count,4959);
-  assert.equal(wide.edges.length,40272);
-  assert.equal(wide.nodes.reduce((n,v)=>n+v.people,0),10248);
+  assert.equal(wide.edges.length,40860);
+  assert.equal(wide.nodes.reduce((n,v)=>n+v.people,0),10413);
   assert.deepEqual(wide.edges.filter(e=>e.b<38),full.edges);
   assert.throws(()=>submit(data,{through:2027}),/2010/);
   assert.throws(()=>submit(data,{roles:'CEO'}),/role/);
@@ -80,7 +80,7 @@ test('all years reproduces the public family counts and reference Katz score',()
 
 test('cumulative playback retains previous nodes, people and weights, then admits undated claims',()=>{
   let prior=submit(data,{through:2010});
-  assert.equal(prior.count,4);
+  assert.equal(prior.count,6);
   for(const y of periods.slice(1)){
     const next=submit(data,{through:y===ALL?'all':y});
     for(const n of prior.nodes)assert(next.nodes[n.id].people>=n.people);
@@ -88,11 +88,11 @@ test('cumulative playback retains previous nodes, people and weights, then admit
       const found=next.edges.find(e=>e.a===edge.a && e.b===edge.b);
       assert(found && found.weight>=edge.weight);
     }
-    if(y===2025)assert.equal(next.edges.length,47);
-    if(y===2026)assert.equal(next.edges.length,120);
+    if(y===2025)assert.equal(next.edges.length,164);
+    if(y===2026)assert.equal(next.edges.length,234);
     prior=next;
   }
-  assert.equal(prior.edges.length,257);
+  assert.equal(prior.edges.length,265);
 });
 
 test('private overlay is validated and only available at all years',()=>{

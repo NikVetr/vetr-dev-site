@@ -13,6 +13,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from zipfile import ZipFile
 
+from followup import RESULTS_SHA256, import_results
+
 HERE = Path(__file__).resolve().parent
 ROOT = 'ea-network-expansion23/'
 GROUPS = ['Core EA', 'Funders / giving', 'AI / rationality', 'Animal welfare', 'Global health', 'Context']
@@ -42,7 +44,7 @@ def bucket(row):
     return year
 
 
-def projection(read):
+def projection(read, audit, *, baseline=True) -> tuple[dict, dict]:
     catalog = read('mds/organization_centrality.csv')
     catalog.sort(key=lambda r: (r['primary'] != 'True', r['name']))
     ids = {r['name']: i for i, r in enumerate(catalog)}
@@ -53,7 +55,7 @@ def projection(read):
     # Each vector records the first usable year by role, with and without index snippets.
     # 0 = no qualifying role. Conservative period-only evidence enters at the upper bound.
     people = defaultdict(dict)
-    for r in read(AUDIT):
+    for r in audit:
         family = ids[r['org_family']]
         years = people[r['person_id']].setdefault(family, [0] * 8)
         year = bucket(r)
@@ -93,9 +95,9 @@ def projection(read):
     pairs = read('network_pairs.csv')
     for r in pairs:
         key = tuple(sorted((ids[r['organization_a']], ids[r['organization_b']])))
-        if weights[key] != int(r['public_shared_people']):
+        if weights[key] < int(r['public_shared_people']) or (baseline and weights[key] != int(r['public_shared_people'])):
             raise ValueError(f'Weight mismatch for {key}')
-    if (core, len(ids), len(people), len(pairs), len(weights)) != (38, 4959, 2341, 703, 40272):
+    if baseline and (core, len(ids), len(people), len(pairs), len(weights)) != (38, 4959, 2341, 703, 40272):
         raise ValueError('Unexpected Expansion 23 projection')
     beta = next(float(r['beta']) for r in read('analysis/results/round22/sensitivity_scenarios.csv')
                 if r['scenario_id'] == 'all_public__primary_only__a50')
@@ -108,11 +110,14 @@ def disclosures(read):
     for r in read('relationships.csv'):
         if r['user_supplied'] != 'False':
             continue
-        group = groups.setdefault(r['relationship_group_id'], dict(r, sources=[]))
+        group = groups.setdefault(r['relationship_group_id'], dict(r, sources=[], directions=[]))
         if r['relationship_type'] != group['relationship_type'] or (
             {r['person_a_id'], r['person_b_id']} != {group['person_a_id'], group['person_b_id']}
         ):
             raise ValueError('Inconsistent disclosure group')
+        direction = [r['direction'], group['person_a_id'] == r['person_a_id']]
+        if direction not in group['directions']:
+            group['directions'].append(direction)
         group['sources'].append([r['source_url'], r['evidence_tier'], r['indexed_only'] == 'True',
                                  r['source_locator'] or r['evidence_locator']])
         for url in json.loads(r['corroborating_source_urls'] or '[]'):
@@ -120,7 +125,7 @@ def disclosures(read):
     yield from groups.values()
 
 
-def local_overlay(rows, people, fingerprint):
+def local_overlay(rows, people, fingerprint, *, baseline=True):
     # One disclosure group can span many pairs. Keep only counts by family, role and type.
     paths = Counter()
     for r in rows:
@@ -129,23 +134,31 @@ def local_overlay(rows, people, fingerprint):
                 if a != b:
                     pair = (a, b, x, y) if a < b else (b, a, y, x)
                     paths[(*pair, r['relationship_type'])] += 1
-    if len({p[:2] for p in paths}) != 2923:
+    if baseline and len({p[:2] for p in paths}) != 2923:
         raise ValueError('Personal path count differs from the reviewed release')
     return dict(dataset=fingerprint, paths=[[*key, v] for key, v in sorted(paths.items())])
 
 
-def research_data(read, data, rows, overlay):
+def research_data(read, data, rows, overlay, audit, reviews, sections, flags):
     names = {r['person_id']: r['name'] for r in read('people.csv')}
     ids = {key: i for i, key in enumerate(names)}
     families = {node[0]: i for i, node in enumerate(data['nodes'])}
     roles = [[] for _ in families]
-    for r in read(AUDIT):
-        roles[families[r['org_family']]].append([
+    for r in audit:
+        role = [
             ids[r['person_id']], LAYERS.index(r['network_layer']), bucket(r),
-            r['indexed_only'] == 'True', r['role_title'], r['source_url']])
+            r['indexed_only'] == 'True', r['role_title'], r['source_url']]
+        if 'evidence' in r:
+            role.append(r['evidence'])
+        elif r['observation_id'] in flags:
+            role.append(dict(flag=', '.join(sorted(set(flags[r['observation_id']])))))
+        roles[families[r['org_family']]].append(role)
     ties = [[ids[r['person_a_id']], ids[r['person_b_id']], r['relationship_type'],
-             r['relationship_status'], r['indexed_only'] == 'True', r['source_url'], r['sources']] for r in rows]
-    return dict(**overlay, names=list(names.values()), roles=roles, ties=ties)
+             r['relationship_status'], r['indexed_only'] == 'True', r['source_url'], r['sources'],
+             r['directions']] for r in rows]
+    return dict(**overlay, names=list(names.values()), roles=roles, ties=ties,
+                reviews={ids[i]: v for i, v in reviews.items()},
+                sections={families[f]: v for f, v in sections.items()})
 
 
 def encrypt_research(records: dict, link: Path, reuse: bool):
@@ -156,7 +169,8 @@ def encrypt_research(records: dict, link: Path, reuse: bool):
     if reuse:
         key = base64.urlsafe_b64decode(link.read_text().strip().removeprefix(prefix) + '=')
         previous = path.read_bytes()
-        AESGCM(key).decrypt(previous[:12], previous[12:], records['dataset'].encode())
+        prior_id = json.loads((path.parent / 'network.json').read_bytes())['dataset']
+        AESGCM(key).decrypt(previous[:12], previous[12:], prior_id.encode())
     else:
         key = AESGCM.generate_key(bit_length=256)
     nonce = os.urandom(12)
@@ -173,12 +187,16 @@ def encrypt_research(records: dict, link: Path, reuse: bool):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
+    parser.add_argument('--results', type=Path, help='December research-results.zip')
+    parser.add_argument('--dispatch', type=Path, help='Original assignments and ownership directory')
     parser.add_argument('--private', type=Path, help='Write local relationship overlay outside the site')
     links = parser.add_mutually_exclusive_group()
     links.add_argument('--research-link', type=Path, help='Encrypt the research view and write a new private link outside the site')
     links.add_argument('--reuse-link', type=Path, help='Update the same research dataset for holders of its existing link')
     args = parser.parse_args()
     link = args.research_link or args.reuse_link
+    if bool(args.results) != bool(args.dispatch):
+        parser.error('Use --results and --dispatch together.')
     if any(p and p.resolve().is_relative_to(HERE.parent) for p in (args.private, link)):
         parser.error('Keep private files outside the site checkout.')
     csv.field_size_limit(10**8)
@@ -191,17 +209,30 @@ def main():
         def read(path):
             return read_rows(bundle, path, hashes)
 
-        data, people = projection(read)
+        audit = read(AUDIT)
+        data, people = projection(read, audit)
         data['dataset'] = hashes[AUDIT]
+        reviews, sections, flags = {}, {}, {}
+        rows = list(disclosures(read))
+        overlay = local_overlay(rows, people, data['dataset'])
+        if args.results:
+            additions, reviews, sections, flags = import_results(args.results, args.dispatch, audit)
+            audit.extend(additions)
+            data, people = projection(read, audit, baseline=False)
+            data['layoutDataset'] = hashes[AUDIT]
+            data['followup'] = dict(date='2026-12-20', included=len(additions),
+                                    review=sum(map(len, reviews.values())))
+            digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode() + RESULTS_SHA256.encode())
+            data['dataset'] = digest.hexdigest()
+            overlay = local_overlay(rows, people, data['dataset'], baseline=False)
         if args.private or link:
-            rows = list(disclosures(read))
-            overlay = local_overlay(rows, people, data['dataset'])
             if args.private:
                 with os.fdopen(os.open(args.private, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
                     json.dump(overlay, f, separators=(',', ':'))
                 print(f'Private overlay saved to {args.private}')
             if link:
-                encrypt_research(research_data(read, data, rows, overlay), link, bool(args.reuse_link))
+                records = research_data(read, data, rows, overlay, audit, reviews, sections, flags)
+                encrypt_research(records, link, bool(args.reuse_link))
         write_json(HERE / 'data/network.json', data)
 
 
