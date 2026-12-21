@@ -53,6 +53,31 @@ try {
   await page.locator('#query').press('Enter');
   assert.equal(await page.locator('#finder').isVisible(),false);
   assert.equal(await page.locator('#name').textContent(),'GiveWell');
+  // Measure the focus ring on every frame, including the off-center lens ramp.
+  await page.evaluate(()=>{
+    const ctx=document.querySelector('canvas')?.getContext('2d');
+    if(!ctx)throw Error('Missing map');
+    const arc=ctx.arc.bind(ctx),stroke=ctx.stroke.bind(ctx);
+    /** @type {number[][]} */ const rings=[];
+    let circle=[0,0,0];
+    Object.assign(window,{rings});
+    ctx.arc=(x,y,r,...args)=>{circle=[x,y,r];arc(x,y,r,...args);};
+    ctx.stroke=(/** @type {Path2D|undefined} */ path=undefined)=>{
+      if(Math.abs(ctx.lineWidth-1.8)<.001)rings.push(circle);
+      if(path)stroke(path);else stroke();
+    };
+  });
+  for(let i=0;i<7;i++)await page.locator('#in').click();
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  const first=await page.evaluate(()=>(/** @type {any} */(window)).rings.splice(0).at(-1));
+  await page.mouse.move(pinned.x+first[0]+10,pinned.y+first[1]+2);
+  await page.waitForFunction(()=>(/** @type {any} */(window)).rings.length>=8);
+  await page.mouse.move(pinned.x+first[0]-4,pinned.y+first[1]);
+  await page.waitForFunction(()=>(/** @type {any} */(window)).rings.length>=16);
+  const rings=await page.evaluate(()=>(/** @type {any} */(window)).rings);
+  assert.ok(rings.every((/** @type {number[]} */ [x,y])=>Math.hypot(x-first[0],y-first[1])<.01));
+  assert.ok(rings.at(-1)[2]<first[2]);
+  await page.mouse.move(0,0);
   await page.keyboard.press('Escape');
   await page.locator('#fit').click();
   await page.evaluate(()=>{

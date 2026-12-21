@@ -2,6 +2,7 @@
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
 /** @typedef {{x:number,y:number,r:number,u:number,v:number,z:number,dx:number,dy:number,sizeRatio:number,baseRadius:number,inside:boolean}} Point */
+/** @typedef {{id:number,x:number,y:number,reach:number}} Anchor */
 /** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number, gradient:boolean, boundary:boolean, radius:number, warp:number, zoom:number}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
 const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
@@ -64,6 +65,7 @@ export function networkMap(canvas,tip,onSelect) {
   let px=-1,py=-1, lensX=-1,lensY=-1,power=0;
   let range=0,yaw=0,pitch=0,lastPaint=0;
   /** @type {Set<number>} */ const moving=new Set();
+  /** @type {Anchor|null} */ let held=null;
   /** @type {string[]} */ let labelColors=[];
   let paper='', ink='', wire='', personal='',grid='';
   /** @type {string[]} */
@@ -128,7 +130,7 @@ export function networkMap(canvas,tip,onSelect) {
   function show(next,years,groups,settings,personalPaths,selected,neighbor,ms,person) {
     const reset=!graph || graph.nodes.length!==next.nodes.length || graph.layout!==next.layout;
     if (reset) {
-      tx=ty=yaw=pitch=0; scale=1;moving.clear();
+      tx=ty=yaw=pitch=0; scale=1;moving.clear();held=null;
       points=next.nodes.map(()=>({x:0,y:0,r:0,u:0,v:0,z:0,dx:0,dy:0,sizeRatio:1,baseRadius:0,inside:false}));
     }
     oldRadius=reset?next.nodes.map(()=>0):target;
@@ -193,13 +195,33 @@ export function networkMap(canvas,tip,onSelect) {
         p.y+=dy*amount;
         if(p.inside)p.r*=1+style.zoom*2.48*power*(1-distance)**2*(isWide()?.94:.72);
       }
-      if (px>=0 && n.people) {
+      if (px>=0 && n.people && !moving.has(i)) {
         const distance=Math.hypot(p.x-px,p.y-py);
         if (distance<Math.max(p.r+3,isWide()?10:15) && distance<closest) {
           closest=distance;hover=i;
         }
       }
     }
+  }
+  // Hit-test the last displayed frame. A reeled neighbor can be far from its
+  // unwarped coordinates. Keep the original hit within reach as its radius eases.
+  function displayedNode(/** @type {number} */ x,/** @type {number} */ y,touch=false) {
+    let best=-1,closest=Infinity;
+    if(held && graph.nodes[held.id].people && Math.hypot(x-held.x,y-held.y)<=held.reach)return held.id;
+    points.forEach(({x:u,y:v,r},i)=>{
+      if(!r || !graph.nodes[i].people)return;
+      const d=Math.hypot(u-x,v-y);
+      if(d<closest && d<=Math.max(touch?18:isWide()?10:15,r+3)){best=i;closest=d;}
+    });
+    return best;
+  }
+  function captureAnchor(){
+    if(!style.pull || px<0)return null;
+    const id=displayedNode(px,py);
+    if(id<0)return null;
+    if(held?.id===id)return held;
+    const {x,y}=points[id];
+    return {id,x,y,reach:Math.hypot(px-x,py-y)+3};
   }
   const obstacles=Array.from(document.querySelectorAll('#summary,#key,#zoom,#resume,#tip'));
   function reserved() {
@@ -211,17 +233,18 @@ export function networkMap(canvas,tip,onSelect) {
   }
   // Use the same similarity transform for every neighbor, including those
   // already on screen. Measure offsets before the nonlinear hover lens.
-  /** @param {number} now */
-  function reel(now) {
+  /** @param {number} now @param {Anchor|null} hit */
+  function reel(now,hit) {
     const step=style.animate?1-Math.exp(-Math.min(42,now-lastPaint)/90):1;
     lastPaint=now;
-    const anchor=points[hover];
+    held=null;
     /** @type {Set<number>} */ const linked=new Set();
     let fit=1;
-    if(anchor && style.pull) {
+    if(hit) {
+      const anchor=points[hit.id];
       for(const group of [trace?.edges??graph.edges,trace?.paths??paths])for(const {a,b} of group) {
-        if(a===hover)linked.add(b);
-        if(b===hover)linked.add(a);
+        if(a===hit.id)linked.add(b);
+        if(b===hit.id)linked.add(a);
       }
       let outside=false;
       for(const id of linked) {
@@ -230,12 +253,15 @@ export function networkMap(canvas,tip,onSelect) {
         const x=p.u-anchor.u,y=p.v-anchor.v;
         outside ||= p.u<0 || p.u>width || p.v<0 || p.v>height;
         // Reserve space for labels, with smaller insets near the border.
-        const horizontal=x<0?anchor.x:width-anchor.x;
-        const vertical=y<0?anchor.y:height-anchor.y;
+        const horizontal=x<0?hit.x:width-hit.x;
+        const vertical=y<0?hit.y:height-hit.y;
         if(x)fit=Math.min(fit,(horizontal-Math.min(55,horizontal*.25))/Math.abs(x));
         if(y)fit=Math.min(fit,(vertical-Math.min(45,vertical*.25))/Math.abs(y));
       }
       if(outside && fit>0 && fit<1){
+        held=hit;hover=hit.id;
+        // Cancel both lens displacement and any motion from the preceding pull.
+        anchor.dx=hit.x-anchor.x;anchor.dy=hit.y-anchor.y;
         linked.add(hover);
         for(const id of linked)moving.add(id);
       } else linked.clear();
@@ -243,8 +269,8 @@ export function networkMap(canvas,tip,onSelect) {
     let active=false;
     for(const id of moving) {
       const p=points[id], pull=linked.has(id);
-      const x=pull?anchor.x+fit*(p.u-anchor.u)-p.x:0;
-      const y=pull?anchor.y+fit*(p.v-anchor.v)-p.y:0;
+      const x=pull && held?held.x+fit*(p.u-points[held.id].u)-p.x:0;
+      const y=pull && held?held.y+fit*(p.v-points[held.id].v)-p.y:0;
       // Scale circles with the same diameter rule used by camera zoom.
       const size=pull && p.r?p.baseRadius*Math.pow(fit,.38)/p.r:1;
       p.dx+=(x-p.dx)*step;p.dy+=(y-p.dy)*step;p.sizeRatio+=(size-p.sizeRatio)*step;
@@ -454,8 +480,9 @@ export function networkMap(canvas,tip,onSelect) {
     power=style.animate?power+(desired-power)*.33:0;
     if(Math.abs(power-desired)<.005) power=desired;
     if(px>=0) {lensX=px;lensY=py;}
+    const anchor=captureAnchor();
     project(t);
-    const reeling=reel(now);
+    const reeling=reel(now,anchor);
     const focus=hover>=0?hover:selection;
     const edge=hover<0 && px>=0?pickLink(px,py):null;
     const pair=edge??(other>=0 && hover<0?{a:selection,b:other}:null);
@@ -533,7 +560,7 @@ export function networkMap(canvas,tip,onSelect) {
     drawNames(focus,neighbors);
     if (t<1 || desired!==power || reeling) schedule();
   }
-  function leave(){ px=py=-1;schedule(); }
+  function leave(){ px=py=-1;held=null;schedule(); }
   function fit(){
     scale=1;tx=ty=yaw=pitch=0;leave();
     if(!trace?.nodes.size)return;
@@ -599,13 +626,7 @@ export function networkMap(canvas,tip,onSelect) {
       cancelAnimationFrame(raf);
       paint(performance.now());
     }
-    let best=-1,closest=Infinity;
-    points.forEach(({x,y,r},i)=>{
-      const d=Math.hypot(x-e.offsetX,y-e.offsetY);
-      if (r && graph.nodes[i].people && d<closest && d<=Math.max(e.pointerType==='touch'?18:12,r+4)) {
-        best=i;closest=d;
-      }
-    });
+    const best=displayedNode(e.offsetX,e.offsetY,e.pointerType==='touch');
     const edge=best<0?pickLink(e.offsetX,e.offsetY,e.pointerType==='touch'?10:5):null;
     leave();
     if(edge && selection===edge.b)onSelect(edge.b,edge.a);
