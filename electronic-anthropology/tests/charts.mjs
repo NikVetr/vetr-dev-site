@@ -25,7 +25,45 @@ try{
   await id('year').press('ArrowLeft');
   assert.match(await detail(),/of 24 shared/);
   await id('year').press('End');
+  // Probe the actual curves, including the compressed first period and
+  // the separate undated column. Clicking a curve locks its year and peer.
+  await page.evaluate(()=>{
+    const ctx=/** @type {HTMLCanvasElement} */(document.querySelector('#chart')).getContext('2d');
+    if(!ctx)throw Error('Missing chart');
+    const curves=/** @type {number[][]} */([]),clear=ctx.clearRect.bind(ctx);
+    Object.assign(window,{curves});
+    ctx.clearRect=(...args)=>{curves.length=0;clear(...args);};
+    const cubic=Path2D.prototype.bezierCurveTo;
+    Path2D.prototype.bezierCurveTo=function(/** @type {Parameters<typeof cubic>} */ ...args){
+      curves.push(args);cubic.apply(this,args);
+    };
+  });
   await id('all-peers').click();
+  const curves=/** @type {number[][]} */(await page.evaluate(()=>(/** @type {any} */(window)).curves));
+  const expected=await page.evaluate(()=>{
+    const rows=(/** @type {any} */(window)).ElectronicAnthropology.timing({},23);
+    return rows.slice(0,16).reduce((/** @type {number} */ sum,/** @type {{years:{x:number,y:number}[]}} */ row)=>
+      sum+new Set(row.years.map(d=>Math.max(2010,d.x,d.y))).size,0);
+  });
+  assert.ok(expected>16);
+  assert.equal(curves.length,expected);
+  assert.equal(new Set(curves.map(c=>c.slice(-2).join())).size,expected);
+  const [u,v,s,t,x,y]=curves[0];
+  assert.ok(u<s && s<x && t===y && v!==y);
+  const area=await id('chart').boundingBox();
+  await page.mouse.click(area.x+(u+s)/2,area.y+(v+t)/2);
+  const lock=await detail();
+  assert.match(lock,/Locked .* of .* shared/);
+  await page.mouse.move(12,12);
+  assert.equal(await detail(),lock);
+  assert.equal(await id('inspect-pair').textContent(),'Inspect strand');
+  await id('chart').press('Escape');
+  await id('chart').press('ArrowLeft');
+  await id('chart').press('Enter');
+  assert.match(await detail(),/Locked · Undated .*3 of 27 shared/);
+  await id('year').press('ArrowLeft');
+  assert.doesNotMatch(await detail(),/Locked/);
+  await id('year').press('End');
   await id('chart').press('ArrowDown');
   await id('chart').press('Enter');
   assert.ok(await id('swap').isVisible());
@@ -64,5 +102,5 @@ try{
   assert.ok(await id('chart-pan').evaluate((/** @type {HTMLElement} */ e)=>e.scrollWidth===e.clientWidth && e.scrollHeight<=e.clientHeight+1));
   await view('map');
   assert.deepEqual(errors,[]);
-  console.log('Matrix, first-year grid, reversal, changing dates, filters, playback, keyboard and phone checks passed');
+  console.log('Matrix, curved strands, year locking, grid, reversal, filters, playback, keyboard and phone checks passed');
 }finally{await close();}

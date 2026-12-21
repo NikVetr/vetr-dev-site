@@ -39,6 +39,7 @@ function run(data) {
   let person=-1,returnOrg=-1,returnPerson=-1,mode='both';
   let scope='core',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
   let progress=1,lastTick=0,view='map';
+  /** @type {import('./charts.js').Strand|undefined} */ let strand;
   const graph=()=>timeline[year-FIRST];
   const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked,layout:select('layout').value});
   const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
@@ -65,9 +66,10 @@ function run(data) {
     if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],
       input('show-paths').checked?select('kind').value:'');
   });
-  const charts=comparison(data,(a,b)=>inspect(a,false,b),()=>switchView('timing'),field);
+  const charts=comparison(data,(a,b,cohort)=>inspect(a,false,b,cohort),()=>switchView('timing'),field);
   function switchView(/** @type {string} */ next){
     if(person>=0 && next!=='map')closePanel();
+    if(view!==next && strand){strand=undefined;details();}
     view=next;
     const isMap=view==='map';
     if(isMap)charts.hide();
@@ -187,10 +189,11 @@ function run(data) {
     }
     const pair=links.get(other);
     if(!pair)other=-1;
+    if(!pair || (strand && strand.year>year))strand=undefined;
     const endpoints=field('endpoints');
     endpoints.replaceChildren();
     field('organization').hidden=!!pair;
-    const pathsEnabled=year===ALL && input('show-paths').checked;
+    const pathsEnabled=!strand && year===ALL && input('show-paths').checked;
     const tabs=pair?[]:['Links'];
     const history=research?.sections?.[selected];
     if(research) {
@@ -208,10 +211,11 @@ function run(data) {
     field('connections').hidden=tab!=='Links';
     if(tab==='Rosters' && history)showRosters(records,history);
     else if(research && directory && tab!=='Links')
-      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal',focusPerson,directory);
+      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal',focusPerson,directory,strand?.year);
     if(pair) {
       field('name').textContent='Connection';
-      field('category').textContent=periodName(year)+' · '+pair.shared+(pair.shared===1?' shared person':' shared people')+
+      field('category').textContent=strand?(strand.year===ALL?'Undated':periodName(strand.year))+' strand · '+strand.count+' of '+pair.shared+' shared':
+        periodName(year)+' · '+pair.shared+(pair.shared===1?' shared person':' shared people')+
         (pair.paths?' · '+pair.paths+(pair.paths===1?' personal path':' personal paths'):'');
       for(const id of [selected,other]){
         const button=el('button',{},[graph().nodes[id].name+' →']);
@@ -261,6 +265,7 @@ function run(data) {
     details();paint(ms);
   }
   function rebuild() {
+    strand=undefined;
     const query=filters();
     const three=spatialLayout(query.layout);
     field('rotation').hidden=!three;
@@ -318,6 +323,7 @@ function run(data) {
     lastTick=performance.now();timer=requestAnimationFrame(advance);
   }
   function closePanel() {
+    strand=undefined;
     const reset=person>=0;
     person=selected=other=returnOrg=returnPerson=-1;
     inspector.hidden=true;options.hidden=!pinned.matches;
@@ -331,8 +337,9 @@ function run(data) {
     field('settings').setAttribute('aria-expanded',String(pinned.matches));
     options.hidden=!pinned.matches;inspector.hidden=false;inspector.scrollTop=0;
   }
-  /** @param {number} id @param {boolean} center @param {number} [neighbor] */
-  function inspect(id,center,neighbor=-1) {
+  /** @param {number} id @param {boolean} center @param {number} [neighbor] @param {import('./charts.js').Strand} [cohort] */
+  function inspect(id,center,neighbor=-1,cohort) {
+    strand=cohort;
     if(person>=0)returnPerson=person;
     person=-1;selected=id;other=neighbor;limit=18;tab=research?'People':'Links';
     if(view!=='map' && center)charts.focus(id,neighbor);

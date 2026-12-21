@@ -1,7 +1,7 @@
 import {el} from '../shared/dom.js';
 import {inspectPeople,searchKey,personRoles} from './core/research.js';
 import {labelFor,format} from './map.js';
-import {ALL,criteria} from './core/network.js';
+import {ALL,FIRST,criteria} from './core/network.js';
 
 /** @typedef {import('./core/research.js').Research} Research */
 /** @typedef {import('./core/research.js').Role} Role */
@@ -145,9 +145,11 @@ function citations([,,,,indexed,url,sources]) {
 
 /** @param {HTMLElement} box @param {Dataset} data @param {Research} records
  * @param {Request} request @param {number} a @param {number} b @param {string} kind
- * @param {boolean} personal @param {Choose} select @param {Directory} directory */
-export function showRecords(box,data,records,request,a,b,kind,personal,select,directory) {
-  const {people,left,right,paths}=inspectPeople(data,records,request,a,b,kind);
+ * @param {boolean} personal @param {Choose} select @param {Directory} directory @param {number} [period] */
+export function showRecords(box,data,records,request,a,b,kind,personal,select,directory,period=0) {
+  const {people:roster,left,right,paths}=inspectPeople(data,records,request,a,b,kind);
+  const people=period && right?roster.filter(id=>
+    Math.max(FIRST,firstYear(left.get(id)??[]),firstYear(right.get(id)??[]))===period):roster;
   const org=data.nodes[a][0],other=b>=0?data.nodes[b][0]:'';
   if(personal) {
     const list=el('div',{class:'records'});

@@ -320,6 +320,7 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 #chart-key { gap:3px 15px; margin-top:7px; }
 #chart-key span { display:flex; align-items:center; gap:5px; }
 #chart-key i { width:10px; height:10px; border-radius:2px; }
+#chart-key .strand-key { width:19px; height:8px; border-top:2px solid var(--primary); border-right:4px solid var(--primary); border-radius:0 9px 0 0; }
 #chart-key.dots i { border-radius:50%; }
 #comparison button { min-height:32px; font-size:13px; padding:4px 9px; }
 #chart-pan { position:relative; overflow:auto; overscroll-behavior:contain; min-width:0; scrollbar-width:thin; }
