@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {submit,periods,ALL,personalLinks,validateOverlay} from '../core/network.js';
-import {inspectPeople} from '../core/research.js';
+import {submit,periods,ALL,personalLinks,validateOverlay,neighborhood} from '../core/network.js';
+import {inspectPeople,indexPeople,searchKey,tracePerson} from '../core/research.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.url),'utf8'));
 data.layouts=JSON.parse(readFileSync(new URL('../data/layouts.json',import.meta.url),'utf8'));
@@ -105,4 +105,29 @@ test('inspection counts shared people once, filters both roles and orients perso
   assert.deepEqual(inspectPeople(data,records,{through:2018},0,1).people,[0]);
   assert.equal(inspectPeople(data,records,{through:2026},0,1).paths.length,0);
   assert.equal(inspectPeople(data,records,{},0,1,'housemates').paths.length,0);
+  const index=indexPeople(records);
+  const trace=tracePerson(data,index,{},0);
+  assert.deepEqual(trace.edges,[{a:0,b:1,weight:1}]);
+  assert.deepEqual(trace.paths,[{a:0,b:1,weight:2}]);
+  assert.equal(trace.roles.get(0)?.length,2);
+  assert.equal(tracePerson(data,index,{excludeIndexed:true},0).edges.length,0);
+  assert.equal(tracePerson(data,index,{roles:'board'},0).paths[0].weight,1);
+  assert.equal(tracePerson(data,index,{through:2018},0).paths.length,0);
+  assert.equal(tracePerson(data,index,{},2).roles.size,0);
+  assert.equal(tracePerson(data,index,{},2).disclosures.length,1);
+  assert.equal(tracePerson(data,index,{},1,'friends').disclosures.length,1);
+  assert.equal(tracePerson(data,index,{},1,'').paths.length,0);
+  assert.equal(searchKey('  Élodie  García-López '),'elodie garcia lopez');
+  assert.throws(()=>tracePerson(data,index,{},3),/Unknown person/);
+});
+
+test('neighborhood counts each reachable peer at its shortest distance and ignores inactive nodes',()=>{
+  const graph=submit(data);
+  graph.nodes=graph.nodes.slice(0,7);
+  graph.nodes[6].people=0;
+  graph.count=6;
+  graph.edges=[[0,1],[0,2],[0,3],[1,2],[1,4],[2,4]].map(([a,b])=>({a,b,weight:3}));
+  assert.deepEqual(neighborhood(graph,0),{hops:[3,1],unreachable:1,connected:1,possible:3,clustering:1/3});
+  assert.deepEqual(neighborhood(graph,5),{hops:[],unreachable:5,connected:0,possible:0,clustering:null});
+  assert.throws(()=>neighborhood(graph,6),/represented/);
 });

@@ -92,6 +92,34 @@ export function submit(data, request = {}) {
   return {through:year===ALL?'all':year, layout, nodes, edges, count:nodes.filter(n=>n.people>0).length};
 }
 
+/** Unweighted shortest paths and local clustering on the current professional graph.
+ * @param {Graph} graph @param {number} id */
+export function neighborhood(graph,id) {
+  if(!Number.isInteger(id)||!graph.nodes[id]?.people)throw new Error('Choose a represented organization.');
+  /** @type {number[][]} */ const adjacent=graph.nodes.map(()=>[]);
+  for(const {a,b} of graph.edges) {
+    adjacent[a].push(b);
+    adjacent[b].push(a);
+  }
+  const distance=new Int32Array(adjacent.length).fill(-1);
+  distance[id]=0;
+  const queue=[id];
+  /** @type {number[]} */ const hops=[];
+  let connected=0;
+  for(const a of queue) {
+    for(const b of adjacent[a]) {
+      if(distance[b]<0){
+        queue.push(b);
+        const d=distance[b]=distance[a]+1;
+        hops[d-1]=(hops[d-1]??0)+1;
+      }
+      if(a<b && distance[a]===1 && distance[b]===1)connected++;
+    }
+  }
+  const degree=adjacent[id].length,possible=degree>1?degree*(degree-1)/2:0;
+  return {hops,unreachable:graph.count-queue.length,connected,possible,clustering:possible?connected/possible:null};
+}
+
 /** @param {Dataset} data @param {Overlay} file */
 export function validateOverlay(data,file) {
   const index = (/** @type {number} */ v, /** @type {number} */ n) => Number.isInteger(v) && v>=0 && v<n;
