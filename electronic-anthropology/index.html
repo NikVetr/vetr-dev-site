@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=7"></script>
+  <script type="module" src="app.js?v=8"></script>
 </head>
 <body>
 <header>
@@ -57,11 +57,60 @@
     </div>
     <div id="tip" hidden></div>
     <button id="resume" hidden></button>
+    <section id="comparison" aria-labelledby="chart-title" hidden>
+      <div class="chart-head">
+        <div class="chart-tools">
+          <h2 id="chart-title"></h2>
+          <div id="pages" hidden>
+            <button id="prev-page" aria-label="Previous organizations">‹</button>
+            <span id="page-count"></span>
+            <button id="next-page" aria-label="Next organizations">›</button>
+          </div>
+          <button id="all-peers" hidden>← Neighbors</button>
+          <button id="swap" hidden>Swap axes</button>
+        </div>
+        <div id="chart-caption"></div>
+        <div id="chart-key"></div>
+      </div>
+      <div id="chart-pan">
+        <canvas id="chart" tabindex="0" role="group" aria-describedby="chart-detail" aria-label="Compare organizations. Use arrow keys to move and Enter to select."></canvas>
+      </div>
+      <div id="chart-bottom">
+        <div id="chart-detail" aria-live="polite"></div>
+        <div id="chart-actions">
+          <button id="pair-timing">See timing →</button>
+          <button id="inspect-pair">Inspect pair</button>
+        </div>
+      </div>
+    </section>
     <div id="notice" role="alert" hidden></div>
   </section>
   <aside id="options" hidden aria-label="Network settings">
     <div class="panel-title"><h2>Settings</h2><button data-close aria-label="Close settings">×</button></div>
     <div class="panel-body">
+      <div id="views" class="switch" role="group" aria-label="Visualization">
+        <button value="map" aria-pressed="true">Map</button>
+        <button value="overlap" aria-pressed="false">Overlap</button>
+        <button value="timing" aria-pressed="false">Timing</button>
+      </div>
+      <div id="matrix-options" hidden>
+        <label>Show cells by
+          <select id="measure"><option value="count">Shared people</option><option value="fraction">Share of row roster</option></select>
+        </label>
+        <label>Organizations
+          <select id="matrix-count"><option value="0">Fit width · 15 or 38</option><option value="38">Up to 38</option><option value="15">Up to 15</option></select>
+        </label>
+      </div>
+      <div id="timing-options" hidden>
+        <label>Compare with<select id="anchor-org"></select></label>
+      </div>
+      <div id="analysis-help" hidden>
+        <p class="note" id="view-note"></p>
+        <p class="note">Both charts use professional records only. Select a person to return to the map.</p>
+        <button id="limitations">Provisional data · Limitations</button>
+        <hr>
+      </div>
+      <div class="map-controls">
       <label>Layout
         <select id="layout">
           <option value="smacof">SMACOF · 2D</option>
@@ -77,6 +126,7 @@
         <label class="check"><input type="checkbox" id="pan">Pan instead of rotating on drag</label>
       </div>
       <p id="layout-note" class="note"></p>
+      </div>
       <label>Roles at both organizations
         <select id="roles">
           <option value="all">All professional affiliations</option>
@@ -89,6 +139,7 @@
       </label>
       <label class="check"><input type="checkbox" id="exclude">Exclude index-only evidence</label>
       <hr>
+      <div class="map-controls">
       <label>Size nodes by
         <select id="size">
           <option value="people">Recorded people</option>
@@ -129,6 +180,7 @@
       </fieldset>
       <label class="check"><input type="checkbox" checked id="pull">Pull offscreen neighbors into view</label>
       <hr>
+      </div>
       <h3>People &amp; personal relationships</h3>
       <div id="access">
         <p class="note">Use your private link to see names, sources and personal paths in this tab. A local overlay shows counts only.</p>
@@ -212,7 +264,12 @@
     <p>Each circle is an organization family. A solid line means at least one person has a recorded professional affiliation at both ends. Thicker lines mean more shared people. A link alone cannot establish a direct move, simultaneous service, influence or favoritism.</p>
     <h3>How the network grows</h3>
     <p>Play builds a cumulative history. Organizations appear with their first dated evidence. Connections appear once the same person has evidence on both sides. Earlier affiliations stay visible. A date can be a roster observation, the start of a supported interval or the end of a reporting window. It need not be a hiring date.</p>
+    <p>The year and totals describe the frame being revealed. Circles grow at first evidence, which may come after founding. Lines meet in the middle as links form. Moving highlights also mark increases in overlap. Within-year animation order is illustrative.</p>
     <p>The first step includes everything through 2010. Many rosters were captured in 2026, so that year's increase reflects coverage. The final <b>All years</b> step adds undated affiliations separately. The bars show cumulative linked pairs. A gap can mean missing evidence.</p>
+    <h3>Overlap and Timing</h3>
+    <p>Choose a view in Settings. Both use professional records under the current filters. Overlap compares a row organization with a column organization. Switch to roster share to divide the count by the row’s recorded people. Small or incomplete rosters can produce large percentages. Colored strips identify groups. The two axes have the same order.</p>
+    <p>Timing compares the first qualifying year at each end of a pair. A person contributes once per pair and may appear in many rows. Choose a row for the year grid. Each circle represents one combination of years. Undated evidence has its own margin. Earlier records do not establish a career move.</p>
+    <p>Press the arrow keys on a chart to explore. Press Enter or click to select. Use Inspect pair to open evidence with the private link. Selecting a person returns to the map.</p>
     <h3>Explore</h3>
     <p>Pause over a circle for a quarter second to focus. Other lines fade over the next three quarters of a second. Click a circle to pin an organization. Only lines connected to that pin respond to hover and clicks. Choose a neighbor in the side panel to inspect a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel.</p>
     <p>In the private view, hover over a pinned line to see names, roles and reported personal paths. Keep the pointer on the line and scroll to read a longer list. Click for sources. Arrows between organizations show which affiliation has earlier dated evidence. Roles can overlap, and records can be incomplete.</p>

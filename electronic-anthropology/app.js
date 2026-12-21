@@ -1,7 +1,8 @@
 import {el} from '../shared/dom.js';
 import {lightSwitch} from '../shared/light-switch.js';
 import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../shared/motion.js';
-import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks,neighborhood,spatialLayout} from './core/network.js';
+import {ALL,FIRST,periodName,periods,submit,timing,validateOverlay,personalLinks,neighborhood,spatialLayout} from './core/network.js';
+import {comparison} from './charts.js';
 import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
 import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
 import {showRecords,showTrace,findRecords,showRosters,showEdgePeople} from './records.js';
@@ -37,7 +38,7 @@ function run(data) {
   /** @type {import('./core/research.js').Trace | null} */ let trace=null;
   let person=-1,returnOrg=-1,returnPerson=-1,mode='both';
   let scope='core',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
-  let progress=1,lastTick=0;
+  let progress=1,lastTick=0,view='map';
   const graph=()=>timeline[year-FIRST];
   const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked,layout:select('layout').value});
   const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
@@ -64,7 +65,36 @@ function run(data) {
     if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],
       input('show-paths').checked?select('kind').value:'');
   });
-  const api=Object.freeze({submit:(/** @type {import('./core/network.js').Request} */ request)=>submit(data,request)});
+  const charts=comparison(data,(a,b)=>inspect(a,false,b),()=>switchView('timing'),field);
+  function switchView(/** @type {string} */ next){
+    if(person>=0 && next!=='map')closePanel();
+    view=next;
+    const isMap=view==='map';
+    if(isMap)charts.hide();
+    for(const item of document.querySelectorAll('#views button')){
+      item.setAttribute('aria-pressed',String(item.getAttribute('value')===view));
+    }
+    for(const block of document.querySelectorAll('.map-controls,#map,#summary,#key,#zoom'))block.toggleAttribute('hidden',!isMap);
+    field('comparison').hidden=field('analysis-help').hidden=isMap;
+    field('matrix-options').hidden=view!=='overlap';
+    field('timing-options').hidden=view!=='timing';
+    if(!pinned.matches)dock();
+    if(!isMap)map.hide();
+    paint(0);
+  }
+  for(const b of field('views').querySelectorAll('button')){
+    b.onclick=()=>{
+      if(b.value!==view){
+        if(selected>=0)charts.focus(selected,other);
+        else if(b.value==='timing')charts.focus(-1,-1);
+      }
+      switchView(b.value);
+    };
+  }
+  const api=Object.freeze({
+    submit:(/** @type {import('./core/network.js').Request} */ request)=>submit(data,request),
+    timing:(/** @type {import('./core/network.js').Request} */ request,/** @type {number} */ org)=>timing(data,request,org)
+  });
   Object.assign(window,{ElectronicAnthropology:api});
   const style=()=>({
     size:/** @type {keyof typeof sizeNames} */ (select('size').value), color:select('color').value,
@@ -76,6 +106,10 @@ function run(data) {
   });
   /** @param {number} ms */
   function paint(ms) {
+    if(view!=='map'){
+      charts.show(view,timeline,filters(),year,motionEnabled()?progress:1);
+      return;
+    }
     const appearance=style();
     const from=progress<1?timeline[year-FIRST-1]??null:undefined;
     map.show(graph(),first,data.groups,appearance,personal,selected,other,ms,trace,from,progress);
@@ -256,7 +290,7 @@ function run(data) {
   }
   function stop(){
     pause();
-    if(progress<1){progress=1;playhead();map.seek(1);}
+    if(progress<1){progress=1;playhead();(view==='map'?map:charts).seek(1);}
   }
   function advance(/** @type {number} */ now) {
     const elapsed=Math.max(0,now-lastTick);
@@ -268,7 +302,7 @@ function run(data) {
     } else {
       progress=Math.min(1,progress);
       playhead();
-      if(motionEnabled())map.seek(progress);
+      if(motionEnabled())(view==='map'?map:charts).seek(progress);
     }
     if(progress===1)pause();
     else timer=requestAnimationFrame(advance);
@@ -301,12 +335,14 @@ function run(data) {
   function inspect(id,center,neighbor=-1) {
     if(person>=0)returnPerson=person;
     person=-1;selected=id;other=neighbor;limit=18;tab=research?'People':'Links';
+    if(view!=='map' && center)charts.focus(id,neighbor);
     openDetails();refresh();
-    if(center)map.center(id);
+    if(center && view==='map')map.center(id);
   }
   /** @param {number} id */
   function focusPerson(id) {
     if(!directory)return;
+    if(view!=='map')switchView('map');
     if(selected>=0)returnOrg=selected;
     person=id;selected=other=-1;
     openDetails();
@@ -387,7 +423,7 @@ function run(data) {
     if(e.key==='Enter'){e.preventDefault();field('results').querySelector('button')?.click();}
   });
   field('about').onclick=()=>{stop(); guide.showModal();};
-  field('provisional').onclick=()=>field('about').click();
+  field('limitations').onclick=field('provisional').onclick=()=>field('about').click();
   for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',()=>{
     const dialog=button.closest('dialog');
     if(dialog)dialog.close();
@@ -422,7 +458,7 @@ function run(data) {
     if(e.key==='Escape'){if(other>=0)inspect(selected,false);else closePanel();return;}
     if(e.target instanceof HTMLInputElement && e.target!==slider)return;
     if(e.code==='Slash'){e.preventDefault();field('find').click();}
-    if(e.code==='Space' && !e.repeat && (e.target===document.body || e.target===slider)){
+    if(e.code==='Space' && !e.repeat && (e.target===document.body || e.target===slider || e.target===field('chart'))){
       e.preventDefault();toggle();
     }
   });

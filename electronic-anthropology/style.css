@@ -308,3 +308,34 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
   #inspect .panel-body { padding:12px 15px 18px; }
   #records input { font-size:16px; }
 }
+
+#views { display:flex; margin:0 0 15px; gap:2px; }
+#views button { flex:1; padding:6px 2px; font-size:13px; }
+#limitations { min-height:24px; border:0; padding:0; font-size:13px; color:var(--muted); text-decoration:underline; }
+#comparison { position:absolute; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+.chart-head { padding:16px clamp(12px,2.5vw,32px) 6px; }
+.chart-tools,#pages,#chart-key,#chart-bottom,#chart-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#chart-title { flex:1 1 auto; font-size:clamp(17px,1.6vw,22px); line-height:1.2; letter-spacing:-.025em; overflow-wrap:anywhere; }
+#chart-caption,#chart-key,#pages { color:var(--muted); font-size:13px; margin-top:4px; line-height:1.35; }
+#chart-key { gap:3px 15px; margin-top:7px; }
+#chart-key span { display:flex; align-items:center; gap:5px; }
+#chart-key i { width:10px; height:10px; border-radius:2px; }
+#chart-key.dots i { border-radius:50%; }
+#comparison button { min-height:32px; font-size:13px; padding:4px 9px; }
+#chart-pan { position:relative; overflow:auto; overscroll-behavior:contain; min-width:0; scrollbar-width:thin; }
+#chart { display:block; outline-offset:-3px; touch-action:pan-x pan-y; }
+#chart-bottom { padding:11px clamp(12px,2.5vw,32px); background:var(--surface); border-top:1px solid var(--border); justify-content:space-between; }
+#chart-detail { font-size:13px; color:var(--muted); line-height:1.45; flex:1 1 260px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#chart-detail strong { display:block; color:var(--text); font-size:14px; }
+#chart-actions button:enabled { color:var(--primary); }
+#chart-actions button:disabled { opacity:.55; cursor:default; }
+@media(max-width:800px),(max-height:620px){
+  .chart-head { padding:8px 12px 4px; }
+  #chart-detail,#chart-caption,#chart-key { font-size:12px; }
+  #chart-bottom { padding:7px 12px; gap:4px; }
+  #chart-key { gap:2px 10px; }
+}
+@media(max-height:460px){
+  #chart-caption { display:none; }
+  #chart-key { margin-top:1px; }
+}

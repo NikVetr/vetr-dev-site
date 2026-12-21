@@ -14,6 +14,14 @@ On a desktop the right-hand settings panel stays visible during inspection. Drag
 
 Hover for 250 ms to focus. With animations on, unrelated links fade over 750 ms. Clicks respond immediately. Adjust **Radius** to change the area of the hover lens, **Warp** to spread positions and **Zoom** to enlarge circles. Radius starts at 100%, Warp and Zoom at 10%. **Show bubble boundary** starts off. Solid lines blend endpoint colors. Dashed lines include pink at the center. To keep the full map responsive, single-person peripheral links in the background sample five color steps. Focused links use continuous gradients. Turn off **Blend endpoint colors** to use neutral professional lines and pink personal paths.
 
+## Comparing organizations
+
+Use **Map**, **Overlap** or **Timing** in Settings. All three share the timeline, role and index-only filters. Both comparison charts use professional links. Choose **Inspect pair** for details and, with the private link, evidence. Select a person to return to the map. The chart supports pointer selection, arrow keys and Enter.
+
+**Overlap** shows shared people in a matrix ordered by group. **Share of row roster** divides each count by the recorded people in its row organization. Read both mirrored cells to compare denominators. A dot marks a missing roster, a pale cell marks zero shared people, and a colored diagonal marks the organization itself. The selection defaults to 38 organizations, or 15 in narrow panels. It includes your selected pair and fills the remaining places by all-years weighted links under the same filters. Use **Find** to bring a particular organization into the matrix. Select a cell and **See timing** to compare its dates.
+
+**Timing** starts with the pinned organization or the one with the highest all-years weighted links. Choose another in **Compare with**. Each dot represents one shared person within that row. People may recur across rows. Rows stay in all-years overlap order during playback. Select a row to see a grid of the two first qualifying years, with area proportional to people. Axes include only years represented in that pair and keep their positions across playback. The later qualifying year determines when a cell enters. The last step adds undated margins. Pre-2010 records keep their individual years on the axes.
+
 ## Private research view
 
 Open the private link on any device or paste it under **Settings → People & personal relationships**. **Find** (/) searches organizations in the current view and everyone in the unlocked directory, including people without recorded roles. Choose **People** to search names alone. Search ignores letter case and accents and accepts name parts in either order. The directory and queries stay in the tab.
@@ -76,4 +84,4 @@ The help table compares each organization's closest other organization by Euclid
 
 ## Development
 
-Both the browser and [JSON CLI](api.md) use `core/network.js`. The UI holds annual summaries for the selected filters. Canvas rendering runs on demand. Run `node --test`, `tsc -p tsconfig.json`, `node tests/browser.mjs` and `node tests/people.mjs` from this folder. Both browser scripts use the site's Playwright runner. The people test uses fictional records encrypted with a temporary key. No dependencies need to be installed in this folder.
+See [Rendering the affiliation history](docs/architecture.md) for playback and comparison data flow. Both the browser and [JSON CLI](api.md) use `core/network.js`. The UI holds annual summaries for the selected filters. Canvas rendering runs on demand. Run `node --test tests/network.test.mjs`, `tsc -p tsconfig.json`, `node tests/browser.mjs`, `node tests/animation.mjs`, `node tests/charts.mjs` and `node tests/people.mjs` from this folder. The browser scripts use the site's Playwright runner. The people test uses fictional records encrypted with a temporary key. No dependencies need to be installed in this folder.

@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {submit,periods,ALL,personalLinks,validateOverlay,neighborhood} from '../core/network.js';
+import {submit,periods,ALL,personalLinks,validateOverlay,neighborhood,timing} from '../core/network.js';
 import {inspectPeople,indexPeople,searchKey,tracePerson} from '../core/research.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.url),'utf8'));
@@ -145,4 +145,24 @@ test('neighborhood counts each reachable peer at its shortest distance and ignor
   assert.deepEqual(neighborhood(graph,0),{hops:[3,1],unreachable:1,connected:1,possible:3,clustering:1/3});
   assert.deepEqual(neighborhood(graph,5),{hops:[],unreachable:5,connected:0,possible:0,clustering:null});
   assert.throws(()=>neighborhood(graph,6),/represented/);
+});
+
+test('first-record years reproduce each pair and reverse with the anchor',()=>{
+  for(const request of [{},{roles:'teamBoard',through:2025},{scope:'all',excludeIndexed:true}]){
+    const graph=submit(data,request);
+    const ids=request.scope?[11,23,3926]:graph.nodes.map(n=>n.id);
+    for(const id of ids){
+      const rows=timing(data,request,id);
+      assert.equal(rows.length,graph.nodes[id].degree);
+      const weights=new Map(graph.edges.filter(e=>e.a===id || e.b===id).map(e=>[e.a===id?e.b:e.a,e.weight]));
+      for(const r of rows){
+        assert.equal(r.total,weights.get(r.peer));
+        assert.equal(r.total,r.years.reduce((n,v)=>n+v.count,0));
+        if(request.through)assert.equal(r.counts[3],0);
+      }
+    }
+  }
+  assert.deepEqual(timing(data,{},11).find(r=>r.peer===23)?.counts,[6,0,18,3]);
+  assert.deepEqual(timing(data,{},23).find(r=>r.peer===11)?.counts,[18,0,6,3]);
+  assert.throws(()=>timing(data,{},39),/Choose an organization/);
 });

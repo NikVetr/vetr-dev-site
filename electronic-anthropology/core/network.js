@@ -157,3 +157,36 @@ export function personalLinks(data,file,request,kind) {
   }
   return edges;
 }
+
+/** First qualifying evidence at both ends, ordered from the chosen organization.
+ * Exact years are retained even when the timeline folds them into the first frame.
+ * @param {Dataset} data @param {Request} request @param {number} org */
+export function timing(data,request,org){
+  const {year,starts,limit}=criteria(data,request);
+  if(!Number.isInteger(org) || org<0 || org>=limit)throw new Error('Choose an organization in this view.');
+  /** @type {Map<number,Map<number,number>>} */
+  const groups=new Map();
+  const links=data.links;
+  for(let i=0;i<links.length;i+=5){
+    const a=links[i],b=links[i+1];
+    if(a>org)break;
+    if(b>=limit || (a!==org && b!==org))continue;
+    const peer=org===a?b:a;
+    const x=starts[links[i+(org===a?2:3)]],y=starts[links[i+(org===a?3:2)]];
+    if(x>year || y>year)continue;
+    const group=groups.get(peer)??new Map();
+    const cell=x*(ALL+1)+y;
+    group.set(cell,(group.get(cell)??0)+links[i+4]);
+    groups.set(peer,group);
+  }
+  return [...groups].map(([peer,cells])=>{
+    const counts=[0,0,0,0];
+    const years=[...cells].map(([key,count])=>{
+      const x=Math.floor(key/(ALL+1)),y=key%(ALL+1);
+      const order=x===ALL || y===ALL?3:x<y?0:x===y?1:2;
+      counts[order]+=count;
+      return {x,y,count,order};
+    }).sort((a,b)=>Math.max(a.x,a.y)-Math.max(b.x,b.y)||a.x-b.x||a.y-b.y);
+    return {peer,counts,years,total:counts.reduce((a,b)=>a+b,0)};
+  }).sort((a,b)=>b.total-a.total||a.peer-b.peer);
+}
