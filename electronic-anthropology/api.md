@@ -11,7 +11,7 @@ Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` aft
 | Input | Values | Default |
 | --- | --- | --- |
 | scope | `core` or `all` | `core` |
-| layout | `smacof`, `tsne2`, `tsne3`, `force2` or `force3` | `smacof` |
+| layout | `smacof` (2D), `smacof3`, `tsne2`, `tsne3`, `force2` or `force3` | `smacof` |
 | through | Integer 2010–2026, or `all` to include undated evidence | `all` |
 | roles | `all`, `teamBoard`, `team`, `leadershipBoard`, `leadership`, `board` | `all` |
 | excludeIndexed | Boolean | false |

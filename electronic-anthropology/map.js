@@ -1,8 +1,8 @@
 /** @typedef {import('./core/network.js').Graph} Graph */
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
-/** @typedef {{x:number,y:number,r:number,u:number,v:number,z:number,dx:number,dy:number,inside:boolean}} Point */
-/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number}} Style */
+/** @typedef {{x:number,y:number,r:number,u:number,v:number,z:number,dx:number,dy:number,sizeRatio:number,baseRadius:number,inside:boolean}} Point */
+/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
 const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
   'Animal Alliance Asia','ACE','Anthropic','BERI','CFAR','CEA','Coefficient Giving','Effective Ventures',
@@ -12,7 +12,6 @@ const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal
   'Rethink Charity Canada','Rethink Priorities','The Life You Can Save','Wild Animal Initiative'];
 export const labelFor = (/** @type {Org} */ n) => shortNames[n.id] || n.name;
 export const format = (/** @type {number} */ n) => n.toLocaleString('en-US');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (/** @type {number} */ x) => Math.max(0, Math.min(1,x));
 const ease = (/** @type {number} */ t) => t*t*(3-2*t);
 const dark = () => document.documentElement.dataset.theme==='dark';
@@ -128,14 +127,14 @@ export function networkMap(canvas,tip,onSelect) {
     const reset=!graph || graph.nodes.length!==next.nodes.length || graph.layout!==next.layout;
     if (reset) {
       tx=ty=yaw=pitch=0; scale=1;moving.clear();
-      points=next.nodes.map(()=>({x:0,y:0,r:0,u:0,v:0,z:0,dx:0,dy:0,inside:false}));
+      points=next.nodes.map(()=>({x:0,y:0,r:0,u:0,v:0,z:0,dx:0,dy:0,sizeRatio:1,baseRadius:0,inside:false}));
     }
     oldRadius=reset?next.nodes.map(()=>0):target;
     oldEdges=new Set(!reset && ms?graph.edges.map(e=>e.a*next.nodes.length+e.b):[]);
     graph=next;style=settings;paths=personalPaths;first=years;selection=selected;other=neighbor;dataGroups=groups;
     target=graph.nodes.map(radius);
     priority=graph.nodes.filter(n=>n.people).sort((a,b)=>(Number(a.id>=38)-Number(b.id>=38))||b.people-a.people).map(n=>n.id);
-    start=performance.now();duration=reduced.matches?0:ms;
+    start=performance.now();duration=style.animate?ms:0;
     theme(); schedule();
   }
   // This radial transform remains monotone. A node under the pointer stays put,
@@ -167,7 +166,7 @@ export function networkMap(canvas,tip,onSelect) {
       // Stagger arrivals inside a year only for display. Their order has no date meaning.
       const delay=oldRadius[i]===0 ? ((i*47)%97)/320 : 0;
       const growth=ease(clamp((t-delay)/(1-delay)));
-      p.r=(oldRadius[i]+(target[i]-oldRadius[i])*growth)*size;
+      p.r=p.baseRadius=(oldRadius[i]+(target[i]-oldRadius[i])*growth)*size;
       if (!p.r) continue;
       const pos=rotate(n);
       p.x=p.u=cx+pos.x*factor;
@@ -195,80 +194,50 @@ export function networkMap(canvas,tip,onSelect) {
     return [[0,0,width<680?width:245,height<400?52:mobile?76:158],
       [0,height-(height<400?0:mobile?103:191),mobile?width:185,height],[width-65,height-155,width,height]];
   }
-  // Pull offscreen neighbors onto the four sides, in approximate angular
-  // order. Interpolate offsets so a departing pointer releases them smoothly.
+  // Use the same similarity transform for every neighbor, including those
+  // already on screen. Measure offsets before the nonlinear hover lens.
   /** @param {number} now */
   function reel(now) {
-    const step=reduced.matches?1:1-Math.exp(-Math.min(42,now-lastPaint)/90);
+    const step=style.animate?1-Math.exp(-Math.min(42,now-lastPaint)/90):1;
     lastPaint=now;
-    /** @type {Map<number,number[]>} */
-    const targets=new Map();
-    if(hover>=0 && style.pull) {
-      /** @type {Set<number>} */ const linked=new Set();
+    const anchor=points[hover];
+    /** @type {Set<number>} */ const linked=new Set();
+    let fit=1;
+    if(anchor && style.pull) {
       for(const group of [graph.edges,paths])for(const {a,b} of group) {
         if(a===hover)linked.add(b);
         if(b===hover)linked.add(a);
       }
-      /** @type {number[][]} */ const sides=[[],[],[],[]];
-      const occupied=reserved();
-      const reserve=(/** @type {number} */ x,/** @type {number} */ y,/** @type {number} */ r)=>
-        occupied.push([x-r-6,y-r-6,x+r+6,y+r+6]);
-      reserve(points[hover].x,points[hover].y,points[hover].r);
+      let outside=false;
       for(const id of linked) {
         const p=points[id];
         if(!p.r)continue;
-        if(p.x>=0 && p.x<=width && p.y>=0 && p.y<=height){
-          reserve(p.x,p.y,p.r);continue;
-        }
-        const x=p.x/width-.5,y=p.y/height-.5;
-        sides[Math.abs(x)>Math.abs(y)?(x<0?0:1):(y<0?2:3)].push(id);
+        const x=p.u-anchor.u,y=p.v-anchor.v;
+        outside ||= p.u<0 || p.u>width || p.v<0 || p.v>height;
+        // Reserve space for labels, with smaller insets near the border.
+        const horizontal=x<0?anchor.x:width-anchor.x;
+        const vertical=y<0?anchor.y:height-anchor.y;
+        if(x)fit=Math.min(fit,(horizontal-Math.min(55,horizontal*.25))/Math.abs(x));
+        if(y)fit=Math.min(fit,(vertical-Math.min(45,vertical*.25))/Math.abs(y));
       }
-      sides.forEach((side,i)=>{
-        const vertical=i<2;
-        const center=vertical?height*.5:width*.5;
-        const axis=vertical?width:height;
-        const along=(/** @type {number} */ id)=>{
-          const p=points[id];
-          return ((vertical?p.y:p.x)-center)/Math.abs((vertical?p.x:p.y)-axis/2);
-        };
-        side.sort((a,b)=>along(a)-along(b));
-        const pad=Math.min(88,center*.28);
-        const start=width>=680?Math.min(center*.8,[178,pad,270,204][i]):pad;
-        const end=width>=680?Math.min(center*.8,[212,170,pad,pad][i]):pad;
-        side.forEach((id,j)=>{
-          const p=points[id];
-          const border=Math.min(axis*.2,Math.max(42,p.r+16));
-          const fraction=.6*(j+.5)/side.length+.4*clamp(.5+along(id)*axis/(4*center));
-          const place=start+fraction*(2*center-start-end);
-          // Try nearby positions clear of controls and other neighbors. For a
-          // dense hub keep the original ordering without a quadratic search.
-          const cross=i%2?axis-border:border;
-          let x=vertical?cross:place,y=vertical?place:cross;
-          if(linked.size<90){
-            const r=p.r;
-            search:for(let lane=0;lane<4;lane++)for(const shift of [0,24,-24,48,-48,72,-72]) {
-              const inset=lane*36*(i%2?-1:1);
-              const a=x+(vertical?inset:shift),b=y+(vertical?shift:inset);
-              if(a<r+5||b<r+5||a+r>width-5||b+r>height-5)continue;
-              if(occupied.some(([l,t,h,v])=>a+r>l&&a-r<h&&b+r>t&&b-r<v))continue;
-              x=a;y=b;break search;
-            }
-            reserve(x,y,r);
-          }
-          targets.set(id,[x-p.x,y-p.y]);
-          moving.add(id);
-        });
-      });
+      if(outside && fit>0 && fit<1){
+        linked.add(hover);
+        for(const id of linked)moving.add(id);
+      } else linked.clear();
     }
     let active=false;
     for(const id of moving) {
-      const p=points[id], [x,y]=targets.get(id)??[0,0];
-      p.dx+=(x-p.dx)*step;p.dy+=(y-p.dy)*step;
-      if(Math.abs(x-p.dx)+Math.abs(y-p.dy)<.5){
-        p.dx=x;p.dy=y;
-        if(!targets.has(id))moving.delete(id);
+      const p=points[id], pull=linked.has(id);
+      const x=pull?anchor.x+fit*(p.u-anchor.u)-p.x:0;
+      const y=pull?anchor.y+fit*(p.v-anchor.v)-p.y:0;
+      // Scale circles with the same diameter rule used by camera zoom.
+      const size=pull && p.r?p.baseRadius*Math.pow(fit,.38)/p.r:1;
+      p.dx+=(x-p.dx)*step;p.dy+=(y-p.dy)*step;p.sizeRatio+=(size-p.sizeRatio)*step;
+      if(Math.abs(x-p.dx)+Math.abs(y-p.dy)+p.r*Math.abs(size-p.sizeRatio)<.1){
+        p.dx=x;p.dy=y;p.sizeRatio=size;
+        if(!pull)moving.delete(id);
       } else active=true;
-      p.x+=p.dx;p.y+=p.dy;p.u+=p.dx;p.v+=p.dy;
+      p.x+=p.dx;p.y+=p.dy;p.r*=p.sizeRatio;
     }
     return active;
   }
@@ -293,22 +262,23 @@ export function networkMap(canvas,tip,onSelect) {
   }
   /** @param {number} x @param {number} y */
   function pickLink(x,y,tolerance=5) {
+    if(selection<0)return null;
     const warped=power && !isWide();
     // At the lens center, test the inverse image of the pointer against the
     // straight line. Touch input and the wide view use the visible segments.
-    const radius=tolerance/(warped?1+2.48*power:1);
-    let best=radius*radius;
+    let best=tolerance*tolerance;
     /** @type {Link | null} */
     let hit=null;
     for(const links of [paths,graph.edges]) for(const link of links) {
       const {a,b}=link;
-      if(selection>=0 && a!==selection && b!==selection)continue;
+      if(a!==selection && b!==selection)continue;
       const p=points[a],q=points[b];
       if(!p.r || !q.r || !graph.nodes[a].people || !graph.nodes[b].people)continue;
-      const u=warped?p.u:p.x,v=warped?p.v:p.y;
-      const dx=(warped?q.u:q.x)-u,dy=(warped?q.v:q.y)-v;
+      const curved=warped && !p.dx && !p.dy && !q.dx && !q.dy;
+      const u=curved?p.u:p.x,v=curved?p.v:p.y;
+      const dx=(curved?q.u:q.x)-u,dy=(curved?q.v:q.y)-v;
       const k=clamp(((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy));
-      const d=(x-u-k*dx)**2+(y-v-k*dy)**2;
+      const d=((x-u-k*dx)**2+(y-v-k*dy)**2)*(curved?(1+2.48*power)**2:1);
       if(d<best){hit=link;best=d;}
     }
     return hit;
@@ -423,8 +393,8 @@ export function networkMap(canvas,tip,onSelect) {
   function paint(now) {
     raf=0;
     const t=duration?clamp((now-start)/duration):1;
-    const desired=px>=0 && style.lens ? 1:0;
-    power+=(desired-power)*.33;
+    const desired=style.animate && px>=0 && style.lens ? 1:0;
+    power=style.animate?power+(desired-power)*.33:0;
     if(Math.abs(power-desired)<.005) power=desired;
     if(px>=0) {lensX=px;lensY=py;}
     project(t);
@@ -544,6 +514,12 @@ export function networkMap(canvas,tip,onSelect) {
   canvas.addEventListener('pointerup',e=>{
     pointers.delete(e.pointerId);
     if (dragged>4 || !graph) return;
+    // A quick click can land between a lens move and its scheduled frame.
+    if(raf && e.pointerType!=='touch'){
+      px=e.offsetX;py=e.offsetY;
+      cancelAnimationFrame(raf);
+      paint(performance.now());
+    }
     let best=-1,closest=Infinity;
     points.forEach(({x,y,r},i)=>{
       const d=Math.hypot(x-e.offsetX,y-e.offsetY);

@@ -19,10 +19,22 @@ try {
   assert.ok(await page.locator('#guide .caution').isVisible());
   await page.keyboard.press('Escape');
   const nodeX=pos.x+pos.width/2-5, nodeY=pos.y+pos.height/2-33;
-  // Open the rendered CEA–Lightcone line through the lens, then go to an endpoint.
+  // The CEA–Lightcone line is inert until one endpoint is pinned.
   await page.mouse.move(nodeX-88,nodeY+3);
-  await page.locator('#tip').filter({hasText:'CEA ↔ Lightcone'}).waitFor({timeout:3000});
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(resolve)));
+  assert.ok(await page.locator('#tip').isHidden());
   await page.mouse.click(nodeX-88,nodeY+3);
+  assert.ok(await page.locator('#inspect').isHidden());
+  await page.mouse.click(nodeX,nodeY);
+  assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
+  const pinned=await page.locator('#map').boundingBox();
+  // The left inspector reduces the available width. Target the same line at the new scale.
+  const factor=Math.min((pinned.width-135)/1.51,(pinned.height-78)/1.43);
+  const edgeX=pinned.x+pinned.width/2+factor*(.75*data.nodes[10][5]+.25*data.nodes[27][5]-.051);
+  const edgeY=pinned.y+pinned.height/2-factor*(.75*data.nodes[10][6]+.25*data.nodes[27][6]-.032);
+  await page.mouse.move(edgeX,edgeY);
+  await page.locator('#tip').filter({hasText:'CEA ↔ Lightcone'}).waitFor({timeout:3000});
+  await page.mouse.click(edgeX,edgeY);
   assert.match(await page.locator('#category').textContent(),/4 shared people/);
   assert.equal(await page.locator('#endpoints button').count(),2);
   await page.locator('#endpoints button').first().click();
@@ -55,7 +67,7 @@ try {
   await page.locator('#all').click();
   assert.equal(await totals(),'4,959 organizations · 40,272 links');
   await page.locator('#core').click();
-  for(const layout of ['force2','force3','tsne2','tsne3','smacof']){
+  for(const layout of ['force2','force3','tsne2','tsne3','smacof3','smacof']){
     await page.locator('#layout').selectOption(layout);
     assert.equal(await page.locator('#rotation').isVisible(),layout.endsWith('3'));
     assert.equal(await totals(),'38 organizations · 257 links');
@@ -91,6 +103,19 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       document.documentElement.scrollHeight<=innerHeight),'Overflow at '+width);
   }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const motion=page.getByRole('switch',{name:'Animations'});
+  await page.locator('#motion[aria-checked=false]').waitFor();
+  assert.ok(await page.locator('#lens').isDisabled());
+  await motion.click();
+  assert.equal(await motion.getAttribute('aria-checked'),'true');
+  await page.reload({waitUntil:'networkidle'});
+  assert.equal(await motion.getAttribute('aria-checked'),'true');
+  assert.ok(await page.locator('#lens').isEnabled());
+  assert.ok(await page.locator('#lens').isChecked());
+  await motion.click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  assert.equal(await motion.getAttribute('aria-checked'),'false');
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed');
 } finally {

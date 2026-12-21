@@ -1,4 +1,6 @@
 import {el} from '../shared/dom.js';
+import {lightSwitch} from '../shared/light-switch.js';
+import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../shared/motion.js';
 import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks} from './core/network.js';
 import {networkMap, labelFor, format, sizeNames, palette, agePalette} from './map.js';
 import {decryptResearch} from './core/research.js';
@@ -35,7 +37,21 @@ function run(data) {
   const graph=()=>timeline[year-FIRST];
   const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked,layout:select('layout').value});
   const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
-  input('lens').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motion=lightSwitch({
+    button:/** @type {HTMLButtonElement} */(field('motion')),label:'Animations',dark:motionEnabled,
+    marks:['<span class="motion-label">Animations</span><svg class="motion-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 7h6M3 12h4M1 17h6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 4v16l13-8z" fill="currentColor"/></svg>',''],
+    flip:()=>setMotionChoice(motionEnabled()?'off':'on')
+  });
+  function syncMotion() {
+    const on=motionEnabled();
+    motion.show();
+    motion.button.title='Animations '+(on?'on':'off')+(motionChoice()===null?' · Following device preference':' · Saved site preference');
+    input('lens').disabled=!on;
+    field('motion-note').hidden=on;
+    if(timeline.length)paint(0);
+  }
+  syncMotion();
+  motionChanges.addEventListener('change',syncMotion);
   const map=networkMap(/** @type {HTMLCanvasElement} */ (field('map')),field('tip'),(id,neighbor)=>{
     if(id<0 || (selected===id && other===neighbor)) closePanel();
     else inspect(id,false,neighbor);
@@ -44,7 +60,7 @@ function run(data) {
   Object.assign(window,{ElectronicAnthropology:api});
   const style=()=>({
     size:/** @type {keyof typeof sizeNames} */ (select('size').value), color:select('color').value,
-    labels:select('labels').value==='auto',lens:input('lens').checked,colored:input('colored').checked,
+    animate:motionEnabled(),labels:select('labels').value==='auto',lens:input('lens').checked,colored:input('colored').checked,
     pull:input('pull').checked,pan:input('pan').checked,nodeLaw:select('node-law').value,edgeLaw:select('edge-law').value,
     nodeScale:input('node-scale').valueAsNumber/100,edgeScale:input('edge-scale').valueAsNumber/100
   });

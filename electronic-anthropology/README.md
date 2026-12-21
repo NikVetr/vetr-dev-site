@@ -2,9 +2,11 @@
 
 Explore recorded affiliations among effective altruism organizations and their neighbors. Serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1` and open [the page](http://127.0.0.1:8000/electronic-anthropology/). No build or server-side data processing is needed. The URL is public and deliberately absent from the site directory and sitemap.
 
-**Play** accumulates organizations and connections through each year. The first frame groups 2010 and earlier. The final **All years** frame includes undated evidence. Scroll over the timeline to step, drag the map to pan and scroll over the map to zoom. Hover to magnify. Use **Find** or select a node to inspect its connections. Select a line or a neighbor in **Links** to inspect that pair. In **Settings**, change role filters, evidence quality, node area, colors, labels and pointer magnification.
+**Play** accumulates organizations and connections through each year. The first frame groups 2010 and earlier. The final **All years** frame includes undated evidence. Scroll over the timeline to step, drag the map to pan and scroll over the map to zoom. Hover to magnify. Use **Find** or click a node to pin it. Only lines incident to that pin respond to hover or clicks. Select a connected line or a neighbor in **Links** to inspect the pair.
 
-On a desktop the right-hand settings panel stays visible during inspection. Drag 3D views to rotate or Shift-drag to pan. Fit resets orientation and zoom. The lens labels nearby nodes as space permits. Hovering over an organization pulls offscreen neighbors into view, then releases them on exit. Both effects can be disabled for distance comparisons. Node area and edge width have independent linear, square-root and log transforms. The sliders multiply node diameter and line width.
+The top-right **Animations** switch uses the shared vetr.dev preference. It follows the device until you choose On or Off. On overrides a browser request for reduced motion, including on Windows. Off skips the lens and interpolation. Playback still advances. The choice persists across visits when browser storage is available.
+
+On a desktop the right-hand settings panel stays visible during inspection. Drag 3D views to rotate or Shift-drag to pan. Fit resets orientation and zoom. The lens labels nearby nodes as space permits. If neighbors fall outside the viewport, hovering scales their projected positions by one common factor about the hovered organization. This preserves directions and distance ratios within the neighborhood. Both effects can be disabled for distance comparisons. Node area and edge width have independent linear, square-root and log transforms. The sliders multiply node diameter and line width.
 
 ## Private research view
 
@@ -42,7 +44,9 @@ The default coordinates and groups come from the retained Expansion 22 SMACOF ex
 
 ## Alternative layouts
 
-Run `Rscript layouts.R` after preparing the public data to regenerate `data/layouts.json`. The published coordinates used R 4.6.1, igraph 2.3.4, Rtsne 0.17 and jsonlite 2.0.0. The script fits each scope once using all years and all professional roles. Changing filters preserves positions. The browser projects 3D coordinates orthographically.
+After preparing public data, run `Rscript layouts.R` followed by `uv run --python 3.12 smacof3.py` to regenerate `data/layouts.json`. The published force and t-SNE coordinates used R 4.6.1, igraph 2.3.4, Rtsne 0.17 and jsonlite 2.0.0. The Python script pins its dependencies inline. Each scope uses all years and all professional roles. Changing filters preserves positions. The browser projects 3D coordinates orthographically.
+
+Metric SMACOF in 3D uses the same dissimilarities as the 2D maps, with off-diagonal distances equal to one divided by the square root of one plus affinity. Core uses direct shared-person weights. All uses the full Katz affinity matrix with the archive's attenuation. Core takes the lowest raw stress of four starts. All starts from the archived 2D coordinates with seeded depth. Each result is rotated to align with its 2D map and scaled uniformly for display. Stress-1 was 0.234 for Core (336 iterations) and 0.352 for All (310 iterations). Lower overall stress need not improve nearest-neighbor link recovery.
 
 Fruchterman–Reingold uses shared-person counts as attraction weights. Each disconnected component is fitted separately. The five small components in All sit beside the main component. t-SNE uses nearest neighbors by the square root of one minus binary roster cosine similarity. The cosine is shared people divided by the geometric mean of the two recorded roster sizes. Perplexities are 5 in Core and 15 in All. Sparse rosters have many ties, including zero overlaps. Tie breaking is seeded. Neither global spacing nor an apparent cluster establishes a real-world relationship.
 

@@ -30,6 +30,35 @@ h1 { font-size: 20px; font-weight: 640; letter-spacing: -.04em; }
 .switch button:hover { color: var(--text); }
 .switch button[aria-pressed=true] { color: var(--surface); background: var(--text); }
 .actions { justify-content: flex-end; }
+#motion { --ink:var(--text); --line:var(--border); --accent:var(--primary); margin-left:-8px; padding-inline:0; gap:7px; }
+#motion .motion-icon { display:none; }
+@media(min-width:801px) and (min-height:551px) {
+  .brand { min-width:max-content; }
+}
+@media(min-width:801px) and (max-width:940px) and (min-height:551px) {
+  body header { gap:8px; padding-inline:12px; }
+  .brand,.actions { gap:5px; }
+  h1 { font-size:16px; }
+  .switch button { padding-inline:8px; }
+}
+@media(max-width:1140px),(max-height:550px) {
+  #motion .motion-label { display:none; }
+  #motion .motion-icon { display:block; height:17px; width:17px; }
+  #motion { margin:0; }
+}
+@media(max-width:800px) and (min-height:551px) {
+  header .brand {grid-row:1;grid-column:1;}
+  #motion { grid-column:2; grid-row:1; justify-self:end; }
+  header {grid-template-columns:minmax(0,1fr) auto;}
+  .actions {grid-column:2;grid-row:2;}
+  #motion .motion-label {display:inline;font-size:12px;}
+  #motion .motion-icon {display:none;}
+}
+@media(max-width:580px) and (min-height:551px) {
+  header .brand {grid-column:1/-1; padding-right:76px;}
+  #motion .motion-label {display:none;}
+  #motion .motion-icon {display:block;}
+}
 .actions button:not(#theme-toggle),.panel-title button { border-color: transparent; padding: 6px 8px; }
 .actions button[aria-expanded=true] { background: var(--primary-soft); color: var(--primary); }
 main { position: relative; min-height: 0; display: flex; }

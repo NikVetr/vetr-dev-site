@@ -34,7 +34,7 @@ export function criteria(data, request) {
   const layout=request.layout??'smacof';
   const limit=scope === 'core' ? data.core : data.nodes.length;
   const coords=layout==='smacof'?null:data.layouts?.[scope][layout];
-  if (layout!=='smacof' && (typeof layout!=='string' || !/^(force|tsne)[23]$/.test(layout) ||
+  if (layout!=='smacof' && (typeof layout!=='string' || !/^(smacof3|(force|tsne)[23])$/.test(layout) ||
     data.layouts?.dataset!==data.dataset || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
   return {year, starts, layers, excludeIndexed, limit,coords,layout};
 }
