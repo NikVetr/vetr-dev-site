@@ -20,6 +20,7 @@ const modal = (/** @type {string} */ id) => /** @type {HTMLDialogElement} */ (fi
 const play=/** @type {HTMLButtonElement} */ (field('play'));
 const finder=modal('finder'), guide=modal('guide'), slider=input('year');
 const options=field('options'), inspector=field('inspect'), note=field('notice');
+const pinned=matchMedia('(min-width: 1000px) and (min-height: 551px)');
 
 /** @param {import('./core/network.js').Dataset} data */
 function run(data) {
@@ -32,7 +33,7 @@ function run(data) {
   /** @type {import('./core/research.js').Research | null} */ let research=null;
   let scope='core',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
   const graph=()=>timeline[year-FIRST];
-  const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked});
+  const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked,layout:select('layout').value});
   const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
   input('lens').checked=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const map=networkMap(/** @type {HTMLCanvasElement} */ (field('map')),field('tip'),(id,neighbor)=>{
@@ -43,7 +44,9 @@ function run(data) {
   Object.assign(window,{ElectronicAnthropology:api});
   const style=()=>({
     size:/** @type {keyof typeof sizeNames} */ (select('size').value), color:select('color').value,
-    labels:select('labels').value==='auto',lens:input('lens').checked
+    labels:select('labels').value==='auto',lens:input('lens').checked,colored:input('colored').checked,
+    pull:input('pull').checked,pan:input('pan').checked,nodeLaw:select('node-law').value,edgeLaw:select('edge-law').value,
+    nodeScale:input('node-scale').valueAsNumber/100,edgeScale:input('edge-scale').valueAsNumber/100
   });
   /** @param {number} ms */
   function paint(ms) {
@@ -54,7 +57,7 @@ function run(data) {
     const colors=age?agePalette():palette();
     field('groups').replaceChildren(...(appearance.color==='plain'?[]:names.map((name,i)=>
       el('div',{},[el('i',{style:'background:'+colors[i]}),name]))));
-    field('size-key').textContent=sizeNames[appearance.size];
+    field('size-key').textContent=sizeNames[appearance.size]+(appearance.size==='equal' || appearance.nodeLaw==='linear'?'':' · '+appearance.nodeLaw);
     field('private-key').hidden=!personal.length;
   }
   function details() {
@@ -151,6 +154,11 @@ function run(data) {
   }
   function rebuild() {
     const query=filters();
+    const three=query.layout.endsWith('3');
+    field('rotation').hidden=!three;
+    field('layout-note').textContent=three?'Drag to rotate · Shift-drag to pan':query.layout==='smacof'?
+      (scope==='core'?'Fitted to direct overlap':'Fitted to direct and indirect overlap'):
+      query.layout==='tsne2'?'Nearby dots favor similar rosters.':'Shared people pull nodes together.';
     timeline=periods.map(y=>submit(data,{...query,through:y===ALL?'all':y}));
     first=graph().nodes.map(node=>FIRST+timeline.findIndex(g=>g.nodes[node.id].people>0));
     const max=Math.max(1,timeline.at(-1)?.edges.length??1);
@@ -181,7 +189,7 @@ function run(data) {
     timer=window.setTimeout(advance,interval());
   }
   function closePanel() {
-    selected=other=-1;inspector.hidden=true;options.hidden=true;
+    selected=other=-1;inspector.hidden=true;options.hidden=!pinned.matches;
     field('records').replaceChildren();
     field('settings').setAttribute('aria-expanded','false');
     paint(0);
@@ -190,7 +198,7 @@ function run(data) {
   function inspect(id,center,neighbor=-1) {
     stop(); selected=id;other=neighbor;limit=18;tab=other<0?'Links':'People';
     field('settings').setAttribute('aria-expanded','false');
-    options.hidden=true;inspector.hidden=false;inspector.scrollTop=0;
+    options.hidden=!pinned.matches;inspector.hidden=false;inspector.scrollTop=0;
     details();paint(0);
     if(center)map.center(id);
   }
@@ -210,8 +218,19 @@ function run(data) {
     if (id===scope)return;
     stop();scope=id;selected=other=-1;inspector.hidden=true;rebuild();
   };
-  for(const id of ['roles','exclude'])field(id).onchange=()=>{stop();rebuild();};
-  for(const id of ['size','labels','lens','color'])field(id).onchange=()=>paint(id==='size'?350:0);
+  for(const id of ['roles','exclude','layout'])field(id).onchange=()=>{stop();rebuild();};
+  for(const id of ['size','labels','lens','color','node-law','edge-law','colored','pan','pull']) {
+    field(id).onchange=()=>paint(id==='size'||id==='node-law'?350:0);
+  }
+  for(const id of ['node','edge'])input(id+'-scale').oninput=()=>{
+    field(id+'-pct').textContent=input(id+'-scale').value+'%';
+    paint(0);
+  };
+  function dock(){
+    options.hidden=!pinned.matches;
+    field('settings').setAttribute('aria-expanded',String(pinned.matches));
+  }
+  dock();pinned.addEventListener('change',dock);
   field('settings').onclick=()=>{
     const open=options.hidden;
     closePanel();options.hidden=!open;
@@ -226,6 +245,7 @@ function run(data) {
     if(e.key==='Enter'){e.preventDefault();field('results').querySelector('button')?.click();}
   });
   field('about').onclick=()=>{stop(); guide.showModal();};
+  field('provisional').onclick=()=>field('about').click();
   for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',()=>{
     const dialog=button.closest('dialog');
     if(dialog)dialog.close();else closePanel();
@@ -286,6 +306,7 @@ function run(data) {
       activate(research);
     } catch {
       if(options.hidden)field('settings').click();
+      field('file-status').scrollIntoView({block:'nearest'});
       field('file-status').textContent='Could not unlock this dataset. Check the private link and try again.';
     } finally {
       input('unlock').disabled=input('upload').disabled=false;
@@ -311,9 +332,13 @@ function run(data) {
 }
 
 try {
-  const response=await fetch('./data/network.json');
-  if(!response.ok)throw new Error('Could not load the network ('+response.status+').');
-  run(await response.json());
+  const [data,layouts]=await Promise.all(['network','layouts'].map(async file=>{
+    const response=await fetch('./data/'+file+'.json');
+    if(!response.ok)throw new Error('Could not load '+file+' ('+response.status+').');
+    return response.json();
+  }));
+  if(data.dataset!==layouts.dataset)throw new Error('Layout version mismatch. Reload the page.');
+  run({...data,layouts});
 } catch (error) {
   field('totals').textContent='Network unavailable';
   note.hidden=false;note.textContent=String(error);

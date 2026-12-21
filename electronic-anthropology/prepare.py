@@ -104,13 +104,20 @@ def projection(read):
 
 
 def disclosures(read):
-    seen = set()
+    groups = {}
     for r in read('relationships.csv'):
-        key = r['relationship_group_id']
-        if key in seen or r['user_supplied'] != 'False':
+        if r['user_supplied'] != 'False':
             continue
-        seen.add(key)
-        yield r
+        group = groups.setdefault(r['relationship_group_id'], dict(r, sources=[]))
+        if r['relationship_type'] != group['relationship_type'] or (
+            {r['person_a_id'], r['person_b_id']} != {group['person_a_id'], group['person_b_id']}
+        ):
+            raise ValueError('Inconsistent disclosure group')
+        group['sources'].append([r['source_url'], r['evidence_tier'], r['indexed_only'] == 'True',
+                                 r['source_locator'] or r['evidence_locator']])
+        for url in json.loads(r['corroborating_source_urls'] or '[]'):
+            group['sources'].append([url, 'corroborating_source', False, ''])
+    yield from groups.values()
 
 
 def local_overlay(rows, people, fingerprint):
@@ -137,32 +144,42 @@ def research_data(read, data, rows, overlay):
             ids[r['person_id']], LAYERS.index(r['network_layer']), bucket(r),
             r['indexed_only'] == 'True', r['role_title'], r['source_url']])
     ties = [[ids[r['person_a_id']], ids[r['person_b_id']], r['relationship_type'],
-             r['relationship_status'], r['indexed_only'] == 'True', r['source_url']] for r in rows]
+             r['relationship_status'], r['indexed_only'] == 'True', r['source_url'], r['sources']] for r in rows]
     return dict(**overlay, names=list(names.values()), roles=roles, ties=ties)
 
 
-def encrypt_research(records: dict, link: Path):
+def encrypt_research(records: dict, link: Path, reuse: bool):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-    key = AESGCM.generate_key(bit_length=256)
+    prefix = 'https://vetr.dev/electronic-anthropology/#research='
+    path = HERE / 'data' / 'research.bin'
+    if reuse:
+        key = base64.urlsafe_b64decode(link.read_text().strip().removeprefix(prefix) + '=')
+        previous = path.read_bytes()
+        AESGCM(key).decrypt(previous[:12], previous[12:], records['dataset'].encode())
+    else:
+        key = AESGCM.generate_key(bit_length=256)
     nonce = os.urandom(12)
     packed = gzip.compress(json.dumps(records, separators=(',', ':')).encode())
     encrypted = nonce + AESGCM(key).encrypt(nonce, packed, records['dataset'].encode())
-    token = base64.urlsafe_b64encode(key).decode().rstrip('=')
-    path = HERE / 'data' / 'research.bin'
-    with os.fdopen(os.open(link, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
-        f.write(f'https://vetr.dev/electronic-anthropology/#research={token}\n')
+    if not reuse:
+        token = base64.urlsafe_b64encode(key).decode().rstrip('=')
+        with os.fdopen(os.open(link, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
+            f.write(f'{prefix}{token}\n')
     path.write_bytes(encrypted)
-    print(f'Encrypted {len(encrypted):,} bytes. Private access link saved to {link}')
+    print(f'Encrypted {len(encrypted):,} bytes. Private access link at {link}')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('--private', type=Path, help='Write local relationship overlay outside the site')
-    parser.add_argument('--research-link', type=Path, help='Encrypt the research view and write a new private link outside the site')
+    links = parser.add_mutually_exclusive_group()
+    links.add_argument('--research-link', type=Path, help='Encrypt the research view and write a new private link outside the site')
+    links.add_argument('--reuse-link', type=Path, help='Update the same research dataset for holders of its existing link')
     args = parser.parse_args()
-    if any(p and p.resolve().is_relative_to(HERE.parent) for p in (args.private, args.research_link)):
+    link = args.research_link or args.reuse_link
+    if any(p and p.resolve().is_relative_to(HERE.parent) for p in (args.private, link)):
         parser.error('Keep private files outside the site checkout.')
     csv.field_size_limit(10**8)
     with ZipFile(args.archive) as bundle:
@@ -176,15 +193,15 @@ def main():
 
         data, people = projection(read)
         data['dataset'] = hashes[AUDIT]
-        if args.private or args.research_link:
+        if args.private or link:
             rows = list(disclosures(read))
             overlay = local_overlay(rows, people, data['dataset'])
             if args.private:
                 with os.fdopen(os.open(args.private, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
                     json.dump(overlay, f, separators=(',', ':'))
                 print(f'Private overlay saved to {args.private}')
-            if args.research_link:
-                encrypt_research(research_data(read, data, rows, overlay), args.research_link)
+            if link:
+                encrypt_research(research_data(read, data, rows, overlay), link, bool(args.reuse_link))
         write_json(HERE / 'data/network.json', data)
 
 

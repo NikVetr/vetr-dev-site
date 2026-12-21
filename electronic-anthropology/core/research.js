@@ -3,7 +3,8 @@ import {ALL,criteria,validateOverlay} from './network.js';
 /** @typedef {import('./network.js').Dataset} Dataset */
 /** @typedef {import('./network.js').Request} Request */
 /** @typedef {[person:number,layer:number,year:number,indexed:boolean,title:string,url:string]} Role */
-/** @typedef {[first:number,second:number,type:string,status:string,indexed:boolean,url:string]} Disclosure */
+/** @typedef {[url:string,tier:string,indexed:boolean,locator:string]} Citation */
+/** @typedef {[first:number,second:number,type:string,status:string,indexed:boolean,url:string,sources?:Citation[]]} Disclosure */
 /** @typedef {import('./network.js').Overlay & {names:string[], roles:Role[][], ties:Disclosure[]}} Research */
 
 /** @param {Dataset} data @param {string} token @param {ArrayBuffer} file

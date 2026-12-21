@@ -1,8 +1,8 @@
 /** @typedef {import('./core/network.js').Graph} Graph */
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
-/** @typedef {{x:number,y:number,r:number,u:number,v:number}} Point */
-/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, lens:boolean}} Style */
+/** @typedef {{x:number,y:number,r:number,u:number,v:number,z:number,dx:number,dy:number,inside:boolean}} Point */
+/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
 const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
   'Animal Alliance Asia','ACE','Anthropic','BERI','CFAR','CEA','Coefficient Giving','Effective Ventures',
@@ -16,6 +16,18 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (/** @type {number} */ x) => Math.max(0, Math.min(1,x));
 const ease = (/** @type {number} */ t) => t*t*(3-2*t);
 const dark = () => document.documentElement.dataset.theme==='dark';
+/** @param {number} value @param {string} law */
+function transform(value,law,anchor=1) {
+  if(law==='sqrt')return Math.sqrt(value*anchor);
+  if(law==='log')return anchor*Math.log1p(value)/Math.log1p(anchor);
+  return value;
+}
+
+/** @param {string} color */
+function textColor(color) {
+  const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  return 'rgb('+rgb.map(c=>Math.round(dark()?c*.76+61:c*.69)).join(',')+')';
+}
 
 export function palette() {
   return dark() ? ['#75bbff','#eec261','#b194f8','#f58c54','#3dc6af','#92a8b9'] :
@@ -49,7 +61,9 @@ export function networkMap(canvas,tip,onSelect) {
   let oldEdges=new Set();
   let selection=-1, other=-1, hover=-1, start=0, duration=0, raf=0;
   let px=-1,py=-1, lensX=-1,lensY=-1,power=0;
-  let range=0;
+  let range=0,yaw=0,pitch=0,lastPaint=0;
+  /** @type {Set<number>} */ const moving=new Set();
+  /** @type {string[]} */ let labelColors=[];
   let paper='', ink='', wire='', personal='';
   /** @type {string[]} */
   let colors=[];
@@ -63,6 +77,8 @@ export function networkMap(canvas,tip,onSelect) {
       if (style.color==='age') return age[first[i]<=2015?0:first[i]<=2020?1:first[i]<=2026?2:3];
       return groups[dataGroups.indexOf(node.group)];
     });
+    const shades=new Map([...new Set(colors)].map(c=>[c,textColor(c)]));
+    labelColors=colors.map(c=>shades.get(c)??ink);
   }
   /** @type {string[]} */
   let dataGroups=[];
@@ -79,31 +95,40 @@ export function networkMap(canvas,tip,onSelect) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   const isWide=()=>graph.nodes.length>38;
+  const spatial=()=>graph.layout.endsWith('3');
+  /** @param {Org} n */
+  function rotate(n) {
+    if(!spatial())return n;
+    const x=n.x*Math.cos(yaw)+n.z*Math.sin(yaw),z=n.z*Math.cos(yaw)-n.x*Math.sin(yaw);
+    return {x,y:n.y*Math.cos(pitch)-z*Math.sin(pitch),z:z*Math.cos(pitch)+n.y*Math.sin(pitch)};
+  }
   function geometry() {
     const narrow=width<720 && height>width;
     const hPad=narrow?143:height<350?42:78;
     const wPad=width<600?42:135;
     const w=Math.max(110,width-wPad), h=Math.max(100,height-hPad);
-    const factor=Math.min(w/(isWide()?1.58:1.51),h/(isWide()?1.58:1.43));
-    return {factor:factor*scale,cx:width/2+tx-(isWide()?0:.051*factor*scale),
-      cy:height/2+ty+(isWide()?0:.032*factor*scale)-(narrow?28:0),
+    const original=graph.layout==='smacof' && !isWide();
+    const factor=Math.min(w/(original?1.51:1.58),h/(original?1.43:1.58));
+    return {factor:factor*scale,cx:width/2+tx-(original?.051*factor*scale:0),
+      cy:height/2+ty+(original?.032*factor*scale:0)-(narrow?28:0),
       size:Math.min(1.2,Math.max(.54,Math.min(w,h)/620))*Math.pow(scale,.38)};
   }
   /** @param {Org} n */
   function radius(n) {
     if (!n.people) return 0;
-    if (style.size==='equal') return isWide()?2.4:8;
+    if (style.size==='equal') return style.nodeScale*(isWide()?2.4:8);
     const k=isWide()?{people:1.42,degree:.84,strength:.69,katz:2.3}:{people:1.44,degree:3.25,strength:1.82,katz:10.2};
-    return n[style.size] ? k[style.size]*Math.sqrt(n[style.size]) : 3.8;
+    const area=transform(n[style.size],style.nodeLaw,style.size==='katz'||isWide()?1:10);
+    return style.nodeScale*(area?k[style.size]*Math.sqrt(area):3.8);
   }
   /** @param {Graph} next @param {number[]} years @param {string[]} groups
    * @param {Style} settings @param {Link[]} personalPaths @param {number} selected
    * @param {number} neighbor @param {number} ms */
   function show(next,years,groups,settings,personalPaths,selected,neighbor,ms) {
-    const reset=!graph || graph.nodes.length!==next.nodes.length;
+    const reset=!graph || graph.nodes.length!==next.nodes.length || graph.layout!==next.layout;
     if (reset) {
-      tx=ty=0; scale=1;
-      points=next.nodes.map(()=>({x:0,y:0,r:0,u:0,v:0}));
+      tx=ty=yaw=pitch=0; scale=1;moving.clear();
+      points=next.nodes.map(()=>({x:0,y:0,r:0,u:0,v:0,z:0,dx:0,dy:0,inside:false}));
     }
     oldRadius=reset?next.nodes.map(()=>0):target;
     oldEdges=new Set(!reset && ms?graph.edges.map(e=>e.a*next.nodes.length+e.b):[]);
@@ -144,11 +169,15 @@ export function networkMap(canvas,tip,onSelect) {
       const growth=ease(clamp((t-delay)/(1-delay)));
       p.r=(oldRadius[i]+(target[i]-oldRadius[i])*growth)*size;
       if (!p.r) continue;
-      p.x=p.u=cx+n.x*factor;
-      p.y=p.v=cy-n.y*factor;
+      const pos=rotate(n);
+      p.x=p.u=cx+pos.x*factor;
+      p.y=p.v=cy-pos.y*factor;
+      p.z=pos.z;
+      p.inside=false;
       if (power>.001) {
         const dx=p.x-lensX,dy=p.y-lensY;
         const amount=magnify(dx,dy);
+        p.inside=amount>0;
         p.x+=dx*amount;
         p.y+=dy*amount;
         p.r*=1+amount*(isWide()?.94:.72);
@@ -161,12 +190,94 @@ export function networkMap(canvas,tip,onSelect) {
       }
     }
   }
+  function reserved() {
+    const mobile=width<680 || height<400;
+    return [[0,0,width<680?width:245,height<400?52:mobile?76:158],
+      [0,height-(height<400?0:mobile?103:191),mobile?width:185,height],[width-65,height-155,width,height]];
+  }
+  // Pull offscreen neighbors onto the four sides, in approximate angular
+  // order. Interpolate offsets so a departing pointer releases them smoothly.
+  /** @param {number} now */
+  function reel(now) {
+    const step=reduced.matches?1:1-Math.exp(-Math.min(42,now-lastPaint)/90);
+    lastPaint=now;
+    /** @type {Map<number,number[]>} */
+    const targets=new Map();
+    if(hover>=0 && style.pull) {
+      /** @type {Set<number>} */ const linked=new Set();
+      for(const group of [graph.edges,paths])for(const {a,b} of group) {
+        if(a===hover)linked.add(b);
+        if(b===hover)linked.add(a);
+      }
+      /** @type {number[][]} */ const sides=[[],[],[],[]];
+      const occupied=reserved();
+      const reserve=(/** @type {number} */ x,/** @type {number} */ y,/** @type {number} */ r)=>
+        occupied.push([x-r-6,y-r-6,x+r+6,y+r+6]);
+      reserve(points[hover].x,points[hover].y,points[hover].r);
+      for(const id of linked) {
+        const p=points[id];
+        if(!p.r)continue;
+        if(p.x>=0 && p.x<=width && p.y>=0 && p.y<=height){
+          reserve(p.x,p.y,p.r);continue;
+        }
+        const x=p.x/width-.5,y=p.y/height-.5;
+        sides[Math.abs(x)>Math.abs(y)?(x<0?0:1):(y<0?2:3)].push(id);
+      }
+      sides.forEach((side,i)=>{
+        const vertical=i<2;
+        const center=vertical?height*.5:width*.5;
+        const axis=vertical?width:height;
+        const along=(/** @type {number} */ id)=>{
+          const p=points[id];
+          return ((vertical?p.y:p.x)-center)/Math.abs((vertical?p.x:p.y)-axis/2);
+        };
+        side.sort((a,b)=>along(a)-along(b));
+        const pad=Math.min(88,center*.28);
+        const start=width>=680?Math.min(center*.8,[178,pad,270,204][i]):pad;
+        const end=width>=680?Math.min(center*.8,[212,170,pad,pad][i]):pad;
+        side.forEach((id,j)=>{
+          const p=points[id];
+          const border=Math.min(axis*.2,Math.max(42,p.r+16));
+          const fraction=.6*(j+.5)/side.length+.4*clamp(.5+along(id)*axis/(4*center));
+          const place=start+fraction*(2*center-start-end);
+          // Try nearby positions clear of controls and other neighbors. For a
+          // dense hub keep the original ordering without a quadratic search.
+          const cross=i%2?axis-border:border;
+          let x=vertical?cross:place,y=vertical?place:cross;
+          if(linked.size<90){
+            const r=p.r;
+            search:for(let lane=0;lane<4;lane++)for(const shift of [0,24,-24,48,-48,72,-72]) {
+              const inset=lane*36*(i%2?-1:1);
+              const a=x+(vertical?inset:shift),b=y+(vertical?shift:inset);
+              if(a<r+5||b<r+5||a+r>width-5||b+r>height-5)continue;
+              if(occupied.some(([l,t,h,v])=>a+r>l&&a-r<h&&b+r>t&&b-r<v))continue;
+              x=a;y=b;break search;
+            }
+            reserve(x,y,r);
+          }
+          targets.set(id,[x-p.x,y-p.y]);
+          moving.add(id);
+        });
+      });
+    }
+    let active=false;
+    for(const id of moving) {
+      const p=points[id], [x,y]=targets.get(id)??[0,0];
+      p.dx+=(x-p.dx)*step;p.dy+=(y-p.dy)*step;
+      if(Math.abs(x-p.dx)+Math.abs(y-p.dy)<.5){
+        p.dx=x;p.dy=y;
+        if(!targets.has(id))moving.delete(id);
+      } else active=true;
+      p.x+=p.dx;p.y+=p.dy;p.u+=p.dx;p.v+=p.dy;
+    }
+    return active;
+  }
   // Sample the same lens along core links so they bend with the nodes.
   // The full cloud keeps straight, batched segments for interactive frame rates.
   /** @param {Point} p @param {Point} q */
   function segment(p,q,grow=1) {
     const trim=(1-grow)*.5;
-    if(!power || isWide()){
+    if(!power || isWide() || p.dx || q.dx || p.dy || q.dy){
       const dx=(q.x-p.x)*trim,dy=(q.y-p.y)*trim;
       ctx.moveTo(p.x+dx,p.y+dy);ctx.lineTo(q.x-dx,q.y-dy);
       return;
@@ -212,9 +323,10 @@ export function networkMap(canvas,tip,onSelect) {
     if (wide && focus<0) {
       ctx.beginPath();
       ctx.globalAlpha=(privateLayer?.35:dark()?.079:.051);
-      ctx.lineWidth=(privateLayer?.85:.48)*Math.min(2,Math.sqrt(scale));
+      ctx.lineWidth=style.edgeScale*(privateLayer?.85:.48)*Math.min(2,Math.sqrt(scale));
       let batch=0;
-      for (const {a,b} of links) {
+      for (const {a,b,weight} of links) {
+        if(weight!==1 || b<38)continue;
         const p=points[a], q=points[b];
         if(!p.r || !q.r)continue;
         ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
@@ -224,15 +336,15 @@ export function networkMap(canvas,tip,onSelect) {
     }
     for(const {a,b,weight} of links) {
       const incident=focus===a||focus===b;
-      if (wide && !incident && (focus>=0 || b>=38)) continue;
+      if (wide && !incident && (focus>=0 || (b>=38 && weight===1))) continue;
       const p=points[a],q=points[b];
       if (!p.r || !q.r) continue;
       if (incident) neighbors.add(focus===a?b:a);
       const grow=(t===1 || oldEdges.has(a*graph.nodes.length+b))?1:ease(clamp((t-.13)/.87));
       if (incident && !privateLayer) ctx.strokeStyle=colors[focus];
       else ctx.strokeStyle=privateLayer?personal:wire;
-      ctx.globalAlpha=grow*(incident?(wide?.58:.86):focus>=0?.048:privateLayer?.7:wide?.25:Math.min(.62,.22+.043*weight));
-      ctx.lineWidth=Math.sqrt(weight)*(privateLayer?1.25:incident?(wide?.95:1.46):wide?.55:1.05);
+      ctx.globalAlpha=grow*(incident?(wide?.58:.86):focus>=0?.048:wide&&b>=38?(privateLayer?.38:.09):privateLayer?.7:wide?.25:Math.min(.62,.22+.043*weight));
+      ctx.lineWidth=style.edgeScale*transform(weight,style.edgeLaw)*(privateLayer?1.25:incident?(wide?.95:1.46):wide?.55:1.05);
       ctx.beginPath();segment(p,q,grow);ctx.stroke();
     }
     ctx.setLineDash([]);ctx.globalAlpha=1;
@@ -242,7 +354,7 @@ export function networkMap(canvas,tip,onSelect) {
     const {x,y,r}=points[i];
     if (!r || x+r<0 || y+r<0 || x-r>width || y-r>height) return;
     const color=colors[i];
-    ctx.globalAlpha=dim?.24:1;
+    ctx.globalAlpha=(dim?.24:1)*(spatial()&&!active?clamp(.86+.26*points[i].z):1);
     if (active) {
       ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);
       ctx.lineWidth=1.8;ctx.strokeStyle=color;ctx.stroke();
@@ -263,27 +375,46 @@ export function networkMap(canvas,tip,onSelect) {
     const font=mobile?11:wide?12:13;
     ctx.font='550 '+font+'px system-ui, sans-serif';
     ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=paper;ctx.fillStyle=ink;
-    const boxes=[[0,0,width<680?width:245,height<400?32:mobile?48:110],[0,height-(height<400?0:mobile?103:191),mobile?width:172,height],[width-65,height-155,width,height]];
+    const boxes=reserved();
+    if(!tip.hidden)boxes.push([tip.offsetLeft,tip.offsetTop,tip.offsetLeft+tip.offsetWidth,tip.offsetTop+tip.offsetHeight]);
     for (const i of priority) {
       const {x,y,r}=points[i];
       if ((i<38 || i===focus) && r>0) boxes.push([x-r-2,y-r-2,x+r+2,y+r+2]);
     }
-    const order=focus<0?priority:[focus,...neighbors];
+    const lens=power?priority.filter(i=>points[i].inside):[];
+    if(wide) lens.sort((a,b)=>{
+      const p=points[a],q=points[b];
+      return (p.x-lensX)**2+(p.y-lensY)**2-(q.x-lensX)**2-(q.y-lensY)**2;
+    });
+    const order=new Set([...(focus>=0?[focus]:[]),...lens,...moving,...(focus<0?priority:neighbors)]);
     let painted=0;
     for (const i of order) {
-      if ((!style.labels && i!==focus) || (i===hover && !tip.hidden))continue;
-      if (painted>=(mobile?14:wide?22:38)) break;
+      const local=points[i].inside || moving.has(i);
+      if ((!style.labels && i!==focus && !local) || (i===hover && !tip.hidden))continue;
+      if (painted>=(mobile?18:wide?32:38)) break;
       const {x,y,r}=points[i];
       if (!r || x<0 || y<0 || x>width || y>height)continue;
-      const name=i===0 && focus<0 ? '80k' : labelFor(graph.nodes[i]);
+      const name=i===0 && focus<0 && !local ? '80k' : labelFor(graph.nodes[i]);
+      ctx.fillStyle=style.colored?labelColors[i]:ink;
       const w=ctx.measureText(name).width;
       const offset=r+6;
       const right=[x+offset,y],left=[x-offset-w,y];
       const sides=x>=width/2?[right,left]:[left,right];
       const vertical=[[x-w/2,y-offset-font*.5],[x-w/2,y+offset+font*.5]];
-      for (const [l,m] of [...sides,...vertical]) {
+      const candidates=[...sides,...vertical];
+      if(local){
+        for(const d of [16,-16,32,-32,48,-48,64,-64,80,-80]){
+          for(const [l] of sides)candidates.push([l,y+d]);
+          if(Math.abs(d)>r+8)candidates.push([x-w/2,y+d]);
+        }
+      }
+      for (const [l,m] of candidates) {
         const a=l-3,b=m-font*.65,c=l+w+3,d=m+font*.65;
         if (a<3||c>width-3||b<2||d>height-2||boxes.some(([x1,y1,x2,y2])=>a<x2&&c>x1&&b<y2&&d>y1))continue;
+        if(local && Math.abs(m-y)>r+10) {
+          ctx.save();ctx.strokeStyle=colors[i];ctx.lineWidth=.8;
+          ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(Math.min(l+w,Math.max(l,x)),m);ctx.stroke();ctx.restore();
+        }
         boxes.push([a,b,c,d]);ctx.strokeText(name,l,m);ctx.fillText(name,l,m);painted++;break;
       }
     }
@@ -297,6 +428,7 @@ export function networkMap(canvas,tip,onSelect) {
     if(Math.abs(power-desired)<.005) power=desired;
     if(px>=0) {lensX=px;lensY=py;}
     project(t);
+    const reeling=reel(now);
     const focus=hover>=0?hover:selection;
     const edge=hover<0 && px>=0?pickLink(px,py):null;
     const pair=edge??(other>=0 && hover<0?{a:selection,b:other}:null);
@@ -310,7 +442,7 @@ export function networkMap(canvas,tip,onSelect) {
       const personalPath=paths.some(e=>e.a===a&&e.b===b || e.a===b&&e.b===a);
       ctx.strokeStyle=personalPath?personal:ink;
       if(personalPath)ctx.setLineDash([6,4]);
-      ctx.lineWidth=3.5;ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
+      ctx.lineWidth=Math.max(1.5,3.5*style.edgeScale);ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
     }
     // One fill for the thousands of small, identically colored context dots.
     const batch=isWide() && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
@@ -324,9 +456,11 @@ export function networkMap(canvas,tip,onSelect) {
       }
       ctx.fill();ctx.globalAlpha=1;
     }
-    for (let i=points.length-1;i>=0;i--) {
+    const depth=spatial()?priority.slice().sort((a,b)=>points[a].z-points[b].z):null;
+    for (let j=0;j<(depth?.length??points.length);j++) {
+      const i=depth?depth[j]:points.length-j-1;
       if(batch && i>=38 && points[i].r<4 && !neighbors.has(i)) continue;
-      if(i!==focus)dot(i,i<38,false,focus>=0&&!neighbors.has(i));
+      if(i!==focus)dot(i,i<38,false,focus>=0&&!neighbors.has(i)&&!points[i].inside);
     }
     // A short expanding outline calls attention to newly documented core families.
     if (t<1 && !isWide()) {
@@ -363,10 +497,10 @@ export function networkMap(canvas,tip,onSelect) {
       tip.style.top=Math.min(height-tip.offsetHeight-3,y>0?y:p.y+p.r+12)+'px';
     }
     drawNames(focus,neighbors);
-    if (t<1 || desired!==power) schedule();
+    if (t<1 || desired!==power || reeling) schedule();
   }
   function leave(){ px=py=-1;schedule(); }
-  function fit(){scale=1;tx=ty=0;leave();}
+  function fit(){scale=1;tx=ty=yaw=pitch=0;leave();}
   function zoom(/** @type {number} */ ratio,x=width/2,y=height/2) {
     const next=Math.max(.5,Math.min(24,scale*ratio));
     const f=next/scale;
@@ -377,7 +511,8 @@ export function networkMap(canvas,tip,onSelect) {
     if (!graph?.nodes[id])return;
     if(isWide())scale=Math.max(3,scale);
     const {cx,cy,factor}=geometry();
-    tx=width/2-cx-graph.nodes[id].x*factor;ty=height/2-cy+graph.nodes[id].y*factor;
+    const pos=rotate(graph.nodes[id]);
+    tx+=width/2-cx-pos.x*factor;ty+=height/2-cy+pos.y*factor;
     leave();
   }
   /** @type {Map<number,{x:number,y:number}>} */
@@ -400,7 +535,10 @@ export function networkMap(canvas,tip,onSelect) {
       const other=[...pointers.values()].find(p=>p!==prev);
       if(other)zoom(Math.hypot(x-other.x,y-other.y)/Math.max(1,Math.hypot(prev.x-other.x,prev.y-other.y)),
         (x+other.x)/2,(y+other.y)/2);
-    } else if (dragged>4) { tx+=dx;ty+=dy; }
+    } else if (dragged>4) {
+      if(spatial() && !e.shiftKey && !style.pan){yaw+=dx*.009;pitch-=dy*.009;}
+      else { tx+=dx;ty+=dy; }
+    }
     prev.x=x;prev.y=y;leave();
   });
   canvas.addEventListener('pointerup',e=>{

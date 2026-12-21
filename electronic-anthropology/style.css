@@ -171,3 +171,37 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 .evidence small { margin-left:0; }
 #neighbors button span { min-width:0; }
 @media(min-width:801px) { #inspect { width:min(390px,38vw); } }
+#provisional { pointer-events:auto; color:var(--muted); background:none; border:0; padding:2px 0;
+  font-size:12px; text-align:left; text-decoration:underline; text-underline-offset:3px; min-height:24px; }
+#provisional:hover { color:var(--text); }
+.caution { border-left:3px solid var(--primary); background:var(--surface-2); padding:12px; }
+#guide table { width:100%; margin-bottom:10px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#guide caption { text-align:left; font-weight:600; margin-bottom:6px; }
+#guide :is(th,td) { padding:5px; text-align:right; border-bottom:1px solid var(--border); }
+#guide :is(th,td):first-child { text-align:left; }
+#options { width:clamp(284px,22vw,332px); flex:none; }
+#options .panel-title { padding-block:12px; }
+#options .panel-body { padding:14px 17px 20px; }
+#options select { width:100%; min-width:0; padding-inline-start:8px; font-weight:450; }
+#options label { min-width:0; font-size:13px; margin-bottom:11px; }
+#options h3 { margin:12px 0 6px; }
+#options hr { margin:14px 0; }
+.scales { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#options .scale { display:grid; grid-template-columns:54px minmax(0,1fr) 42px; gap:6px; align-items:center; }
+.scale input { width:100%; margin:0; min-width:0; cursor:pointer; }
+.scale output { font-size:13px; text-align:right; color:var(--muted); letter-spacing:0; }
+#layout-note { margin:-4px 0 12px; font-size:12px; }
+.citations { display:grid; gap:4px; padding:0 0 13px 15px; }
+.records .citations small { margin:0; }
+@media(min-width:1000px) and (min-height:551px) {
+  #options .panel-title button,#settings { display:none; }
+  #inspect { order:-1; width:clamp(305px,24vw,365px); flex:none; border-left:0; border-right:1px solid var(--border); }
+}
+@media(max-width:999px),(max-height:550px) {
+  #options { position:absolute; inset:0 0 0 auto; width:min(350px,94%); z-index:4; box-shadow:var(--soft-shadow); }
+}
+@media(max-width:800px),(max-height:550px) {
+  #provisional { font-size:11px; min-height:18px; }
+  #options select { font-size:16px; }
+  #options .scales { grid-template-columns:1fr; gap:0; }
+}

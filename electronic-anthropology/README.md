@@ -4,6 +4,8 @@ Explore recorded affiliations among effective altruism organizations and their n
 
 **Play** accumulates organizations and connections through each year. The first frame groups 2010 and earlier. The final **All years** frame includes undated evidence. Scroll over the timeline to step, drag the map to pan and scroll over the map to zoom. Hover to magnify. Use **Find** or select a node to inspect its connections. Select a line or a neighbor in **Links** to inspect that pair. In **Settings**, change role filters, evidence quality, node area, colors, labels and pointer magnification.
 
+On a desktop the right-hand settings panel stays visible during inspection. Drag 3D views to rotate or Shift-drag to pan. Fit resets orientation and zoom. The lens labels nearby nodes as space permits. Hovering over an organization pulls offscreen neighbors into view, then releases them on exit. Both effects can be disabled for distance comparisons. Node area and edge width have independent linear, square-root and log transforms. The sliders multiply node diameter and line width.
+
 ## Private research view
 
 Open the private link on any device or paste it under **Settings → People & personal relationships**. **People** lists individuals with qualifying roles. Expand a name to see titles, dates of evidence and source links. For a pair, both organizations must qualify. **Personal** lists disclosures in All years. On a single organization this includes disclosures for which only one participant has an organization in the dataset. On a pair it shows paths between people with qualifying roles at opposite ends.
@@ -18,6 +20,8 @@ python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
 ```
 
 This replaces `data/research.bin` using a fresh AES-256-GCM key, a 12-byte nonce and the audit checksum as associated data. Only the ciphertext file belongs in the site. To retire remote access remove the encrypted file from the deployment. Old links can still unlock copies of their matching file, including copies in Git history.
+
+To refresh the same dataset for existing link holders use `--reuse-link` with their link file. The exporter checks that it unlocks the current file and generates a new nonce. Relationship evidence groups preserve the individual disclosure URLs, source type, locator when available and supplementary URLs. Treat reported identities, roles and relationships as provisional. External links may move or require access.
 
 ## Data and interpretation
 
@@ -34,7 +38,15 @@ The professional source is `analysis/results/round23/current_adjudicated_role_au
 
 The public representation aggregates those counts using common date patterns. Each pattern holds years for staff, leadership, board and other roles, then the same four without indexed-only evidence. Zero denotes no observation, and 2027 encodes All years. Each node holds the family name, group index, full-map coordinates, pairs of pattern index and count, then the core coordinates when available. Links are sorted groups of five numbers giving two family indices, their two pattern indices and a count. There is no key for linking people across pairs.
 
-The fixed coordinates and groups come from the retained Expansion 22 SMACOF exports. The 38-family view uses direct overlaps. The full layout uses Katz proximity and reached its iteration cap. Distances are approximate. All-time weights for the primary families match the retained map. Node metrics use the selected scope and the current release. The dated history is sparse and source coverage is uneven.
+The default coordinates and groups come from the retained Expansion 22 SMACOF exports. The 38-family view uses direct overlaps. The full layout uses Katz proximity and reached its iteration cap. Distances are approximate. All-time weights for the primary families match the retained map. Node metrics use the selected scope and the current release. The dated history is sparse and source coverage is uneven.
+
+## Alternative layouts
+
+Run `Rscript layouts.R` after preparing the public data to regenerate `data/layouts.json`. The published coordinates used R 4.6.1, igraph 2.3.4, Rtsne 0.17 and jsonlite 2.0.0. The script fits each scope once using all years and all professional roles. Changing filters preserves positions. The browser projects 3D coordinates orthographically.
+
+Fruchterman–Reingold uses shared-person counts as attraction weights. Each disconnected component is fitted separately. The five small components in All sit beside the main component. t-SNE uses nearest neighbors by the square root of one minus binary roster cosine similarity. The cosine is shared people divided by the geometric mean of the two recorded roster sizes. Perplexities are 5 in Core and 15 in All. Sparse rosters have many ties, including zero overlaps. Tie breaking is seeded. Neither global spacing nor an apparent cluster establishes a real-world relationship.
+
+The help table compares each organization's closest other organization by Euclidean distance in the saved coordinates to the all-years professional edges. It measures local adjacency in the fitting data. Camera rotation, lens distortion, filters and personal paths do not enter this check.
 
 ## Development
 

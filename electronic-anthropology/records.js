@@ -9,7 +9,8 @@ import {ALL} from './core/network.js';
 
 /** @param {string} url @param {string} text */
 function source(url,text) {
-  return /^https?:\/\//i.test(url) ? el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},[text+' ↗']) : el('span',{},[text]);
+  return /^https?:\/\//i.test(url) ? el('a',{href:url,title:url,target:'_blank',rel:'noopener noreferrer'},
+    [text+' · '+new URL(url).hostname.replace(/^www\./,'')+' ↗']) : el('span',{},[text]);
 }
 
 /** @param {string} org @param {Role[]} rows */
@@ -31,24 +32,29 @@ export function showRecords(box,data,records,request,a,b,kind,personal) {
   const org=data.nodes[a][0],other=b>=0?data.nodes[b][0]:'';
   const list=el('div',{class:'records'});
   if(personal) {
-    box.append(el('p',{class:'note'},['Disclosures can be historical. Current status is unknown. '+
+    box.append(el('p',{class:'note'},['These provisional reports may be historical, disputed or mistaken. '+
       (b<0?'The first person has a role here.':'Each person has a role at the organization shown.')]));
     for(const {tie,from,to} of paths) {
-      const [, ,type,status,indexed,url]=tie;
+      const [, ,type,status,indexed,url,sources]=tie;
       const label=(status==='former'?'Former · ':status.startsWith('historical')?'Historical · ':'')+type.replaceAll('_',' ');
       const detail=el('details',{},[
         el('summary',{},[el('b',{},[records.names[from]+' & '+records.names[to]]),el('small',{class:'tie'},[label])]),
-        source(url,indexed?'Disclosure · index only':'Disclosure source'),
         evidence(org,left.get(from)??[])
       ]);
       const otherRoles=(right??left).get(to);
       if(otherRoles) detail.append(evidence(other||org,otherRoles));
-      list.append(detail);
+      const citations=el('div',{class:'citations'});
+      for(const [link,tier,indexOnly,locator] of sources??[[url,'Source',indexed,'']]) {
+        const text=indexOnly?'Index only':tier.replaceAll('_',' ');
+        citations.append(source(link,text.charAt(0).toUpperCase()+text.slice(1)));
+        if(locator)citations.append(el('small',{},[locator]));
+      }
+      list.append(el('section',{},[detail,citations]));
     }
     if(!paths.length)list.textContent='No disclosures for this selection.';
   } else {
     box.append(el('p',{class:'note'},[people.length+(b>=0?' shared':' recorded')+
-      (people.length===1?' person':' people')+'. Open a name for roles and sources. Dates show evidence, not necessarily hiring.']));
+      (people.length===1?' person':' people')+'. Open a name for provisional roles and source links. Dates indicate evidence and may differ from hiring dates.']));
     const more=el('button',{},['Show more people']);
     let count=0;
     function append() {

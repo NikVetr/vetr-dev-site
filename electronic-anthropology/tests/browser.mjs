@@ -14,6 +14,10 @@ try {
   });
   assert.equal(simulated,47);
   const pos=await page.locator('#map').boundingBox();
+  assert.ok(await page.locator('#options').isVisible());
+  await page.locator('#provisional').click();
+  assert.ok(await page.locator('#guide .caution').isVisible());
+  await page.keyboard.press('Escape');
   const nodeX=pos.x+pos.width/2-5, nodeY=pos.y+pos.height/2-33;
   // Open the rendered CEA–Lightcone line through the lens, then go to an endpoint.
   await page.mouse.move(nodeX-88,nodeY+3);
@@ -25,11 +29,12 @@ try {
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
   await page.keyboard.press('Escape');
   await page.locator('#fit').click();
-  await page.waitForFunction(()=>document.querySelector('canvas')?.clientWidth===1400);
+  await page.waitForFunction((/** @type {number} */ width)=>document.querySelector('canvas')?.clientWidth===width,Math.round(pos.width));
   await page.mouse.move(nodeX,nodeY);
   await page.locator('#tip').waitFor({state:'visible',timeout:3000});
   await page.mouse.click(nodeX,nodeY);
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
+  assert.ok(await page.locator('#options').isVisible());
   await page.keyboard.press('Escape');
   await page.locator('#find').click();
   await page.locator('#query').fill('GiveWell');
@@ -50,7 +55,17 @@ try {
   await page.locator('#all').click();
   assert.equal(await totals(),'4,959 organizations · 40,272 links');
   await page.locator('#core').click();
-  await page.locator('#settings').click();
+  for(const layout of ['force2','force3','tsne2','tsne3','smacof']){
+    await page.locator('#layout').selectOption(layout);
+    assert.equal(await page.locator('#rotation').isVisible(),layout.endsWith('3'));
+    assert.equal(await totals(),'38 organizations · 257 links');
+  }
+  await page.locator('#node-law').selectOption('log');
+  await page.locator('#edge-law').selectOption('linear');
+  await page.locator('#node-scale').press('End');
+  await page.locator('#edge-scale').press('Home');
+  assert.equal(await page.locator('#node-pct').textContent(),'250%');
+  assert.equal(await page.locator('#edge-pct').textContent(),'10%');
   await page.locator('#roles').selectOption('board');
   assert.match(await totals(),/35 links$/);
   await page.locator('#roles').selectOption('all');
@@ -64,10 +79,15 @@ try {
   await page.locator('#clear-file').click();
   assert.equal(await page.locator('#private-key').isVisible(),false);
   assert.deepEqual(traffic,[]);
-  await page.locator('#settings').click();
   await page.locator('#theme-toggle').click();
   for(const [width,height] of [[1024,700],[820,800],[390,844],[320,640],[844,390]]) {
     await page.setViewportSize({width,height});
+    if(width===390){
+      await page.locator('#settings').click();
+      assert.ok(await page.locator('#options').isVisible());
+      await page.locator('#options [data-close]').click();
+      assert.ok(await page.locator('#options').isHidden());
+    }
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
       document.documentElement.scrollHeight<=innerHeight),'Overflow at '+width);
   }

@@ -4,6 +4,7 @@ import {submit} from './core/network.js';
 let code='load_dataset';
 try {
   const data=JSON.parse(readFileSync(new URL('data/network.json',import.meta.url),'utf8'));
+  data.layouts=JSON.parse(readFileSync(new URL('data/layouts.json',import.meta.url),'utf8'));
   code='invalid_request';
   const path=process.argv[2];
   const request=JSON.parse(readFileSync(!path || path==='-' ? 0 : path,'utf8'));

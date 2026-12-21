@@ -7,8 +7,9 @@ export const periodName = (/** @type {number} */ year) =>
   year === ALL ? 'All years' : year === FIRST ? '≤ 2010' : String(year);
 
 /** @typedef {[string,number,number,number,number[],number?,number?]} Family */
-/** @typedef {{nodes: Family[], patterns: number[][], core:number, beta:number, links:number[], groups:string[], dataset:string, version:number}} Dataset */
-/** @typedef {{scope?:string, roles?:string, excludeIndexed?:boolean, through?:number|'all'}} Request */
+/** @typedef {{dataset:string,core:Record<string,number[][]>,all:Record<string,number[][]>}} Layouts */
+/** @typedef {{nodes: Family[], patterns: number[][], core:number, beta:number, links:number[], groups:string[], dataset:string, version:number, layouts?:Layouts}} Dataset */
+/** @typedef {{scope?:string, roles?:string, excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
 /** @typedef {{a:number,b:number,weight:number}} Link */
 /** @typedef {[number,number,number,number,string,number]} Path */
 /** @typedef {{dataset:string, paths:Path[]}} Overlay */
@@ -22,7 +23,7 @@ export const roles = {
 export function criteria(data, request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('Expected a request object.');
   const {scope = 'core', roles: role = 'all', excludeIndexed = false, through = 'all'} = request;
-  if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed'].includes(k))) throw new Error('Unknown request field.');
+  if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed','layout'].includes(k))) throw new Error('Unknown request field.');
   if (scope !== 'core' && scope !== 'all') throw new Error('Choose core or all for scope.');
   if (typeof role !== 'string' || !Object.hasOwn(roles,role)) throw new Error('Unknown role filter.');
   if (typeof excludeIndexed !== 'boolean') throw new Error('excludeIndexed must be a boolean.');
@@ -30,7 +31,12 @@ export function criteria(data, request) {
   if (through !== 'all' && (!Number.isInteger(year) || year < FIRST || year > LAST)) throw new Error('Choose 2010–2026 or all.');
   const layers = roles[/** @type {keyof typeof roles} */ (role)];
   const starts = data.patterns.map(v => Math.min(...layers.map(k => v[k + (excludeIndexed ? 4 : 0)] || Infinity)));
-  return {year, starts, layers, excludeIndexed, limit:scope === 'core' ? data.core : data.nodes.length};
+  const layout=request.layout??'smacof';
+  const limit=scope === 'core' ? data.core : data.nodes.length;
+  const coords=layout==='smacof'?null:data.layouts?.[scope][layout];
+  if (layout!=='smacof' && (typeof layout!=='string' || !/^(force|tsne)[23]$/.test(layout) ||
+    data.layouts?.dataset!==data.dataset || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
+  return {year, starts, layers, excludeIndexed, limit,coords,layout};
 }
 
 /** Fixed attenuation from the retained sensitivity analysis. Each filtered graph is
@@ -54,14 +60,15 @@ function katz(n, edges, beta) {
 
 /** @param {Dataset} data @param {Request} [request] */
 export function submit(data, request = {}) {
-  const {year,starts,limit} = criteria(data,request);
+  const {year,starts,limit,coords,layout} = criteria(data,request);
   const nodes = data.nodes.slice(0,limit).map(([name,group,x,y,members,cx,cy],id) => {
     let people = 0;
     for (let i=0;i<members.length;i+=2) {
       if (starts[members[i]] <= year) people += members[i+1];
     }
-    return {id, name, group:data.groups[group], x:limit===data.core ? Number(cx) : x,
-      y:limit===data.core ? Number(cy) : y, people, degree:0, strength:0, katz:0};
+    const xyz=coords?.[id]??(limit===data.core?[Number(cx),Number(cy)]:[x,y]);
+    return {id, name, group:data.groups[group], x:xyz[0],y:xyz[1],z:xyz[2]??0,
+      people, degree:0, strength:0, katz:0};
   });
   /** @type {Link[]} */
   const edges = [];
@@ -82,7 +89,7 @@ export function submit(data, request = {}) {
   }
   const scores = katz(limit,edges,data.beta);
   for (const node of nodes) node.katz = node.people ? scores[node.id] : 0;
-  return {through:year===ALL?'all':year, nodes, edges, count:nodes.filter(n=>n.people>0).length};
+  return {through:year===ALL?'all':year, layout, nodes, edges, count:nodes.filter(n=>n.people>0).length};
 }
 
 /** @param {Dataset} data @param {Overlay} file */
