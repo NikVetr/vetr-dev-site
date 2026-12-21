@@ -37,6 +37,7 @@ function run(data) {
   /** @type {import('./core/research.js').Trace | null} */ let trace=null;
   let person=-1,returnOrg=-1,returnPerson=-1,mode='both';
   let scope='core',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
+  let progress=1,lastTick=0;
   const graph=()=>timeline[year-FIRST];
   const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked,layout:select('layout').value});
   const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
@@ -76,7 +77,8 @@ function run(data) {
   /** @param {number} ms */
   function paint(ms) {
     const appearance=style();
-    map.show(graph(),first,data.groups,appearance,personal,selected,other,ms,trace);
+    const from=progress<1?timeline[year-FIRST-1]??null:undefined;
+    map.show(graph(),first,data.groups,appearance,personal,selected,other,ms,trace,from,progress);
     const age=appearance.color==='age';
     const names=age?['Through 2015','2016–20','2021–26','Undated only']:data.groups.slice(0,scope==='core'?5:6);
     const colors=age?agePalette():palette();
@@ -208,7 +210,7 @@ function run(data) {
     personal=overlay && input('show-paths').checked ? personalLinks(data,overlay,
       request(),select('kind').value):[];
     trace=directory && person>=0?tracePerson(data,directory,request(),person,input('show-paths').checked?select('kind').value:''):null;
-    slider.value=String(year);
+    playhead();
     slider.setAttribute('aria-valuetext',periodName(year));
     field('period').textContent=periodName(year);
     field('meaning').textContent=year===ALL?'Includes undated':'Cumulative';
@@ -239,27 +241,47 @@ function run(data) {
     for(const id of ['core','all'])field(id).setAttribute('aria-pressed',String(id===scope));
     refresh(440);
   }
-  function stop() {
-    clearTimeout(timer);timer=0;
+  // Each interval draws toward one cumulative snapshot. Keep the numeric
+  // results on the year being revealed, even when playback is paused.
+  function playhead() {
+    const smooth=progress<1 && motionEnabled() && year>FIRST;
+    const step=smooth?'any':'1';
+    if(slider.step!==step)slider.step=step;
+    slider.value=String(smooth?year-1+progress:year);
+  }
+  function pause() {
+    cancelAnimationFrame(timer);timer=0;
     play.setAttribute('aria-label','Play');play.title='Play cumulative history (Space)';
     field('play-symbol').setAttribute('d','M7 4 20 12 7 20Z');
   }
-  const interval=()=>1080/Number(select('speed').value);
-  function advance() {
-    year++;
-    refresh(Math.min(interval()*.87,800));
-    if(year===ALL)stop();
-    else timer=window.setTimeout(advance,interval());
+  function stop(){
+    pause();
+    if(progress<1){progress=1;playhead();map.seek(1);}
+  }
+  function advance(/** @type {number} */ now) {
+    const elapsed=Math.max(0,now-lastTick);
+    lastTick=now;
+    progress+=elapsed*Number(select('speed').value)/1080;
+    if(progress>=1 && year<ALL){
+      progress=Math.min(.99,progress-1);year++;
+      refresh();
+    } else {
+      progress=Math.min(1,progress);
+      playhead();
+      if(motionEnabled())map.seek(progress);
+    }
+    if(progress===1)pause();
+    else timer=requestAnimationFrame(advance);
   }
   function toggle() {
-    if(timer){stop();return;}
-    if(year===ALL) {
-      year=FIRST;
-      refresh(235);
+    if(timer){pause();return;}
+    if(progress===1){
+      year=year===ALL?FIRST:year+1;
+      progress=0;refresh();
     }
     play.setAttribute('aria-label','Pause');play.title='Pause (Space)';
     field('play-symbol').setAttribute('d','M6 5h4v14H6ZM14 5h4v14h-4Z');
-    timer=window.setTimeout(advance,interval());
+    lastTick=performance.now();timer=requestAnimationFrame(advance);
   }
   function closePanel() {
     const reset=person>=0;
@@ -377,7 +399,16 @@ function run(data) {
   field('out').onclick=()=>map.zoom(1/1.32);
   field('fit').onclick=()=>map.fit();
   play.onclick=toggle;
-  slider.oninput=()=>{stop();year=slider.valueAsNumber;refresh(310);};
+  slider.oninput=()=>{
+    const target=Math.round(slider.valueAsNumber);
+    stop();year=target;refresh(310);
+  };
+  slider.onkeydown=e=>{
+    if(progress===1 || !e.key.startsWith('Arrow'))return;
+    e.preventDefault();stop();
+    year=Math.max(FIRST,Math.min(ALL,year+(['ArrowLeft','ArrowDown'].includes(e.key)?-1:1)));
+    refresh(240);
+  };
   field('timeline').addEventListener('wheel',e=>{
     e.preventDefault();
     if (!e.deltaY && !e.deltaX)return;
@@ -395,7 +426,7 @@ function run(data) {
       e.preventDefault();toggle();
     }
   });
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   document.addEventListener('themechange',()=>paint(0));
   field('clear-file').onclick=()=>{
     directory=research=overlay=null;input('show-paths').checked=false;

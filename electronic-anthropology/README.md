@@ -4,6 +4,8 @@ Explore recorded affiliations among effective altruism organizations and their n
 
 **Play** accumulates organizations and connections through each year. The first frame groups 2010 and earlier. The final **All years** frame includes undated evidence. Scroll over the timeline to step, drag the map to pan and scroll over the map to zoom. Hover to magnify. Use **Find** or click a node to pin it. Only lines incident to that pin respond to hover or clicks. Select a connected line or a neighbor in **Links** to inspect the pair.
 
+The year and totals describe the snapshot being revealed. Pause and resume at any point. Circles grow at first qualifying evidence, which can come years after founding. New links grow inward from both organizations. Moving highlights also mark increases in an existing overlap. Within-year animation order is illustrative. Labels glide around their circles when space changes.
+
 The top-right **Animations** switch uses the shared vetr.dev preference. It follows the device until you choose On or Off. On overrides a browser request for reduced motion, including on Windows. Off skips the lens and interpolation. Playback still advances. The choice persists across visits when browser storage is available.
 
 Pin an organization for its professional network plots. On a small screen open **Network plots**. Direct links tracks cumulative degree. Shortest paths counts other represented organizations by the fewest unweighted professional links needed to reach them, grouping distances of three or more. None counts those with no path. Local clustering is the fraction of all pairs of distinct neighbors that share at least one person. It is undefined below two neighbors. A single person with three affiliations can create a complete triangle.
