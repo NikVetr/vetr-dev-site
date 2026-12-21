@@ -52,6 +52,8 @@ The default coordinates and groups come from the retained Expansion 22 SMACOF ex
 
 ## Alternative layouts
 
+Choose **SMACOF · 2.5D sphere** to project the centered 3D fit radially onto a unit sphere. This view preserves directions and removes variation in distance from the center. Lines are chords. Faint nodes lie on the far side. Drag to rotate, Shift-drag to pan or use **Find** to turn an organization toward you. Overlap in the screen projection can hide a large angular separation. The nearest-neighbor check uses distances between the projected points in three dimensions, which rank neighbors in the same order as great-circle distance.
+
 After preparing public data, run `Rscript layouts.R` followed by `uv run --python 3.12 smacof3.py` to regenerate `data/layouts.json`. The published force and t-SNE coordinates used R 4.6.1, igraph 2.3.4, Rtsne 0.17 and jsonlite 2.0.0. The Python script pins its dependencies inline. Each scope uses all years and all professional roles. Changing filters preserves positions. The browser projects 3D coordinates orthographically.
 
 Metric SMACOF in 3D uses the same dissimilarities as the 2D maps, with off-diagonal distances equal to one divided by the square root of one plus affinity. Core uses direct shared-person weights. All uses the full Katz affinity matrix with the archive's attenuation. Core takes the lowest raw stress of four starts. All starts from the archived 2D coordinates with seeded depth. Each result is rotated to align with its 2D map and scaled uniformly for display. Stress-1 was 0.234 for Core (336 iterations) and 0.352 for All (310 iterations). Lower overall stress need not improve nearest-neighbor link recovery.

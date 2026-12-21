@@ -19,6 +19,9 @@ export const roles = {
   all: [0,1,2,3], teamBoard: [0,1,2], team: [0,1], leadershipBoard: [1,2], leadership: [1], board: [2]
 };
 
+/** @param {string} layout */
+export const spatialLayout=layout=>layout.endsWith('3') || layout==='smacofSphere';
+
 /** @param {Dataset} data @param {Request} request */
 export function criteria(data, request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('Expected a request object.');
@@ -33,8 +36,9 @@ export function criteria(data, request) {
   const starts = data.patterns.map(v => Math.min(...layers.map(k => v[k + (excludeIndexed ? 4 : 0)] || Infinity)));
   const layout=request.layout??'smacof';
   const limit=scope === 'core' ? data.core : data.nodes.length;
-  const coords=layout==='smacof'?null:data.layouts?.[scope][layout];
-  if (layout!=='smacof' && (typeof layout!=='string' || !/^(smacof3|(force|tsne)[23])$/.test(layout) ||
+  const source=layout==='smacofSphere'?'smacof3':layout;
+  const coords=source==='smacof'?null:data.layouts?.[scope][source];
+  if (layout!=='smacof' && (typeof source!=='string' || !/^(smacof3|(force|tsne)[23])$/.test(source) ||
     data.layouts?.dataset!==data.dataset || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
   return {year, starts, layers, excludeIndexed, limit,coords,layout};
 }
@@ -67,7 +71,10 @@ export function submit(data, request = {}) {
       if (starts[members[i]] <= year) people += members[i+1];
     }
     const xyz=coords?.[id]??(limit===data.core?[Number(cx),Number(cy)]:[x,y]);
-    return {id, name, group:data.groups[group], x:xyz[0],y:xyz[1],z:xyz[2]??0,
+    // The stored 3D SMACOF fit is centered. Keep each direction, discard radius.
+    const norm=layout==='smacofSphere'?Math.hypot(xyz[0],xyz[1],xyz[2]):1;
+    if(!Number.isFinite(norm)||!norm)throw new Error('Cannot project organization '+id+' onto the sphere.');
+    return {id, name, group:data.groups[group], x:xyz[0]/norm,y:xyz[1]/norm,z:(xyz[2]??0)/norm,
       people, degree:0, strength:0, katz:0};
   });
   /** @type {Link[]} */

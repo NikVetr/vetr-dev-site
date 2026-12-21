@@ -1,7 +1,7 @@
 import {el} from '../shared/dom.js';
 import {lightSwitch} from '../shared/light-switch.js';
 import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../shared/motion.js';
-import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks,neighborhood} from './core/network.js';
+import {ALL,FIRST,periodName,periods,submit,validateOverlay,personalLinks,neighborhood,spatialLayout} from './core/network.js';
 import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
 import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
 import {showRecords,showTrace,findRecords} from './records.js';
@@ -220,9 +220,10 @@ function run(data) {
   }
   function rebuild() {
     const query=filters();
-    const three=query.layout.endsWith('3');
+    const three=spatialLayout(query.layout);
     field('rotation').hidden=!three;
-    field('layout-note').textContent=three?'Drag to rotate · Shift-drag to pan':query.layout==='smacof'?
+    field('layout-note').textContent=query.layout==='smacofSphere'?'Drag to rotate · Shift-drag to pan. Fainter nodes lie on the far side.':
+      three?'Drag to rotate · Shift-drag to pan':query.layout==='smacof'?
       (scope==='core'?'Fitted to direct overlap':'Fitted to direct and indirect overlap'):
       query.layout==='tsne2'?'Nearby dots favor similar rosters.':'Shared people pull nodes together.';
     timeline=periods.map(y=>submit(data,{...query,through:y===ALL?'all':y}));

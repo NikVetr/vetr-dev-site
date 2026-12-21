@@ -1,3 +1,5 @@
+import {spatialLayout} from './core/network.js';
+
 /** @typedef {import('./core/network.js').Graph} Graph */
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
@@ -98,8 +100,14 @@ export function networkMap(canvas,tip,onSelect) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   const isWide=()=>graph.nodes.length>38;
-  const spatial=()=>graph.layout.endsWith('3');
-  /** @param {Org} n */
+  const sphere=()=>graph.layout==='smacofSphere';
+  const spatial=()=>spatialLayout(graph.layout);
+  function resetCamera(/** @type {Graph} */ view){
+    scale=1;tx=ty=yaw=0;
+    // Face the cluster of core organizations in the full-network fit.
+    pitch=view.layout==='smacofSphere'?(view.nodes.length>38?1.4:.28):0;
+  }
+  /** @param {{x:number,y:number,z:number}} n */
   function rotate(n) {
     if(!spatial())return n;
     const x=n.x*Math.cos(yaw)+n.z*Math.sin(yaw),z=n.z*Math.cos(yaw)-n.x*Math.sin(yaw);
@@ -111,7 +119,7 @@ export function networkMap(canvas,tip,onSelect) {
     const wPad=width<600?42:135;
     const w=Math.max(110,width-wPad), h=Math.max(100,height-hPad);
     const original=graph.layout==='smacof' && !isWide();
-    const factor=Math.min(w/(original?1.51:1.58),h/(original?1.43:1.58));
+    const factor=sphere()?Math.min(w,h)*.465:Math.min(w/(original?1.51:1.58),h/(original?1.43:1.58));
     return {factor:factor*scale,cx:width/2+tx-(original?.051*factor*scale:0),
       cy:height/2+ty+(original?.032*factor*scale:0)-(narrow?28:0),
       size:Math.min(1.2,Math.max(.54,Math.min(w,h)/620))*Math.pow(scale,.38)};
@@ -130,7 +138,7 @@ export function networkMap(canvas,tip,onSelect) {
   function show(next,years,groups,settings,personalPaths,selected,neighbor,ms,person) {
     const reset=!graph || graph.nodes.length!==next.nodes.length || graph.layout!==next.layout;
     if (reset) {
-      tx=ty=yaw=pitch=0; scale=1;moving.clear();held=null;
+      resetCamera(next);moving.clear();held=null;
       points=next.nodes.map(()=>({x:0,y:0,r:0,u:0,v:0,z:0,dx:0,dy:0,sizeRatio:1,baseRadius:0,inside:false}));
     }
     oldRadius=reset?next.nodes.map(()=>0):target;
@@ -149,6 +157,32 @@ export function networkMap(canvas,tip,onSelect) {
     const k=1+amount;
     return k*(1+2.48*power*(style.warp-1)*(1-distance*k)**2)-1;
   }
+  // The graticule rotates with the fitted directions. Only draw its near half.
+  function globe() {
+    const {cx,cy,factor:r}=geometry();
+    const light=ctx.createRadialGradient(cx-.31*r,cy-.37*r,0,cx,cy,r);
+    light.addColorStop(0,dark()?'#83c8df17':'#ffffffd9');
+    light.addColorStop(.86,dark()?'#5d98ba0d':'#b4d4e338');
+    light.addColorStop(1,dark()?'#67bad222':'#95bdcf50');
+    ctx.beginPath();ctx.arc(cx,cy,r,0,2*Math.PI);
+    ctx.fillStyle=light;ctx.fill();ctx.strokeStyle=wire;ctx.lineWidth=1;
+    ctx.globalAlpha=.35;ctx.stroke();
+    ctx.beginPath();
+    // Six meridian circles and five parallels spaced at 30 degrees.
+    for(let line=-5;line<=5;line++){
+      const angle=line*Math.PI/6,s=Math.sin(angle),c=Math.cos(angle);
+      let pen=false;
+      for(let j=0;j<=180;j++){
+        const t=j*Math.PI/90,u=Math.cos(t),v=Math.sin(t);
+        const p=rotate(line<0?{x:s*u,y:c,z:s*v}:{x:c*u,y:v,z:s*u});
+        if(p.z<0){pen=false;continue;}
+        const x=cx+p.x*r,y=cy-p.y*r;
+        if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+        pen=true;
+      }
+    }
+    ctx.globalAlpha=dark()?.22:.19;ctx.lineWidth=.8;ctx.stroke();ctx.globalAlpha=1;
+  }
   function background() {
     ctx.fillStyle=grid;ctx.beginPath();
     for(let x=width/2%23;x<width;x+=23)for(let y=height/2%23;y<height;y+=23){
@@ -156,6 +190,7 @@ export function networkMap(canvas,tip,onSelect) {
       ctx.rect(x+dx*k-.8,y+dy*k-.8,1.6,1.6);
     }
     ctx.fill();
+    if(sphere())globe();
     if(!power || !style.boundary)return;
     const glow=ctx.createRadialGradient(lensX,lensY,0,lensX,lensY,range);
     glow.addColorStop(0,dark()?'#79e6de21':'#defbf67a');
@@ -398,6 +433,7 @@ export function networkMap(canvas,tip,onSelect) {
       const grow=(t===1 || oldEdges.has(a*graph.nodes.length+b))?1:ease(clamp((t-.13)/.87));
       ctx.strokeStyle=lineColor(a,b,privateLayer,privateLayer?personal:incident?colors[focus]:wire);
       ctx.globalAlpha=grow*(incident?(wide?.58:.86):focus>=0?.048:wide&&b>=38?(privateLayer?.38:.09):privateLayer?.7:wide?.25:Math.min(.62,.22+.043*weight));
+      if(sphere()&&!incident && (p.z<0 || q.z<0))ctx.globalAlpha*=p.z<0 && q.z<0?.33:.64;
       ctx.lineWidth=style.edgeScale*transform(weight,style.edgeLaw)*(privateLayer?1.25:incident?(wide?.95:1.46):wide?.55:1.05);
       ctx.beginPath();segment(p,q,grow);ctx.stroke();
     }
@@ -408,7 +444,9 @@ export function networkMap(canvas,tip,onSelect) {
     const {x,y,r}=points[i];
     if (!r || x+r<0 || y+r<0 || x-r>width || y-r>height) return;
     const color=colors[i];
-    ctx.globalAlpha=(dim?(trace?.13:.24):1)*(spatial()&&!active?clamp(.86+.26*points[i].z):1);
+    const z=points[i].z;
+    const depth=sphere()?(z<0?.32:.9+.1*z):clamp(.86+.26*z);
+    ctx.globalAlpha=(dim?(trace?.13:.24):1)*(spatial()&&!active?depth:1);
     if (active) {
       ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);
       ctx.lineWidth=1.8;ctx.strokeStyle=color;ctx.stroke();
@@ -443,6 +481,7 @@ export function networkMap(canvas,tip,onSelect) {
     let painted=0;
     for (const i of order) {
       const local=points[i].inside || moving.has(i) || trace?.nodes.has(i);
+      if(sphere() && points[i].z<0 && i!==focus && !local && !neighbors.has(i))continue;
       if ((!style.labels && i!==focus && !local) || (i===hover && !tip.hidden))continue;
       if (painted>=(mobile?18:wide?32:38)) break;
       const {x,y,r}=points[i];
@@ -500,17 +539,21 @@ export function networkMap(canvas,tip,onSelect) {
       if(personalPath)ctx.setLineDash([6,4]);
       ctx.lineWidth=Math.max(1.5,3.5*style.edgeScale);ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
     }
-    // One fill for the thousands of small, identically colored context dots.
+    // Batch small context dots, separating the far hemisphere on the sphere.
     const batch=isWide() && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
     if(batch) {
-      ctx.fillStyle=colors[38];ctx.globalAlpha=trace?.115:focus<0?.72:.25;ctx.beginPath();
+      const front=new Path2D(),back=sphere()?new Path2D():null;
       for (let i=38;i<points.length;i++) {
         const {x,y,r}=points[i];
         if(r>0 && r<4 && i!==focus && !neighbors.has(i)) {
-          ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,Math.PI*2);
+          const path=back && points[i].z<0?back:front;
+          path.moveTo(x+r,y);path.arc(x,y,r,0,Math.PI*2);
         }
       }
-      ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle=colors[38];ctx.globalAlpha=trace?.115:focus<0?.72:.25;
+      ctx.fill(front);
+      if(back){ctx.globalAlpha*=.35;ctx.fill(back);}
+      ctx.globalAlpha=1;
     }
     const depth=spatial()?priority.slice().sort((a,b)=>points[a].z-points[b].z):null;
     for (let j=0;j<(depth?.length??points.length);j++) {
@@ -562,11 +605,11 @@ export function networkMap(canvas,tip,onSelect) {
   }
   function leave(){ px=py=-1;held=null;schedule(); }
   function fit(){
-    scale=1;tx=ty=yaw=pitch=0;leave();
+    resetCamera(graph);leave();
     if(!trace?.nodes.size)return;
     // A new inspector may have just changed the available width.
     if(width!==canvas.clientWidth || height!==canvas.clientHeight)resize();
-    const orgs=[...trace.nodes].map(i=>graph.nodes[i]);
+    const orgs=[...trace.nodes].map(i=>rotate(graph.nodes[i]));
     const xs=orgs.map(n=>n.x),ys=orgs.map(n=>n.y);
     const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
     const base=geometry().factor;
@@ -585,6 +628,14 @@ export function networkMap(canvas,tip,onSelect) {
   }
   function center(/** @type {number} */ id) {
     if (!graph?.nodes[id])return;
+    if(sphere()){
+      // Turn even a far-side search result toward the viewer.
+      const {x,y,z}=graph.nodes[id];
+      yaw=-Math.atan2(x,z);pitch=Math.atan2(y,Math.hypot(x,z));
+      tx=ty=0;
+      if(isWide())scale=Math.max(2,scale);
+      leave();return;
+    }
     if(isWide())scale=Math.max(3,scale);
     const {cx,cy,factor}=geometry();
     const pos=rotate(graph.nodes[id]);

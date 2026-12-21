@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="style.css?v=5">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </head>
 <body>
 <header>
@@ -65,6 +65,7 @@
       <label>Layout
         <select id="layout">
           <option value="smacof">SMACOF · 2D</option>
+          <option value="smacofSphere">SMACOF · 2.5D sphere</option>
           <option value="smacof3">SMACOF · 3D</option>
           <option value="tsne2">Roster similarity · t-SNE 2D</option>
           <option value="tsne3">Roster similarity · t-SNE 3D</option>
@@ -224,12 +225,14 @@
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>
     <h3>What proximity means</h3>
     <p>Positions stay fixed across years and filters. SMACOF fits distances across the whole map. Core uses direct overlap. All uses Katz proximity, including indirect connections. The full 2D fit reached its iteration limit. Both 3D fits converged. Well-connected organizations often sit near the middle.</p>
+    <p>The 2.5D sphere projects each 3D SMACOF point outward from the center onto a common surface. It preserves directions and discards radial distance. Lines connect the endpoints through the sphere. Fainter circles lie on the far side. Two circles can overlap on screen even if they lie on opposite sides. Drag to rotate and check their positions.</p>
     <p>t-SNE favors local similarity between recorded rosters, accounting for their sizes. Distances between clusters are unreliable. Force-directed layouts pull together organizations that share people. Five disconnected groups in All sit separately on the right in the initial force view. These projections use all-time professional data. A close position never guarantees a link.</p>
     <table>
       <caption>How often is the nearest neighbor linked?</caption>
       <thead><tr><th>Layout</th><th>Core</th><th>All</th></tr></thead>
       <tbody>
         <tr><td>SMACOF 2D</td><td>30 / 38</td><td>26.8%</td></tr>
+        <tr><td>SMACOF sphere</td><td>36 / 38</td><td>7.1%</td></tr>
         <tr><td>SMACOF 3D</td><td>36 / 38</td><td>11.4%</td></tr>
         <tr><td>t-SNE 2D</td><td>37 / 38</td><td>96.4%</td></tr>
         <tr><td>t-SNE 3D</td><td>38 / 38</td><td>98.5%</td></tr>

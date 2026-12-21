@@ -11,7 +11,7 @@ Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` aft
 | Input | Values | Default |
 | --- | --- | --- |
 | scope | `core` or `all` | `core` |
-| layout | `smacof` (2D), `smacof3`, `tsne2`, `tsne3`, `force2` or `force3` | `smacof` |
+| layout | `smacof` (2D), `smacofSphere` (2.5D), `smacof3`, `tsne2`, `tsne3`, `force2` or `force3` | `smacof` |
 | through | Integer 2010–2026, or `all` to include undated evidence | `all` |
 | roles | `all`, `teamBoard`, `team`, `leadershipBoard`, `leadership`, `board` | `all` |
 | excludeIndexed | Boolean | false |
@@ -19,6 +19,8 @@ Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` aft
 Team includes staff and leadership. The filter applies at both ends. A response contains `through`, `count`, `nodes` and `edges`. The node array preserves the fixed scope and coordinate system. Filter to `people > 0` for the represented families counted by `count`. A link's `a` and `b` are zero-based indices and `weight` counts shared people. Node `degree` counts neighbors. `strength` sums weights. For represented families, `katz` solves `c = 1 + β W c` using the symmetric weights and the archive’s fixed β of 0.004116497549871457. Inactive nodes have zero scores. See [data notes](README.md) for scope and limitations.
 
 The response includes `layout` and node coordinates `x`, `y` and `z` before the camera, lens or hover adjustments. Two-dimensional layouts return zero depth. The CLI reads JSON from a file argument or stdin. Failures exit 1 with `{"error":{"code":"invalid_request","message":"…"}}` or `load_dataset` on stderr. The browser throws an Error on invalid requests. The API returns professional counts only.
+
+For `smacofSphere`, each coordinate triple is the matching `smacof3` vector divided by its Euclidean length. The result lies on the unit sphere. A zero or invalid vector raises an error. The camera and filters leave these directions unchanged.
 
 For authorized research in a local script, import `decryptResearch` and `inspectPeople` from `core/research.js`. Pass `decryptResearch(data, token, file)` the parsed public data, the private link's research fragment value and the encrypted file as an ArrayBuffer. It returns a promise for the research records and rejects an invalid key or mismatched dataset. Keep the token out of shell history and logs.
 

@@ -117,9 +117,9 @@ try {
   await page.locator('#all').click();
   assert.equal(await totals(),'4,959 organizations · 40,272 links');
   await page.locator('#core').click();
-  for(const layout of ['force2','force3','tsne2','tsne3','smacof3','smacof']){
+  for(const layout of ['force2','force3','tsne2','tsne3','smacof3','smacofSphere','smacof']){
     await page.locator('#layout').selectOption(layout);
-    assert.equal(await page.locator('#rotation').isVisible(),layout.endsWith('3'));
+    assert.equal(await page.locator('#rotation').isVisible(),layout.endsWith('3')||layout==='smacofSphere');
     assert.equal(await totals(),'38 organizations · 257 links');
   }
   await page.locator('#node-law').selectOption('log');

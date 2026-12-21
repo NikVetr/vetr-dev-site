@@ -12,7 +12,7 @@ test('the help table reports nearest neighbors with direct professional links',(
     const {nodes,edges}=submit(data,{scope});
     const linked=nodes.map(()=>new Set());
     for(const {a,b} of edges){linked[a].add(b);linked[b].add(a);}
-    for(const layout of ['smacof','smacof3','tsne2','tsne3','force2','force3']){
+    for(const layout of ['smacof','smacofSphere','smacof3','tsne2','tsne3','force2','force3']){
       const positions=submit(data,{scope,layout}).nodes;
       let count=0;
       for(const p of positions){
@@ -24,12 +24,27 @@ test('the help table reports nearest neighbors with direct professional links',(
         }
         if(linked[p.id].has(neighbor))count++;
       }
-      const name=(layout.startsWith('smacof')?'SMACOF':layout.startsWith('tsne')?'t-SNE':'Force')+
+      const name=layout==='smacofSphere'?'SMACOF sphere':(layout.startsWith('smacof')?'SMACOF':layout.startsWith('tsne')?'t-SNE':'Force')+
         (layout.endsWith('3')?' 3D':' 2D');
       const result=scope==='core'?count+' / '+nodes.length:(100*count/nodes.length).toFixed(1)+'%';
       assert.ok(html.split('<td>'+name+'</td>')[1].split('</tr>')[0].includes('>'+result+'</td>'),name+' '+scope);
     }
   }
+});
+test('the sphere preserves every SMACOF direction and uses one radius across filters',()=>{
+  for(const scope of ['core','all']){
+    const original=submit(data,{scope,layout:'smacof3',roles:'board',through:2026});
+    const sphere=submit(data,{scope,layout:'smacofSphere',roles:'board',through:2026});
+    assert.deepEqual(sphere.edges,original.edges);
+    for(const {id,x,y,z} of sphere.nodes){
+      const p=original.nodes[id],r=Math.hypot(p.x,p.y,p.z);
+      assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-12);
+      assert.ok(Math.hypot(x*r-p.x,y*r-p.y,z*r-p.z)<1e-12);
+    }
+  }
+  const smacof3=data.layouts.core.smacof3.slice();
+  smacof3[0]=[0,0,0];
+  assert.throws(()=>submit({...data,layouts:{...data.layouts,core:{smacof3}}},{layout:'smacofSphere'}),/Cannot project/);
 });
 test('layout alternatives change coordinates alone, including depth in 3D',()=>{
   for(const scope of ['core','all']){
