@@ -25,6 +25,9 @@ try{
   await only('Animal welfare');
   await only('Research & evaluation');
   assert.equal(await id('totals').textContent(),'5 organizations · 8 links');
+  await id('all').click();
+  assert.equal(await id('totals').textContent(),'5 organizations · 8 links');
+  await id('adjacent').click();
   await view('overlap');
   assert.match(await id('chart-caption').textContent(),/5 organizations/);
   await view('timing');

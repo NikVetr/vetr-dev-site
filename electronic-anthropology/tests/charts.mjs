@@ -13,6 +13,10 @@ try{
   const pixels=()=>id('chart').evaluate((/** @type {HTMLCanvasElement} */ c)=>c.toDataURL());
   await view('overlap');
   assert.match(await detail(),/27 shared.*8.9% shared.*13.5% shared/);
+  await id('year').press('Home');
+  assert.match(await detail(),/Comparison unavailable/);
+  assert.doesNotMatch(await detail(),/% shared/);
+  await id('year').press('End');
   const count=await pixels();
   await id('measure').selectOption('fraction');
   assert.ok(count!==await pixels());
@@ -74,6 +78,12 @@ try{
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await view('timing');
+  await id('chart').press('ArrowLeft');
+  await id('chart').press('Enter');
+  await id('inspect-pair').click();
+  assert.ok(await id('inspect').isVisible());
+  await id('anchor-org').selectOption('2');
+  assert.ok(await id('inspect').isHidden());
   await id('anchor-org').selectOption('11');
   await id('next-page').click();
   assert.match(await id('page-count').textContent(),/^17/);

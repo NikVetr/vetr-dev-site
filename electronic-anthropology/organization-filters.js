@@ -56,13 +56,14 @@ export function organizationFilters(entries,field,change){
   let previous='';
   function update(/** @type {string} */ scope){
     if(scope!==previous){
+      const before=read();
       const pool=entries.filter(e=>inScope(e,scope));
       for(const key of keys)for(const input of items(key)){
         const count=pool.filter(e=>key==='tiers'?e.tier===input.value:key==='causes'?e.causes.includes(input.value):e.kind===input.value).length;
         const row=input.closest('div'),total=row?.querySelector('small');
         if(!row || !total)throw new Error('Missing organization filter');
         row.hidden=input.disabled=!count;
-        if(key==='tiers' || !count)input.checked=true;
+        input.checked=key==='tiers' || !before[key] || before[key].includes(input.value);
         total.textContent=count.toLocaleString('en-US');
       }
       previous=scope;
