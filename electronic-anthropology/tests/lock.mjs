@@ -20,10 +20,6 @@ try{
   assert.deepEqual(await canvas.boundingBox(),bounds);
   assert.ok(before===await image(),'Pinning and leaving must keep the displayed projection');
   assert.match(await page.locator('#name').textContent(),/Centre for Effective Altruism/);
-  await page.mouse.click(bounds.x+27,bounds.y+bounds.height*.55);
-  await page.waitForTimeout(680);
-  assert.ok(before===await image(),'Blank space must leave the pinned projection intact');
-  assert.ok(await page.locator('#inspect').isVisible());
   // At this zoom, most neighbors start offscreen. Track how many circles
   // remain visible as the layout extends back and the line opacity recovers.
   await page.evaluate(()=>{
@@ -40,7 +36,7 @@ try{
       if(path)stroke(path);else stroke();
     };
   });
-  await page.keyboard.press('Escape');
+  await page.mouse.click(bounds.x+27,bounds.y+bounds.height*.55);
   await page.waitForTimeout(1050);
   assert.ok(await page.locator('#inspect').isHidden());
   const frames=/** @type {number[][]} */(await page.evaluate(()=>(/** @type {any} */(window)).frames));
@@ -78,6 +74,7 @@ try{
   const u=20,v=Math.floor(bounds.height*.55);
   await move(u,v);await page.mouse.down();await move(u+26,v+18);await page.mouse.up();
   await page.waitForTimeout(650);
+  assert.ok(await page.locator('#inspect').isVisible(),'A drag keeps the pin');
   const pan=await centers();
   assert.equal(pan.length,top.length);
   assert.ok(pan.every(([x,y],i)=>Math.hypot(x-top[i][0]-26,y-top[i][1]-18)<1));
@@ -87,6 +84,9 @@ try{
   const zoom=await centers(),ratio=Math.exp(-.0017*140);
   assert.equal(zoom.length,pan.length);
   assert.ok(zoom.every(([x,y],i)=>Math.hypot(x-u-(pan[i][0]-u)*ratio,y-v-(pan[i][1]-v)*ratio)<1));
+  assert.ok(await page.locator('#inspect').isVisible(),'Zoom keeps the pin');
+  await page.mouse.click(bounds.x+u,bounds.y+v);
+  assert.ok(await page.locator('#inspect').isHidden(),'A click on the same blank area unpins');
   assert.deepEqual(errors,[]);
   console.log('Stable lock and release, top-edge coverage, pan and zoom passed');
 }finally{await close();}

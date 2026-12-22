@@ -991,7 +991,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   });
   canvas.addEventListener('pointerup',e=>{
     pointers.delete(e.pointerId);
-    if (dragged>4 || !graph) return;
+    if (dragged>4 || e.button!==0 || !graph) return;
     // Clicks use displayed geometry immediately, independently of dwell.
     const best=displayedNode(e.offsetX,e.offsetY,e.pointerType==='touch');
     const strand=best<0?pickLink(e.offsetX,e.offsetY,e.pointerType==='touch'?10:5):null;
@@ -1000,7 +1000,6 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       onSelect(selection,neighbor===other?-1:neighbor);
       return;
     }
-    if(best<0 && selection>=0)return;
     if(best>=0 && held?.id!==best){
       held=pending?.id===best?pending:anchor(best);
       px=py=-1;
