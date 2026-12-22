@@ -1,7 +1,6 @@
 """Build the public organization projection and optionally a separate local overlay."""
 
 import argparse
-import base64
 import csv
 import gzip
 import hashlib
@@ -161,27 +160,20 @@ def research_data(read, data, rows, overlay, audit, reviews, sections, flags):
                 sections={families[f]: v for f, v in sections.items()})
 
 
-def encrypt_research(records: dict, link: Path, reuse: bool):
+def encrypt_research(records: dict, password_file: Path):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-    prefix = 'https://vetr.dev/electronic-anthropology/#research='
-    path = HERE / 'data' / 'research.bin'
-    if reuse:
-        key = base64.urlsafe_b64decode(link.read_text().strip().removeprefix(prefix) + '=')
-        previous = path.read_bytes()
-        prior_id = json.loads((path.parent / 'network.json').read_bytes())['dataset']
-        AESGCM(key).decrypt(previous[:12], previous[12:], prior_id.encode())
-    else:
-        key = AESGCM.generate_key(bit_length=256)
-    nonce = os.urandom(12)
+    password = password_file.read_bytes().rstrip(b'\r\n')
+    if not password or b'\n' in password or b'\r' in password:
+        raise ValueError('Expected a single nonempty password line.')
+    password.decode('utf-8')
+    salt, nonce = os.urandom(16), os.urandom(12)
+    key = hashlib.pbkdf2_hmac('sha256', password, salt, 1_200_000, dklen=32)
     packed = gzip.compress(json.dumps(records, separators=(',', ':')).encode())
-    encrypted = nonce + AESGCM(key).encrypt(nonce, packed, records['dataset'].encode())
-    if not reuse:
-        token = base64.urlsafe_b64encode(key).decode().rstrip('=')
-        with os.fdopen(os.open(link, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
-            f.write(f'{prefix}{token}\n')
-    path.write_bytes(encrypted)
-    print(f'Encrypted {len(encrypted):,} bytes. Private access link at {link}')
+    aad = records['dataset'].encode()
+    encrypted = salt + nonce + AESGCM(key).encrypt(nonce, packed, aad)
+    (HERE / 'data' / 'research.bin').write_bytes(encrypted)
+    print(f'Encrypted {len(encrypted):,} bytes for password access.')
 
 
 def main():
@@ -190,14 +182,11 @@ def main():
     parser.add_argument('--results', type=Path, help='December research-results.zip')
     parser.add_argument('--dispatch', type=Path, help='Original assignments and ownership directory')
     parser.add_argument('--private', type=Path, help='Write local relationship overlay outside the site')
-    links = parser.add_mutually_exclusive_group()
-    links.add_argument('--research-link', type=Path, help='Encrypt the research view and write a new private link outside the site')
-    links.add_argument('--reuse-link', type=Path, help='Update the same research dataset for holders of its existing link')
+    parser.add_argument('--password-file', type=Path, help='Encrypt the private view with a one-line UTF-8 password file outside the checkout')
     args = parser.parse_args()
-    link = args.research_link or args.reuse_link
     if bool(args.results) != bool(args.dispatch):
         parser.error('Use --results and --dispatch together.')
-    if any(p and p.resolve().is_relative_to(HERE.parent) for p in (args.private, link)):
+    if any(p and p.resolve().is_relative_to(HERE.parent) for p in (args.private, args.password_file)):
         parser.error('Keep private files outside the site checkout.')
     csv.field_size_limit(10**8)
     with ZipFile(args.archive) as bundle:
@@ -225,14 +214,14 @@ def main():
             digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode() + RESULTS_SHA256.encode())
             data['dataset'] = digest.hexdigest()
             overlay = local_overlay(rows, people, data['dataset'], baseline=False)
-        if args.private or link:
+        if args.private or args.password_file:
             if args.private:
                 with os.fdopen(os.open(args.private, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:
                     json.dump(overlay, f, separators=(',', ':'))
                 print(f'Private overlay saved to {args.private}')
-            if link:
+            if args.password_file:
                 records = research_data(read, data, rows, overlay, audit, reviews, sections, flags)
-                encrypt_research(records, link, bool(args.reuse_link))
+                encrypt_research(records, args.password_file)
         write_json(HERE / 'data/network.json', data)
 
 

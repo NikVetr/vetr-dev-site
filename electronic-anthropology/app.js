@@ -7,9 +7,8 @@ import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
 import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
 import {showRecords,showTrace,findRecords,showRosters,showEdgePeople} from './records.js';
 
-// Take the key out of the address bar before fetching application data.
-let accessKey=new URLSearchParams(location.hash.slice(1)).get('research');
-if(accessKey!==null) history.replaceState(null,'',location.pathname+location.search);
+// Discard obsolete private fragments without reading or using their value.
+if(location.hash.startsWith('#research='))history.replaceState(null,'',location.pathname+location.search);
 
 /** @param {string} id */
 function field(id) {
@@ -222,7 +221,7 @@ function run(data) {
         button.onclick=()=>inspect(id,true);
         endpoints.append(button);
       }
-      if(!research)records.append(el('p',{class:'note'},['Open the private link to see individual records and sources.']));
+      if(!research)records.append(el('p',{class:'note'},['Enter the password in Settings to see individual records and sources.']));
       return;
     }
     const rows=[...links.values()].sort((a,b)=>b.shared-a.shared||b.paths-a.paths);
@@ -381,7 +380,7 @@ function run(data) {
     field('find').setAttribute('aria-label',label);field('find').title=label+' (/)';
     field('search-mode').hidden=!directory;
     field('search-note').textContent=directory?'Search all '+format(directory.people.length)+' people. Organization results follow your current filters.':
-      'Organization results follow your filters. Use your private link to search people.';
+      'Organization results follow your filters. Unlock the private view in Settings to search people.';
     mode='both';
     for(const button of field('search-mode').querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.value===mode));
     if(finder.open)search();
@@ -491,29 +490,33 @@ function run(data) {
     field('clear-file').textContent=research?'Lock private view':'Remove local data';
     field('personal-options').hidden=false;
     field('access').hidden=true;
-    input('private-link').value='';
+    input('private-password').value='';
     input('show-paths').checked=true;stop();year=ALL;refresh();
   }
-  /** @param {string} token */
-  async function unlock(token) {
-    input('private-link').value='';
+  async function unlock() {
+    const password=input('private-password').value;
+    if(!password){
+      field('file-status').textContent='Enter the password to unlock the private view.';
+      input('private-password').focus();return;
+    }
+    input('private-password').value='';
     field('file-status').textContent='Opening private view…';
-    input('unlock').disabled=input('upload').disabled=true;
+    input('private-password').disabled=input('unlock').disabled=input('upload').disabled=true;
     try{
       const response=await fetch('./data/research.bin',{cache:'no-store'});
       if(!response.ok)throw new Error();
-      research=await decryptResearch(data,token,await response.arrayBuffer());
-      directory=indexPeople(research);syncFinder();activate(research);
+      const records=await decryptResearch(data,password,await response.arrayBuffer());
+      directory=indexPeople(records);research=records;syncFinder();activate(records);
     } catch {
       if(options.hidden)field('settings').click();
       field('file-status').scrollIntoView({block:'nearest'});
-      field('file-status').textContent='Could not unlock this dataset. Check the private link and try again.';
+      field('file-status').textContent='Could not unlock the records. Check your password and connection.';
     } finally {
-      input('unlock').disabled=input('upload').disabled=false;
+      input('private-password').disabled=input('unlock').disabled=input('upload').disabled=false;
     }
   }
-  field('unlock').onclick=()=>unlock(input('private-link').value.trim().split('#research=').at(-1)??'');
-  input('private-link').onkeydown=e=>{if(e.key==='Enter')field('unlock').click();};
+  field('unlock').onclick=unlock;
+  input('private-password').onkeydown=e=>{if(e.key==='Enter')field('unlock').click();};
   input('upload').onchange=async()=>{
     const file=input('upload').files?.[0];
     if(!file)return;
@@ -531,7 +534,6 @@ function run(data) {
   };
   select('kind').onchange=()=>{refresh();if(person>=0)map.fit();};
   rebuild();play.disabled=false;
-  if(accessKey!==null){void unlock(accessKey);accessKey=null;}
 }
 
 try {

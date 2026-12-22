@@ -10,15 +10,18 @@ import {ALL,FIRST,connectionYear,criteria,validateOverlay} from './network.js';
 /** @typedef {[first:number,second:number,type:string,status:string,indexed:boolean,url:string,sources?:Citation[],directions?:[string,boolean][]]} Disclosure */
 /** @typedef {import('./network.js').Overlay & {names:string[], roles:Role[][], ties:Disclosure[],reviews?:Record<number,Review[]>,sections?:Record<number,Roster[]>}} Research */
 
-/** @param {Dataset} data @param {string} token @param {ArrayBuffer} file
+/** @param {Dataset} data @param {string} password @param {ArrayBuffer} file
  * @returns {Promise<Research>} */
-export async function decryptResearch(data,token,file) {
-  if (!/^[\w-]{43}$/.test(token)) throw new Error('Invalid research link.');
-  const raw=atob(token.replaceAll('-','+').replaceAll('_','/'));
-  const key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+export async function decryptResearch(data,password,file) {
+  if(!password || file.byteLength<=44)throw new Error('Missing password or incomplete file.');
+  const utf8=new TextEncoder();
+  const material=await crypto.subtle.importKey('raw',utf8.encode(password),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({
+    name:'PBKDF2',salt:file.slice(0,16),iterations:1_200_000,hash:'SHA-256'
+  },material,{name:'AES-GCM',length:256},false,['decrypt']);
   const packed=await crypto.subtle.decrypt({
-    name:'AES-GCM',iv:file.slice(0,12),additionalData:new TextEncoder().encode(data.dataset)
-  },key,file.slice(12));
+    name:'AES-GCM',iv:file.slice(16,28),additionalData:utf8.encode(data.dataset)
+  },key,file.slice(28));
   const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
   const records=await new Response(stream).json();
   validateOverlay(data,records);

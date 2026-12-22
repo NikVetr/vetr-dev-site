@@ -16,47 +16,37 @@ Hover for 125 ms to focus. Click to keep the lens, highlighted connections and p
 
 ## Comparing organizations
 
-Use **Map**, **Overlap** or **Timing** in Settings. All three share the timeline, role and index-only filters. Both comparison charts use professional links. Choose **Inspect pair** for details and, with the private link, evidence. Select a person to return to the map. The chart supports pointer selection, arrow keys and Enter.
+Use **Map**, **Overlap** or **Timing** in Settings. All three share the timeline, role and index-only filters. Both comparison charts use professional links. Choose **Inspect pair** for details and, in the unlocked view, evidence. Select a person to return to the map. The chart supports pointer selection, arrow keys and Enter.
 
 **Overlap** shows shared people in a matrix ordered by group. **Share of row roster** divides each count by the recorded people in its row organization. Read both mirrored cells to compare denominators. A dot marks a missing roster, a pale cell marks zero shared people, and a colored diagonal marks the organization itself. The selection defaults to 38 organizations, or 15 in narrow panels. It includes your selected pair and fills the remaining places by all-years weighted links under the same filters. Use **Find** to bring a particular organization into the matrix. Select a cell and **See timing** to compare its dates.
 
 **Timing** centers the pinned organization or the one with the highest all-years weighted links. Choose another in **Compare with**. Bars extend from the first qualifying record to the playhead. Each curved strand groups the people whose connection first qualifies in that column. A later appointment to a selected role can place someone in a later strand than their two first affiliations suggest. Thicker lines represent more people. A person can appear in several rows. Within-year spacing separates lines and encodes no dates. The shaded **?** column holds undated evidence. The bars track cumulative coverage and cannot establish when organizations existed, how long anyone worked there or whether someone moved between them.
 
-Click a strand or its dot to lock it. **Inspect strand** shows just those people and their roles at both ends with the private link. Click the strand again or click empty space to release it. Up and down choose rows, left and right choose strands, Enter selects and Escape releases. Click a name or **Year grid** to compare first years. The grid preserves pre-2010 dates, with circle area proportional to the number of people. Rows and axes remain fixed through playback.
+Click a strand or its dot to lock it. **Inspect strand** shows just those people and their roles at both ends in the unlocked view. Click the strand again or click empty space to release it. Up and down choose rows, left and right choose strands, Enter selects and Escape releases. Click a name or **Year grid** to compare first years. The grid preserves pre-2010 dates, with circle area proportional to the number of people. Rows and axes remain fixed through playback.
 
 ## Private research view
 
-Open the private link on any device or paste it under **Settings → People & personal relationships**. **Find** (/) searches organizations in the current view and everyone in the unlocked directory, including people without recorded roles. Choose **People** to search names alone. Search ignores letter case and accents and accepts name parts in either order. The directory and queries stay in the tab.
+Enter the password under **Settings → People & personal relationships** and choose **Unlock**. **Find** (/) searches organizations in the current view and everyone in the unlocked directory, including people without recorded roles. Choose **People** to search names alone. Search ignores letter case and accents and accepts name parts in either order. The directory and queries stay in the tab.
 
 Pin an organization or select a line to open its **People** table. Select a name to map their connections. Expand the role to see titles, dates of evidence and source links. For a pair, both organizations must qualify. **Personal** lists disclosures in All years. On a single organization this includes disclosures for which only one participant has an organization in the dataset. On a pair it shows paths between people with qualifying roles at opposite ends.
 
 Hover over a line connected to the pin to preview the matching names and roles under the active filters. Scroll while pointing at the line to read a long preview. Click for sources. Professional arrows order the earliest qualifying years at the two organizations. A tie or a missing date leaves the order unknown. Personal descriptions retain the source’s direction regardless of which end is pinned. Symmetric reports use ↔. Treat these reports as provisional.
 
-Selecting a person shows only lines supported by that person's records. Rings mark their own affiliations. Every pair of those affiliations contributes one solid link. Dashed lines join their affiliations to those of another person through a disclosed relationship. They can coincide with solid links. The graph expands from Core to All when their all-years record extends beyond Core. Year, evidence, role and disclosure filters remain active. Use **Show all roles and years** to include all organizations, years and professional evidence. **View on map** hides the phone panel. **Fit** frames the highlighted nodes. Opening an organization returns to aggregate links, with a shortcut back to the individual. The graph totals, circle sizes and professional metrics still describe the filtered network.
+Selecting a person shows only lines supported by that person's records. Rings mark their own affiliations. Each pair matching the selected role filter contributes one solid link. Dashed lines join their affiliations to those of another person through a disclosed relationship. They can coincide with solid links. The graph expands from Core to All when their all-years record extends beyond Core. Year, evidence, role and disclosure filters remain active. Use **Show all roles and years** to include all organizations, years and professional evidence. **View on map** hides the phone panel. **Fit** frames the highlighted nodes. Opening an organization returns to aggregate links, with a shortcut back to the individual. The graph totals, circle sizes and professional metrics still describe the filtered network.
 
-Treat the link as a password. Anyone with it can read the entire research extract. The fragment carries the decryption key. The page clears the fragment, fetches the encrypted file, and decrypts it in the browser. Use **Lock private view** or reload to return to the aggregate graph. Keep a separate copy of the original link. Devices, browser history or services used to share the link may retain it.
-
-To generate a new encrypted extract, install Python's `cryptography` package in the preparation environment and choose an unused path outside the site for the new link.
-
-```sh
-python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
-  --results ~/Downloads/research-results.zip --dispatch ../tmp/electronic-anthropology-research \
-  --research-link ~/Downloads/electronic-anthropology-private-link.txt
-```
-
-This replaces `data/research.bin` using a fresh AES-256-GCM key, a 12-byte nonce and the dataset fingerprint as associated data. Only the ciphertext file belongs in the site. To retire remote access remove the encrypted file from the deployment. Old links can still unlock copies of their matching file, including copies in Git history.
-
-To refresh the same dataset for existing link holders use `--reuse-link` with their link file. The exporter checks that it unlocks the current file and generates a new nonce. Relationship evidence groups preserve the individual disclosure URLs, source type, locator when available and supplementary URLs. Treat reported identities, roles and relationships as provisional. External links may move or require access.
+The browser downloads the encrypted extract only when you choose **Unlock**. Password entry and decryption stay in the browser. **Lock private view** or reload to return to the public graph. Anyone with the password can read the entire extract. The static site cannot limit offline guesses against downloaded ciphertext. Use a strong unique password and keep it outside the checkout. Previous links and QR codes no longer unlock this page, but holders can still access earlier copies of the encrypted file in repository history.
 
 ## Data and interpretation
 
-From this folder regenerate the combined projection and encrypted extract for the current private link with Python 3.10+ and `cryptography`. Keep the existing public and encrypted data together until the exporter verifies the link. The dispatch directory supplies the original `ownership.csv` and `assignments/R01/WORKLIST.csv`.
+Regenerate the combined projection and password-protected records with Python 3.10+ and `cryptography`. Supply a file containing one line of UTF-8 text, readable only by the owner. Keep it out of source control and the web root. The dispatch directory supplies the original `ownership.csv` and `assignments/R01/WORKLIST.csv`.
 
 ```sh
 python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
   --results ~/Downloads/research-results.zip --dispatch ../tmp/electronic-anthropology-research \
-  --reuse-link ~/Downloads/electronic-anthropology-private-link.txt
+  --password-file ~/Downloads/electronic-anthropology-password.txt
 ```
+
+This replaces `data/research.bin`. Each export generates a fresh 16-byte salt and 12-byte nonce. PBKDF2-HMAC-SHA256 with 1,200,000 iterations derives an AES-256-GCM key. The dataset fingerprint is authenticated as associated data. Only the encrypted file belongs in the site. Relationship evidence groups preserve individual URLs, source types, locators and supplementary URLs where available. Treat reported identities, roles and relationships as provisional. External links may move or require access.
 
 The importer checks the Expansion 23 manifest, the exact research ZIP digest, packet ownership, progress, source and observation joins, and section totals. The graph adds 3,467 source observations from **add** and **confirm** claims with reviewed or partial progress, a known family, a consistent person and organization reference, direct, archived or secondary evidence, a locator, support and an identity basis. It excludes planned and future assertions. For timing it uses the reported start, otherwise a dated observation or endpoint, otherwise the upper year of a simple bounded reporting window. Free-form windows without a usable bound enter only in All years. Citations retain the original precision and limitations. Other roles include broad program participation and pledges.
 

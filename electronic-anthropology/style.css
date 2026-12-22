@@ -190,7 +190,7 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
   header {padding-inline:6px;}
   #time small {display:none;}
 }
-#private-link { min-width:0; width:100%; }
+#private-password { min-width:0; width:100%; }
 #unlock { background:var(--primary); color:var(--surface); margin-right:5px; }
 #inspect { overflow-wrap:anywhere; }
 #tabs { display:flex; width:100%; padding:3px; gap:2px; margin:16px 0 12px; }

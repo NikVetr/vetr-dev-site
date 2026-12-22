@@ -1,7 +1,7 @@
 // Exercise the private UI using fictional roles, with no private key or real roster.
 import {strict as assert} from 'node:assert';
 import {readFileSync} from 'node:fs';
-import {createCipheriv,randomBytes} from 'node:crypto';
+import {createCipheriv,randomBytes,pbkdf2Sync} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {openPage} from '../../scripts/landing-art/browser.mjs';
 
@@ -15,17 +15,25 @@ roles[35].push([1,0,2020,false,'Staff','']);
 roles[52].push([3,0,2020,false,'Staff','']);
 const records={dataset:data.dataset,names,roles,ties:[[0,1,'friends','historical',false,'https://example.org/link',[],[['a_describes_b',true]]]],
   paths:[[10,35,0,0,'friends',1],[10,27,0,0,'friends',1]]};
-const key=randomBytes(32),nonce=randomBytes(12);
+const password=randomBytes(12).toString('base64url'),salt=randomBytes(16),nonce=randomBytes(12);
+const key=pbkdf2Sync(password,salt,1_200_000,32,'sha256');
 const cipher=createCipheriv('aes-256-gcm',key,nonce);
 cipher.setAAD(Buffer.from(data.dataset));
-const file=Buffer.concat([nonce,cipher.update(gzipSync(JSON.stringify(records))),cipher.final(),cipher.getAuthTag()]);
+const file=Buffer.concat([salt,nonce,cipher.update(gzipSync(JSON.stringify(records))),cipher.final(),cipher.getAuthTag()]);
 const {page,close,errors}=await openPage('electronic-anthropology/',{width:1400,height:900});
 try {
   page.setDefaultTimeout(5000);
   await page.route('**/data/research.bin', (/** @type {any} */ route)=>route.fulfill({body:file}));
   assert.ok(await page.locator('#search-mode').isHidden());
-  await page.locator('#private-link').fill(key.toString('base64url'));
+  const input=page.locator('#private-password');
+  await input.fill('incorrect');
   await page.locator('#unlock').click();
+  await page.locator('#file-status').filter({hasText:'Could not unlock'}).waitFor();
+  assert.equal(await input.inputValue(),'');
+  assert.ok(await page.locator('#personal-options').isHidden());
+  assert.ok(await page.locator('#search-mode').isHidden());
+  await input.fill(password);
+  await input.press('Enter');
   await page.locator('#personal-options').waitFor();
   const find=async(/** @type {string} */ query)=>{
     await page.locator('#find').click();
