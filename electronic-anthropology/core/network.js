@@ -9,7 +9,7 @@ export const periodName = (/** @type {number} */ year) =>
 /** @typedef {[string,number,number,number,number[],number?,number?]} Family */
 /** @typedef {{dataset:string,core:Record<string,number[][]>,all:Record<string,number[][]>}} Layouts */
 /** @typedef {{nodes: Family[], patterns: number[][], core:number, beta:number, links:number[], groups:string[], dataset:string, version:number, layoutDataset?:string, layouts?:Layouts}} Dataset */
-/** @typedef {{scope?:string, roles?:string, excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
+/** @typedef {{scope?:string, roles?:string|string[], excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
 /** @typedef {{a:number,b:number,weight:number}} Link */
 /** @typedef {[number,number,number,number,string,number]} Path */
 /** @typedef {{dataset:string, paths:Path[]}} Overlay */
@@ -18,6 +18,20 @@ export const periodName = (/** @type {number} */ year) =>
 export const roles = {
   all: [0,1,2,3], teamBoard: [0,1,2], team: [0,1], leadershipBoard: [1,2], leadership: [1], board: [2]
 };
+
+const roleNames=['staff','leadership','board','other'];
+
+/** Accept individual selections as well as the named API presets.
+ * @param {string|string[]} selection */
+function roleLayers(selection){
+  if(Array.isArray(selection)){
+    const layers=[...new Set(selection)].map(name=>roleNames.indexOf(name));
+    if(!layers.includes(-1))return layers.length===roleNames.length?roles.all:layers;
+  }else if(typeof selection==='string' && Object.hasOwn(roles,selection)){
+    return roles[/** @type {keyof typeof roles} */(selection)];
+  }
+  throw new Error('Unknown role filter.');
+}
 
 /** @param {string} layout */
 export const spatialLayout=layout=>layout.endsWith('3') || layout==='smacofSphere';
@@ -28,11 +42,10 @@ export function criteria(data, request) {
   const {scope = 'core', roles: role = 'all', excludeIndexed = false, through = 'all'} = request;
   if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed','layout'].includes(k))) throw new Error('Unknown request field.');
   if (scope !== 'core' && scope !== 'all') throw new Error('Choose core or all for scope.');
-  if (typeof role !== 'string' || !Object.hasOwn(roles,role)) throw new Error('Unknown role filter.');
+  const layers=roleLayers(role);
   if (typeof excludeIndexed !== 'boolean') throw new Error('excludeIndexed must be a boolean.');
   const year = through === 'all' ? ALL : through;
   if (through !== 'all' && (!Number.isInteger(year) || year < FIRST || year > LAST)) throw new Error('Choose 2010–2026 or all.');
-  const layers = roles[/** @type {keyof typeof roles} */ (role)];
   const first=(/** @type {number[]} */ selected)=>data.patterns.map(v=>
     Math.min(...selected.map(k=>v[k+(excludeIndexed?4:0)] || Infinity)));
   const starts=first(roles.all);
@@ -47,7 +60,7 @@ export function criteria(data, request) {
   const coords=source==='smacof'?null:data.layouts?.[scope][source];
   if (layout!=='smacof' && (typeof source!=='string' || !/^(smacof3|(force|tsne)[23])$/.test(source) ||
     data.layouts?.dataset!==(data.layoutDataset??data.dataset) || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
-  return {year, starts, since, layers, restricted:role!=='all', excludeIndexed, limit,coords,layout};
+  return {year, starts, since, layers, restricted:layers!==roles.all, excludeIndexed, limit,coords,layout};
 }
 
 /** Earliest evidence of both affiliations and a matching role on either side.
@@ -154,16 +167,21 @@ export function validateOverlay(data,file) {
   return file;
 }
 
+/** @param {string|string[]} kind @param {string} type */
+export function includesType(kind,type){
+  return Array.isArray(kind)?kind.includes(type):kind==='all'||kind===type;
+}
+
 /** Private disclosures do not date simultaneous service. Keep them out of
  * the professional metrics and every historical frame.
- * @param {Dataset} data @param {Overlay} file @param {Request} request @param {string} kind */
+ * @param {Dataset} data @param {Overlay} file @param {Request} request @param {string|string[]} kind */
 export function personalLinks(data,file,request,kind) {
   const {year,since,limit}=criteria(data,request);
   /** @type {Link[]} */
   const edges=[];
   if (year !== ALL) return edges;
   for (const [a,b,x,y,type,w] of file.paths) {
-    if (b>=limit || since(x,y)>year || (kind!=='all' && kind!==type)) continue;
+    if (b>=limit || since(x,y)>year || !includesType(kind,type)) continue;
     const last=edges.at(-1);
     if (last && last.a===a && last.b===b) last.weight+=w;
     else edges.push({a,b,weight:w});

@@ -1,4 +1,4 @@
-import {ALL,FIRST,connectionYear,criteria,validateOverlay} from './network.js';
+import {ALL,FIRST,connectionYear,criteria,includesType,validateOverlay} from './network.js';
 
 /** @typedef {import('./network.js').Dataset} Dataset */
 /** @typedef {import('./network.js').Request} Request */
@@ -77,7 +77,7 @@ export function personRoles(directory,filter,person){
 
 /** Project one person's observations onto the same organization pairs as the aggregate graph.
  * @param {Dataset} data @param {Directory} directory @param {Request} request
- * @param {number} id @param {string} kind */
+ * @param {number} id @param {string|string[]} kind */
 export function tracePerson(data,directory,request,id,kind='all') {
   const filter=criteria(data,request);
   const {people,ties}=directory;
@@ -97,7 +97,7 @@ export function tracePerson(data,directory,request,id,kind='all') {
   const disclosures=[];
   if(filter.year===ALL && kind)for(const tie of ties){
     const [x,y,type]=tie;
-    if((id!==x && id!==y) || (kind!=='all' && kind!==type))continue;
+    if((id!==x && id!==y) || !includesType(kind,type))continue;
     const other=id===x?y:x,otherRoles=affiliations(other);
     if(filter.restricted && ![...all.values(),...otherRoles.values()].some(matches))continue;
     for(const [left,source] of all)for(const [right,target] of otherRoles){
@@ -120,7 +120,7 @@ export function tracePerson(data,directory,request,id,kind='all') {
 /** A shared person is counted once. Retain every qualifying role as evidence.
  * For two organizations, orient each personal path from the selected one to its neighbor.
  * @param {Dataset} data @param {Research} records @param {Request} request
- * @param {number} a @param {number} [b] @param {string} [kind] */
+ * @param {number} a @param {number} [b] @param {string|string[]} [kind] */
 export function inspectPeople(data,records,request,a,b=-1,kind='all') {
   const filter=criteria(data,request),{year,limit}=filter;
   if(a===b || b< -1)throw new Error('Choose a different second organization.');
@@ -171,7 +171,7 @@ export function inspectPeople(data,records,request,a,b=-1,kind='all') {
   }
   if (year===ALL && kind) for(const tie of records.ties) {
     const [x,y,type]=tie;
-    if(kind!=='all' && type!==kind) continue;
+    if(!includesType(kind,type)) continue;
     const forward=connects(x,y);
     if(forward)paths.push({tie,from:x,to:y});
     if((right || !forward) && connects(y,x))paths.push({tie,from:y,to:x});

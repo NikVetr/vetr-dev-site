@@ -107,7 +107,7 @@ function roleLine(label,rows){
 }
 
 /** @param {HTMLElement} box @param {Dataset} data @param {Research} records
- * @param {Request} request @param {Org} a @param {Org} b @param {string} kind */
+ * @param {Request} request @param {Org} a @param {Org} b @param {string|string[]} kind */
 export function showEdgePeople(box,data,records,request,a,b,kind) {
   const {people,left,right,paths}=inspectPeople(data,records,request,a.id,b.id,kind);
   if(!right)throw new Error('Missing second organization.');
@@ -144,7 +144,7 @@ function citations([,,,,indexed,url,sources]) {
 }
 
 /** @param {HTMLElement} box @param {Dataset} data @param {Research} records
- * @param {Request} request @param {number} a @param {number} b @param {string} kind
+ * @param {Request} request @param {number} a @param {number} b @param {string|string[]} kind
  * @param {boolean} personal @param {Choose} select @param {Directory} directory @param {number} [period] */
 export function showRecords(box,data,records,request,a,b,kind,personal,select,directory,period=0) {
   const {people:roster,left,right,paths,arrivals}=inspectPeople(data,records,request,a,b,kind);

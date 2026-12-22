@@ -40,7 +40,31 @@ function run(data) {
   let progress=1,lastTick=0,view='map';
   /** @type {import('./charts.js').Strand|undefined} */ let strand;
   const graph=()=>timeline[year-FIRST];
-  const filters=()=>({scope,roles:select('roles').value,excludeIndexed:input('exclude').checked,layout:select('layout').value});
+  /** @type {string|string[]} */ let roles='all';
+  /** @type {string|string[]} */ let kinds='';
+  // The group checkbox can select or clear the entire list. Mixed
+  // selections still filter by the individual checked boxes.
+  function checked(/** @type {string} */ list,/** @type {string} */ master,/** @type {EventTarget|null} */ change){
+    const all=input(master);
+    const items=[...field(list).querySelectorAll('input')];
+    if(change===all)for(const item of items)item.checked=all.checked;
+    const selected=items.filter(item=>item.checked);
+    all.checked=items.length>0 && selected.length===items.length;
+    all.indeterminate=selected.length>0 && !all.checked;
+    return selected.map(item=>item.value);
+  }
+  function roleLabel(){
+    return typeof roles==='string'?'All roles':roles.length?roles.map(r=>r[0].toUpperCase()+r.slice(1)).join(', '):'No roles';
+  }
+  function readFilters(/** @type {EventTarget|null} */ change=null){
+    const selected=checked('role-list','all-roles',change);
+    const paths=checked('path-list','show-paths',change);
+    roles=input('all-roles').checked?'all':selected;
+    kinds=input('show-paths').checked?'all':paths.length?paths.flatMap(value=>value.split(' ')):'';
+    const personalLabel=kinds==='all'?'All personal paths':paths.length?paths.length+' personal '+(paths.length===1?'type':'types'):'No personal paths';
+    field('role-summary').textContent=roleLabel()+(overlay?' · '+personalLabel:'');
+  }
+  const filters=()=>({scope,roles,excludeIndexed:input('exclude').checked,layout:select('layout').value});
   const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
   const motion=lightSwitch({
     button:/** @type {HTMLButtonElement} */(field('motion')),label:'Animations',dark:motionEnabled,
@@ -62,8 +86,7 @@ function run(data) {
     if(id<0 || (selected===id && other===neighbor)) closePanel();
     else inspect(id,false,neighbor);
   },(box,a,b)=>{
-    if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],
-      input('show-paths').checked?select('kind').value:'');
+    if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],kinds);
   });
   const charts=comparison(data,(a,b,cohort)=>inspect(a,false,b,cohort),()=>switchView('timing'),field);
   function switchView(/** @type {string} */ next){
@@ -160,7 +183,7 @@ function run(data) {
     back.hidden=!directory || !(person>=0?canReturn:returnPerson>=0&&selected>=0);
     back.textContent=back.hidden?'':'← '+(person>=0?data.nodes[returnOrg][0]:directory?.people[returnPerson].name);
     field('person-map').hidden=person<0;
-    field('full-record').hidden=person<0 || (scope==='all' && year===ALL && select('roles').value==='all' && !input('exclude').checked);
+    field('full-record').hidden=person<0 || (scope==='all' && year===ALL && roles==='all' && !input('exclude').checked);
     field('resume').hidden=person<0 || !inspector.hidden;
     field('resume').textContent=person<0?'':directory?.people[person].name+' · Details';
     if(trace && directory){
@@ -193,7 +216,7 @@ function run(data) {
     const endpoints=field('endpoints');
     endpoints.replaceChildren();
     field('organization').hidden=!!pair;
-    const pathsEnabled=!strand && year===ALL && input('show-paths').checked;
+    const pathsEnabled=!strand && year===ALL && !!kinds;
     const tabs=pair?[]:['Links'];
     const history=research?.sections?.[selected];
     if(research) {
@@ -211,7 +234,7 @@ function run(data) {
     field('connections').hidden=tab!=='Links';
     if(tab==='Rosters' && history)showRosters(records,history);
     else if(research && directory && tab!=='Links')
-      showRecords(records,data,research,request(),selected,other,select('kind').value,tab==='Personal',focusPerson,directory,strand?.year);
+      showRecords(records,data,research,request(),selected,other,kinds,tab==='Personal',focusPerson,directory,strand?.year);
     if(pair) {
       field('name').textContent='Connection';
       field('category').textContent=strand?(strand.year===ALL?'Undated':periodName(strand.year))+' strand · '+strand.count+' of '+pair.shared+' shared':
@@ -245,9 +268,8 @@ function run(data) {
   }
   function refresh(ms=0) {
     const frame=graph();
-    personal=overlay && input('show-paths').checked ? personalLinks(data,overlay,
-      request(),select('kind').value):[];
-    trace=directory && person>=0?tracePerson(data,directory,request(),person,input('show-paths').checked?select('kind').value:''):null;
+    personal=overlay && kinds?personalLinks(data,overlay,request(),kinds):[];
+    trace=directory && person>=0?tracePerson(data,directory,request(),person,kinds):null;
     playhead();
     slider.setAttribute('aria-valuetext',periodName(year));
     field('period').textContent=periodName(year);
@@ -255,10 +277,10 @@ function run(data) {
     field('totals').textContent=format(frame.count)+' organizations · '+format(frame.edges.length)+' links';
     const messages=[];
     if(research)messages.push('Private view');
-    if(select('roles').value!=='all')messages.push(select('roles').selectedOptions[0].text);
+    if(Array.isArray(roles))messages.push(roles.length?roleLabel():'Select a role to show links');
     if(input('exclude').checked)messages.push('Index-only excluded');
     if(trace)messages.push('One person · '+format(trace.nodes.size)+' highlighted organizations');
-    else if(overlay && input('show-paths').checked)messages.push(year===ALL?
+    else if(overlay && kinds)messages.push(year===ALL?
       format(personal.length)+' pairs with personal paths':'Personal paths in All years only');
     field('filter-note').textContent=messages.join(' · ');
     for(const [i,bar] of [...field('bars').children].entries())bar.classList.toggle('active',i+FIRST<=year);
@@ -267,7 +289,6 @@ function run(data) {
   function rebuild() {
     strand=undefined;
     const query=filters();
-    field('role-note').hidden=query.roles==='all';
     const three=spatialLayout(query.layout);
     field('rotation').hidden=!three;
     field('layout-note').textContent=query.layout==='smacofSphere'?'Drag to rotate · Shift-drag to pan. Fainter nodes lie on the far side.':
@@ -355,7 +376,7 @@ function run(data) {
     person=id;selected=other=-1;
     openDetails();
     // Expand only if an affiliation or a displayed personal path would fall outside Core.
-    const full=tracePerson(data,directory,{scope:'all'},person,input('show-paths').checked?select('kind').value:'');
+    const full=tracePerson(data,directory,{scope:'all'},person,kinds);
     if(scope==='core' && [...full.nodes].some(i=>i>=data.core)){
       scope='all';rebuild();
     } else refresh();
@@ -363,7 +384,8 @@ function run(data) {
   }
   field('person-return').onclick=()=>person>=0?inspect(returnOrg,true):focusPerson(returnPerson);
   field('full-record').onclick=()=>{
-    stop();year=ALL;scope='all';select('roles').value='all';input('exclude').checked=false;
+    stop();year=ALL;scope='all';input('exclude').checked=false;
+    input('all-roles').checked=true;readFilters(input('all-roles'));
     rebuild();map.fit();
   };
   field('person-map').onclick=()=>{
@@ -401,7 +423,9 @@ function run(data) {
     if(person<0){inspector.hidden=true;returnPerson=-1;}
     rebuild();if(person>=0)map.fit();
   };
-  for(const id of ['roles','exclude','layout'])field(id).onchange=()=>{stop();rebuild();if(person>=0)map.fit();};
+  for(const id of ['role-options','exclude','layout'])field(id).onchange=e=>{
+    stop();readFilters(e.target);rebuild();if(person>=0)map.fit();
+  };
   field('lens').onchange=syncMotion;
   for(const id of ['size','labels','move-names','boundary','gradient','color','node-law','edge-law','colored','pan','pull']) {
     field(id).onchange=()=>paint(id==='size'||id==='node-law'?350:0);
@@ -473,26 +497,40 @@ function run(data) {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   document.addEventListener('themechange',()=>paint(0));
   field('clear-file').onclick=()=>{
-    directory=research=overlay=null;input('show-paths').checked=false;
+    directory=research=overlay=null;
+    field('path-options').hidden=true;field('path-list').replaceChildren();readFilters();
     input('query').value='';field('results').replaceChildren();syncFinder();
     closePanel();
     options.hidden=false;field('settings').setAttribute('aria-expanded','true');
     field('access').hidden=false;
     field('file-status').textContent='';field('personal-options').hidden=true;
-    select('kind').replaceChildren();
   };
   /** @param {import('./core/network.js').Overlay} next */
   function activate(next) {
-    const types=[...new Set(next.paths.map(row=>row[4]))].sort();
-    select('kind').replaceChildren(new Option('All disclosures','all'),
-      ...types.map(t=>new Option(t.replaceAll('_',' '),t)));
-    overlay=next;
-    field('file-status').textContent=research?'Private view unlocked until you lock or reload. Personal paths appear in All years.':'Loaded for this tab only.';
+    const types=new Set(next.paths.map(row=>row[4]));
+    for(const tie of research?.ties??[])types.add(tie[2]);
+    // Group the two spellings in the controls only. The source records
+    // and API retain their original disclosure codes.
+    const labels=new Map([
+      ['grandparent_grandchild','Grandparent and grandchild'],['landlord_tenant','Landlord and tenant'],
+      ['parent_child','Parent and child'],['uncle_niece','Uncle and niece'],
+      ['self_described_friendship','Self-described friendship'],['spouse spouses','Spouses']
+    ]);
+    if(types.has('spouse') && types.has('spouses')){
+      types.delete('spouse');types.delete('spouses');types.add('spouse spouses');
+    }
+    field('path-list').replaceChildren(...[...types].sort().map(type=>
+      el('label',{class:'check'},[el('input',{type:'checkbox',value:type,checked:''}),
+        labels.get(type)??type[0].toUpperCase()+type.slice(1).replaceAll('_',' ')])));
+    field('path-options').hidden=false;
+    overlay=next;readFilters();
+    field('file-status').textContent=(research?'Unlocked until you lock or reload.':'Loaded for this tab only.')+
+      ' Filter personal paths under Role at either end in All years.';
     field('clear-file').textContent=research?'Lock private view':'Remove local data';
     field('personal-options').hidden=false;
     field('access').hidden=true;
     input('private-password').value='';
-    input('show-paths').checked=true;stop();year=ALL;refresh();
+    stop();year=ALL;refresh();
   }
   async function unlock() {
     const password=input('private-password').value;
@@ -529,12 +567,12 @@ function run(data) {
       field('file-status').textContent=error instanceof SyntaxError?'Invalid JSON file.':String(error);
     }
   };
-  field('show-paths').onchange=()=>{
-    if(input('show-paths').checked){stop();year=ALL;}
+  field('path-options').onchange=e=>{
+    readFilters(e.target);
+    if(kinds && e.target instanceof HTMLInputElement && e.target.checked){stop();year=ALL;}
     refresh();if(person>=0)map.fit();
   };
-  select('kind').onchange=()=>{refresh();if(person>=0)map.fit();};
-  rebuild();play.disabled=false;
+  readFilters();rebuild();play.disabled=false;
 }
 
 try {

@@ -35,6 +35,8 @@ try {
   await input.fill(password);
   await input.press('Enter');
   await page.locator('#personal-options').waitFor();
+  await page.locator('#roles summary').click();
+  assert.ok(await page.locator('#path-list [value=friends]').isChecked());
   const find=async(/** @type {string} */ query)=>{
     await page.locator('#find').click();
     await page.locator('#query').fill(query);
@@ -99,7 +101,8 @@ try {
   assert.match(await page.locator('#category').textContent(),/3 professional links/);
   await page.locator('#person-return').click();
   await page.locator('#inspect [data-close]').click();
-  await page.locator('#roles').selectOption('board');
+  await page.locator('#all-roles').uncheck();
+  await page.locator('#role-list [value=board]').check();
   await find('example elodie');
   assert.equal(await page.locator('#name').textContent(),names[0]);
   assert.equal(await page.locator('.visit-org').count(),0);
@@ -127,6 +130,8 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('#settings').click();
   await page.locator('#clear-file').click();
+  assert.ok(await page.locator('#path-options').isHidden());
+  assert.equal(await page.locator('#path-list input').count(),0);
   assert.ok(await page.locator('#search-mode').isHidden());
   const body=await page.locator('body').textContent();
   for(const name of names)assert.ok(!body.includes(name));

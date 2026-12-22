@@ -127,17 +127,24 @@
       </div>
       <p id="layout-note" class="note"></p>
       </div>
-      <label>Role at either end
-        <select id="roles">
-          <option value="all">All professional affiliations</option>
-          <option value="teamBoard">Staff, leadership &amp; board</option>
-          <option value="team">Staff &amp; leadership</option>
-          <option value="leadershipBoard">Leadership &amp; board</option>
-          <option value="leadership">Leadership</option>
-          <option value="board">Board</option>
-        </select>
-      </label>
-      <p class="note" id="role-note" hidden>One matching role is enough for a link. Rosters include all roles.</p>
+      <details id="roles">
+        <summary>Role at either end<span id="role-summary">All roles</span></summary>
+        <fieldset id="role-options" aria-label="Professional roles">
+          <label class="check"><input id="all-roles" type="checkbox" checked>All roles</label>
+          <div id="role-list">
+            <label class="check"><input type="checkbox" value="staff" checked>Staff</label>
+            <label class="check"><input type="checkbox" value="leadership" checked>Leadership</label>
+            <label class="check"><input type="checkbox" value="board" checked>Board</label>
+            <label class="check"><input type="checkbox" value="other" checked>Other</label>
+          </div>
+        </fieldset>
+        <p class="note">Any checked role at either end counts. Rosters include all roles.</p>
+        <fieldset id="path-options" aria-label="Personal relationships" hidden>
+          <label class="check"><input id="show-paths" type="checkbox">All personal relationships</label>
+          <div id="path-list"></div>
+          <p class="note">Personal paths appear in All years and use the same role filter.</p>
+        </fieldset>
+      </details>
       <label class="check"><input type="checkbox" id="exclude">Exclude index-only evidence</label>
       <hr>
       <div class="map-controls">
@@ -192,8 +199,6 @@
       </div>
       <p class="note" id="file-status" role="status"></p>
       <div id="personal-options" hidden>
-        <label class="check"><input id="show-paths" type="checkbox">Show personal paths</label>
-        <label>Relationship type<select id="kind"></select></label>
         <button id="clear-file">Remove local data</button>
       </div>
     </div>
@@ -282,7 +287,7 @@
     <p>Radius sets the area affected by the lens. Warp spreads positions apart and Zoom enlarges circles. Warp and Zoom start at 10%. Radius starts at 100%. The optional boundary shows the lens area. Lines blend the colors of their endpoints. Dashed lines have a pink center and represent personal paths.</p>
     <p>The password unlocks people and sources in this tab. A connection needs the selected role at either end. A board member can connect to staff through their own work history or through a personal disclosure. Both endpoints must meet the evidence filters. Rosters include all eligible roles. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
     <h3>Scope and measurement</h3>
-    <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. The Other category can include advisory roles, participation in programs, scholarships and pledges. Select Staff, leadership &amp; board to focus on those roles. “Index-only” means evidence from a search index.</p>
+    <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. The Other category can include advisory roles, participation in programs, scholarships and pledges. Uncheck Other to focus on staff, leadership and board roles. “Index-only” means evidence from a search index.</p>
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>
     <h3>What proximity means</h3>
     <p>Positions stay fixed across years and filters. SMACOF fits distances across the whole map. Core uses direct overlap. All uses Katz proximity, including indirect connections. The full 2D fit reached its iteration limit. Both 3D fits converged. Well-connected organizations often sit near the middle.</p>

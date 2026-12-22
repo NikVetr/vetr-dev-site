@@ -68,6 +68,9 @@ test('all years reproduces the public family counts and reference Katz score',()
   assert(Math.abs(full.nodes[11].katz-2.101570170688368)<1e-10);
   assert.equal(submit(data,{roles:'board'}).edges.length,140);
   assert.equal(submit(data,{roles:'teamBoard'}).edges.length,250);
+  assert.deepEqual(submit(data,{roles:['board','staff','leadership']}),submit(data,{roles:'teamBoard'}));
+  assert.equal(submit(data,{roles:[]}).edges.length,0);
+  assert.throws(()=>submit(data,{roles:['staff','unknown']}),/role/);
   assert.equal(submit(data,{excludeIndexed:true}).edges.length,262);
   const wide=submit(data,{scope:'all'});
   assert.equal(wide.count,4959);
@@ -199,4 +202,10 @@ test('a later board appointment admits the pair once, with earlier staff dates i
   assert.deepEqual(trace.paths,[{a:0,b:1,weight:1}]);
   assert.deepEqual(tracePerson(sample,directory,query,1).paths,trace.paths);
   assert.equal(tracePerson(sample,directory,{...query,excludeIndexed:true},1).paths.length,0);
+  const combination={roles:['board','other']},types=['family','friends'];
+  assert.deepEqual(personalLinks(sample,file,combination,types),trace.paths);
+  assert.deepEqual(inspectPeople(sample,records,combination,1,0,types),pair);
+  assert.deepEqual(tracePerson(sample,directory,combination,0,types),trace);
+  assert.equal(inspectPeople(sample,records,combination,1,0,['family']).paths.length,0);
+  assert.equal(tracePerson(sample,directory,combination,1,['family']).paths.length,0);
 });

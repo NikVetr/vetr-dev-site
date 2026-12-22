@@ -87,10 +87,12 @@ try{
   await id('all').click();
   await id('anchor-org').selectOption('3926');
   assert.match(await id('chart-title').textContent(),/Stanford/);
-  await id('roles').selectOption('board');
+  await page.locator('#roles summary').click();
+  await id('all-roles').uncheck();
+  await page.locator('#role-list [value=board]').check();
   await id('exclude').check();
   await id('core').click();
-  await id('roles').selectOption('all');
+  await id('all-roles').check();
   await id('exclude').uncheck();
   await view('map');
   assert.ok(await id('map').isVisible());

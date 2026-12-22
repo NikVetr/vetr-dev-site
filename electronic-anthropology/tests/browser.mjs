@@ -164,17 +164,33 @@ try {
   await page.locator('#edge-scale').press('Home');
   assert.equal(await page.locator('#node-pct').textContent(),'250%');
   assert.equal(await page.locator('#edge-pct').textContent(),'10%');
-  await page.locator('#roles').selectOption('board');
+  await page.locator('#roles summary').click();
+  assert.ok(await page.locator('#path-options').isHidden());
+  await page.locator('#all-roles').uncheck();
+  assert.equal(await totals(),'38 organizations · 0 links');
+  await page.locator('#role-list [value=board]').check();
   assert.equal(await totals(),'38 organizations · 140 links');
-  await page.locator('#roles').selectOption('all');
+  await page.locator('#role-list [value=other]').check();
+  assert.equal(await totals(),'38 organizations · 254 links');
+  assert.equal(await page.locator('#role-summary').textContent(),'Board, Other');
+  await page.locator('#all-roles').check();
+  assert.equal(await totals(),'38 organizations · 265 links');
   for (const size of ['degree','strength','katz','equal','people']) await page.locator('#size').selectOption(size);
   /** @type {string[]} */ const traffic=[];
   page.on('request', (/** @type {{url:()=>string}} */ r)=>traffic.push(r.url()));
   await page.locator('#upload').setInputFiles({name:'test.json',mimeType:'application/json',
-    buffer:Buffer.from(JSON.stringify({dataset:data.dataset,paths:[[0,1,0,0,'friends',1]]}))});
+    buffer:Buffer.from(JSON.stringify({dataset:data.dataset,paths:[
+      [0,1,0,0,'friends',1],[0,2,0,0,'family',1],[1,2,0,0,'roommates',1]]}))});
   await page.locator('#personal-options').waitFor({state:'visible'});
   assert.equal(await page.locator('#private-key').isVisible(),true);
+  await page.locator('#path-list [value=friends]').uncheck();
+  assert.match(await page.locator('#filter-note').textContent(),/2 pairs with personal paths/);
+  await page.locator('#path-list [value=family]').uncheck();
+  assert.equal(await page.locator('#path-list :checked').count(),1);
+  await page.locator('#path-list [value=roommates]').uncheck();
+  assert.ok(await page.locator('#private-key').isHidden());
   await page.locator('#clear-file').click();
+  assert.equal(await page.locator('#path-list input').count(),0);
   assert.equal(await page.locator('#private-key').isVisible(),false);
   assert.deepEqual(traffic,[]);
   await page.locator('#theme-toggle').click();
