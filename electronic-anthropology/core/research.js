@@ -8,7 +8,8 @@ import {ALL,FIRST,connectionYear,criteria,includesType,validateOverlay} from './
 /** @typedef {[person:number,layer:number,year:number,indexed:boolean,title:string,url:string,evidence?:Finding|{flag:string}]} Role */
 /** @typedef {[url:string,tier:string,indexed:boolean,locator:string]} Citation */
 /** @typedef {[first:number,second:number,type:string,status:string,indexed:boolean,url:string,sources?:Citation[],directions?:[string,boolean][]]} Disclosure */
-/** @typedef {import('./network.js').Overlay & {names:string[], roles:Role[][], ties:Disclosure[],reviews?:Record<number,Review[]>,sections?:Record<number,Roster[]>}} Research */
+/** @typedef {{items:Record<string,string>[],sources:Record<string,Record<string,string>>,orgs:Record<number,number[]>,people:Record<number,number[]>}} Reports */
+/** @typedef {import('./network.js').Overlay & {names:string[], roles:Role[][], ties:Disclosure[],reviews?:Record<number,Review[]>,sections?:Record<number,Roster[]>,reports?:Reports,leadership?:Record<number,{roles:string,checked:string,url:string}>}} Research */
 
 /** @param {Dataset} data @param {string} password @param {ArrayBuffer} file
  * @returns {Promise<Research>} */

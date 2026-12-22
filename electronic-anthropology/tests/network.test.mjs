@@ -1,11 +1,26 @@
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {submit,periods,ALL,personalLinks,validateOverlay,neighborhood,timing} from '../core/network.js';
+import {submit,periods,ALL,personalLinks,validateOverlay,neighborhood,timing,adjustedOverlap} from '../core/network.js';
 import {inspectPeople,indexPeople,searchKey,tracePerson} from '../core/research.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.url),'utf8'));
 data.layouts=JSON.parse(readFileSync(new URL('../data/layouts.json',import.meta.url),'utf8'));
+test('organization profiles cover the core and the filing links use entity IDs',()=>{
+  const {profiles}=JSON.parse(readFileSync(new URL('../data/organizations.json',import.meta.url),'utf8'));
+  assert.deepEqual(Object.keys(profiles).sort(),data.nodes.slice(0,data.core).map((/** @type {string[]} */ n)=>n[0]).sort());
+  for(const item of /** @type {import('../research-panel.js').Profiles['profiles'][string][]} */(Object.values(profiles))){
+    for(const [,url] of item.links)assert.equal(new URL(url).protocol,'https:');
+    if(item.filing){
+      assert.match(item.ein??'',/^\d{8,9}$/);
+      assert.ok([item.filing.revenue,item.filing.expenses,item.filing.netAssets].every(Number.isSafeInteger));
+    }
+  }
+  assert.equal(adjustedOverlap(3,4,9),.5);
+  assert.equal(adjustedOverlap(3,9,4),.5);
+  assert.equal(adjustedOverlap(0,0,9),null);
+  assert.throws(()=>adjustedOverlap(5,4,9),/overlap/);
+});
 test('the help table reports nearest neighbors with direct professional links',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   for(const scope of ['core','all']){

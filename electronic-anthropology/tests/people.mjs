@@ -14,7 +14,11 @@ roles[10].push([1,1,2020,false,'Director','']);
 roles[35].push([1,0,2020,false,'Staff','']);
 roles[52].push([3,0,2020,false,'Staff','']);
 const records={dataset:data.dataset,names,roles,ties:[[0,1,'friends','historical',false,'https://example.org/link',[],[['a_describes_b',true]]]],
-  paths:[[10,35,0,0,'friends',1],[10,27,0,0,'friends',1]]};
+  paths:[[10,35,0,0,'friends',1],[10,27,0,0,'friends',1]],
+  leadership:{10:{roles:'Director · Fictional Leader',checked:'2026-12-22'}},
+  reports:{items:[{table:'findings',decision:'amend',packet:'V01',person:'0',role_title:'Example reviewer',
+    source_ids:'V01-a',status:'partial'}],orgs:{10:[0]},people:{0:[0]},
+    sources:{'V01-a':{url:'https://example.org/report',title:'Fixture source',retrieved_date:'2026-12-22'}}}};
 const password=randomBytes(12).toString('base64url'),salt=randomBytes(16),nonce=randomBytes(12);
 const key=pbkdf2Sync(password,salt,1_200_000,32,'sha256');
 const cipher=createCipheriv('aes-256-gcm',key,nonce);
@@ -44,6 +48,12 @@ try {
     await page.locator('#query').press('Enter');
   };
   await find('CEA');
+  assert.match(await page.locator('#org-profile').textContent(),/Fictional Leader/);
+  await page.locator('#tabs button',{hasText:'Research'}).click();
+  await page.locator('.research summary').click();
+  await page.locator('.research a').waitFor();
+  assert.equal(await page.locator('.research a').getAttribute('href'),'https://example.org/report');
+  await page.locator('#tabs button',{hasText:'People'}).click();
   await page.locator('#fit').click();
   const map=await page.locator('#map').boundingBox();
   const factor=Math.min((map.width-135)/1.51,(map.height-78)/1.43);
@@ -144,6 +154,7 @@ try {
   assert.equal(await page.locator('#path-list input').count(),0);
   assert.ok(await page.locator('#search-mode').isHidden());
   const body=await page.locator('body').textContent();
+  assert.doesNotMatch(body,/Fictional Leader|Example reviewer|Fixture source/);
   for(const name of names)assert.ok(!body.includes(name));
   assert.equal(await page.locator('#query').inputValue(),'');
   assert.deepEqual(errors,[]);

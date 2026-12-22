@@ -198,6 +198,19 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 #endpoints { display:grid; gap:5px; }
 #endpoints button { text-align:left; justify-content:flex-start; }
 #records .note { margin-top:12px; }
+#org-profile { margin:0 0 12px; font-size:13px; border-block:1px solid var(--border); padding-bottom:9px; }
+#org-profile summary { cursor:pointer; color:var(--primary); font-weight:600; }
+#org-profile .note,#org-profile p { margin:6px 0; line-height:1.5; }
+#org-profile a { display:block; margin-top:7px; }
+#org-profile h3 { margin:12px 0 0; font-size:14px; }
+#org-profile table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#org-profile th,#org-profile td { padding:4px 0; border-bottom:1px solid var(--border); }
+#org-profile th { text-align:left; font-weight:500; }
+#org-profile td { text-align:right; }
+.research { margin:15px 0 0; font-size:13px; }
+.research select,.research input { width:100%; min-width:0; font-size:13px; }
+.research .evidence section { border-top:1px solid var(--border); margin-top:12px; padding-top:10px; }
+.research summary small { margin-left:0; }
 .records details { border-top:1px solid var(--border); padding-bottom:8px; }
 .records summary { cursor:pointer; padding:10px 0 3px; }
 .records small { display:block; color:var(--muted); font-size:12px; margin:3px 0 0 15px; }

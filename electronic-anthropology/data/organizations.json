@@ -1,0 +1,605 @@
+{
+  "checked": "2026-12-22",
+  "profiles": {
+    "80,000 Hours": {
+      "note": "An executive team led by the CEO and a board of directors. The organization reported completing its separation from Effective Ventures in May 2025.",
+      "links": [
+        [
+          "Leadership source",
+          "https://80000hours.org/about/meet-the-team/"
+        ],
+        [
+          "Independence announcement",
+          "https://80000hours.org/2025/05/80000-hours-completes-spin-out-from-effective-ventures/"
+        ]
+      ]
+    },
+    "AI Impacts": {
+      "note": "The project lists a research lead and supporting staff. The team listing alone does not establish governing authority.",
+      "links": [
+        [
+          "Leadership source",
+          "https://aiimpacts.org/about/"
+        ]
+      ]
+    },
+    "Alignment Research Center": {
+      "note": "An executive director manages the organization and also serves on its three-person board. The organization separately identifies its officers.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.alignment.org/team/"
+        ]
+      ],
+      "ein": "863605182",
+      "filing": {
+        "entity": "Alignment Research Center",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 5219369,
+        "expenses": 9054183,
+        "netAssets": 3299798
+      }
+    },
+    "Ambitious Impact": {
+      "note": "The leadership team includes a CEO. The board is listed separately from the team.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.ambitiousimpact.com/about-us"
+        ]
+      ]
+    },
+    "Animal Advocacy Careers": {
+      "note": "The co-founder serves as CEO. The board lists a chair, secretary and treasurer.",
+      "links": [
+        [
+          "Leadership source",
+          "https://animaladvocacycareers.org/about/our-team/"
+        ]
+      ]
+    },
+    "Animal Alliance Asia": {
+      "note": "An executive director leads the team. The advisory board and board of directors are listed separately.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.animalallianceasia.org/team"
+        ]
+      ]
+    },
+    "Animal Charity Evaluators": {
+      "note": "An executive director leads staff. The organization separately lists its board of directors and board chair.",
+      "links": [
+        [
+          "Leadership source",
+          "https://animalcharityevaluators.org/about/our-team/"
+        ]
+      ],
+      "ein": "364684978",
+      "filing": {
+        "entity": "Animal Charity Evaluators",
+        "period": "March 2025",
+        "form": "990",
+        "revenue": 7801617,
+        "expenses": 6340574,
+        "netAssets": 5096621
+      }
+    },
+    "Anthropic": {
+      "note": "The Long-Term Benefit Trust can appoint directors and advises the board and management. The trust is distinct from the board.",
+      "links": [
+        [
+          "Trust and board powers",
+          "https://www.anthropic.com/news/ben-bernanke"
+        ]
+      ]
+    },
+    "Berkeley Existential Risk Initiative": {
+      "note": "The team page lists the same person as executive director and board president.",
+      "links": [
+        [
+          "Published team and board",
+          "https://walrus-cricket-lrh6.squarespace.com/team"
+        ]
+      ],
+      "ein": "814820272",
+      "filing": {
+        "entity": "Berkeley Existential Risk Initiative",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 5758271,
+        "expenses": 7565461,
+        "netAssets": 4309432
+      }
+    },
+    "Center for Applied Rationality": {
+      "note": "The organization distinguishes its executive director, president, emeritus roles and board.",
+      "links": [
+        [
+          "Leadership source",
+          "https://rationality.org/about/staff"
+        ]
+      ],
+      "ein": "453100226",
+      "filing": {
+        "entity": "Center For Applied Rationality",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 2414440,
+        "expenses": 2077875,
+        "netAssets": 895433
+      }
+    },
+    "Centre for Effective Altruism": {
+      "note": "The team page lists a CEO and executive office. Check the separate US entity for filings. Historical host records also appear under Effective Ventures.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.centreforeffectivealtruism.org/team"
+        ]
+      ],
+      "ein": "333737390"
+    },
+    "Coefficient Giving": {
+      "note": "The organization lists a CEO, chair, president and program leaders. The linked US filing covers one entity in the group.",
+      "links": [
+        [
+          "Leadership source",
+          "https://coefficientgiving.org/about-us/team/"
+        ]
+      ],
+      "ein": "810737472",
+      "filing": {
+        "entity": "Coefficient Giving Reserch",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 1803010,
+        "expenses": 7291034,
+        "netAssets": 21524699
+      }
+    },
+    "Effective Ventures": {
+      "note": "EV US has its own oversight board and CEO. EV UK has separate governance. Historical projects and the host can share personnel.",
+      "links": [
+        [
+          "US board and CEO",
+          "https://ev.org/effective-ventures-foundation-usa-inc/"
+        ],
+        [
+          "UK trustees",
+          "https://ev.org/effective-ventures-foundation-uk/"
+        ]
+      ],
+      "ein": "471988398",
+      "filing": {
+        "entity": "Effective Ventures Foundation Usa",
+        "period": "June 2025",
+        "form": "990",
+        "revenue": 23675475,
+        "expenses": 32404027,
+        "netAssets": 21576717
+      }
+    },
+    "Epoch AI": {
+      "note": "The executive team includes a CEO, chief operating officer, chief scientist and chief technology officer. The board is listed separately.",
+      "links": [
+        [
+          "Leadership source",
+          "https://epoch.ai/about/team"
+        ]
+      ]
+    },
+    "Evidence Action": {
+      "note": "The organization lists a CEO, geographic leadership and a board of directors with a chair.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.evidenceaction.org/about/our-people"
+        ]
+      ],
+      "ein": "900874591",
+      "filing": {
+        "entity": "Evidence Action Inc",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 53929061,
+        "expenses": 50127355,
+        "netAssets": 198080699
+      }
+    },
+    "FAR AI": {
+      "note": "The organization lists two co-founders in the CEO and president roles and identifies its board.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.far.ai/team"
+        ]
+      ],
+      "ein": "920692207",
+      "filing": {
+        "entity": "Far Ai Inc",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 24293765,
+        "expenses": 8602996,
+        "netAssets": 22459867
+      }
+    },
+    "FTX Future Fund": {
+      "note": "The fund team announced its resignation in November 2022. This node preserves historical affiliations.",
+      "links": [
+        [
+          "Resignation announcement",
+          "https://forum.effectivealtruism.org/posts/xafpj3on76uRDoBja"
+        ]
+      ],
+      "historical": true
+    },
+    "Faunalytics": {
+      "note": "The staff page distinguishes the executive director from the executive director elect. Election alone does not establish a handover date.",
+      "links": [
+        [
+          "Leadership source",
+          "https://faunalytics.org/team/"
+        ]
+      ],
+      "ein": "10686889",
+      "filing": {
+        "entity": "Faunalytics",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 1422161,
+        "expenses": 1283670,
+        "netAssets": 2259554
+      }
+    },
+    "Forecasting Research Institute": {
+      "note": "The CEO and the president and chief scientist are separate roles. The institute lists its board separately.",
+      "links": [
+        [
+          "Leadership source",
+          "https://forecastingresearch.org/about"
+        ]
+      ],
+      "ein": "920693558",
+      "filing": {
+        "entity": "Forecasting Research Institute",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 9328264,
+        "expenses": 4429518,
+        "netAssets": 10044896
+      }
+    },
+    "Forethought": {
+      "note": "The president also holds a research role. The listed board includes a chair and treasurer.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.forethought.org/about"
+        ]
+      ]
+    },
+    "Founders Pledge": {
+      "note": "The founder serves as president alongside a separate CEO. Trustees and a US board oversee operations.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.founderspledge.com/who-we-are"
+        ]
+      ],
+      "ein": "371795297",
+      "filing": {
+        "entity": "Founders Pledge Inc",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 144636466,
+        "expenses": 34600883,
+        "netAssets": 116166815
+      }
+    },
+    "Future of Humanity Institute": {
+      "note": "The institute closed on 16 April 2024. Its affiliations remain on the historical map.",
+      "links": [
+        [
+          "Closure notice",
+          "https://www.futureofhumanityinstitute.org/home"
+        ]
+      ],
+      "historical": true
+    },
+    "GiveDirectly": {
+      "note": "The president also serves as CEO. The central board and country office boards are listed separately.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.givedirectly.org/team/"
+        ]
+      ],
+      "ein": "271661997",
+      "filing": {
+        "entity": "Givedirectly Inc",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 206811067,
+        "expenses": 130406116,
+        "netAssets": 201974966
+      }
+    },
+    "GiveWell": {
+      "note": "The CEO also serves as president. GiveWell lists its board separately. US filings are under The Clear Fund.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.givewell.org/about/people"
+        ]
+      ],
+      "ein": "208625442",
+      "filing": {
+        "entity": "The Clear Fund",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 269542773,
+        "expenses": 183707000,
+        "netAssets": 266066839
+      }
+    },
+    "Giving What We Can": {
+      "note": "The UK and US charities collaborate but have separate boards. The team page identifies each chair and the CEO.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.givingwhatwecan.org/about-us/team"
+        ]
+      ],
+      "ein": "933629215",
+      "filing": {
+        "entity": "Giving What We Can Usa Inc",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 27892827,
+        "expenses": 6770740,
+        "netAssets": 21888104
+      }
+    },
+    "Good Ventures": {
+      "note": "The foundation has a chair and a combined secretary and treasurer. Its filings exclude activity booked through other entities.",
+      "links": [
+        [
+          "Leadership source",
+          "https://goodventures.org/governance/"
+        ]
+      ],
+      "ein": "461008520",
+      "filing": {
+        "entity": "Good Ventures Foundation",
+        "period": "June 2025",
+        "form": "990-PF",
+        "revenue": 2597571672,
+        "expenses": 369108718,
+        "netAssets": 9931684271
+      }
+    },
+    "Leverage Research": {
+      "note": "The site describes research programs. A current executive and board roster was not verified.",
+      "links": [
+        [
+          "Organization website",
+          "https://www.leverageresearch.org/"
+        ]
+      ],
+      "ein": "453989386",
+      "filing": {
+        "entity": "Leverage Research",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 392590,
+        "expenses": 430580,
+        "netAssets": -127924
+      }
+    },
+    "Lightcone Infrastructure": {
+      "note": "The site lists team members by function. It does not establish who holds formal decision authority.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.lightconeinfrastructure.com/"
+        ]
+      ],
+      "ein": "920861538",
+      "filing": {
+        "entity": "Lightcone Infrastructure Inc",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 9737167,
+        "expenses": 8060983,
+        "netAssets": 2127731
+      }
+    },
+    "Longview Philanthropy": {
+      "note": "The US charity has a UK subsidiary. The team lists separate CEO and president roles.",
+      "links": [
+        [
+          "Legal structure",
+          "https://www.longview.org/organisational-structure/"
+        ],
+        [
+          "Team",
+          "https://www.longview.org/about/"
+        ]
+      ],
+      "ein": "932664730",
+      "filing": {
+        "entity": "Longview Philanthropy Usa Inc",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 21167086,
+        "expenses": 15612226,
+        "netAssets": 12291763
+      }
+    },
+    "METR": {
+      "note": "The organization lists a founder and CEO, a president, scientific leadership and advisors who also serve as directors.",
+      "links": [
+        [
+          "Leadership source",
+          "https://metr.org/about"
+        ]
+      ],
+      "ein": "991219864",
+      "filing": {
+        "entity": "Model Evaluation And Threat Research",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 29244138,
+        "expenses": 13267251,
+        "netAssets": 21381516
+      }
+    },
+    "Machine Intelligence Research Institute": {
+      "note": "The institute lists separate CEO and president roles and a board of directors.",
+      "links": [
+        [
+          "Leadership source",
+          "https://intelligence.org/team/"
+        ]
+      ],
+      "ein": "582565917",
+      "filing": {
+        "entity": "Machine Intelligence Research Institute Inc",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 4327670,
+        "expenses": 7655300,
+        "netAssets": 12369862
+      }
+    },
+    "OpenAI": {
+      "note": "The nonprofit Foundation controls OpenAI Group through special voting rights and can appoint and replace its directors. The filing covers the Foundation only.",
+      "links": [
+        [
+          "Governance structure",
+          "https://openai.com/our-structure/"
+        ]
+      ],
+      "ein": "810861541",
+      "filing": {
+        "entity": "Openai Foundation",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 691271,
+        "expenses": 7775308,
+        "netAssets": 14048303
+      }
+    },
+    "Redwood Research": {
+      "note": "The CEO is also one of the three listed directors. The team separately identifies a chief scientist.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.redwoodresearch.org/team"
+        ]
+      ],
+      "ein": "871702255",
+      "filing": {
+        "entity": "Redwood Research Group Inc",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 22060,
+        "expenses": 2922498,
+        "netAssets": 6497522
+      }
+    },
+    "Rethink Charity (historical umbrella)": {
+      "note": "Historical umbrella. The linked filings describe the US entity. See the separate Canadian foundation for its published team.",
+      "links": [
+        [
+          "US filing history",
+          "https://projects.propublica.org/nonprofits/organizations/825325150"
+        ]
+      ],
+      "ein": "825325150",
+      "historical": true,
+      "filing": {
+        "entity": "Rethink Charity",
+        "period": "Dec. 2023",
+        "form": "990",
+        "revenue": 43350,
+        "expenses": 1271153,
+        "netAssets": 0
+      }
+    },
+    "Rethink Charity Foundation (Canada)": {
+      "note": "The Canadian foundation identifies its executive director and board. Keep its records separate from the historical US umbrella.",
+      "links": [
+        [
+          "Leadership source",
+          "https://rethink.charity/team"
+        ]
+      ]
+    },
+    "Rethink Priorities": {
+      "note": "The executive team includes a CEO and a president. The organization publishes a separate board directory.",
+      "links": [
+        [
+          "Leadership source",
+          "https://rethinkpriorities.org/about-us/"
+        ],
+        [
+          "Board directory",
+          "https://rethinkpriorities.org/department/board-of-directors/"
+        ]
+      ],
+      "ein": "843896318",
+      "filing": {
+        "entity": "Rethink Priorities",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 33301244,
+        "expenses": 22356327,
+        "netAssets": 26013061
+      }
+    },
+    "The Life You Can Save": {
+      "note": "The team page identifies an interim CEO and a separate board chair. Check the geographic scope before comparing finances.",
+      "links": [
+        [
+          "Leadership source",
+          "https://www.thelifeyoucansave.org/about/our-team/"
+        ]
+      ],
+      "ein": "462100400",
+      "filing": {
+        "entity": "Life You Can Save",
+        "period": "Dec. 2024",
+        "form": "990",
+        "revenue": 10854481,
+        "expenses": 11400673,
+        "netAssets": 1482585
+      }
+    },
+    "Wild Animal Initiative": {
+      "note": "The board hires and oversees the executive director, who manages daily operations.",
+      "links": [
+        [
+          "Board responsibilities",
+          "https://www.wildanimalinitiative.org/board"
+        ],
+        [
+          "Staff",
+          "https://www.wildanimalinitiative.org/staff"
+        ]
+      ],
+      "ein": "822281466",
+      "filing": {
+        "entity": "Wild Animal Initiative Inc",
+        "period": "Dec. 2025",
+        "form": "990",
+        "revenue": 3059144,
+        "expenses": 3352464,
+        "netAssets": 6526291
+      }
+    }
+  }
+}

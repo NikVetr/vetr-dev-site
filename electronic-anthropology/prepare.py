@@ -13,6 +13,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from followup import RESULTS_SHA256, import_results
+from reports import import_reports
 
 HERE = Path(__file__).resolve().parent
 ROOT = 'ea-network-expansion23/'
@@ -138,10 +139,19 @@ def local_overlay(rows, people, fingerprint, *, baseline=True):
     return dict(dataset=fingerprint, paths=[[*key, v] for key, v in sorted(paths.items())])
 
 
-def research_data(read, data, rows, overlay, audit, reviews, sections, flags):
+def research_data(read, data, rows, overlay, audit, reviews, sections, flags, reports, dispatch):
     names = {r['person_id']: r['name'] for r in read('people.csv')}
     ids = {key: i for i, key in enumerate(names)}
     families = {node[0]: i for i, node in enumerate(data['nodes'])}
+    extra = {}
+    if reports:
+        observations = {r['observation_id']: r['person_id'] for r in audit if 'observation_id' in r}
+        extra['reports'] = import_reports(reports, dispatch, ids, families, observations, flags)
+        current = json.loads((dispatch / 'leadership.json').read_text())
+        if not current or any(name not in families or not item['roles'] or not item['url'].startswith('https://')
+                              for name, item in current.items()):
+            raise ValueError('Invalid leadership snapshot')
+        extra['leadership'] = {families[name]: item for name, item in current.items()}
     roles = [[] for _ in families]
     for r in audit:
         role = [
@@ -155,7 +165,7 @@ def research_data(read, data, rows, overlay, audit, reviews, sections, flags):
     ties = [[ids[r['person_a_id']], ids[r['person_b_id']], r['relationship_type'],
              r['relationship_status'], r['indexed_only'] == 'True', r['source_url'], r['sources'],
              r['directions']] for r in rows]
-    return dict(**overlay, names=list(names.values()), roles=roles, ties=ties,
+    return dict(**overlay, **extra, names=list(names.values()), roles=roles, ties=ties,
                 reviews={ids[i]: v for i, v in reviews.items()},
                 sections={families[f]: v for f, v in sections.items()})
 
@@ -181,11 +191,15 @@ def main():
     parser.add_argument('archive', type=Path)
     parser.add_argument('--results', type=Path, help='December research-results.zip')
     parser.add_argument('--dispatch', type=Path, help='Original assignments and ownership directory')
+    parser.add_argument('--reports', type=Path, help='December reports.zip for the private research view')
+    parser.add_argument('--round2', type=Path, help='Second dispatch directory with the leadership snapshot')
     parser.add_argument('--private', type=Path, help='Write local relationship overlay outside the site')
     parser.add_argument('--password-file', type=Path, help='Encrypt the private view with a one-line UTF-8 password file outside the checkout')
     args = parser.parse_args()
     if bool(args.results) != bool(args.dispatch):
         parser.error('Use --results and --dispatch together.')
+    if bool(args.reports) != bool(args.round2) or (args.reports and not (args.results and args.password_file)):
+        parser.error('Use --reports and --round2 together with --results, --dispatch and --password-file.')
     if any(p and p.resolve().is_relative_to(HERE.parent) for p in (args.private, args.password_file)):
         parser.error('Keep private files outside the site checkout.')
     csv.field_size_limit(10**8)
@@ -220,7 +234,8 @@ def main():
                     json.dump(overlay, f, separators=(',', ':'))
                 print(f'Private overlay saved to {args.private}')
             if args.password_file:
-                records = research_data(read, data, rows, overlay, audit, reviews, sections, flags)
+                records = research_data(read, data, rows, overlay, audit, reviews, sections, flags,
+                                        args.reports, args.round2)
                 encrypt_research(records, args.password_file)
         write_json(HERE / 'data/network.json', data)
 

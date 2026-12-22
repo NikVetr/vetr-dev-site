@@ -6,6 +6,7 @@ import {comparison} from './charts.js';
 import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
 import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
 import {showRecords,showTrace,findRecords,showRosters,showEdgePeople} from './records.js';
+import {organizationProfile,researchPanel} from './research-panel.js';
 
 // Discard obsolete private fragments without reading or using their value.
 if(location.hash.startsWith('#research='))history.replaceState(null,'',location.pathname+location.search);
@@ -24,8 +25,8 @@ const finder=modal('finder'), guide=modal('guide'), slider=input('year');
 const options=field('options'), inspector=field('inspect'), note=field('notice');
 const pinned=matchMedia('(min-width: 1000px) and (min-height: 551px)');
 
-/** @param {import('./core/network.js').Dataset} data */
-function run(data) {
+/** @param {import('./core/network.js').Dataset} data @param {import('./research-panel.js').Profiles} profiles */
+function run(data,profiles) {
   /** @typedef {import('./core/network.js').Graph} Graph */
   /** @typedef {import('./core/network.js').Link} Link */
   /** @type {Graph[]} */ let timeline=[];
@@ -184,6 +185,8 @@ function run(data) {
   function details() {
     const records=field('records');
     records.replaceChildren();
+    const profile=field('org-profile');
+    profile.replaceChildren();profile.hidden=true;
     const back=field('person-return');
     const canReturn=returnOrg>=0 && graph().nodes[returnOrg]?.people;
     back.hidden=!directory || !(person>=0?canReturn:returnPerson>=0&&selected>=0);
@@ -199,6 +202,8 @@ function run(data) {
       for(const panel of ['organization','tabs','connections'])field(panel).hidden=true;
       field('endpoints').replaceChildren();
       showTrace(records,data,directory,trace,focusPerson,id=>inspect(id,true),only());
+      const reviews=research?.reports?.people[person];
+      if(research && reviews)researchPanel(records,research,reviews);
       return;
     }
     if (selected<0)return;
@@ -225,10 +230,13 @@ function run(data) {
     const pathsEnabled=!strand && year===ALL && !!kinds;
     const tabs=pair?[]:['Links'];
     const history=research?.sections?.[selected];
+    const reports=research?.reports?.orgs[selected];
+    if(!pair)organizationProfile(profile,profiles,n.name,research,selected);
     if(research) {
       if(!pair || pair.shared)tabs.push('People');
       if(pathsEnabled && (!pair || pair.paths))tabs.push('Personal');
       if(!pair && history && year===ALL)tabs.push('Rosters');
+      if(!pair && reports && year===ALL)tabs.push('Research');
     }
     if(!tabs.includes(tab))tab=tabs[0]??'';
     field('tabs').hidden=tabs.length<2;
@@ -238,7 +246,8 @@ function run(data) {
       return button;
     }));
     field('connections').hidden=tab!=='Links';
-    if(tab==='Rosters' && history)showRosters(records,history);
+    if(tab==='Research' && reports && research)researchPanel(records,research,reports);
+    else if(tab==='Rosters' && history)showRosters(records,history);
     else if(research && directory && tab!=='Links')
       showRecords(records,data,research,request(),selected,other,kinds,tab==='Personal',focusPerson,directory,strand?.year);
     if(pair) {
@@ -261,7 +270,8 @@ function run(data) {
       ['Recorded people',format(n.people)],['Connections',format(n.degree)],
       ['Weighted links',format(n.strength)],['Katz centrality',n.katz.toFixed(3)]
     ].map(([name,value])=>el('div',{},[el('dt',{},[name]),el('dd',{},[value])])));
-    for(const id of ['stats','plot-toggle','org-plots'])field(id).hidden=only();
+    field('mean-links').textContent=(n.strength/n.people).toFixed(2)+' other organizations per recorded person on average';
+    for(const id of ['stats','mean-links','plot-toggle','org-plots'])field(id).hidden=only();
     if(!only())plots();
     field('neighbors-title').textContent=only()?'Personal paths':personal.length?'Shared people · personal paths':'Shared people';
     field('neighbors').replaceChildren(...rows.slice(0,limit).map(row=>{
@@ -600,13 +610,13 @@ function run(data) {
 }
 
 try {
-  const [data,layouts]=await Promise.all(['network','layouts'].map(async file=>{
+  const [data,layouts,profiles]=await Promise.all(['network','layouts','organizations'].map(async file=>{
     const response=await fetch('./data/'+file+'.json');
     if(!response.ok)throw new Error('Could not load '+file+' ('+response.status+').');
     return response.json();
   }));
   if((data.layoutDataset??data.dataset)!==layouts.dataset)throw new Error('Layout version mismatch. Reload the page.');
-  run({...data,layouts});
+  run({...data,layouts},profiles);
 } catch (error) {
   field('totals').textContent='Network unavailable';
   note.hidden=false;note.textContent=String(error);

@@ -30,6 +30,14 @@ Use **Map**, **Overlap** or **Timing** in Settings. All three share the timeline
 
 Click a strand or its dot to lock it. **Inspect strand** shows just those people and their roles at both ends in the unlocked view. Click the strand again or click empty space to release it. Up and down choose rows, left and right choose strands, Enter selects and Escape releases. Click a name or **Year grid** to compare first years. The grid preserves pre-2010 dates, with circle area proportional to the number of people. Rows and axes remain fixed through playback.
 
+## Organization profiles
+
+Pin a core organization and expand **Leadership and finances** or **History and sources**. The profile describes the organization at the source check date independently of the historical playhead. After unlock, 32 profiles show selected names and roles. These are snapshots of published pages, which can be stale. The other profiles include historical organizations and gaps. No current appointment is inferred from the absence of an exit date.
+
+The 27 US filing links point to [ProPublica Nonprofit Explorer](https://projects.propublica.org/nonprofits/) by EIN. Where available the profile reproduces the first displayed extracted filing’s fiscal period, form, revenue, expenses and net assets in US dollars. The legal name follows the directory. A charity, host or foundation can have a different scope from the family shown on the graph. Financial figures never enter connectivity metrics.
+
+**Other organizations per recorded person** divides weighted links by the eligible roster size for the selected scope and period. Each shared person contributes once per distinct neighbor. A person with no qualifying connection contributes zero. This is a mean over the recorded roster, which can include people from different years. It can exceed one.
+
 ## Private research view
 
 Enter the password under **Settings → People & personal relationships** and choose **Unlock**. **Find** (/) searches organizations in the current view and everyone in the unlocked directory, including people without recorded roles. Choose **People** to search names alone. Search ignores letter case and accents and accepts name parts in either order. The directory and queries stay in the tab.
@@ -44,11 +52,12 @@ The browser downloads the encrypted extract only when you choose **Unlock**. Pas
 
 ## Data and interpretation
 
-Regenerate the combined projection and password-protected records with Python 3.10+ and `cryptography`. Supply a file containing one line of UTF-8 text, readable only by the owner. Keep it out of source control and the web root. The dispatch directory supplies the original `ownership.csv` and `assignments/R01/WORKLIST.csv`.
+Regenerate the combined projection and password-protected records with Python 3.10+ and `cryptography`. Supply a file containing one line of UTF-8 text, readable only by the owner. Keep it out of source control and the web root. The first dispatch directory supplies the original `ownership.csv` and `assignments/R01/WORKLIST.csv`. The second supplies assignment folders, ownership and the private `leadership.json` snapshot keyed by organization family with `roles`, `url` and `checked` fields. Preserve these private inputs separately. The public source notes and filing extracts live in `data/organizations.json`.
 
 ```sh
 python3 prepare.py ~/Downloads/ea_network_expansion23_bundle.zip \
   --results ~/Downloads/research-results.zip --dispatch ../tmp/electronic-anthropology-research \
+  --reports ~/Downloads/reports.zip --round2 ../tmp/electronic-anthropology-round2 \
   --password-file ~/Downloads/electronic-anthropology-password.txt
 ```
 
@@ -58,7 +67,9 @@ The importer checks the Expansion 23 manifest, the exact research ZIP digest, pa
 
 Open the private **People** table and expand a role for its research notes. **Outside the graph** on a person lists the remaining 1,303 claims, including proposed corrections, disputes and unmatched families. Affected baseline observations carry a review flag. No person IDs were combined or roles silently removed. **Rosters** in All years covers 45 sections at 15 organizations. The 540 printed entries remain transcriptions with their own sources and limitations. Handoffs and search logs stay in the original ZIP.
 
-The dataset fingerprint binds the updated projection to this research release. Prior counts-only overlays have different pattern indices. Add `--private` with an unused filename outside this checkout to write a matching overlay.
+In the unlocked **All years** view choose **Research** on an organization, or scroll to the verification records on a person. Pick a category and search within it. Expand a row for dates, evidence, limitations and source access information. The 11 second-round packets contain 1,654 role findings, 1,204 roster observations, 471 section assessments, 200 authority records, 38 policy records, 135 grant-related records, 36 records of participation and 12 coverage assessments. Their 3,206 source records include unsuccessful retrievals. A cited URL alone does not imply the agent accessed a document. Issue decisions can concern part of a claim or an earlier correction. No new roster identity matches were confirmed. The new reports flag observations for review without changing affiliation weights or dates. Register entries can describe the same grant, and decision authority alone cannot establish involvement.
+
+The dataset fingerprint binds the projection to compatible private records. Prior counts-only overlays have different pattern indices. Add `--private` with an unused filename outside this checkout to write a matching overlay.
 
 The optional `--private` output is a separate counts-only overlay. Open it through **Settings → People & personal relationships → Open local file**. It contains counts of disclosed paths by organization pair, role patterns and type. Both the counts-only overlay and public JSON omit person identifiers and source URLs. Keep local overlays out of Git and public hosting. One relationship can support multiple paths. Its date and status can be unknown. Paths are drawn only in All years and are excluded from professional metrics.
 
