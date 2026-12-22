@@ -40,6 +40,8 @@ function run(data) {
   let progress=1,lastTick=0,view='map';
   /** @type {import('./charts.js').Strand|undefined} */ let strand;
   const graph=()=>timeline[year-FIRST];
+  const only=()=>input('personal-only').checked;
+  /** @type {Graph} */ let personalMap;
   /** @type {string|string[]} */ let roles='all';
   /** @type {string|string[]} */ let kinds='';
   // The group checkbox can select or clear the entire list. Mixed
@@ -86,12 +88,15 @@ function run(data) {
     if(id<0 || (selected===id && other===neighbor)) closePanel();
     else inspect(id,false,neighbor);
   },(box,a,b)=>{
-    if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],kinds);
+    if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],kinds,only());
   });
   const charts=comparison(data,(a,b,cohort)=>inspect(a,false,b,cohort),()=>switchView('timing'),field);
   function switchView(/** @type {string} */ next){
     if(person>=0 && next!=='map')closePanel();
     if(view!==next && strand){strand=undefined;details();}
+    if(next!=='map' && only()){
+      input('personal-only').checked=false;refresh();
+    }
     view=next;
     const isMap=view==='map';
     if(isMap)charts.hide();
@@ -137,11 +142,12 @@ function run(data) {
     }
     const appearance=style();
     const from=progress<1?timeline[year-FIRST-1]??null:undefined;
-    map.show(graph(),first,data.groups,appearance,personal,selected,other,ms,trace,from,progress);
+    map.show(only()?personalMap:graph(),first,data.groups,appearance,personal,selected,other,ms,trace,from,progress);
     const age=appearance.color==='age';
     const names=age?['Through 2015','2016–20','2021–26','Undated only']:data.groups.slice(0,scope==='core'?5:6);
     const colors=age?agePalette():palette();
     const key=field('shared-key');
+    key.hidden=only();
     key.classList.toggle('blend',appearance.gradient);
     key.style.setProperty('--left',colors[0]);
     key.style.setProperty('--right',colors[appearance.color==='plain'?0:2]);
@@ -188,11 +194,11 @@ function run(data) {
     field('resume').textContent=person<0?'':directory?.people[person].name+' · Details';
     if(trace && directory){
       field('name').textContent=directory.people[person].name;
-      field('category').textContent=periodName(year)+' · '+format(trace.edges.length)+' professional '+
+      field('category').textContent=only()?format(trace.paths.length)+' personal pairs':periodName(year)+' · '+format(trace.edges.length)+' professional '+
         (trace.edges.length===1?'link':'links')+(trace.paths.length?' · '+format(trace.paths.length)+(trace.paths.length===1?' personal pair':' personal pairs'):'');
       for(const panel of ['organization','tabs','connections'])field(panel).hidden=true;
       field('endpoints').replaceChildren();
-      showTrace(records,data,directory,trace,focusPerson,id=>inspect(id,true));
+      showTrace(records,data,directory,trace,focusPerson,id=>inspect(id,true),only());
       return;
     }
     if (selected<0)return;
@@ -200,7 +206,7 @@ function run(data) {
     if (!n?.people) {selected=other=-1;inspector.hidden=true;return;}
     /** @type {Map<number,{id:number,shared:number,paths:number}>} */
     const links = new Map();
-    for(const [type,edges] of Object.entries({shared:graph().edges,paths:personal})) {
+    for(const [type,edges] of Object.entries({shared:only()?[]:graph().edges,paths:personal})) {
       for(const edge of edges) {
         if (edge.a!==selected && edge.b!==selected)continue;
         const id=edge.a===selected?edge.b:edge.a;
@@ -237,7 +243,7 @@ function run(data) {
       showRecords(records,data,research,request(),selected,other,kinds,tab==='Personal',focusPerson,directory,strand?.year);
     if(pair) {
       field('name').textContent='Connection';
-      field('category').textContent=strand?(strand.year===ALL?'Undated':periodName(strand.year))+' strand · '+strand.count+' of '+pair.shared+' shared':
+      field('category').textContent=only()?pair.paths+(pair.paths===1?' personal path':' personal paths'):strand?(strand.year===ALL?'Undated':periodName(strand.year))+' strand · '+strand.count+' of '+pair.shared+' shared':
         periodName(year)+' · '+pair.shared+(pair.shared===1?' shared person':' shared people')+
         (pair.paths?' · '+pair.paths+(pair.paths===1?' personal path':' personal paths'):'');
       for(const id of [selected,other]){
@@ -255,10 +261,11 @@ function run(data) {
       ['Recorded people',format(n.people)],['Connections',format(n.degree)],
       ['Weighted links',format(n.strength)],['Katz centrality',n.katz.toFixed(3)]
     ].map(([name,value])=>el('div',{},[el('dt',{},[name]),el('dd',{},[value])])));
-    plots();
-    field('neighbors-title').textContent=personal.length?'Shared people · personal paths':'Shared people';
+    for(const id of ['stats','plot-toggle','org-plots'])field(id).hidden=only();
+    if(!only())plots();
+    field('neighbors-title').textContent=only()?'Personal paths':personal.length?'Shared people · personal paths':'Shared people';
     field('neighbors').replaceChildren(...rows.slice(0,limit).map(row=>{
-      const button=el('button',{},[el('span',{},[graph().nodes[row.id].name]),el('b',{},[row.shared])]);
+      const button=el('button',{},[el('span',{},[graph().nodes[row.id].name]),el('b',{},[only()?'':row.shared])]);
       if(row.paths)button.append(el('em',{},[row.paths+' '+(row.paths===1?'path':'paths')]));
       button.onclick=()=>inspect(selected,false,row.id);
       return button;
@@ -270,17 +277,21 @@ function run(data) {
     const frame=graph();
     personal=overlay && kinds?personalLinks(data,overlay,request(),kinds):[];
     trace=directory && person>=0?tracePerson(data,directory,request(),person,kinds):null;
+    if(trace && only())trace.edges=[];
+    play.disabled=slider.disabled=select('speed').disabled=only();
+    field('personal-only-note').hidden=!only();
+    field('bars').hidden=only();
     playhead();
     slider.setAttribute('aria-valuetext',periodName(year));
     field('period').textContent=periodName(year);
-    field('meaning').textContent=year===ALL?'Includes undated':'Cumulative';
-    field('totals').textContent=format(frame.count)+' organizations · '+format(frame.edges.length)+' links';
+    field('meaning').textContent=only()?'Personal only':year===ALL?'Includes undated':'Cumulative';
+    field('totals').textContent=format(frame.count)+' organizations · '+(only()?format(personal.length)+' personal pairs':format(frame.edges.length)+' links');
     const messages=[];
     if(research)messages.push('Private view');
     if(Array.isArray(roles))messages.push(roles.length?roleLabel():'Select a role to show links');
     if(input('exclude').checked)messages.push('Index-only excluded');
     if(trace)messages.push('One person · '+format(trace.nodes.size)+' highlighted organizations');
-    else if(overlay && kinds)messages.push(year===ALL?
+    else if(overlay && kinds && !only())messages.push(year===ALL?
       format(personal.length)+' pairs with personal paths':'Personal paths in All years only');
     field('filter-note').textContent=messages.join(' · ');
     for(const [i,bar] of [...field('bars').children].entries())bar.classList.toggle('active',i+FIRST<=year);
@@ -296,6 +307,7 @@ function run(data) {
       (scope==='core'?'Fitted to direct overlap':'Fitted to direct and indirect overlap'):
       query.layout==='tsne2'?'Nearby dots favor similar rosters.':'Shared people pull nodes together.';
     timeline=periods.map(y=>submit(data,{...query,through:y===ALL?'all':y}));
+    personalMap={...timeline[ALL-FIRST],edges:[]};
     first=graph().nodes.map(node=>FIRST+timeline.findIndex(g=>g.nodes[node.id].people>0));
     const max=Math.max(1,timeline.at(-1)?.edges.length??1);
     field('bars').replaceChildren(...timeline.map(g=>el('i',{style:'height:'+100*g.edges.length/max+'%'})));
@@ -335,6 +347,7 @@ function run(data) {
     else timer=requestAnimationFrame(advance);
   }
   function toggle() {
+    if(play.disabled)return;
     if(timer){pause();return;}
     if(progress===1){
       year=year===ALL?FIRST:year+1;
@@ -363,7 +376,7 @@ function run(data) {
   function inspect(id,center,neighbor=-1,cohort) {
     strand=cohort;
     if(person>=0)returnPerson=person;
-    person=-1;selected=id;other=neighbor;limit=18;tab=research?'People':'Links';
+    person=-1;selected=id;other=neighbor;limit=18;tab=only() && research && kinds?'Personal':research?'People':'Links';
     if(view!=='map' && center)charts.focus(id,neighbor);
     openDetails();refresh();
     if(center && view==='map')map.center(id);
@@ -480,6 +493,7 @@ function run(data) {
   field('timeline').addEventListener('wheel',e=>{
     e.preventDefault();
     if (!e.deltaY && !e.deltaX)return;
+    if(only())return;
     stop();year=Math.max(FIRST,Math.min(ALL,year+Math.sign(e.deltaY||e.deltaX)));refresh(240);
   },{passive:false});
   for(const y of [FIRST,2015,2020,2025,ALL]) {
@@ -498,6 +512,7 @@ function run(data) {
   document.addEventListener('themechange',()=>paint(0));
   field('clear-file').onclick=()=>{
     directory=research=overlay=null;
+    input('personal-only').checked=false;field('personal-only-option').hidden=true;
     field('path-options').hidden=true;field('path-list').replaceChildren();readFilters();
     input('query').value='';field('results').replaceChildren();syncFinder();
     closePanel();
@@ -522,6 +537,7 @@ function run(data) {
     field('path-list').replaceChildren(...[...types].sort().map(type=>
       el('label',{class:'check'},[el('input',{type:'checkbox',value:type,checked:''}),
         labels.get(type)??type[0].toUpperCase()+type.slice(1).replaceAll('_',' ')])));
+    field('personal-only-option').hidden=false;
     field('path-options').hidden=false;
     overlay=next;readFilters();
     field('file-status').textContent=(research?'Unlocked until you lock or reload.':'Loaded for this tab only.')+
@@ -566,6 +582,14 @@ function run(data) {
     } catch (error) {
       field('file-status').textContent=error instanceof SyntaxError?'Invalid JSON file.':String(error);
     }
+  };
+  input('personal-only').onchange=()=>{
+    stop();year=ALL;
+    if(only() && !kinds){
+      input('show-paths').checked=true;readFilters(input('show-paths'));
+    }
+    tab=only() && research?'Personal':'Links';
+    refresh();
   };
   field('path-options').onchange=e=>{
     readFilters(e.target);

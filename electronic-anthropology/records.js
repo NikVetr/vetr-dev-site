@@ -108,7 +108,7 @@ function roleLine(label,rows){
 
 /** @param {HTMLElement} box @param {Dataset} data @param {Research} records
  * @param {Request} request @param {Org} a @param {Org} b @param {string|string[]} kind */
-export function showEdgePeople(box,data,records,request,a,b,kind) {
+export function showEdgePeople(box,data,records,request,a,b,kind,personalOnly=false) {
   const {people,left,right,paths}=inspectPeople(data,records,request,a.id,b.id,kind);
   if(!right)throw new Error('Missing second organization.');
   const one=labelFor(a),two=labelFor(b);
@@ -120,6 +120,7 @@ export function showEdgePeople(box,data,records,request,a,b,kind) {
       roleLine(first+' at '+one,left.get(from)??[]),roleLine(second+' at '+two,right.get(to)??[])
     ]));
   }
+  if(personalOnly)return;
   if(people.length)box.append(el('small',{},['Shared people · arrows show the order of first records. They can’t establish a move.']));
   for(const id of people){
     const x=left.get(id)??[],y=right.get(id)??[];
@@ -217,12 +218,13 @@ export function showRecords(box,data,records,request,a,b,kind,personal,select,di
 
 /** @param {HTMLElement} box @param {Dataset} data @param {Directory} directory
  * @param {Trace} trace @param {Choose} choosePerson @param {Choose} chooseOrg */
-export function showTrace(box,data,directory,trace,choosePerson,chooseOrg) {
+export function showTrace(box,data,directory,trace,choosePerson,chooseOrg,personalOnly=false) {
   const {roles,edges,paths,disclosures}=trace;
   const list=el('div',{class:'records profile'});
   const total=directory.people[trace.id].roles.size;
   const note=el('p',{class:'note'},[!total?'No recorded affiliation. There are no organization links to draw.':
     !roles.size?'No affiliations match this view.':
+    personalOnly?'Only disclosed personal paths are drawn. Rings mark recorded affiliations.':
     edges.length===0 && !paths.length?'One affiliation is visible. Two distinct organizations are needed for a line.':
     'Rings mark this person’s affiliations. Solid lines join them. Dashed lines show links through another person’s reported relationship with them.']);
   list.append(el('h3',{},[format(roles.size)+' of '+format(total)+(total===1?' organization':' organizations')]),note);

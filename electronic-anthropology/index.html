@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=11"></script>
+  <script type="module" src="app.js?v=12"></script>
 </head>
 <body>
 <header>
@@ -95,7 +95,7 @@
       </div>
       <div id="matrix-options" hidden>
         <label>Show cells by
-          <select id="measure"><option value="count">Shared people</option><option value="fraction">Share of row roster</option></select>
+          <select id="measure"><option value="count">Shared people</option><option value="fraction">Share of row roster</option><option value="cosine">Size-adjusted overlap</option></select>
         </label>
         <label>Organizations
           <select id="matrix-count"><option value="0">Fit width · 15 or 38</option><option value="38">Up to 38</option><option value="15">Up to 15</option></select>
@@ -126,6 +126,10 @@
         <label class="check"><input type="checkbox" id="pan">Pan instead of rotating on drag</label>
       </div>
       <p id="layout-note" class="note"></p>
+      </div>
+      <div class="map-controls">
+        <label class="check" id="personal-only-option" hidden><input type="checkbox" id="personal-only">Personal relationships only</label>
+        <p id="personal-only-note" class="note" hidden>All years only. Positions and sizes still use professional data.</p>
       </div>
       <details id="roles">
         <summary>Role at either end<span id="role-summary">All roles</span></summary>
@@ -285,7 +289,7 @@
     <p>Find searches the organizations in view and everyone in the unlocked directory. Select a name here or in a roster to see only their links. Circled nodes show their own affiliations. The map expands to All if their record extends outside Core. Role, evidence and year filters still apply. Use Fit to frame the highlighted nodes.</p>
     <p>The Animations switch overrides your device’s reduced-motion preference. Your choice also applies to other vetr.dev pages that use this setting. With animations off, playback steps through years immediately and the hover lens stays off.</p>
     <p>Radius sets the area affected by the lens. Warp spreads positions apart and Zoom enlarges circles. Warp and Zoom start at 10%. Radius starts at 100%. The optional boundary shows the lens area. Lines blend the colors of their endpoints. Dashed lines have a pink center and represent personal paths.</p>
-    <p>The password unlocks people and sources in this tab. A connection needs the selected role at either end. A board member can connect to staff through their own work history or through a personal disclosure. Both endpoints must meet the evidence filters. Rosters include all eligible roles. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
+    <p>The password unlocks people and sources in this tab. A connection needs the selected role at either end. A board member can connect to staff through their own work history or through a personal disclosure. Both endpoints must meet the evidence filters. Rosters include all eligible roles. Select Personal relationships only to hide professional lines on the map. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
     <h3>Scope and measurement</h3>
     <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. The Other category can include advisory roles, participation in programs, scholarships and pledges. Uncheck Other to focus on staff, leadership and board roles. “Index-only” means evidence from a search index.</p>
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>

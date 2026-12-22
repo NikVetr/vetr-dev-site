@@ -125,6 +125,15 @@ export function submit(data, request = {}) {
   return {through:year===ALL?'all':year, layout, nodes, edges, count:nodes.filter(n=>n.people>0).length};
 }
 
+/** With all roles, cosine similarity between binary membership vectors.
+ * Filtered numerators retain the full eligible roster denominators.
+ * @param {number} shared @param {number} left @param {number} right */
+export function adjustedOverlap(shared,left,right){
+  if(![shared,left,right].every(n=>Number.isInteger(n) && n>=0) || shared>Math.min(left,right))
+    throw new Error('Invalid overlap counts.');
+  return left && right?shared/Math.sqrt(left*right):null;
+}
+
 /** Unweighted shortest paths and local clustering on the current professional graph.
  * @param {Graph} graph @param {number} id */
 export function neighborhood(graph,id) {

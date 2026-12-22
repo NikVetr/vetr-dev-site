@@ -31,6 +31,7 @@ try {
   await page.locator('#file-status').filter({hasText:'Could not unlock'}).waitFor();
   assert.equal(await input.inputValue(),'');
   assert.ok(await page.locator('#personal-options').isHidden());
+  assert.ok(await page.locator('#personal-only').isHidden());
   assert.ok(await page.locator('#search-mode').isHidden());
   await input.fill(password);
   await input.press('Enter');
@@ -95,6 +96,15 @@ try {
     const counts=(/** @type {any} */(window)).counts;
     return counts.solid===6 && counts.dashed===7;
   });
+  await page.locator('#personal-only').check();
+  await page.waitForFunction(()=>{
+    const counts=(/** @type {any} */(window)).counts;
+    return counts.solid===0 && counts.dashed===7;
+  });
+  assert.ok(await page.locator('#year').isDisabled());
+  assert.ok(await page.locator('#shared-key').isHidden());
+  await page.locator('#personal-only').uncheck();
+  assert.ok(await page.locator('#year').isEnabled());
   await page.locator('#show-paths').uncheck();
   assert.doesNotMatch(await page.locator('#category').textContent(),/personal/);
   await page.locator('#core').click();

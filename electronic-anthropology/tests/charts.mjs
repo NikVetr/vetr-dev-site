@@ -16,6 +16,8 @@ try{
   const count=await pixels();
   await id('measure').selectOption('fraction');
   assert.ok(count!==await pixels());
+  await id('measure').selectOption('cosine');
+  assert.match(await detail(),/27 shared · 10.9% adjusted/);
   await id('pair-timing').click();
   assert.match(await detail(),/6 Coefficient Giving first.*18 GiveWell first.*3 undated/);
   await id('swap').click();

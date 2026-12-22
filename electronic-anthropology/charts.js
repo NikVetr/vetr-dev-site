@@ -1,5 +1,5 @@
 import {el} from '../shared/dom.js';
-import {ALL,FIRST,periods,timing} from './core/network.js';
+import {ALL,FIRST,periods,timing,adjustedOverlap} from './core/network.js';
 import {labelFor,format,palette} from './map.js';
 
 /** @typedef {import('./core/network.js').Dataset} Dataset */
@@ -70,7 +70,8 @@ export function comparison(data,inspect,openTiming,field){
   const hue=(/** @type {number} */ id)=>hues[data.nodes[id][1]];
   let limit=0;
   const matrixLimit=()=>Number(select('matrix-count').value)||(pan.clientWidth<660?15:38);
-  const fraction=()=>select('measure').value==='fraction';
+  const fraction=()=>select('measure').value!=='count';
+  const adjusted=()=>select('measure').value==='cosine';
   const pair=()=>rows.find(r=>r.peer===peer);
   const selectedRow=()=>lanes[cursor?.row??center-1];
   const sliced=()=>rows.slice(page*pageSize,(page+1)*pageSize);
@@ -131,7 +132,8 @@ export function comparison(data,inspect,openTiming,field){
     const focus=org<0?'':name(org);
     field('chart-title').textContent=matrix?'Roster overlap':grid?focus+' × '+name(peer):'Shared people · '+focus;
     field('chart-caption').textContent=matrix?
-      (fraction()?'Shared people as a share of each row’s roster.':'Each cell counts people recorded at both organizations.')+
+      (adjusted()?'Shared people divided by the geometric mean of both recorded rosters.':
+        fraction()?'Shared people as a share of each row’s roster.':'Each cell counts people recorded at both organizations.')+
       ' '+ids.length+' organizations grouped by field. Select a cell to compare.' :
       grid?'Each circle groups people with the same two first years. Only observed years are shown.':
       'Bars start at the first recorded affiliation. A strand appears when both records and the selected role are documented.';
@@ -173,6 +175,8 @@ export function comparison(data,inspect,openTiming,field){
     if(a===b){
       title=name(a);text=left+' recorded people · '+frame().nodes[a].degree+' connections';
     }else if(mode==='overlap'){
+      const score=adjustedOverlap(n,left,right);
+      if(adjusted() && score!==null)title+=' · '+pct(score,1)+' adjusted';
       text=left+' recorded at '+name(a)+' ('+pct(n,left)+' shared) · '+right+' at '+name(b)+' ('+pct(n,right)+' shared)';
     }else{
       const row=peer<0?selectedRow():pair();
@@ -243,6 +247,7 @@ export function comparison(data,inspect,openTiming,field){
   }
   function matrix(){
     const [a,b]=selection(),share=fraction();
+    const cosine=adjusted();
     const thresholds=share?[.05,.1,.25,.5]:[2,4,8,16];
     const bin=(/** @type {number} */ value)=>value===0?0:1+thresholds.filter(t=>value>=t).length;
     const size=Math.min(13,dy*.85);
@@ -264,8 +269,9 @@ export function comparison(data,inspect,openTiming,field){
         if(i===j){dot(x0+dx/2,y0+dy/2,Math.min(dx,dy)*.25,hue(id));continue;}
         const n=weight(id,other),old=previous.get(key(id,other))??0;
         const f=ease((progress-.16*((id+other)%7)/7)/.84);
-        const v=share?n/people:n;
-        const prev=share?old/(before?.nodes[id].people||1):old;
+        const v=cosine?adjustedOverlap(n,people,frame().nodes[other].people)??0:share?n/people:n;
+        const prev=cosine?adjustedOverlap(old,before?.nodes[id].people??0,before?.nodes[other].people??0)??0:
+          share?old/(before?.nodes[id].people||1):old;
         const box=(/** @type {number} */ value,scale=1)=>{
           ctx.fillStyle=heat[bin(value)];
           ctx.fillRect(x0+1+(dx-2)*(1-scale)/2,y0+1+(dy-2)*(1-scale)/2,(dx-2)*scale,(dy-2)*scale);

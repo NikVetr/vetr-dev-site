@@ -867,7 +867,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       title.textContent=labelFor(graph.nodes[selection])+' ↔ '+labelFor(graph.nodes[neighbor]);
       const shared=graph.edges.find(e=>e.a===a&&e.b===b)?.weight??0;
       const count=paths.find(e=>e.a===a&&e.b===b)?.weight??0;
-      details.textContent=shared+(shared===1?' shared person':' shared people')+
+      details.textContent=!shared && count?count+(count===1?' personal path':' personal paths'):shared+(shared===1?' shared person':' shared people')+
         (count?' · '+count+(count===1?' personal path':' personal paths'):'');
       edgePeople(preview,selection,neighbor);
       tip.replaceChildren(title,details);
