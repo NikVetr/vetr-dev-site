@@ -20,6 +20,10 @@ try{
   assert.deepEqual(await canvas.boundingBox(),bounds);
   assert.ok(before===await image(),'Pinning and leaving must keep the displayed projection');
   assert.match(await page.locator('#name').textContent(),/Centre for Effective Altruism/);
+  await page.mouse.click(bounds.x+27,bounds.y+bounds.height*.55);
+  await page.waitForTimeout(680);
+  assert.ok(before===await image(),'Blank space must leave the pinned projection intact');
+  assert.ok(await page.locator('#inspect').isVisible());
   // At this zoom, most neighbors start offscreen. Track how many circles
   // remain visible as the layout extends back and the line opacity recovers.
   await page.evaluate(()=>{
@@ -36,7 +40,7 @@ try{
       if(path)stroke(path);else stroke();
     };
   });
-  await page.mouse.click(bounds.x+27,bounds.y+bounds.height*.55);
+  await page.keyboard.press('Escape');
   await page.waitForTimeout(1050);
   assert.ok(await page.locator('#inspect').isHidden());
   const frames=/** @type {number[][]} */(await page.evaluate(()=>(/** @type {any} */(window)).frames));
@@ -44,6 +48,45 @@ try{
   assert.ok(new Set(frames.map(r=>r[0])).size>5);
   assert.ok(frames[0][1]<.06 && frames[frames.length-1][1]>.22);
   assert.ok(frames.filter(r=>r[1]>.09 && r[1]<.2).length>3);
+  // Put CEA near the upper rim by zooming just below its center.
+  await page.locator('#fit').click();
+  const origin=await page.evaluate(()=>{
+    const c=/** @type {HTMLCanvasElement} */(document.querySelector('#map'));
+    const ctx=/** @type {CanvasRenderingContext2D} */(c.getContext('2d'));
+    const clear=ctx.clearRect.bind(ctx),arc=ctx.arc.bind(ctx);
+    /** @type {number[][]} */ const circles=[];
+    Object.assign(window,{circles});
+    ctx.clearRect=(...args)=>{circles.length=0;clear(...args);};
+    ctx.arc=(x,y,r,...args)=>{if(ctx.globalAlpha>.96)circles.push([x,y]);arc(x,y,r,...args);};
+    const n=(/** @type {any} */(window)).ElectronicAnthropology.submit({}).nodes[10];
+    const w=c.clientWidth,h=c.clientHeight,k=Math.min((w-135)/1.51,(h-78)/1.43);
+    return [w/2+k*(n.x-.051),h/2-k*(n.y-.032)];
+  });
+  const centers=async()=>/** @type {number[][]} */(await page.evaluate(()=>(/** @type {any} */(window)).circles));
+  const f=Math.exp(.0017*1140),cx=bounds.width/2,cy=45;
+  const move=(/** @type {number} */ x,/** @type {number} */ y)=>page.mouse.move(bounds.x+x,bounds.y+y);
+  await move((origin[0]*f-cx)/(f-1),(origin[1]*f-cy)/(f-1));
+  await page.mouse.wheel(0,-1140);
+  await page.waitForTimeout(90);
+  await move(cx,cy);
+  await page.waitForTimeout(1200);
+  const top=await centers(),pin=top[top.length-1];
+  assert.ok(top.length>=31 && Math.hypot(pin[0]-cx,pin[1]-cy)<10);
+  assert.ok(Math.max(...top.map(p=>p[1]))>bounds.height*.82);
+  assert.ok(Math.max(...top.map(p=>p[0]))-Math.min(...top.map(p=>p[0]))>bounds.width*.57);
+  await page.mouse.click(bounds.x+cx,bounds.y+cy);
+  const u=20,v=Math.floor(bounds.height*.55);
+  await move(u,v);await page.mouse.down();await move(u+26,v+18);await page.mouse.up();
+  await page.waitForTimeout(650);
+  const pan=await centers();
+  assert.equal(pan.length,top.length);
+  assert.ok(pan.every(([x,y],i)=>Math.hypot(x-top[i][0]-26,y-top[i][1]-18)<1));
+  await move(u,v);
+  await page.mouse.wheel(0,140);
+  await page.waitForTimeout(700);
+  const zoom=await centers(),ratio=Math.exp(-.0017*140);
+  assert.equal(zoom.length,pan.length);
+  assert.ok(zoom.every(([x,y],i)=>Math.hypot(x-u-(pan[i][0]-u)*ratio,y-v-(pan[i][1]-v)*ratio)<1));
   assert.deepEqual(errors,[]);
-  console.log('Stable hover lock, continuous neighbor release and opacity restoration passed');
+  console.log('Stable lock and release, top-edge coverage, pan and zoom passed');
 }finally{await close();}

@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=9"></script>
+  <script type="module" src="app.js?v=10"></script>
 </head>
 <body>
 <header>
@@ -273,7 +273,7 @@
     <p>Click a strand or dot to lock it, then choose Inspect strand for the people and roles behind it in the private view. Click again or press Escape to release. Use up and down to choose a row and left and right to choose a strand. Click a name for the year grid. Each circle groups people with the same two first years.</p>
     <p>Press the arrow keys on a chart to explore. Press Enter or click to select. Use Inspect pair to open evidence in the private view. Selecting a person returns to the map.</p>
     <h3>Explore</h3>
-    <p>Pause over a circle for an eighth of a second to focus. Other lines fade over the next three quarters of a second. Click a circle to lock the view and open its details. Hover over a connected line to preview it, then click to lock the line. Click the same line again or press Escape to return to the organization. Click open space to release the view. Choose a neighbor in the side panel to inspect a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel.</p>
+    <p>Pause over a circle for an eighth of a second to focus. Other lines fade over the next three quarters of a second. Click a circle to lock the view and open its details. Hover over a connected line to preview it, then click to lock the line. Click the same line again or press Escape to return to the organization. Clicking empty space keeps the pin. Pan and zoom move the group together. Press Escape, close the details or click the pinned circle again to release it. Choose a neighbor in the side panel to inspect a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel.</p>
     <p>In the private view, hover over a pinned line to see names, roles and reported personal paths. Keep the pointer on the line and scroll to read a longer list. Click for sources. Arrows between organizations show which affiliation has earlier dated evidence. Roles can overlap, and records can be incomplete.</p>
     <p>The direct links chart shows how many other organizations share at least one recorded person over time. The striped bar includes undated roles. The shortest paths chart counts other organizations one, two or at least three links away. None means no path connects them. Local clustering measures how often two neighbors share someone. Each plot uses professional links only, regardless of weight. One person with three affiliations can create a triangle.</p>
     <p>Find searches the organizations in view and everyone in the unlocked directory. Select a name here or in a roster to see only their links. Circled nodes show their own affiliations. The map expands to All if their record extends outside Core. Role, evidence and year filters still apply. Use Fit to frame the highlighted nodes.</p>
@@ -301,7 +301,7 @@
       </tbody>
     </table>
     <p class="note">Each organization gets one vote. Distances use the original coordinates, including depth in 3D. Links use the updated all-years professional records. The layouts predate the follow-up. This check measures adjacency and cannot establish record accuracy.</p>
-    <p>Drag a 3D layout to rotate it. Shift-drag to pan. Fit resets the camera. When a neighbor is offscreen, hovering temporarily scales the whole neighborhood around the hovered node. This preserves relative distances and directions in the projected map. Turn the lens and pull off when comparing different neighborhoods. Labels use the node hue, adjusted for contrast. Dense areas show as many names as fit. Zoom for more.</p>
+    <p>Drag a 3D layout to rotate it. Shift-drag to pan. Fit resets the camera. When a neighbor is offscreen, hovering keeps the focus fixed and scales the neighborhood to fit. If that would crowd the nodes, the group shifts into open space. This can change distances and directions. Turn the lens and pull off when comparing different neighborhoods. Labels use the node hue, adjusted for contrast. Dense areas show as many names as fit. Zoom for more.</p>
     <p>Linear node area is proportional to the selected measure. Square root and log compress differences. Line width starts at square root. The two sliders change circle diameter and line width independently. These controls leave the underlying counts unchanged.</p>
     <h3>Source</h3>
     <p>EA network research archive, Expansion 23, with the December 20 follow-up. The graph includes 3,467 supporting observations across 1,946 assigned histories. The 1,303 remaining claims, including proposed corrections and disputes, are separate review notes. The 45 historical sections include 540 transcriptions. Open Rosters in All years in the private view for covered organizations. Professional counts use public-source records, deduplicated within each person and organization family. Positions come from the retained Expansion 22 maps. One personal disclosure may create multiple paths. Dates and current relationship status are often unknown. Personal paths never affect professional scores.</p>

@@ -1,3 +1,4 @@
+import {fitNeighbors} from './core/focus.js';
 import {spatialLayout} from './core/network.js';
 
 /** @typedef {import('./core/network.js').Graph} Graph */
@@ -81,6 +82,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   let stamp='',baseX=0,baseY=0;
   /** @type {Set<number>} */ const moving=new Set();
   /** @type {Anchor|null} */ let held=null;
+  /** @type {{pin:Anchor,targets:ReturnType<typeof fitNeighbors>}|null} */ let pulled=null;
   /** @type {Anchor|null} */ let pending=null;
   /** @type {Link|null} */ let edge=null;
   let dwell=0, candidate='', activeKey='', pointerX=0,pointerY=0;
@@ -168,6 +170,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     // start a second camera, lens or fade transition.
     if(!reset && selected>=0 && held?.id===selected && graph===next)clearPreview();
     else leave();
+    if(changed || !settings.pull || paths.length!==personalPaths.length ||
+       settings.nodeScale!==style.nodeScale || settings.size!==style.size || settings.nodeLaw!==style.nodeLaw) pulled=null;
     if(reset) {
       goal=selected;weights=previous=new Map([[selected,1]]);fadeStart=0;
     }
@@ -357,33 +361,15 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       return [[x-5,y-4,x+item.offsetWidth+5,y+item.offsetHeight+4]];
     });
   }
-  // Use the same similarity transform for every neighbor, including those
-  // already on screen. Measure offsets before the nonlinear hover lens.
   /** @param {number} now @param {Anchor|null} hit */
   function reel(now,hit) {
-    /** @type {Set<number>} */ const linked=new Set();
-    let fit=1;
-    if(hit) {
-      const anchor=points[hit.id];
-      for(const {a,b} of incident[hit.id]) {
-        if(a===hit.id)linked.add(b);
-        if(b===hit.id)linked.add(a);
-      }
-      let outside=false;
-      for(const id of linked) {
-        const p=points[id];
-        if(!p.r)continue;
-        const x=p.u-anchor.u,y=p.v-anchor.v;
-        outside ||= p.u<0 || p.u>width || p.v<0 || p.v>height;
-        // Reserve space for labels, with smaller insets near the border.
-        const horizontal=x<0?hit.x:width-hit.x;
-        const vertical=y<0?hit.y:height-hit.y;
-        if(x)fit=Math.min(fit,(horizontal-Math.min(55,horizontal*.25))/Math.abs(x));
-        if(y)fit=Math.min(fit,(vertical-Math.min(45,vertical*.25))/Math.abs(y));
-      }
-      if(outside && fit>0 && fit<1){
-        for(const id of linked)moving.add(id);
-      } else linked.clear();
+    if(!hit)pulled=null;
+    else if(pulled?.pin!==hit){
+      const ids=new Set(incident[hit.id].map(e=>e.a===hit.id?e.b:e.a));
+      const peers=[...ids].map(id=>points[id]).filter(p=>p.r);
+      const targets=fitNeighbors(hit,points[hit.id],peers,width,height);
+      pulled={pin:hit,targets};
+      for(const id of targets.keys())moving.add(id);
     }
     // Use absolute screen positions. Interpolating displacements relative to
     // a moving lens would move the anchor when the pointer drifts inside it.
@@ -396,14 +382,12 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       const fixed=hit?.id===id?hit:pending?.id===id?pending:null;
       if(fixed){
         journeys.delete(id);p.x=fixed.x;p.y=fixed.y;
-        if(fixed===pending || linked.size)p.r=fixed.r;
+        if(fixed===pending || pulled?.targets.size)p.r=fixed.r;
         continue;
       }
-      const pull=hit && linked.has(id);
-      const x=pull?hit.x+fit*(p.u-points[hit.id].u):p.x;
-      const y=pull?hit.y+fit*(p.v-points[hit.id].v):p.y;
-      const r=pull?p.baseRadius*Math.pow(fit,.38):p.r;
-      const owner=pull?hit.id:-1;
+      const pull=pulled?.targets.get(id);
+      const {x,y,r}=pull??p;
+      const owner=pull && hit?hit.id:-1;
       let journey=journeys.get(id);
       if(!journey || journey.owner!==owner){
         journey={owner,x:p.lastX,y:p.lastY,r:p.lastR,start:now};
@@ -891,7 +875,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     hover=-1;pending=edge=null;updateTip();
   }
   function leave(){
-    clearPreview();px=py=-1;held=null;schedule();
+    clearPreview();px=py=-1;held=null;pulled=null;schedule();
   }
   // A camera reset changes the coordinate system. Do not reel a node from
   // its old screen coordinates or hit-test against the previous projection.
@@ -917,12 +901,35 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     ty=(height+top-bottom)/2-cy+(y0+y1)*factor/2;
     redrawCamera();
   }
+  // Move the locked projection and any in-flight motion in the same
+  // coordinate system as the camera. Never refit a pin just because it moved.
+  /** @param {number} dx @param {number} dy */
+  function moveLock(dx,dy,f=1){
+    if(!held || held.id!==selection)return;
+    const size=Math.pow(f,.38);
+    const move=(/** @type {{x:number,y:number,r:number}} */ p)=>{
+      p.x=p.x*f+dx;p.y=p.y*f+dy;p.r*=size;
+    };
+    move(held);
+    held.reach=Math.max(held.r+3,isWide()?10:15);
+    if(pulled)for(const point of pulled.targets.values())move(point);
+    for(const point of journeys.values())move(point);
+    if(px>=0){
+      px=px*f+dx;py=py*f+dy;
+      lensX=lensX*f+dx;lensY=lensY*f+dy;
+    }
+  }
   function zoom(/** @type {number} */ ratio,x=width/2,y=height/2) {
     const next=Math.max(.5,Math.min(24,scale*ratio));
     const f=next/scale;
-    tx=tx*f+(x-width/2)*(1-f);ty=ty*f+(y-height/2)*(1-f);
+    const offset=width<720 && height>width?28:0;
+    tx=tx*f+(x-width/2)*(1-f);ty=ty*f+(y-height/2+offset)*(1-f);
     scale=next;
-    if(held && style.pull){
+    if(held && held.id===selection){
+      moveLock(x*(1-f),y*(1-f),f);
+      clearPreview();
+    }else if(held && style.pull){
+      pulled=null;
       // Keep the underlying projection under the anchor, even after release.
       const pos=rotate(graph.nodes[held.id]),{cx,cy,factor}=geometry();
       tx+=held.x-(cx+pos.x*factor);
@@ -967,10 +974,20 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       if(other)zoom(Math.hypot(x-other.x,y-other.y)/Math.max(1,Math.hypot(prev.x-other.x,prev.y-other.y)),
         (x+other.x)/2,(y+other.y)/2);
     } else if (dragged>4) {
-      if(spatial() && !e.shiftKey && !style.pan){yaw+=dx*.009;pitch-=dy*.009;}
-      else { tx+=dx;ty+=dy; }
+      if(spatial() && !e.shiftKey && !style.pan){
+        yaw+=dx*.009;pitch-=dy*.009;
+        if(held && held.id===selection){
+          const {cx,cy,factor}=geometry(),pos=rotate(graph.nodes[held.id]);
+          moveLock(cx+pos.x*factor-held.x,cy-pos.y*factor-held.y);
+          pulled=null;
+        }
+      }else {tx+=dx;ty+=dy;moveLock(dx,dy);}
     }
-    prev.x=x;prev.y=y;if(dragged>4)leave();
+    prev.x=x;prev.y=y;
+    if(dragged>4){
+      if(held && held.id===selection){clearPreview();schedule();}
+      else leave();
+    }
   });
   canvas.addEventListener('pointerup',e=>{
     pointers.delete(e.pointerId);
@@ -983,13 +1000,18 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       onSelect(selection,neighbor===other?-1:neighbor);
       return;
     }
+    if(best<0 && selection>=0)return;
     if(best>=0 && held?.id!==best){
       held=pending?.id===best?pending:anchor(best);
       px=py=-1;
     }
     onSelect(best,-1);
   });
-  canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);leave();});
+  canvas.addEventListener('pointercancel',e=>{
+    pointers.delete(e.pointerId);
+    if(selection<0)leave();
+    else {clearPreview();schedule();}
+  });
   canvas.addEventListener('pointerleave',()=>{
     if(selection<0)leave();
     else {clearPreview();schedule();}
