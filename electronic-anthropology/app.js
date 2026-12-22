@@ -99,7 +99,8 @@ function run(data) {
   Object.assign(window,{ElectronicAnthropology:api});
   const style=()=>({
     size:/** @type {keyof typeof sizeNames} */ (select('size').value), color:select('color').value,
-    animate:motionEnabled(),labels:select('labels').value==='auto',lens:input('lens').checked,colored:input('colored').checked,
+    animate:motionEnabled(),labels:select('labels').value==='auto',moveNames:input('move-names').checked,
+    lens:input('lens').checked,colored:input('colored').checked,
     pull:input('pull').checked,pan:input('pan').checked,nodeLaw:select('node-law').value,edgeLaw:select('edge-law').value,
     boundary:input('boundary').checked,gradient:input('gradient').checked,
     radius:input('radius-scale').valueAsNumber/100,warp:input('warp-scale').valueAsNumber/100,zoom:input('zoom-scale').valueAsNumber/100,
@@ -402,7 +403,7 @@ function run(data) {
   };
   for(const id of ['roles','exclude','layout'])field(id).onchange=()=>{stop();rebuild();if(person>=0)map.fit();};
   field('lens').onchange=syncMotion;
-  for(const id of ['size','labels','boundary','gradient','color','node-law','edge-law','colored','pan','pull']) {
+  for(const id of ['size','labels','move-names','boundary','gradient','color','node-law','edge-law','colored','pan','pull']) {
     field(id).onchange=()=>paint(id==='size'||id==='node-law'?350:0);
   }
   for(const id of ['node','edge','radius','warp','zoom'])input(id+'-scale').oninput=()=>{

@@ -10,13 +10,34 @@ try{
     if(!ctx)throw new Error('Missing map');
     const labels=/** @type {Map<string,Set<string>>} */(new Map());
     const fill=ctx.fillText.bind(ctx);
+    // Subtract the camera translation to measure each name relative to
+    // its node. Crossing the middle of the canvas used to flip its side.
+    let dx=0;
+    ctx.canvas.addEventListener('pointermove',e=>{if(e.buttons)dx=e.offsetX-90;});
     Object.assign(window,{labels});
     ctx.fillText=(name,x,y,...args)=>{
       if(!labels.has(name))labels.set(name,new Set());
-      labels.get(name)?.add(Math.round(x)+','+Math.round(y));
+      labels.get(name)?.add(Math.round(x-dx)+','+Math.round(y));
       fill(name,x,y,...args);
     };
   });
+  assert.ok(!await page.locator('#move-names').isChecked());
+  const bounds=await page.locator('#map').boundingBox();
+  await page.waitForTimeout(880);
+  await page.mouse.move(bounds.x+90,bounds.y+390);
+  await page.mouse.down();
+  await page.evaluate(()=>(/** @type {any} */(window)).labels.clear());
+  await page.mouse.move(bounds.x+390,bounds.y+390,{steps:30});
+  await page.mouse.up();
+  await page.waitForTimeout(420);
+  assert.ok(await page.evaluate(()=>{
+    const marks=(/** @type {any} */(window)).labels;
+    return marks.size>15 && [...marks.values()].every(p=>p.size===1);
+  }),'Visible labels must retain their offsets during a pan');
+  await page.locator('#move-names').check();
+  await page.locator('#fit').click();
+  await page.waitForTimeout(900);
+  await page.evaluate(()=>(/** @type {any} */(window)).labels.clear());
   await page.locator('#node-scale').press('End');
   await page.waitForFunction(()=>[...(/** @type {any} */(window)).labels.values()].some(positions=>positions.size>5));
   await page.locator('#year').press('Home');
@@ -48,5 +69,5 @@ try{
   assert.equal(await page.locator('#year').inputValue(),'2027');
   assert.equal(await page.locator('#totals').textContent(),'38 organizations · 265 links');
   assert.deepEqual(errors,[]);
-  console.log('Gliding labels, growing links, continuous play, pause and resume passed');
+  console.log('Steady pan labels, optional gliding labels, growing links, continuous play, pause and resume passed');
 }finally{await close();}

@@ -6,7 +6,7 @@ import {spatialLayout} from './core/network.js';
 /** @typedef {import('./core/network.js').Link} Link */
 /** @typedef {{id:number,x:number,y:number,r:number,u:number,v:number,z:number,lastX:number,lastY:number,lastR:number,baseRadius:number,inside:boolean}} Point */
 /** @typedef {{id:number,x:number,y:number,r:number,reach:number}} Anchor */
-/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number, gradient:boolean, boundary:boolean, radius:number, warp:number, zoom:number}} Style */
+/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, moveNames:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number, gradient:boolean, boundary:boolean, radius:number, warp:number, zoom:number}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
 const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
   'Animal Alliance Asia','ACE','Anthropic','BERI','CFAR','CEA','Coefficient Giving','Effective Ventures',
@@ -91,7 +91,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   let weights=new Map([[-1,1]]), previous=weights, goal=-1, fadeStart=0;
   /** @type {Map<number,{angle:number,reach:number,alpha:number,visible:boolean}>} */
   const annotations=new Map();
-  let lastLabelFrame=0;
+  let lastLabelFrame=0,steadyPan=false;
   /** @type {string[]} */ let labelColors=[];
   let paper='', ink='', wire='', personal='',grid='';
   /** @type {string[]} */
@@ -165,6 +165,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
    * @param {Graph|null} [from] @param {number} [progress] */
   function show(next,years,groups,settings,personalPaths,selected,neighbor,ms,person,from,progress=1) {
     const reset=!graph || graph.nodes.length!==next.nodes.length || graph.layout!==next.layout;
+    steadyPan=false;
     const changed=graph!==next;
     // A click commits the current projection. Showing its records must not
     // start a second camera, lens or fade transition.
@@ -346,7 +347,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
     if(id>=0)pending=anchor(id);
     dwell=window.setTimeout(()=>{
-      dwell=0;activeKey=key;
+      dwell=0;activeKey=key;steadyPan=false;
       px=pointerX;py=pointerY;hover=id;
       held=pending;pending=null;
       canvas.style.cursor=id<0?'grab':'pointer';
@@ -663,6 +664,15 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     const font=mobile?11:wide?12:13;
     ctx.font='550 '+font+'px system-ui, sans-serif';
     ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=paper;ctx.fillStyle=ink;
+    // Use the same offset for placement and painting. By default an
+    // obstructed label fades away instead of orbiting its node.
+    /** @param {{angle:number,reach:number}} tag @param {number} x @param {number} y
+     * @param {number} offset @param {number} w */
+    function position(tag,x,y,offset,w){
+      const u=Math.cos(tag.angle),v=Math.sin(tag.angle);
+      const k=tag.reach/Math.max(Math.abs(u),Math.abs(v));
+      return [x+u*k*(offset+w/2)-w/2,y+v*k*(offset+font/2)];
+    }
     const boxes=reserved();
     for (const i of priority) {
       const {x,y,r}=points[i];
@@ -688,8 +698,9 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       const right=[x+offset,y],left=[x-offset-w,y];
       const sides=x>=width/2?[right,left]:[left,right];
       const vertical=[[x-w/2,y-offset-font*.5],[x-w/2,y+offset+font*.5]];
-      const candidates=[...sides,...vertical];
-      if(local){
+      const fixed=!style.moveNames && annotations.get(i);
+      const candidates=fixed?[position(fixed,x,y,offset,w)]:[...sides,...vertical];
+      if(!fixed && local){
         for(const d of [16,-16,32,-32,48,-48,64,-64,80,-80]){
           for(const [l] of sides)candidates.push([l,y+d]);
           if(Math.abs(d)>r+8)candidates.push([x-w/2,y+d]);
@@ -698,6 +709,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       for (const [l,m] of candidates) {
         const a=l-3,b=m-font*.65,c=l+w+3,d=m+font*.65;
         if (a<3||c>width-3||b<2||d>height-2||boxes.some(([x1,y1,x2,y2])=>a<x2&&c>x1&&b<y2&&d>y1))continue;
+        if(fixed){
+          fixed.visible=true;
+          boxes.push([a,b,c,d]);painted++;break;
+        }
         // Interpolate the shortest angle around the node's clearance
         // rectangle. A straight tween between opposite sides crosses the dot.
         const u=(l+w/2-x)/(offset+w/2),v=(m-y)/(offset+font/2);
@@ -721,12 +736,20 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       tag.alpha+=(alpha-tag.alpha)*step;
       if(Math.abs(alpha-tag.alpha)<.01)tag.alpha=alpha;
       else gliding=true;
-      if(!r || (!tag.visible && !tag.alpha)){annotations.delete(i);continue;}
+      if(!r || (!tag.visible && !tag.alpha)){
+        // A label can leave the viewport or pass behind a control and
+        // reappear during the same pan. Remember its side until then.
+        if(!steadyPan || !r){
+          annotations.delete(i);
+          // Once a blocked name has faded, try the other positions on
+          // the next frame, without waiting for a click to repaint.
+          if(r && !style.moveNames && order.has(i))gliding=true;
+        }
+        continue;
+      }
       const name=labelFor(graph.nodes[i]),w=ctx.measureText(name).width;
-      const u=Math.cos(tag.angle),v=Math.sin(tag.angle);
-      const k=tag.reach/Math.max(Math.abs(u),Math.abs(v));
       const offset=r+(trace?.roles.has(i)?9:6);
-      const l=x+u*k*(offset+w/2)-w/2,m=y+v*k*(offset+font/2);
+      const [l,m]=position(tag,x,y,offset,w);
       ctx.globalAlpha=tag.alpha;
       if(Math.abs(m-y)>r+10) {
         ctx.save();ctx.strokeStyle=colors[i];ctx.lineWidth=.8;
@@ -880,7 +903,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   // A camera reset changes the coordinate system. Do not reel a node from
   // its old screen coordinates or hit-test against the previous projection.
   function redrawCamera(){
-    moving.clear();journeys.clear();power=0;leave();
+    steadyPan=false;moving.clear();journeys.clear();power=0;leave();
     cancelAnimationFrame(raf);
     paint(performance.now());
   }
@@ -920,6 +943,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
   }
   function zoom(/** @type {number} */ ratio,x=width/2,y=height/2) {
+    steadyPan=false;
     const next=Math.max(.5,Math.min(24,scale*ratio));
     const f=next/scale;
     const offset=width<720 && height>width?28:0;
@@ -974,6 +998,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       if(other)zoom(Math.hypot(x-other.x,y-other.y)/Math.max(1,Math.hypot(prev.x-other.x,prev.y-other.y)),
         (x+other.x)/2,(y+other.y)/2);
     } else if (dragged>4) {
+      steadyPan=!style.moveNames;
       if(spatial() && !e.shiftKey && !style.pan){
         yaw+=dx*.009;pitch-=dy*.009;
         if(held && held.id===selection){
