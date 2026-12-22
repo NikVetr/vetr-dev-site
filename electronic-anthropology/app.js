@@ -1,3 +1,5 @@
+import {causes,inScope,organize,tiers} from './core/catalog.js';
+import {classification,organizationFilters} from './organization-filters.js';
 import {el} from '../shared/dom.js';
 import {lightSwitch} from '../shared/light-switch.js';
 import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../shared/motion.js';
@@ -37,7 +39,7 @@ function run(data,profiles) {
   /** @type {import('./core/research.js').Directory | null} */ let directory=null;
   /** @type {import('./core/research.js').Trace | null} */ let trace=null;
   let person=-1,returnOrg=-1,returnPerson=-1,mode='both';
-  let scope='core',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
+  let scope='adjacent',year=ALL,selected=-1,other=-1,limit=18,timer=0,tab='Links';
   let progress=1,lastTick=0,view='map';
   /** @type {import('./charts.js').Strand|undefined} */ let strand;
   const graph=()=>timeline[year-FIRST];
@@ -67,7 +69,17 @@ function run(data,profiles) {
     const personalLabel=kinds==='all'?'All personal paths':paths.length?paths.length+' personal '+(paths.length===1?'type':'types'):'No personal paths';
     field('role-summary').textContent=roleLabel()+(overlay?' · '+personalLabel:'');
   }
-  const filters=()=>({scope,roles,excludeIndexed:input('exclude').checked,layout:select('layout').value});
+  const scopes=['core','adjacent','all'];
+  for(const id of scopes){
+    const count=field(id).querySelector('b');
+    if(count)count.textContent=format(data.organizations.entries.filter(item=>inScope(item,id)).length);
+  }
+  const orgFilters=organizationFilters(data.organizations.entries,field,()=>{
+    stop();rebuild();if(person>=0)map.fit();
+  });
+  let selection=orgFilters.update(scope);
+  const restricted=()=>Object.keys(selection).length>0;
+  const filters=()=>({scope,...selection,roles,excludeIndexed:input('exclude').checked,layout:select('layout').value});
   const request=()=>({...filters(),through:year===ALL?/** @type {const} */('all'):year});
   const motion=lightSwitch({
     button:/** @type {HTMLButtonElement} */(field('motion')),label:'Animations',dark:motionEnabled,
@@ -91,7 +103,7 @@ function run(data,profiles) {
   },(box,a,b)=>{
     if(research)showEdgePeople(box,data,research,request(),graph().nodes[a],graph().nodes[b],kinds,only());
   });
-  const charts=comparison(data,(a,b,cohort)=>inspect(a,false,b,cohort),()=>switchView('timing'),field);
+  const charts=comparison(data,(a,b,cohort)=>inspect(a,false,b,cohort),()=>switchView('timing'),field,()=>{if(selected>=0)closePanel();});
   function switchView(/** @type {string} */ next){
     if(person>=0 && next!=='map')closePanel();
     if(view!==next && strand){strand=undefined;details();}
@@ -145,15 +157,17 @@ function run(data,profiles) {
     const from=progress<1?timeline[year-FIRST-1]??null:undefined;
     map.show(only()?personalMap:graph(),first,data.groups,appearance,personal,selected,other,ms,trace,from,progress);
     const age=appearance.color==='age';
-    const names=age?['Through 2015','2016–20','2021–26','Undated only']:data.groups.slice(0,scope==='core'?5:6);
+    const byTier=appearance.color==='tier';
+    const names=age?['Through 2015','2016–20','2021–26','Undated only']:byTier?Object.values(tiers):data.groups;
+    const present=new Set(graph().nodes.filter(n=>n.people).map(n=>byTier?Object.keys(tiers).indexOf(n.tier):data.groups.indexOf(n.group)));
     const colors=age?agePalette():palette();
     const key=field('shared-key');
     key.hidden=only();
     key.classList.toggle('blend',appearance.gradient);
     key.style.setProperty('--left',colors[0]);
     key.style.setProperty('--right',colors[appearance.color==='plain'?0:2]);
-    field('groups').replaceChildren(...(appearance.color==='plain'?[]:names.map((name,i)=>
-      el('div',{},[el('i',{style:'background:'+colors[i]}),name]))));
+    field('groups').replaceChildren(...(appearance.color==='plain'?[]:names.flatMap((name,i)=>
+      age||present.has(i)?[el('div',{},[el('i',{style:'background:'+colors[i]}),name])]:[])));
     field('size-key').textContent=sizeNames[appearance.size]+(appearance.size==='equal' || appearance.nodeLaw==='linear'?'':' · '+appearance.nodeLaw);
     field('private-key').hidden=!(trace?.paths??personal).length;
   }
@@ -192,7 +206,7 @@ function run(data,profiles) {
     back.hidden=!directory || !(person>=0?canReturn:returnPerson>=0&&selected>=0);
     back.textContent=back.hidden?'':'← '+(person>=0?data.nodes[returnOrg][0]:directory?.people[returnPerson].name);
     field('person-map').hidden=person<0;
-    field('full-record').hidden=person<0 || (scope==='all' && year===ALL && roles==='all' && !input('exclude').checked);
+    field('full-record').hidden=person<0 || (scope==='all' && !restricted() && year===ALL && roles==='all' && !input('exclude').checked);
     field('resume').hidden=person<0 || !inspector.hidden;
     field('resume').textContent=person<0?'':directory?.people[person].name+' · Details';
     if(trace && directory){
@@ -265,6 +279,7 @@ function run(data,profiles) {
     }
     const rows=[...links.values()].sort((a,b)=>b.shared-a.shared||b.paths-a.paths);
     field('name').textContent=n.name;
+    classification(field('classification'),n);
     field('category').textContent=n.group+' · '+periodName(year);
     field('stats').replaceChildren(...[
       ['Recorded people',format(n.people)],['Connections',format(n.degree)],
@@ -297,6 +312,8 @@ function run(data,profiles) {
     field('meaning').textContent=only()?'Personal only':year===ALL?'Includes undated':'Cumulative';
     field('totals').textContent=format(frame.count)+' organizations · '+(only()?format(personal.length)+' personal pairs':format(frame.edges.length)+' links');
     const messages=[];
+    if(!frame.count)messages.push('No matching records. Try another year or reset Organizations.');
+    else if(restricted())messages.push(field('org-summary').textContent);
     if(research)messages.push('Private view');
     if(Array.isArray(roles))messages.push(roles.length?roleLabel():'Select a role to show links');
     if(input('exclude').checked)messages.push('Index-only excluded');
@@ -309,19 +326,22 @@ function run(data,profiles) {
   }
   function rebuild() {
     strand=undefined;
+    selection=orgFilters.update(scope);
+    field('scope-name').textContent=scope==='all'?'All organizations':scope==='core'?'Core · Tiers 1–3':'Effective altruism & adjacent organizations';
     const query=filters();
     const three=spatialLayout(query.layout);
     field('rotation').hidden=!three;
-    field('layout-note').textContent=query.layout==='smacofSphere'?'Drag to rotate · Shift-drag to pan. Fainter nodes lie on the far side.':
-      three?'Drag to rotate · Shift-drag to pan':query.layout==='smacof'?
-      (scope==='core'?'Fitted to direct overlap':'Fitted to direct and indirect overlap'):
+    field('layout-note').textContent=three?
+      (query.layout==='smacofSphere'?'Links follow the surface. Fainter nodes lie on the far side. ':'')+
+      'Drag to rotate · Right or Shift to pan · Middle to zoom':query.layout==='smacof'?
+      (scope!=='all'?'Fitted to direct overlap':'Fitted to direct and indirect overlap'):
       query.layout==='tsne2'?'Nearby dots favor similar rosters.':'Shared people pull nodes together.';
     timeline=periods.map(y=>submit(data,{...query,through:y===ALL?'all':y}));
     personalMap={...timeline[ALL-FIRST],edges:[]};
     first=graph().nodes.map(node=>FIRST+timeline.findIndex(g=>g.nodes[node.id].people>0));
     const max=Math.max(1,timeline.at(-1)?.edges.length??1);
     field('bars').replaceChildren(...timeline.map(g=>el('i',{style:'height:'+100*g.edges.length/max+'%'})));
-    for(const id of ['core','all'])field(id).setAttribute('aria-pressed',String(id===scope));
+    for(const id of scopes)field(id).setAttribute('aria-pressed',String(id===scope));
     refresh(440);
   }
   // Each interval draws toward one cumulative snapshot. Keep the numeric
@@ -398,16 +418,16 @@ function run(data,profiles) {
     if(selected>=0)returnOrg=selected;
     person=id;selected=other=-1;
     openDetails();
-    // Expand only if an affiliation or a displayed personal path would fall outside Core.
+    // Preserve deliberate membership filters when opening individual records.
     const full=tracePerson(data,directory,{scope:'all'},person,kinds);
-    if(scope==='core' && [...full.nodes].some(i=>i>=data.core)){
+    if(scope==='adjacent' && !restricted() && [...full.nodes].some(i=>!graph().nodes[i].included)){
       scope='all';rebuild();
     } else refresh();
     map.fit();
   }
   field('person-return').onclick=()=>person>=0?inspect(returnOrg,true):focusPerson(returnPerson);
   field('full-record').onclick=()=>{
-    stop();year=ALL;scope='all';input('exclude').checked=false;
+    stop();year=ALL;scope='all';orgFilters.reset();input('exclude').checked=false;
     input('all-roles').checked=true;readFilters(input('all-roles'));
     rebuild();map.fit();
   };
@@ -440,7 +460,7 @@ function run(data,profiles) {
   }
   finder.addEventListener('close',()=>{input('query').value='';field('results').replaceChildren();});
   syncFinder();
-  for(const id of ['core','all'])field(id).onclick=()=>{
+  for(const id of scopes)field(id).onclick=()=>{
     if (id===scope)return;
     stop();scope=id;selected=other=-1;
     if(person<0){inspector.hidden=true;returnPerson=-1;}
@@ -464,8 +484,7 @@ function run(data,profiles) {
   dock();pinned.addEventListener('change',dock);
   field('settings').onclick=()=>{
     const open=options.hidden;
-    if(person<0)closePanel();
-    else {inspector.hidden=open;field('resume').hidden=true;}
+    inspector.hidden=open || (person<0 && selected<0);field('resume').hidden=true;
     options.hidden=!open;
     field('settings').setAttribute('aria-expanded',String(open));
   };
@@ -477,12 +496,13 @@ function run(data,profiles) {
   input('query').addEventListener('keydown',e=>{
     if(e.key==='Enter'){e.preventDefault();field('results').querySelector('button')?.click();}
   });
-  field('about').onclick=()=>{stop(); guide.showModal();};
+  field('about').onclick=()=>{stop();guide.showModal();field('guide-title').scrollIntoView();};
+  field('tier-guide').onclick=()=>{stop();guide.showModal();field('tier-heading').scrollIntoView();};
   field('limitations').onclick=field('provisional').onclick=()=>field('about').click();
   for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',()=>{
     const dialog=button.closest('dialog');
     if(dialog)dialog.close();
-    else if(options.contains(button) && person>=0)field('settings').click();
+    else if(options.contains(button))field('settings').click();
     else closePanel();
   });
   for(const dialog of [guide,finder])dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
@@ -610,13 +630,13 @@ function run(data,profiles) {
 }
 
 try {
-  const [data,layouts,profiles]=await Promise.all(['network','layouts','organizations'].map(async file=>{
+  const [data,layouts,profiles,catalog,fit]=await Promise.all(['network','layouts','organizations','catalog','focus'].map(async file=>{
     const response=await fetch('./data/'+file+'.json');
     if(!response.ok)throw new Error('Could not load '+file+' ('+response.status+').');
     return response.json();
   }));
   if((data.layoutDataset??data.dataset)!==layouts.dataset)throw new Error('Layout version mismatch. Reload the page.');
-  run({...data,layouts},profiles);
+  run({...data,layouts,groups:Object.values(causes),organizations:organize(data,catalog,fit)},profiles);
 } catch (error) {
   field('totals').textContent='Network unavailable';
   note.hidden=false;note.textContent=String(error);

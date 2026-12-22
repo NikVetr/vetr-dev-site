@@ -1,3 +1,4 @@
+import {organize} from '../core/catalog.js';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +7,9 @@ import {inspectPeople,indexPeople,searchKey,tracePerson} from '../core/research.
 
 const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.url),'utf8'));
 data.layouts=JSON.parse(readFileSync(new URL('../data/layouts.json',import.meta.url),'utf8'));
-test('organization profiles cover the core and the filing links use entity IDs',()=>{
+data.organizations=organize(data,JSON.parse(readFileSync(new URL('../data/catalog.json',import.meta.url),'utf8')),
+  JSON.parse(readFileSync(new URL('../data/focus.json',import.meta.url),'utf8')));
+test('organization profiles cover the original roster research and the filing links use entity IDs',()=>{
   const {profiles}=JSON.parse(readFileSync(new URL('../data/organizations.json',import.meta.url),'utf8'));
   assert.deepEqual(Object.keys(profiles).sort(),data.nodes.slice(0,data.core).map((/** @type {string[]} */ n)=>n[0]).sort());
   for(const item of /** @type {import('../research-panel.js').Profiles['profiles'][string][]} */(Object.values(profiles))){
@@ -23,12 +26,12 @@ test('organization profiles cover the core and the filing links use entity IDs',
 });
 test('the help table reports nearest neighbors with direct professional links',()=>{
   const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-  for(const scope of ['core','all']){
+  for(const scope of ['core','adjacent','all']){
     const {nodes,edges}=submit(data,{scope});
     const linked=nodes.map(()=>new Set());
     for(const {a,b} of edges){linked[a].add(b);linked[b].add(a);}
     for(const layout of ['smacof','smacofSphere','smacof3','tsne2','tsne3','force2','force3']){
-      const positions=submit(data,{scope,layout}).nodes;
+      const positions=submit(data,{scope,layout}).nodes.filter(n=>n.people);
       let count=0;
       for(const p of positions){
         let min=Infinity,neighbor=-1;
@@ -41,28 +44,28 @@ test('the help table reports nearest neighbors with direct professional links',(
       }
       const name=layout==='smacofSphere'?'SMACOF sphere':(layout.startsWith('smacof')?'SMACOF':layout.startsWith('tsne')?'t-SNE':'Force')+
         (layout.endsWith('3')?' 3D':' 2D');
-      const result=scope==='core'?count+' / '+nodes.length:(100*count/nodes.length).toFixed(1)+'%';
+      const result=scope!=='all'?count+' / '+positions.length:(100*count/positions.length).toFixed(1)+'%';
       assert.ok(html.split('<td>'+name+'</td>')[1].split('</tr>')[0].includes('>'+result+'</td>'),name+' '+scope);
     }
   }
 });
 test('the sphere preserves every SMACOF direction and uses one radius across filters',()=>{
-  for(const scope of ['core','all']){
+  for(const scope of ['core','adjacent','all']){
     const original=submit(data,{scope,layout:'smacof3',roles:'board',through:2026});
     const sphere=submit(data,{scope,layout:'smacofSphere',roles:'board',through:2026});
     assert.deepEqual(sphere.edges,original.edges);
-    for(const {id,x,y,z} of sphere.nodes){
+    for(const {id,x,y,z} of sphere.nodes.filter(n=>n.included)){
       const p=original.nodes[id],r=Math.hypot(p.x,p.y,p.z);
       assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-12);
       assert.ok(Math.hypot(x*r-p.x,y*r-p.y,z*r-p.z)<1e-12);
     }
   }
-  const smacof3=data.layouts.core.smacof3.slice();
+  const smacof3=data.organizations.fit.focus.smacof3.slice();
   smacof3[0]=[0,0,0];
-  assert.throws(()=>submit({...data,layouts:{...data.layouts,core:{smacof3}}},{layout:'smacofSphere'}),/Cannot project/);
+  assert.throws(()=>submit({...data,organizations:{...data.organizations,fit:{...data.organizations.fit,focus:{smacof3}}}},{layout:'smacofSphere'}),/Cannot project/);
 });
 test('layout alternatives change coordinates alone, including depth in 3D',()=>{
-  for(const scope of ['core','all']){
+  for(const scope of ['core','adjacent','all']){
     const base=submit(data,{scope});
     for(const layout of ['force2','force3','tsne2','tsne3','smacof3']){
       const next=submit(data,{scope,layout});
@@ -76,29 +79,30 @@ test('layout alternatives change coordinates alone, including depth in 3D',()=>{
 });
 test('all years reproduces the public family counts and reference Katz score',()=>{
   const full=submit(data);
-  assert.equal(full.count,38);
-  assert.equal(full.edges.length,265);
-  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),833);
-  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),2518);
-  assert(Math.abs(full.nodes[11].katz-2.101570170688368)<1e-10);
-  assert.equal(submit(data,{roles:'board'}).edges.length,140);
-  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,250);
+  assert.equal(full.count,162);
+  assert.equal(full.edges.length,845);
+  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),1712);
+  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),3129);
+  assert(Math.abs(full.nodes[11].katz-2.61868037348829)<1e-10);
+  assert.equal(submit(data,{roles:'board'}).edges.length,284);
+  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,720);
   assert.deepEqual(submit(data,{roles:['board','staff','leadership']}),submit(data,{roles:'teamBoard'}));
   assert.equal(submit(data,{roles:[]}).edges.length,0);
   assert.throws(()=>submit(data,{roles:['staff','unknown']}),/role/);
-  assert.equal(submit(data,{excludeIndexed:true}).edges.length,262);
+  assert.equal(submit(data,{excludeIndexed:true}).edges.length,744);
   const wide=submit(data,{scope:'all'});
   assert.equal(wide.count,4959);
   assert.equal(wide.edges.length,40860);
   assert.equal(wide.nodes.reduce((n,v)=>n+v.people,0),10413);
-  assert.deepEqual(wide.edges.filter(e=>e.b<38),full.edges);
+  assert.equal(wide.edges.filter(e=>e.b<38).length,265);
+  assert.deepEqual(wide.edges.filter(e=>full.nodes[e.a].included && full.nodes[e.b].included),full.edges);
   assert.throws(()=>submit(data,{through:2027}),/2010/);
   assert.throws(()=>submit(data,{roles:'CEO'}),/role/);
 });
 
 test('cumulative playback retains previous nodes, people and weights, then admits undated claims',()=>{
   let prior=submit(data,{through:2010});
-  assert.equal(prior.count,6);
+  assert.equal(prior.count,7);
   for(const y of periods.slice(1)){
     const next=submit(data,{through:y===ALL?'all':y});
     for(const n of prior.nodes)assert(next.nodes[n.id].people>=n.people);
@@ -106,11 +110,11 @@ test('cumulative playback retains previous nodes, people and weights, then admit
       const found=next.edges.find(e=>e.a===edge.a && e.b===edge.b);
       assert(found && found.weight>=edge.weight);
     }
-    if(y===2025)assert.equal(next.edges.length,164);
-    if(y===2026)assert.equal(next.edges.length,234);
+    if(y===2025)assert.equal(next.edges.length,243);
+    if(y===2026)assert.equal(next.edges.length,401);
     prior=next;
   }
-  assert.equal(prior.edges.length,265);
+  assert.equal(prior.edges.length,845);
 });
 
 test('private overlay is validated and only available at all years',()=>{
@@ -168,7 +172,7 @@ test('neighborhood counts each reachable peer at its shortest distance and ignor
 test('first-record years reproduce each pair and reverse with the anchor',()=>{
   for(const request of [{},{roles:'teamBoard',through:2025},{scope:'all',excludeIndexed:true}]){
     const graph=submit(data,request);
-    const ids=request.scope?[11,23,3926]:graph.nodes.map(n=>n.id);
+    const ids=request.scope?[11,23,3926]:graph.nodes.filter(n=>n.included).map(n=>n.id);
     for(const id of ids){
       const rows=timing(data,request,id);
       assert.equal(rows.length,graph.nodes[id].degree);
@@ -223,4 +227,32 @@ test('a later board appointment admits the pair once, with earlier staff dates i
   assert.deepEqual(tracePerson(sample,directory,combination,0,types),trace);
   assert.equal(inspectPeople(sample,records,combination,1,0,['family']).paths.length,0);
   assert.equal(tracePerson(sample,directory,combination,1,['family']).paths.length,0);
+});
+
+test('tiers are independent of the links and facets apply at both ends of all projections',()=>{
+  const base=submit(data),core=submit(data,{scope:'core'});
+  assert.equal(core.count,132);
+  assert.equal(core.edges.length,384);
+  assert.equal(core.nodes[10].tier,'explicit');
+  assert.equal(core.nodes[3].tier,'origin');
+  assert.equal(core.nodes[11].tier,'comparison');
+  assert.equal(core.nodes[31].included,false);
+  assert.equal(core.nodes[3785].included,true);
+  assert.equal(core.nodes[10].x,base.nodes[10].x);
+  assert.equal(submit({...data,links:[]},{scope:'core'}).count,core.count);
+  const r={causes:['animals'],kinds:['research']},g=submit(data,r);
+  assert.equal(g.count,5);
+  assert.equal(g.edges.length,8);
+  for(const n of g.nodes.filter(n=>n.people))assert.ok(n.causes.includes('animals') && n.kind==='research');
+  assert.deepEqual(g.edges,base.edges.filter(({a,b})=>g.nodes[a].included && g.nodes[b].included));
+  assert.equal(submit(data,{tiers:['explicit','origin']}).count,125);
+  assert.equal(submit(data,{scope:'all',tiers:['unknown']}).count,4797);
+  assert.equal(submit(data,{causes:[]}).count,0);
+  assert.throws(()=>submit(data,{tiers:['fake']}),/filter/);
+  assert.throws(()=>timing(data,r,10),/organization/);
+  assert.equal(timing(data,r,6).length,g.nodes[6].degree);
+  const query={tiers:['explicit','comparison']};
+  /** @type {import('../core/network.js').Overlay} */
+  const file={dataset:data.dataset,paths:[[0,10,0,0,'friends',1],[0,11,0,0,'friends',1],[0,10,0,0,'family',2],[0,31,0,0,'friends',1]]};
+  assert.deepEqual(personalLinks(data,file,query,'all'),[{a:0,b:10,weight:3},{a:0,b:11,weight:1}]);
 });

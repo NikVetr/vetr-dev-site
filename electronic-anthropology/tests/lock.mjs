@@ -4,7 +4,9 @@ import {openPage} from '../../scripts/landing-art/browser.mjs';
 const {page,errors,close}=await openPage('electronic-anthropology/',{width:1440,height:920});
 try{
   const canvas=page.locator('#map'),bounds=await canvas.boundingBox();
-  const x=bounds.x+bounds.width/2-5,y=bounds.y+bounds.height/2-33;
+  const cea=await page.evaluate(()=>(/** @type {any} */(window)).ElectronicAnthropology.submit({}).nodes[10]);
+  const k=Math.min(bounds.width-135,bounds.height-78)/1.53;
+  const x=bounds.x+bounds.width/2+cea.x*k,y=bounds.y+bounds.height/2-cea.y*k;
   const image=()=>canvas.evaluate((/** @type {HTMLCanvasElement} */ c)=>c.toDataURL());
   await page.waitForTimeout(350);
   await page.mouse.move(x,y);
@@ -32,7 +34,7 @@ try{
     ctx.clearRect=(...args)=>{row=[0,1];frames.push(row);count=0;clear(...args);};
     ctx.arc=(x,y,r,...args)=>{if(x>=0&&x<c.clientWidth&&y>=0&&y<c.clientHeight)row[0]++;arc(x,y,r,...args);};
     ctx.stroke=(/** @type {Path2D|undefined} */ path=undefined)=>{
-      if(++count<=265)row[1]=Math.min(row[1],ctx.globalAlpha);
+      if(++count<=845)row[1]=Math.min(row[1],ctx.globalAlpha);
       if(path)stroke(path);else stroke();
     };
   });
@@ -55,8 +57,8 @@ try{
     ctx.clearRect=(...args)=>{circles.length=0;clear(...args);};
     ctx.arc=(x,y,r,...args)=>{if(ctx.globalAlpha>.96)circles.push([x,y]);arc(x,y,r,...args);};
     const n=(/** @type {any} */(window)).ElectronicAnthropology.submit({}).nodes[10];
-    const w=c.clientWidth,h=c.clientHeight,k=Math.min((w-135)/1.51,(h-78)/1.43);
-    return [w/2+k*(n.x-.051),h/2-k*(n.y-.032)];
+    const w=c.clientWidth,h=c.clientHeight,k=Math.min(w-135,h-78)/1.53;
+    return [w/2+k*n.x,h/2-k*n.y];
   });
   const centers=async()=>/** @type {number[][]} */(await page.evaluate(()=>(/** @type {any} */(window)).circles));
   const f=Math.exp(.0017*1140),cx=bounds.width/2,cy=45;

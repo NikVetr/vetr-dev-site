@@ -29,8 +29,8 @@ function weights(graph,ids){
 }
 
 /** @param {Dataset} data @param {(a:number,b:number,strand?:Strand)=>void} inspect
- * @param {()=>void} openTiming @param {(id:string)=>HTMLElement} field */
-export function comparison(data,inspect,openTiming,field){
+ * @param {()=>void} openTiming @param {(id:string)=>HTMLElement} field @param {()=>void} release */
+export function comparison(data,inspect,openTiming,field,release){
   const canvas=/** @type {HTMLCanvasElement} */(field('chart'));
   const context=canvas.getContext('2d');
   if(!context)throw new Error('Comparison charts require a 2D canvas.');
@@ -67,7 +67,8 @@ export function comparison(data,inspect,openTiming,field){
   const last=()=>frames[frames.length-1];
   const frame=()=>frames[year-FIRST];
   const name=(/** @type {number} */ id)=>labelFor(last().nodes[id]);
-  const hue=(/** @type {number} */ id)=>hues[data.nodes[id][1]];
+  const group=(/** @type {number} */ id)=>data.groups.indexOf(last().nodes[id].group);
+  const hue=(/** @type {number} */ id)=>hues[group(id)];
   let limit=0;
   const matrixLimit=()=>Number(select('matrix-count').value)||(pan.clientWidth<660?15:38);
   const fraction=()=>select('measure').value!=='count';
@@ -97,7 +98,7 @@ export function comparison(data,inspect,openTiming,field){
       const pinned=[org,peer].filter(id=>last().nodes[id]?.people);
       ids=[...new Set([...pinned,...all.map(n=>n.id)])].slice(0,limit);
       available=weights(last(),new Set(ids));
-      ids.sort((a,b)=>data.nodes[a][1]-data.nodes[b][1]||name(a).localeCompare(name(b)));
+      ids.sort((a,b)=>group(a)-group(b)||name(a).localeCompare(name(b)));
       if(!ids.includes(peer)){
         const match=last().edges.filter(e=>e.a===org||e.b===org).sort((a,b)=>b.weight-a.weight)
           .map(e=>e.a===org?e.b:e.a).find(id=>ids.includes(id));
@@ -130,7 +131,7 @@ export function comparison(data,inspect,openTiming,field){
   function header(){
     const matrix=mode==='overlap',grid=!matrix && peer>=0;
     const focus=org<0?'':name(org);
-    field('chart-title').textContent=matrix?'Roster overlap':grid?focus+' × '+name(peer):'Shared people · '+focus;
+    field('chart-title').textContent=org<0?'No matching organizations':matrix?'Roster overlap':grid?focus+' × '+name(peer):'Shared people · '+focus;
     field('chart-caption').textContent=matrix?
       (adjusted()?'Shared people divided by the geometric mean of both recorded rosters.':
         fraction()?'Shared people as a share of each row’s roster.':'Each cell counts people recorded at both organizations.')+
@@ -174,6 +175,9 @@ export function comparison(data,inspect,openTiming,field){
     let title=name(a)+' × '+name(b)+' · '+n+' shared',text='';
     if(a===b){
       title=name(a);text=left+' recorded people · '+frame().nodes[a].degree+' connections';
+    }else if(!left || !right){
+      title=name(a)+' × '+name(b)+' · Comparison unavailable';
+      text='No recorded roster for '+[!left?name(a):'',!right?name(b):''].filter(Boolean).join(' or ')+' in this period.';
     }else if(mode==='overlap'){
       const score=adjustedOverlap(n,left,right);
       if(adjusted() && score!==null)title+=' · '+pct(score,1)+' adjusted';
@@ -186,10 +190,10 @@ export function comparison(data,inspect,openTiming,field){
       for(const d of row.years)counts[d.order]+=included(d,cohort);
       if(cohort){
         const total=counts.reduce((sum,k)=>sum+k,0);
-        const when=cohort===FIRST?'≤ 2010':yearName(cohort);
+        const when=cohort===FIRST?'≤ 2010':cohort===ALL?'Undated qualification':yearName(cohort);
         title=(locked?'Locked · ':'')+when+' · '+name(a)+' × '+name(b)+' · '+total+' of '+n+' shared';
       }
-      text=counts[0]+' '+name(a)+' first · '+counts[1]+' same year · '+counts[2]+' '+name(b)+' first · '+counts[3]+' undated';
+      text=counts[0]+' '+name(a)+' first · '+counts[1]+' same year · '+counts[2]+' '+name(b)+' first · '+counts[3]+' undated first affiliations';
       if(peer>=0 && cursor){
         const x=years[cursor.col],y=years[cursor.row];
         const c=row.years.find(d=>d.x===x && d.y===y);
@@ -450,6 +454,7 @@ export function comparison(data,inspect,openTiming,field){
     const changed=mode!==view || frames!==timeline || !ready;
     if(view==='timing' && (frames!==timeline || mode!==view || !choose.length)){
       const nodes=timeline[timeline.length-1].nodes.filter(n=>n.people).sort((a,b)=>a.name.localeCompare(b.name));
+      choose.disabled=!nodes.length;
       choose.replaceChildren(...nodes.map(n=>new Option(n.name,String(n.id))));
     }
     frames=timeline;filters=query;year=y;progress=t;
@@ -464,7 +469,7 @@ export function comparison(data,inspect,openTiming,field){
   }
   function hide(){cancelHover();mode='';}
   for(const id of ['matrix-count','measure'])select(id).onchange=reset;
-  choose.onchange=()=>{focus(Number(choose.value),-1);reset();};
+  choose.onchange=()=>{release();focus(Number(choose.value),-1);reset();};
   button('prev-page').onclick=()=>{page--;reset();};
   button('next-page').onclick=()=>{page++;reset();};
   button('swap').onclick=()=>{focus(peer,org);reset();};

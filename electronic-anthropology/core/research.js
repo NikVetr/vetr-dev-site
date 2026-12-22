@@ -69,7 +69,7 @@ export function indexPeople(records) {
 export function personRoles(directory,filter,person){
   /** @type {Map<number,Role[]>} */ const result=new Map();
   for(const [org,rows] of directory.people[person].roles) {
-    if(org>=filter.limit)continue;
+    if(!filter.included[org])continue;
     const valid=rows.filter(row=>qualifies(row,filter));
     if(valid.length)result.set(org,valid);
   }
@@ -105,7 +105,7 @@ export function tracePerson(data,directory,request,id,kind='all') {
       if(left===right || !(matches(source)||matches(target)))continue;
       roles.set(left,source);
       nodes.add(left);nodes.add(right);
-      const a=Math.min(left,right),b=Math.max(left,right),key=a*filter.limit+b;
+      const a=Math.min(left,right),b=Math.max(left,right),key=a*filter.included.length+b;
       const link=pairs.get(key)??{a,b,weight:0};
       link.weight++;
       pairs.set(key,link);
@@ -123,11 +123,11 @@ export function tracePerson(data,directory,request,id,kind='all') {
  * @param {Dataset} data @param {Research} records @param {Request} request
  * @param {number} a @param {number} [b] @param {string|string[]} [kind] */
 export function inspectPeople(data,records,request,a,b=-1,kind='all') {
-  const filter=criteria(data,request),{year,limit}=filter;
+  const filter=criteria(data,request),{year,included}=filter;
   if(a===b || b< -1)throw new Error('Choose a different second organization.');
   /** @param {number} id */
   function roster(id) {
-    if(!Number.isInteger(id) || id<0 || id>=limit) throw new Error('Organization outside this view.');
+    if(!Number.isInteger(id) || !included[id]) throw new Error('Organization outside this view.');
     /** @type {Map<number,Role[]>} */
     const result=new Map();
     for(const row of records.roles[id]) {
@@ -157,7 +157,7 @@ export function inspectPeople(data,records,request,a,b=-1,kind='all') {
   // When filtering those, look for a matching counterpart in this scope.
   const elsewhere=new Set();
   if(!right && year===ALL && kind && filter.restricted){
-    for(let i=0;i<limit;i++)if(i!==a)for(const row of records.roles[i]){
+    for(let i=0;i<records.roles.length;i++)if(included[i] && i!==a)for(const row of records.roles[i]){
       if(qualifies(row,filter) && filter.layers.includes(row[1]))elsewhere.add(row[0]);
     }
   }

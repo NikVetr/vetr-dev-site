@@ -1,3 +1,4 @@
+import {membership,causes} from './catalog.js';
 // One time bucket per year. The last bucket also admits affiliations with no date.
 export const FIRST = 2010;
 export const LAST = 2026;
@@ -7,9 +8,9 @@ export const periodName = (/** @type {number} */ year) =>
   year === ALL ? 'All years' : year === FIRST ? '≤ 2010' : String(year);
 
 /** @typedef {[string,number,number,number,number[],number?,number?]} Family */
-/** @typedef {{dataset:string,core:Record<string,number[][]>,all:Record<string,number[][]>}} Layouts */
-/** @typedef {{nodes: Family[], patterns: number[][], core:number, beta:number, links:number[], groups:string[], dataset:string, version:number, layoutDataset?:string, layouts?:Layouts}} Dataset */
-/** @typedef {{scope?:string, roles?:string|string[], excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
+/** @typedef {{dataset:string,all:Record<string,number[][]>}} Layouts */
+/** @typedef {{nodes: Family[], patterns: number[][], organizations:ReturnType<typeof import('./catalog.js').organize>, beta:number, links:number[], groups:string[], dataset:string, version:number, layoutDataset?:string, layouts?:Layouts}} Dataset */
+/** @typedef {import('./catalog.js').Selection & {scope?:string, roles?:string|string[], excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
 /** @typedef {{a:number,b:number,weight:number}} Link */
 /** @typedef {[number,number,number,number,string,number]} Path */
 /** @typedef {{dataset:string, paths:Path[]}} Overlay */
@@ -39,9 +40,10 @@ export const spatialLayout=layout=>layout.endsWith('3') || layout==='smacofSpher
 /** @param {Dataset} data @param {Request} request */
 export function criteria(data, request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('Expected a request object.');
-  const {scope = 'core', roles: role = 'all', excludeIndexed = false, through = 'all'} = request;
-  if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed','layout'].includes(k))) throw new Error('Unknown request field.');
-  if (scope !== 'core' && scope !== 'all') throw new Error('Choose core or all for scope.');
+  const {scope = 'adjacent', roles: role = 'all', excludeIndexed = false, through = 'all'} = request;
+  if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed','layout','tiers','causes','kinds'].includes(k))) throw new Error('Unknown request field.');
+  const {entries,fit}=data.organizations;
+  const included=membership(entries,scope,request);
   const layers=roleLayers(role);
   if (typeof excludeIndexed !== 'boolean') throw new Error('excludeIndexed must be a boolean.');
   const year = through === 'all' ? ALL : through;
@@ -55,12 +57,14 @@ export function criteria(data, request) {
   const since=(/** @type {number} */ a,/** @type {number} */ b)=>
     connectionYear(starts[a],starts[b],matches[a],matches[b]);
   const layout=request.layout??'smacof';
-  const limit=scope === 'core' ? data.core : data.nodes.length;
+  const wide=scope==='all';
   const source=layout==='smacofSphere'?'smacof3':layout;
-  const coords=source==='smacof'?null:data.layouts?.[scope][source];
-  if (layout!=='smacof' && (typeof source!=='string' || !/^(smacof3|(force|tsne)[23])$/.test(source) ||
-    data.layouts?.dataset!==(data.layoutDataset??data.dataset) || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
-  return {year, starts, since, layers, restricted:layers!==roles.all, excludeIndexed, limit,coords,layout};
+  const coords=wide?data.layouts?.all[source]:fit.focus[source];
+  if (typeof source!=='string' || !/^(smacof3?|(force|tsne)[23])$/.test(source) ||
+      (wide && data.layouts?.dataset!==(data.layoutDataset??data.dataset)) ||
+      (!(wide && source==='smacof') && coords?.length!==(wide?entries.length:fit.ids.length)))
+    throw new Error('Unknown or unavailable layout.');
+  return {year, starts, since, layers, restricted:layers!==roles.all, excludeIndexed, included,wide,coords,layout};
 }
 
 /** Earliest evidence of both affiliations and a matching role on either side.
@@ -90,17 +94,19 @@ function katz(n, edges, beta) {
 
 /** @param {Dataset} data @param {Request} [request] */
 export function submit(data, request = {}) {
-  const {year,starts,since,limit,coords,layout} = criteria(data,request);
-  const nodes = data.nodes.slice(0,limit).map(([name,group,x,y,members,cx,cy],id) => {
+  const {year,starts,since,included,wide,coords,layout} = criteria(data,request);
+  const nodes = data.nodes.map(([name,,x,y,members],id) => {
     let people = 0;
-    for (let i=0;i<members.length;i+=2) {
+    if(included[id])for (let i=0;i<members.length;i+=2) {
       if (starts[members[i]] <= year) people += members[i+1];
     }
-    const xyz=coords?.[id]??(limit===data.core?[Number(cx),Number(cy)]:[x,y]);
+    const {entries,rows}=data.organizations;
+    const entry=entries[id],row=wide?id:rows[id];
+    const xyz=row<0?[0,0,0]:coords?coords[row]:[x,y];
     // The stored 3D SMACOF fit is centered. Keep each direction, discard radius.
-    const norm=layout==='smacofSphere'?Math.hypot(xyz[0],xyz[1],xyz[2]):1;
+    const norm=layout==='smacofSphere' && row>=0?Math.hypot(xyz[0],xyz[1],xyz[2]):1;
     if(!Number.isFinite(norm)||!norm)throw new Error('Cannot project organization '+id+' onto the sphere.');
-    return {id, name, group:data.groups[group], x:xyz[0]/norm,y:xyz[1]/norm,z:(xyz[2]??0)/norm,
+    return {id, name, ...entry,included:included[id],group:causes[/** @type {keyof typeof causes} */(entry.causes[0])], x:xyz[0]/norm,y:xyz[1]/norm,z:(xyz[2]??0)/norm,
       people, degree:0, strength:0, katz:0};
   });
   /** @type {Link[]} */
@@ -108,8 +114,7 @@ export function submit(data, request = {}) {
   const v = data.links;
   for (let i=0;i<v.length;i+=5) {
     const a=v[i], b=v[i+1];
-    if (a >= limit) break;
-    if (b >= limit || since(v[i+2],v[i+3]) > year) continue;
+    if (!included[a] || !included[b] || since(v[i+2],v[i+3]) > year) continue;
     const last = edges.at(-1);
     if (last && last.a===a && last.b===b) last.weight+=v[i+4];
     else {
@@ -120,9 +125,9 @@ export function submit(data, request = {}) {
     nodes[a].strength+=v[i+4];
     nodes[b].strength+=v[i+4];
   }
-  const scores = katz(limit,edges,data.beta);
+  const scores = katz(nodes.length,edges,data.beta);
   for (const node of nodes) node.katz = node.people ? scores[node.id] : 0;
-  return {through:year===ALL?'all':year, layout, nodes, edges, count:nodes.filter(n=>n.people>0).length};
+  return {through:year===ALL?'all':year, layout, wide, nodes, edges, count:nodes.filter(n=>n.people>0).length};
 }
 
 /** With all roles, cosine similarity between binary membership vectors.
@@ -185,15 +190,20 @@ export function includesType(kind,type){
  * the professional metrics and every historical frame.
  * @param {Dataset} data @param {Overlay} file @param {Request} request @param {string|string[]} kind */
 export function personalLinks(data,file,request,kind) {
-  const {year,since,limit}=criteria(data,request);
+  const {year,since,included}=criteria(data,request);
   /** @type {Link[]} */
   const edges=[];
   if (year !== ALL) return edges;
+  /** @type {Map<number,Link>} */
+  const pairs=new Map();
   for (const [a,b,x,y,type,w] of file.paths) {
-    if (b>=limit || since(x,y)>year || !includesType(kind,type)) continue;
-    const last=edges.at(-1);
-    if (last && last.a===a && last.b===b) last.weight+=w;
-    else edges.push({a,b,weight:w});
+    if (!included[a] || !included[b] || since(x,y)>year || !includesType(kind,type)) continue;
+    const key=a*included.length+b,link=pairs.get(key);
+    if(link)link.weight+=w;
+    else {
+      const item={a,b,weight:w};
+      edges.push(item);pairs.set(key,item);
+    }
   }
   return edges;
 }
@@ -202,15 +212,15 @@ export function personalLinks(data,file,request,kind) {
  * Exact years are retained even when the timeline folds them into the first frame.
  * @param {Dataset} data @param {Request} request @param {number} org */
 export function timing(data,request,org){
-  const {year,starts,since,limit}=criteria(data,request);
-  if(!Number.isInteger(org) || org<0 || org>=limit)throw new Error('Choose an organization in this view.');
+  const {year,starts,since,included}=criteria(data,request);
+  if(!Number.isInteger(org) || !included[org])throw new Error('Choose an organization in this view.');
   /** @type {Map<number,Map<number,Map<number,number>>>} */
   const groups=new Map();
   const links=data.links;
   for(let i=0;i<links.length;i+=5){
     const a=links[i],b=links[i+1];
     if(a>org)break;
-    if(b>=limit || (a!==org && b!==org))continue;
+    if(!included[a] || !included[b] || (a!==org && b!==org))continue;
     const peer=org===a?b:a;
     const x=starts[links[i+(org===a?2:3)]],y=starts[links[i+(org===a?3:2)]];
     const date=since(links[i+2],links[i+3]);

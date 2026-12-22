@@ -3,22 +3,24 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {openPage} from '../../scripts/landing-art/browser.mjs';
 
+const fit=JSON.parse(readFileSync(new URL('../data/focus.json',import.meta.url),'utf8')).focus.smacof;
 const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.url),'utf8'));
 const {page,errors,close}=await openPage('electronic-anthropology/',{width:1400,height:900});
 try {
   const totals=()=>page.locator('#totals').textContent();
-  assert.equal(await totals(),'38 organizations · 265 links');
+  assert.equal(await totals(),'162 organizations · 845 links');
   const simulated=await page.evaluate(()=>{
     const api=/** @type {Window & {ElectronicAnthropology:{submit:(r:object)=>{edges:unknown[]}}}} */ (/** @type {unknown} */ (window));
     return api.ElectronicAnthropology.submit({through:2025}).edges.length;
   });
-  assert.equal(simulated,164);
+  assert.equal(simulated,243);
   const pos=await page.locator('#map').boundingBox();
   assert.ok(await page.locator('#options').isVisible());
   await page.locator('#provisional').click();
   assert.ok(await page.locator('#guide .caution').isVisible());
   await page.keyboard.press('Escape');
-  const nodeX=pos.x+pos.width/2-5, nodeY=pos.y+pos.height/2-33;
+  const unit=Math.min(pos.width-135,pos.height-78)/1.53;
+  const nodeX=pos.x+pos.width/2+fit[10][0]*unit,nodeY=pos.y+pos.height/2-fit[10][1]*unit;
   assert.equal(await page.locator('#warp-scale').inputValue(),'10');
   assert.equal(await page.locator('#zoom-scale').inputValue(),'10');
   // Short passes should never take focus. Longer ones fade unrelated lines.
@@ -26,18 +28,18 @@ try {
   await page.waitForTimeout(65);
   assert.ok(await page.locator('#tip').isHidden());
   // The CEA–Lightcone line is inert until one endpoint is pinned.
-  await page.mouse.move(nodeX-88,nodeY+3);
+  await page.mouse.move(nodeX+(fit[27][0]-fit[10][0])*unit*.55,nodeY-(fit[27][1]-fit[10][1])*unit*.55);
   await page.waitForTimeout(310);
   assert.ok(await page.locator('#tip').isHidden());
-  await page.mouse.click(nodeX-88,nodeY+3);
+  await page.mouse.click(nodeX+(fit[27][0]-fit[10][0])*unit*.55,nodeY-(fit[27][1]-fit[10][1])*unit*.55);
   assert.ok(await page.locator('#inspect').isHidden());
   await page.mouse.click(nodeX,nodeY);
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
   const pinned=await page.locator('#map').boundingBox();
   assert.deepEqual(pinned,pos,'Opening details must preserve the viewport');
-  const factor=Math.min((pinned.width-135)/1.51,(pinned.height-78)/1.43);
-  const edgeX=pinned.x+pinned.width/2+factor*(.75*data.nodes[10][5]+.25*data.nodes[27][5]-.051);
-  const edgeY=pinned.y+pinned.height/2-factor*(.75*data.nodes[10][6]+.25*data.nodes[27][6]-.032);
+  const factor=Math.min(pinned.width-135,pinned.height-78)/1.53;
+  const edgeX=pinned.x+pinned.width/2+factor*(.45*fit[10][0]+.55*fit[27][0]);
+  const edgeY=pinned.y+pinned.height/2-factor*(.45*fit[10][1]+.55*fit[27][1]);
   await page.mouse.move(edgeX,edgeY);
   await page.locator('#tip').filter({hasText:'CEA ↔ Lightcone'}).waitFor({timeout:3000});
   assert.equal(await page.locator('#tip section').count(),0);
@@ -63,7 +65,7 @@ try {
     ctx.clearRect=(...args)=>{frames.push([performance.now(),1]);strokes=0;clear(...args);};
     ctx.stroke=(/** @type {Path2D|undefined} */ path=undefined)=>{
       const frame=frames.at(-1);
-      if(frame && ++strokes<=265)frame[1]=Math.min(frame[1],ctx.globalAlpha);
+      if(frame && ++strokes<=845)frame[1]=Math.min(frame[1],ctx.globalAlpha);
       if(path)stroke(path);else stroke();
     };
   });
@@ -145,18 +147,18 @@ try {
   await page.locator('#play').click();
   await page.waitForFunction(()=>document.querySelector('#period')?.textContent==='2015');
   await page.locator('#play').click();
-  assert.match(await totals(),/organizations · (32|37) links/);
+  assert.match(await totals(),/organizations · (36|43) links/);
   await page.locator('#year').press('End');
   await page.locator('#year').press('ArrowLeft');
-  assert.equal(await totals(),'38 organizations · 234 links');
+  assert.equal(await totals(),'90 organizations · 401 links');
   await page.locator('#year').press('End');
   await page.locator('#all').click();
   assert.equal(await totals(),'4,959 organizations · 40,860 links');
-  await page.locator('#core').click();
+  await page.locator('#adjacent').click();
   for(const layout of ['force2','force3','tsne2','tsne3','smacof3','smacofSphere','smacof']){
     await page.locator('#layout').selectOption(layout);
     assert.equal(await page.locator('#rotation').isVisible(),layout.endsWith('3')||layout==='smacofSphere');
-    assert.equal(await totals(),'38 organizations · 265 links');
+    assert.equal(await totals(),'162 organizations · 845 links');
   }
   await page.locator('#node-law').selectOption('log');
   await page.locator('#edge-law').selectOption('linear');
@@ -167,14 +169,14 @@ try {
   await page.locator('#roles summary').click();
   assert.ok(await page.locator('#path-options').isHidden());
   await page.locator('#all-roles').uncheck();
-  assert.equal(await totals(),'38 organizations · 0 links');
+  assert.equal(await totals(),'162 organizations · 0 links');
   await page.locator('#role-list [value=board]').check();
-  assert.equal(await totals(),'38 organizations · 140 links');
+  assert.equal(await totals(),'162 organizations · 284 links');
   await page.locator('#role-list [value=other]').check();
-  assert.equal(await totals(),'38 organizations · 254 links');
+  assert.equal(await totals(),'162 organizations · 794 links');
   assert.equal(await page.locator('#role-summary').textContent(),'Board, Other');
   await page.locator('#all-roles').check();
-  assert.equal(await totals(),'38 organizations · 265 links');
+  assert.equal(await totals(),'162 organizations · 845 links');
   for (const size of ['degree','strength','katz','equal','people']) await page.locator('#size').selectOption(size);
   /** @type {string[]} */ const traffic=[];
   page.on('request', (/** @type {{url:()=>string}} */ r)=>traffic.push(r.url()));
@@ -184,7 +186,7 @@ try {
   await page.locator('#personal-options').waitFor({state:'visible'});
   assert.equal(await page.locator('#private-key').isVisible(),true);
   await page.locator('#personal-only').check();
-  assert.equal(await totals(),'38 organizations · 3 personal pairs');
+  assert.equal(await totals(),'162 organizations · 3 personal pairs');
   await page.locator('#personal-only').uncheck();
   await page.locator('#path-list [value=friends]').uncheck();
   assert.match(await page.locator('#filter-note').textContent(),/2 pairs with personal paths/);
@@ -193,9 +195,9 @@ try {
   await page.locator('#path-list [value=roommates]').uncheck();
   assert.ok(await page.locator('#private-key').isHidden());
   await page.locator('#personal-only').check();
-  assert.equal(await totals(),'38 organizations · 3 personal pairs');
+  assert.equal(await totals(),'162 organizations · 3 personal pairs');
   await page.locator('#clear-file').click();
-  assert.equal(await totals(),'38 organizations · 265 links');
+  assert.equal(await totals(),'162 organizations · 845 links');
   assert.equal(await page.locator('#path-list input').count(),0);
   assert.equal(await page.locator('#private-key').isVisible(),false);
   assert.deepEqual(traffic,[]);

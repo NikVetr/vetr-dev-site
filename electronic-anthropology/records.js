@@ -229,11 +229,11 @@ export function showTrace(box,data,directory,trace,choosePerson,chooseOrg,person
     'Rings mark this person’s affiliations. Solid lines join them. Dashed lines show links through another person’s reported relationship with them.']);
   list.append(el('h3',{},[format(roles.size)+' of '+format(total)+(total===1?' organization':' organizations')]),note);
   for(const [id,rows] of [...roles].sort((a,b)=>firstYear(a[1])-firstYear(b[1]))){
-    const when=firstYear(rows);
+    const [,,when,,title]=rows.reduce((a,b)=>b[2]<a[2]?b:a);
     const button=el('button',{class:'visit-org'},[data.nodes[id][0]+' →']);
     button.onclick=()=>chooseOrg(id);
     list.append(el('section',{},[button,el('details',{},[
-      el('summary',{},[(when===ALL?'Undated':'By '+when)+' · '+rows[0][4]]),
+      el('summary',{},[(when===ALL?'Undated':'By '+when)+' · '+title]),
       evidence(data.nodes[id][0],rows)
     ])]));
   }

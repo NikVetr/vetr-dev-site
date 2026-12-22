@@ -1,6 +1,15 @@
 # Run from electronic-anthropology with Rscript layouts.R. Layouts stay fixed during playback.
 data <- jsonlite::read_json("data/network.json")
+wide <- "--all" %in% commandArgs(trailingOnly = TRUE)
 raw <- matrix(unlist(data$links), ncol = 5L, byrow = TRUE)
+if (!wide) {
+  catalog <- jsonlite::read_json("data/catalog.json")
+  ids <- which(vapply(data$nodes, `[[`, "", 1L) %in% names(catalog))
+  stopifnot(length(ids) == length(catalog))
+  data$nodes <- data$nodes[ids]
+  raw[, 1:2] <- match(raw[, 1:2] + 1L, ids) - 1L
+  raw <- raw[complete.cases(raw), ]
+}
 pairs <- aggregate(raw[, 5], list(a = raw[, 1]+1L, b = raw[, 2]+1L), sum)
 sizes <- vapply(data$nodes, function(n) {
   v <- unlist(n[[5]])
@@ -48,7 +57,7 @@ spring <- function(graph, weights, dim) {
   for (j in seq_along(ids)) {
     rows <- which(groups$membership == ids[j])
     sub <- igraph::induced_subgraph(graph, rows)
-    points <- normalize(igraph::layout_with_fr(sub, dim = dim,
+    points <- if (length(rows) == 1L) matrix(0, 1, dim) else normalize(igraph::layout_with_fr(sub, dim = dim,
       niter = if (length(rows) > 1000L) 160L else 500L, grid = "nogrid"))
     if (j > 1L) {
       points <- points * 0.075
@@ -69,7 +78,7 @@ layouts <- function(n) {
   g <- igraph::add_edges(g, as.vector(rbind(edges$a, edges$b)))
   message(n, " nodes, ", nrow(edges), " links, ", igraph::components(g)$no, " components")
   set.seed(908 + n)
-  perplexity <- if (n == data$core) 5L else 15L
+  perplexity <- if (wide) 15L else 5L
   local <- roster_neighbors(edges, n, 3L * perplexity)
   out <- list()
   for (dim in 2:3) {
@@ -85,5 +94,7 @@ layouts <- function(n) {
   out
 }
 
-result <- list(dataset = data$dataset, core = layouts(data$core), all = layouts(length(data$nodes)))
-jsonlite::write_json(result, "data/layouts.json", digits = 6, auto_unbox = TRUE)
+fit <- layouts(length(data$nodes))
+result <- if (wide) list(dataset = data$dataset, all = fit) else
+  list(dataset = data$dataset, ids = ids - 1L, focus = fit)
+jsonlite::write_json(result, if (wide) "data/layouts.json" else "data/focus.json", digits = 6, auto_unbox = TRUE)

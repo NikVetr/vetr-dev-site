@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=12"></script>
+  <script type="module" src="app.js?v=13"></script>
 </head>
 <body>
 <header>
@@ -24,8 +24,9 @@
     <h1>Electronic Anthropology</h1>
   </div>
   <div id="scope" class="switch" role="group" aria-label="Organization coverage">
-    <button id="core" aria-pressed="true">Core <b>38</b></button>
-    <button id="all" aria-pressed="false">All <b>4,959</b></button>
+    <button id="core" aria-pressed="false" title="Tiers 1–3">Core <b></b></button>
+    <button id="adjacent" aria-pressed="true" title="Core plus adjacent organizations">+ Adjacent <b></b></button>
+    <button id="all" aria-pressed="false">All <b></b></button>
   </div>
   <div class="actions">
     <button id="find" title="Find an organization (/)" aria-label="Find an organization"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><span>Find</span></button>
@@ -39,7 +40,7 @@
   <section id="stage" aria-label="Organization network">
     <canvas id="map" aria-label="Interactive map of shared professional affiliations. Use Find for keyboard access to every visible organization."></canvas>
     <div id="summary">
-      <h2>Effective altruism &amp; adjacent organizations</h2>
+      <h2 id="scope-name">Effective altruism &amp; adjacent organizations</h2>
       <p id="totals" aria-live="polite">Loading affiliations…</p>
       <div id="filter-note"></div>
       <button id="provisional">Provisional data · Limitations</button>
@@ -93,6 +94,12 @@
         <button value="overlap" aria-pressed="false">Overlap</button>
         <button value="timing" aria-pressed="false">Timing</button>
       </div>
+      <details id="org-filters">
+        <summary>Organizations<span id="org-summary"></span></summary>
+        <p class="note">Counts cover the selected scope across all years. Match any checked option in each section. Both ends of a link must qualify.</p>
+        <div class="filter-actions"><button id="tier-guide">How tiers work</button><button id="reset-orgs" hidden>Reset</button></div>
+        <div id="org-choices"></div>
+      </details>
       <div id="matrix-options" hidden>
         <label>Show cells by
           <select id="measure"><option value="count">Shared people</option><option value="fraction">Share of row roster</option><option value="cosine">Size-adjusted overlap</option></select>
@@ -123,7 +130,7 @@
         </select>
       </label>
       <div id="rotation" hidden>
-        <label class="check"><input type="checkbox" id="pan">Pan instead of rotating on drag</label>
+        <label class="check"><input type="checkbox" id="pan">Pan with left drag</label>
       </div>
       <p id="layout-note" class="note"></p>
       </div>
@@ -170,7 +177,8 @@
       <div class="scales">
       <label>Color
         <select id="color">
-          <option value="group">Group</option>
+          <option value="group">Main cause</option>
+          <option value="tier">Tier</option>
           <option value="age">First evidence</option>
           <option value="plain">Single color</option>
         </select>
@@ -213,8 +221,9 @@
       <p id="category"></p>
       <button id="person-map" hidden>View on map</button>
       <button id="person-return" hidden></button>
-      <button id="full-record" hidden>Show all roles and years</button>
+      <button id="full-record" hidden>Show all organizations, roles and years</button>
       <div id="organization">
+        <details class="records" id="classification"></details>
         <details class="records" id="org-profile" hidden></details>
         <dl id="stats"></dl>
         <p id="mean-links" class="note"></p>
@@ -288,35 +297,44 @@
     <p>Pause over a circle for an eighth of a second to focus. Other lines fade over the next three quarters of a second. Click a circle to lock the view and open its details. Hover over a connected line to preview it, then click to lock the line. Click the same line again or press Escape to return to the organization. Click empty space to unpin. Dragging or zooming keeps the group together. Press Escape, close the details or click the pinned circle again to release it. Choose a neighbor in the side panel to inspect a crowded line. Drag to pan and scroll or pinch to zoom. Scroll over the timeline to step through years. Press Space to play or pause, / to search, and Escape to close a panel.</p>
     <p>In the private view, hover over a pinned line to see names, roles and reported personal paths. Keep the pointer on the line and scroll to read a longer list. Click for sources. Arrows between organizations show which affiliation has earlier dated evidence. Roles can overlap, and records can be incomplete.</p>
     <p>The direct links chart shows how many other organizations share at least one recorded person over time. The striped bar includes undated roles. The shortest paths chart counts other organizations one, two or at least three links away. None means no path connects them. Local clustering measures how often two neighbors share someone. Each plot uses professional links only, regardless of weight. One person with three affiliations can create a triangle.</p>
-    <p>Find searches the organizations in view and everyone in the unlocked directory. Select a name here or in a roster to see only their links. Circled nodes show their own affiliations. The map expands to All if their record extends outside Core. Role, evidence and year filters still apply. Use Fit to frame the highlighted nodes.</p>
+    <p>Find searches the organizations in view and everyone in the unlocked directory. Select a name here or in a roster to see only their links. Circled nodes show their own affiliations. From the default view the map expands to All for people with records outside the catalog. Explicit Core and organization filters stay in place. Role, evidence and year filters still apply. Use Fit to frame the highlighted nodes.</p>
     <p>The Animations switch overrides your device’s reduced-motion preference. Your choice also applies to other vetr.dev pages that use this setting. With animations off, playback steps through years immediately and the hover lens stays off.</p>
     <p>Radius sets the area affected by the lens. Warp spreads positions apart and Zoom enlarges circles. Warp and Zoom start at 10%. Radius starts at 100%. The optional boundary shows the lens area. Lines blend the colors of their endpoints. Dashed lines have a pink center and represent personal paths.</p>
     <p>The password unlocks people and sources in this tab. A connection needs the selected role at either end. A board member can connect to staff through their own work history or through a personal disclosure. Both endpoints must meet the evidence filters. Rosters include all eligible roles. Select Personal relationships only to hide professional lines on the map. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
+    <h3 id="tier-heading">Which organizations count as Core?</h3>
+    <p>Core combines three definitions, applied in order. Choose one or more under Organizations to test how the definition affects the graph. No tier uses staff overlap, personal ties or network scores.</p>
+    <ol>
+      <li><b>EA identity or service.</b> An explicit EA name, public identification with the movement, or a documented purpose serving its community. Includes local groups and movement programs.</li>
+      <li><b>EA origins.</b> Founding evidence describes a project created to put EA principles into practice. A founder’s personal views alone are insufficient.</li>
+      <li><b>Cross-cause comparison.</b> A stated method for choosing among different causes when allocating resources or advising others. This broader comparison group need not identify with EA.</li>
+    </ol>
+    <p><b>+ Adjacent</b> adds selected organizations in related fields. <b>All</b> also includes unassessed records. Unassessed means we have not classified the record. Coverage is uneven. The catalog is provisional and does not enumerate every qualifying organization.</p>
+    <p>Inspect a node and expand its tier for the evidence. A classification applies across the timeline, including when the evidence is historical. Chapters, programs, hosts and potential aliases can have separate records. Counts describe archive records, not distinct legal entities. Color shows the first cause by default. Filters match any listed cause.</p>
     <h3>Scope and measurement</h3>
-    <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. The Other category can include advisory roles, participation in programs, scholarships and pledges. Uncheck Other to focus on staff, leadership and board roles. “Index-only” means evidence from a search index.</p>
+    <p>The Other category can include advisory roles, participation in programs, scholarships and pledges. Uncheck Other to focus on staff, leadership and board roles. “Index-only” means evidence from a search index.</p>
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>
     <h3>What proximity means</h3>
-    <p>Positions stay fixed across years and filters. SMACOF fits distances across the whole map. Core uses direct overlap. All uses Katz proximity, including indirect connections. The full 2D fit reached its iteration limit. Both 3D fits converged. Well-connected organizations often sit near the middle.</p>
-    <p>The 2.5D sphere projects each 3D SMACOF point outward from the center onto a common surface. It preserves directions and discards radial distance. Lines connect the endpoints through the sphere. Fainter circles lie on the far side. Two circles can overlap on screen even if they lie on opposite sides. Drag to rotate and check their positions.</p>
+    <p>Positions stay fixed across years and filters. SMACOF fits distances across the whole map. Core and + Adjacent share one fit to direct overlap. All uses Katz proximity, including indirect connections. The full 2D fit reached its iteration limit. Both catalog fits and the full 3D fit converged. Well-connected organizations often sit near the middle.</p>
+    <p>The 2.5D sphere projects each 3D SMACOF point outward from the center onto a common surface. It preserves directions and discards radial distance. Links follow shorter great-circle arcs along the surface. Fainter circles lie on the far side. Two circles can overlap on screen even if they lie on opposite sides. In either 3D view, drag to rotate, right-drag or Shift-drag to pan, and middle-drag vertically to zoom.</p>
     <p>t-SNE favors local similarity between recorded rosters, accounting for their sizes. Distances between clusters are unreliable. Force-directed layouts pull together organizations that share people. Five disconnected groups in All sit separately on the right in the initial force view. These projections use all-time professional data. A close position never guarantees a link.</p>
     <table>
       <caption>How often is the nearest neighbor linked?</caption>
-      <thead><tr><th>Layout</th><th>Core</th><th>All</th></tr></thead>
+      <thead><tr><th>Layout</th><th>Core</th><th>+ Adjacent</th><th>All</th></tr></thead>
       <tbody>
-        <tr><td>SMACOF 2D</td><td>31 / 38</td><td>26.8%</td></tr>
-        <tr><td>SMACOF sphere</td><td>36 / 38</td><td>7.1%</td></tr>
-        <tr><td>SMACOF 3D</td><td>36 / 38</td><td>11.5%</td></tr>
-        <tr><td>t-SNE 2D</td><td>37 / 38</td><td>96.4%</td></tr>
-        <tr><td>t-SNE 3D</td><td>38 / 38</td><td>98.5%</td></tr>
-        <tr><td>Force 2D</td><td>27 / 38</td><td>47.5%</td></tr>
-        <tr><td>Force 3D</td><td>36 / 38</td><td>72.2%</td></tr>
+        <tr><td>SMACOF 2D</td><td>53 / 132</td><td>79 / 162</td><td>26.8%</td></tr>
+        <tr><td>SMACOF sphere</td><td>57 / 132</td><td>88 / 162</td><td>7.1%</td></tr>
+        <tr><td>SMACOF 3D</td><td>55 / 132</td><td>85 / 162</td><td>11.5%</td></tr>
+        <tr><td>t-SNE 2D</td><td>104 / 132</td><td>150 / 162</td><td>96.4%</td></tr>
+        <tr><td>t-SNE 3D</td><td>114 / 132</td><td>159 / 162</td><td>98.5%</td></tr>
+        <tr><td>Force 2D</td><td>40 / 132</td><td>58 / 162</td><td>47.5%</td></tr>
+        <tr><td>Force 3D</td><td>51 / 132</td><td>75 / 162</td><td>72.2%</td></tr>
       </tbody>
     </table>
-    <p class="note">Each organization gets one vote. Distances use the original coordinates, including depth in 3D. Links use the updated all-years professional records. The layouts predate the follow-up. This check measures adjacency and cannot establish record accuracy.</p>
+    <p class="note">Each organization gets one vote. Distances use the original coordinates, including depth in 3D. Links use the updated all-years professional records. The All layouts predate the follow-up. This check measures adjacency and cannot establish record accuracy.</p>
     <p>Drag a 3D layout to rotate it. Shift-drag to pan. Fit resets the camera. When a neighbor is offscreen, hovering keeps the focus fixed and scales the neighborhood to fit. If that would crowd the nodes, the group shifts into open space. This can change distances and directions. Turn the lens and pull off when comparing different neighborhoods. Names stay on the same side of a node while visible. Turn on Let names move around nodes for animated repositioning. Dense areas show as many names as fit. Zoom for more.</p>
     <p>Linear node area is proportional to the selected measure. Square root and log compress differences. Line width starts at square root. The two sliders change circle diameter and line width independently. These controls leave the underlying counts unchanged.</p>
     <h3>Source</h3>
-    <p>EA network research archive, Expansion 23, with the December 20 follow-up. The graph includes 3,467 supporting observations across 1,946 assigned histories. The 1,303 remaining claims are separate review notes. Professional counts deduplicate people within each organization family. Positions come from the retained Expansion 22 maps. One personal disclosure may create multiple paths. Dates and current relationship status are often unknown. Personal paths never affect professional scores.</p>
+    <p>EA network research archive, Expansion 23, with the December 20 follow-up. The graph includes 3,467 supporting observations across 1,946 assigned histories. The 1,303 remaining claims are separate review notes. Professional counts deduplicate people within each organization family. The catalog positions use the updated graph. All keeps the archived positions. One personal disclosure may create multiple paths. Dates and current relationship status are often unknown. Personal paths never affect professional scores.</p>
     <p>Open an organization for its latest leadership sources and available financial filings. These profiles are separate from the historical graph. In the unlocked All years view, Rosters shows the original transcriptions. Research adds the December 22 verification, roster, authority and grant reports. These provisional findings do not alter graph counts. Grant records may describe the same action from several sources.</p>
   </div>
 </dialog>

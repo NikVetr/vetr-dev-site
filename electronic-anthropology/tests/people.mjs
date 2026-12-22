@@ -5,6 +5,7 @@ import {createCipheriv,randomBytes,pbkdf2Sync} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {openPage} from '../../scripts/landing-art/browser.mjs';
 
+const fit=JSON.parse(readFileSync(new URL('../data/focus.json',import.meta.url),'utf8')).focus.smacof;
 const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.url),'utf8'));
 const names=['Élodie Example','Sam Sample','No Roster','Peripheral Only'];
 const roles=data.nodes.map(()=>[]);
@@ -13,6 +14,7 @@ roles[27][0][2]=2024;
 roles[10].push([1,1,2020,false,'Director','']);
 roles[35].push([1,0,2020,false,'Staff','']);
 roles[52].push([3,0,2020,false,'Staff','']);
+roles[60].push([0,0,2017,false,'Early position','']);
 const records={dataset:data.dataset,names,roles,ties:[[0,1,'friends','historical',false,'https://example.org/link',[],[['a_describes_b',true]]]],
   paths:[[10,35,0,0,'friends',1],[10,27,0,0,'friends',1]],
   leadership:{10:{roles:'Director · Fictional Leader',checked:'2026-12-22'}},
@@ -56,9 +58,9 @@ try {
   await page.locator('#tabs button',{hasText:'People'}).click();
   await page.locator('#fit').click();
   const map=await page.locator('#map').boundingBox();
-  const factor=Math.min((map.width-135)/1.51,(map.height-78)/1.43);
-  const edgeX=map.x+map.width/2+factor*(.75*data.nodes[10][5]+.25*data.nodes[27][5]-.051);
-  const edgeY=map.y+map.height/2-factor*(.75*data.nodes[10][6]+.25*data.nodes[27][6]-.032);
+  const factor=Math.min(map.width-135,map.height-78)/1.53;
+  const edgeX=map.x+map.width/2+factor*(.45*fit[10][0]+.55*fit[27][0]);
+  const edgeY=map.y+map.height/2-factor*(.45*fit[10][1]+.55*fit[27][1]);
   await page.mouse.move(edgeX,edgeY);
   const tip=page.locator('#tip');
   await tip.locator('.personal').waitFor();
@@ -79,8 +81,8 @@ try {
   assert.equal(await tip.locator('.personal').count(),0);
   await page.locator('#show-paths').check();
   assert.equal(await page.locator('.roster tbody tr').count(),2);
-  assert.deepEqual(await page.locator('#distances span').allTextContents(),['30','7','0','0']);
-  assert.match(await page.locator('#clustering').textContent(),/of 435 neighbor pairs/);
+  assert.deepEqual(await page.locator('#distances span').allTextContents(),['91','70','0','0']);
+  assert.match(await page.locator('#clustering').textContent(),/of 4,095 neighbor pairs/);
   await page.locator('.roster summary').first().click();
   assert.equal(await page.locator('.evidence a').first().getAttribute('href'),'https://example.org/source');
   // Count actual line strokes on each frame. Circles and label leaders use different widths.
@@ -102,6 +104,7 @@ try {
   assert.equal(await page.locator('#all').getAttribute('aria-pressed'),'true');
   assert.match(await page.locator('#category').textContent(),/6 professional links · 7 personal pairs/);
   assert.equal(await page.locator('.visit-org').count(),4);
+  assert.match(await page.locator('.profile').textContent(),/By 2017 · Early position/);
   await page.waitForFunction(()=>{
     const counts=(/** @type {any} */(window)).counts;
     return counts.solid===6 && counts.dashed===7;
@@ -117,7 +120,7 @@ try {
   assert.ok(await page.locator('#year').isEnabled());
   await page.locator('#show-paths').uncheck();
   assert.doesNotMatch(await page.locator('#category').textContent(),/personal/);
-  await page.locator('#core').click();
+  await page.locator('#adjacent').click();
   assert.match(await page.locator('#category').textContent(),/3 professional links/);
   await page.locator('#person-return').click();
   await page.locator('#inspect [data-close]').click();
@@ -139,7 +142,7 @@ try {
   assert.ok(await page.locator('#inspect').isHidden());
   await page.locator('#resume').click();
   assert.ok(await page.locator('#inspect').isVisible());
-  await page.locator('#core').click();
+  await page.locator('#adjacent').click();
   await find('Peripheral Only');
   assert.equal(await page.locator('.visit-org').count(),1);
   await find('No Roster');
