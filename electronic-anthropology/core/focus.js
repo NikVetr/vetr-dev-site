@@ -14,7 +14,7 @@ export function fitNeighbors(pin,origin,peers,width,height){
     up=Math.max(up,-y);down=Math.max(down,y);
     outside ||= p.u<0 || p.u>width || p.v<0 || p.v>height;
   }
-  if(!outside)return targets;
+  if(!outside)return {targets,sx:1,sy:1};
   const marginX=Math.min(55,width*.12),marginY=Math.min(45,height*.12);
   const room=(/** @type {number} */ side,/** @type {number} */ margin)=>side-Math.min(margin,side*.25);
   const fit=Math.min(1,left?room(pin.x,marginX)/left:1,right?room(width-pin.x,marginX)/right:1,
@@ -41,7 +41,7 @@ export function fitNeighbors(pin,origin,peers,width,height){
   for(const p of peers){
     targets.set(p.id,{x:pin.x+dx+sx*(p.u-origin.u),y:pin.y+dy+sy*(p.v-origin.v),r:p.baseRadius*radius});
   }
-  if(!cramped)return targets;
+  if(!cramped)return {targets,sx,sy};
   if(peers.length===1){
     for(const p of targets.values()){
       if(Math.hypot(p.x-pin.x,p.y-pin.y)<pin.r+p.r+9){
@@ -74,5 +74,5 @@ export function fitNeighbors(pin,origin,peers,width,height){
       p.y=Math.max(marginY,Math.min(height-marginY,p.y));
     }
   }
-  return targets;
+  return {targets,sx,sy};
 }

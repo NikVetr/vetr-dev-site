@@ -89,6 +89,33 @@ try{
   assert.ok(await page.locator('#inspect').isVisible(),'Zoom keeps the pin');
   await page.mouse.click(bounds.x+u,bounds.y+v);
   assert.ok(await page.locator('#inspect').isHidden(),'A click on the same blank area unpins');
+  // Recreate the dense zoomed view. Every settled annotation must belong
+  // to the pin or one of its neighbors, including after pulling them in.
+  await page.locator('#all').click();
+  await page.locator('#find').click();
+  await page.locator('#query').fill('CEA');await page.locator('#query').press('Enter');
+  await page.evaluate(()=>{
+    const ctx=/** @type {HTMLCanvasElement} */(document.querySelector('#map')).getContext('2d');
+    if(!ctx)throw Error('Missing map');
+    const fill=ctx.fillText.bind(ctx),clear=ctx.clearRect.bind(ctx),names=new Set();
+    Object.assign(window,{names});
+    ctx.clearRect=(...args)=>{names.clear();clear(...args);};
+    ctx.fillText=(name,...args)=>{if(ctx.globalAlpha>.95)names.add(name);fill(name,...args);};
+  });
+  await move(bounds.width/2,bounds.height/2);
+  await page.waitForTimeout(420);
+  await page.mouse.wheel(0,-470);
+  await page.waitForTimeout(1250);
+  const labels=/** @type {string[]} */(await page.evaluate(()=>[...(/** @type {any} */(window)).names]));
+  const {labelFor}=await import('../map.js');
+  const nearby=await page.evaluate(()=>{
+    const graph=(/** @type {any} */(window)).ElectronicAnthropology.submit({scope:'all'});
+    const ids=new Set([10]);
+    for(const {a,b} of graph.edges)if(a===10 || b===10)ids.add(a===10?b:a);
+    return [...ids].map(id=>graph.nodes[id]);
+  });
+  const allowed=new Set(nearby.map(labelFor));
+  assert.ok(labels.length>5 && labels.every(label=>allowed.has(label)),labels.join(', '));
   assert.deepEqual(errors,[]);
   console.log('Stable lock and release, top-edge coverage, pan and zoom passed');
 }finally{await close();}

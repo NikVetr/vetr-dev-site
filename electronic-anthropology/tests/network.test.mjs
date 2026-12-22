@@ -256,3 +256,27 @@ test('tiers are independent of the links and facets apply at both ends of all pr
   const file={dataset:data.dataset,paths:[[0,10,0,0,'friends',1],[0,11,0,0,'friends',1],[0,10,0,0,'family',2],[0,31,0,0,'friends',1]]};
   assert.deepEqual(personalLinks(data,file,query,'all'),[{a:0,b:10,weight:3},{a:0,b:11,weight:1}]);
 });
+
+test('great circles follow the surface in both directions and keep displayed endpoints',async()=>{
+  const {surfaceArc}=await import('../core/sphere.js');
+  const camera={cx:0,cy:0,factor:200};
+  const a={x:200,y:0,u:200,v:0,z:0},b={x:0,y:160,u:0,v:160,z:.6};
+  const half=(/** @type {typeof b} */ q,base=true)=>{
+    const points=/** @type {number[][]} */([]);
+    surfaceArc(a,q,camera,0,.5,base,(x,y,t,z)=>points.push([x,y,t,z]));
+    assert.ok(points.length>3);
+    if(base)for(const [x,y,,z] of points)assert.ok(Math.abs(Math.hypot(x/200,y/200,z)-1)<1e-10);
+    return points[points.length-1];
+  };
+  const [x,y,t,z]=half(b);
+  assert.equal(t,.5);
+  assert.ok(Math.abs(x-200/Math.SQRT2)<1e-8 && Math.abs(y-160/Math.SQRT2)<1e-8);
+  assert.ok(Math.abs(z-.6/Math.SQRT2)<1e-8);
+  half({...a,u:-200,x:-200});
+  const moved=half({...b,x:10,y:140},false);
+  assert.ok(Math.abs(moved[0]-x-5)<1e-8 && Math.abs(moved[1]-y+10)<1e-8);
+  const points=/** @type {number[][]} */([]);
+  surfaceArc(b,a,camera,.5,1,true,(u,v)=>points.push([u,v]));
+  assert.ok(Math.hypot(points[0][0]-x,points[0][1]-y)<1e-8);
+  assert.ok(Math.hypot(points[points.length-1][0]-200,points[points.length-1][1])<1e-8);
+});

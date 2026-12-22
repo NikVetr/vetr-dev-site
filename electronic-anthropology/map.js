@@ -1,3 +1,4 @@
+import {surfaceArc} from './core/sphere.js';
 import {tiers} from './core/catalog.js';
 import {fitNeighbors} from './core/focus.js';
 import {spatialLayout} from './core/network.js';
@@ -71,6 +72,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   }
   let selection=-1, other=-1, hover=-1, start=0, duration=0, raf=0;
   let px=-1,py=-1, lensX=-1,lensY=-1,power=0;
+  let camera={cx:0,cy:0,factor:1};
   let range=0,yaw=0,pitch=0,lastPaint=0;
   /** @type {Map<number,{owner:number,x:number,y:number,r:number,start:number}>} */
   const journeys=new Map();
@@ -83,7 +85,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   let stamp='',baseX=0,baseY=0;
   /** @type {Set<number>} */ const moving=new Set();
   /** @type {Anchor|null} */ let held=null;
-  /** @type {{pin:Anchor,targets:ReturnType<typeof fitNeighbors>}|null} */ let pulled=null;
+  /** @type {({pin:Anchor} & ReturnType<typeof fitNeighbors>)|null} */ let pulled=null;
   /** @type {Anchor|null} */ let pending=null;
   /** @type {Link|null} */ let edge=null;
   let dwell=0, candidate='', activeKey='', pointerX=0,pointerY=0;
@@ -139,10 +141,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     pitch=view.layout==='smacofSphere'?(view.wide?1.4:.28):0;
   }
   /** @param {{x:number,y:number,z:number}} n */
-  function rotate(n) {
+  function rotate(n,azimuth=yaw,elevation=pitch) {
     if(!spatial())return n;
-    const x=n.x*Math.cos(yaw)+n.z*Math.sin(yaw),z=n.z*Math.cos(yaw)-n.x*Math.sin(yaw);
-    return {x,y:n.y*Math.cos(pitch)-z*Math.sin(pitch),z:z*Math.cos(pitch)+n.y*Math.sin(pitch)};
+    const x=n.x*Math.cos(azimuth)+n.z*Math.sin(azimuth),z=n.z*Math.cos(azimuth)-n.x*Math.sin(azimuth);
+    return {x,y:n.y*Math.cos(elevation)-z*Math.sin(elevation),z:z*Math.cos(elevation)+n.y*Math.sin(elevation)};
   }
   function geometry() {
     const narrow=width<720 && height>width;
@@ -276,7 +278,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   }
   /** @param {number} t */
   function project(t) {
-    const {cx,cy,factor,size}=geometry();
+    const view=geometry();camera=view;
+    const {cx,cy,factor,size}=view;
     range=style.radius*Math.min(228,width*.38,height*.46);
     for (const n of graph.nodes) {
       const i=n.id, p=points[i];
@@ -371,9 +374,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     else if(pulled?.pin!==hit){
       const ids=new Set(incident[hit.id].map(e=>e.a===hit.id?e.b:e.a));
       const peers=[...ids].map(id=>points[id]).filter(p=>p.r);
-      const targets=fitNeighbors(hit,points[hit.id],peers,width,height);
-      pulled={pin:hit,targets};
-      for(const id of targets.keys())moving.add(id);
+      pulled={pin:hit,...fitNeighbors(hit,points[hit.id],peers,width,height)};
+      for(const id of pulled.targets.keys())moving.add(id);
     }
     // Use absolute screen positions. Interpolating displacements relative to
     // a moving lens would move the anchor when the pointer drifts inside it.
@@ -410,10 +412,19 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
     return active;
   }
-  // Sample the same lens along core links so they bend with the nodes.
-  // The full cloud keeps straight, batched segments for interactive frame rates.
+  /** @param {CanvasRenderingContext2D|Path2D} path @param {Point} p @param {Point} q
+   * @param {number} start @param {number} end @param {boolean} base */
+  function arc(path,p,q,start,end,base){
+    surfaceArc(p,q,camera,start,end,base,(x,y,t)=>{
+      if(t===start)path.moveTo(x,y);
+      else path.lineTo(x,y);
+    });
+  }
+  // Lens sampling bends plane links. Spherical links use the same path
+  // in animated, highlighted, personal, cached and hit-tested layers.
   /** @param {Point} p @param {Point} q */
   function segment(p,q,trim=0,end=1) {
+    if(sphere()){arc(ctx,p,q,trim,end,false);return;}
     const grow=end-trim;
     if(!power || isWide() || moving.has(p.id) || moving.has(q.id)){
       const dx=q.x-p.x,dy=q.y-p.y;
@@ -450,6 +461,18 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
 
       const p=points[a],q=points[b];
       if(!p.r || !q.r || !graph.nodes[a].people || !graph.nodes[b].people)continue;
+      if(sphere()){
+        let u=p.x,v=p.y;
+        surfaceArc(p,q,camera,0,1,false,(sx,sy,t)=>{
+          if(!t)return;
+          const dx=sx-u,dy=sy-v;
+          const k=clamp(((x-u)*dx+(y-v)*dy)/(dx*dx+dy*dy||1));
+          const d=(x-u-k*dx)**2+(y-v-k*dy)**2;
+          if(d<best){hit=link;best=d;}
+          u=sx;v=sy;
+        });
+        continue;
+      }
       const curved=warped && !moving.has(a) && !moving.has(b);
       const u=curved?p.u:p.x,v=curved?p.v:p.y;
       const dx=(curved?q.u:q.x)-u,dy=(curved?q.v:q.y)-v;
@@ -499,11 +522,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       for(const [color,path] of stripes){ctx.strokeStyle=color;ctx.stroke(path);}
       stripes.clear();
     }
-    /** @param {string} color @param {number} x @param {number} y @param {number} u @param {number} v */
-    function add(color,x,y,u,v){
+    function stripe(/** @type {string} */ color){
       let path=stripes.get(color);
       if(!path){path=new Path2D();stripes.set(color,path);}
-      path.moveTo(x,y);path.lineTo(u,v);
+      return path;
     }
     ctx.globalAlpha=(base?1:weights.get(-1)??0)*(dark()?.079:.051);
     ctx.lineWidth=style.edgeScale*.48*Math.min(2,Math.sqrt(scale));
@@ -515,30 +537,31 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       const g=t===1 || oldEdges.has(a*graph.nodes.length+b)?1:reveal(a,b,t);
       if(!g)continue;
       const x=base?p.u:p.x,y=base?p.v:p.y,u=base?q.u:q.x,v=base?q.v:q.y;
-      if(Math.max(x,u)<-pad || Math.min(x,u)>width+pad || Math.max(y,v)<-pad || Math.min(y,v)>height+pad)continue;
+      if(!sphere() && (Math.max(x,u)<-pad || Math.min(x,u)>width+pad || Math.max(y,v)<-pad || Math.min(y,v)>height+pad))continue;
       const dx=u-x,dy=v-y;
-      if(!style.gradient || colors[a]===colors[b]){
-        const hue=style.gradient?colors[a]:wire;
-        if(g===1)add(hue,x,y,u,v);
-        else {
-          add(hue,x,y,x+dx*g/2,y+dy*g/2);
-          add(hue,u,v,u-dx*g/2,v-dy*g/2);
-        }
-      }
-      else {
+      /** @type {string[]|undefined} */ let ramp=undefined;
+      if(style.gradient && colors[a]!==colors[b]){
         const key=colors[a]+colors[b];
-        let ramp=ramps.get(key);
+        ramp=ramps.get(key);
         if(!ramp){
           ramp=[0,1,2,3,4].map(k=>'rgb('+[1,3,5].map(i=>Math.round(
             ((4-k)*parseInt(colors[a].slice(i,i+2),16)+k*parseInt(colors[b].slice(i,i+2),16))/4)).join(',')+')');
           ramps.set(key,ramp);
         }
-        for(let j=0;j<5;j++){
-          const lo=j/5,hi=(j+1)/5;
-          const left=Math.min(hi,g/2),right=Math.max(lo,1-g/2);
-          if(g===1)add(ramp[j],x+lo*dx,y+lo*dy,x+hi*dx,y+hi*dy);
-          else if(lo<left)add(ramp[j],x+lo*dx,y+lo*dy,x+left*dx,y+left*dy);
-          if(g<1 && hi>right)add(ramp[j],x+right*dx,y+right*dy,x+hi*dx,y+hi*dy);
+      }
+      const hue=style.gradient?colors[a]:wire;
+      const parts=ramp?.length??1;
+      for(let j=0;j<parts;j++){
+        const path=stripe(ramp?.[j]??hue);
+        const lo=j/parts,hi=(j+1)/parts;
+        const add=(/** @type {number} */ start,/** @type {number} */ end)=>{
+          if(sphere())arc(path,p,q,start,end,base);
+          else {path.moveTo(x+start*dx,y+start*dy);path.lineTo(x+end*dx,y+end*dy);}
+        };
+        if(g===1)add(lo,hi);
+        else {
+          if(lo<g/2)add(lo,Math.min(hi,g/2));
+          if(hi>1-g/2)add(Math.max(lo,1-g/2),hi);
         }
       }
       if(++count%500===0)strokeBatch();
@@ -550,6 +573,9 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   /** @param {number} ambient @param {number} t */
   function backdrop(ambient,t){
     if(!ambient || !faintLinks.length)return false;
+    // On very dense 3D maps the background must be reprojected after every
+    // turn. Defer only faint, unselected paths until the gesture ends.
+    if(spatial() && pointers.size && dragged>4 && faintLinks.length>=1500)return false;
     if(t<1 || (power && style.warp && weights.size===1) || faintLinks.length<1500){
       drawFaint(ctx,t,0);return false;
     }
@@ -569,7 +595,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
         layer.strokeStyle=lineColor(a,b,false,wire,true);
         layer.globalAlpha=wideOpacity(a,b)*depth;
         layer.lineWidth=style.edgeScale*transform(weight,style.edgeLaw)*.55;
-        layer.beginPath();layer.moveTo(p.u,p.v);layer.lineTo(q.u,q.v);layer.stroke();
+        layer.beginPath();
+        if(sphere())arc(layer,p,q,0,1,true);
+        else {layer.moveTo(p.u,p.v);layer.lineTo(q.u,q.v);}
+        layer.stroke();
       }
       stamp=key;baseX=tx;baseY=ty;
     }
@@ -678,15 +707,18 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
     const boxes=reserved();
     for (const i of priority) {
-      const {x,y,r}=points[i];
-      if (((trace?trace.nodes.has(i):assessed(i)) || i===focus) && r>0) boxes.push([x-r-2,y-r-2,x+r+2,y+r+2]);
+      const p=points[i],{x,y,r}=p;
+      if(moving.has(i))p.inside=power>.001 && Math.hypot(x-lensX,y-lensY)<range;
+      if ((neighbors.has(i) || (!trace && assessed(i)) || i===focus) && r>0 && x+r>=0 && y+r>=0 && x-r<width && y-r<height)
+        boxes.push([x-r-2,y-r-2,x+r+2,y+r+2]);
     }
-    const lens=power?priority.filter(i=>points[i].inside):[];
+    const lens=power && focus<0?priority.filter(i=>points[i].inside):[];
     if(wide) lens.sort((a,b)=>{
       const p=points[a],q=points[b];
       return (p.x-lensX)**2+(p.y-lensY)**2-(q.x-lensX)**2-(q.y-lensY)**2;
     });
-    const order=new Set([...(focus>=0?[focus]:[]),...(trace?.nodes??[]),...lens,...moving,...neighbors,...(!trace && weights.has(-1)?priority:[])]);
+    const order=new Set([...(focus>=0?[focus]:[]),...(trace?.nodes??[]),...lens,
+      ...priority.filter(i=>neighbors.has(i)),...(!trace && focus<0?priority:[])]);
     let painted=0;
     for (const i of order) {
       const local=points[i].inside || moving.has(i) || trace?.nodes.has(i);
@@ -703,8 +735,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       const vertical=[[x-w/2,y-offset-font*.5],[x-w/2,y+offset+font*.5]];
       const fixed=!style.moveNames && annotations.get(i);
       const candidates=fixed?[position(fixed,x,y,offset,w)]:[...sides,...vertical];
-      if(!fixed && local){
-        for(const d of [16,-16,32,-32,48,-48,64,-64,80,-80]){
+      if(!fixed && (local || neighbors.has(i) || i===focus)){
+        for(const d of (i===focus?[16,-16,32,-32,48,-48,64,-64]:[14,-14,26,-26])){
           for(const [l] of sides)candidates.push([l,y+d]);
           if(Math.abs(d)>r+8)candidates.push([x-w/2,y+d]);
         }
@@ -734,7 +766,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
     for(const [i,tag] of annotations){
       const {x,y,r,inside}=points[i];
-      const local=inside || moving.has(i) || trace?.nodes.has(i);
+      const local=(focus<0 && (inside || moving.has(i))) || trace?.nodes.has(i);
       const alpha=!tag.visible?0:local || i===focus || neighbors.has(i)?1:weights.get(-1)??0;
       tag.alpha+=(alpha-tag.alpha)*step;
       if(Math.abs(alpha-tag.alpha)<.01)tag.alpha=alpha;
@@ -754,9 +786,13 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       const offset=r+(trace?.roles.has(i)?9:6);
       const [l,m]=position(tag,x,y,offset,w);
       ctx.globalAlpha=tag.alpha;
-      if(Math.abs(m-y)>r+10) {
-        ctx.save();ctx.strokeStyle=colors[i];ctx.lineWidth=.8;
-        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(Math.min(l+w,Math.max(l,x)),m);ctx.stroke();ctx.restore();
+      const dx=Math.min(l+w,Math.max(l,x))-x,dy=Math.min(m+font/2,Math.max(m-font/2,y))-y;
+      const length=Math.hypot(dx,dy);
+      if(length>r+2 && (neighbors.has(i) || i===focus || length>r+8)){
+        // A contrasting underlay separates the label leader from graph links.
+        ctx.save();ctx.beginPath();ctx.moveTo(x+dx*r/length,y+dy*r/length);ctx.lineTo(x+dx,y+dy);
+        ctx.strokeStyle=paper;ctx.lineWidth=3;ctx.stroke();
+        ctx.strokeStyle=labelColors[i];ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
       }
       ctx.fillStyle=style.colored?labelColors[i]:ink;
       ctx.strokeText(name,l,m);ctx.fillText(name,l,m);
@@ -980,12 +1016,36 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     tx+=width/2-cx-pos.x*factor;ty+=height/2-cy+pos.y*factor;
     redrawCamera();
   }
-  /** @type {Map<number,{x:number,y:number}>} */
+  // Orbit a selection about its existing screen position. Rotate the
+  // pulled neighborhood at its locked scale, without fitting a new box.
+  function orbit(/** @type {number} */ dx,/** @type {number} */ dy){
+    const oldYaw=yaw,oldPitch=pitch;
+    yaw+=dx*.009;pitch-=dy*.009;
+    if(selection<0)return;
+    const {factor}=geometry();
+    const shift=(/** @type {number} */ id)=>{
+      const n=graph.nodes[id],before=rotate(n,oldYaw,oldPitch),after=rotate(n);
+      return {x:(after.x-before.x)*factor,y:(before.y-after.y)*factor};
+    };
+    const origin=shift(selection);
+    tx-=origin.x;ty-=origin.y;
+    if(!pulled)return;
+    for(const [id,point] of pulled.targets){
+      const delta=shift(id);
+      point.x+=(delta.x-origin.x)*pulled.sx;
+      point.y+=(delta.y-origin.y)*pulled.sy;
+    }
+  }
+  /** @type {Map<number,{x:number,y:number,startX:number,startY:number,button:number}>} */
   const pointers=new Map();
+  canvas.addEventListener('contextmenu',e=>{if(graph && spatial())e.preventDefault();});
+  canvas.addEventListener('auxclick',e=>{if(graph && spatial())e.preventDefault();});
   let dragged=0;
   canvas.addEventListener('pointerdown',e=>{
+    if(!graph || (e.button!==0 && !spatial()))return;
+    if(e.button!==0)e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+    pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY,startX:e.offsetX,startY:e.offsetY,button:e.button});
     dragged=pointers.size>1?10:0;
   });
   canvas.addEventListener('pointermove',e=>{
@@ -1002,14 +1062,9 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
         (x+other.x)/2,(y+other.y)/2);
     } else if (dragged>4) {
       steadyPan=!style.moveNames;
-      if(spatial() && !e.shiftKey && !style.pan){
-        yaw+=dx*.009;pitch-=dy*.009;
-        if(held && held.id===selection){
-          const {cx,cy,factor}=geometry(),pos=rotate(graph.nodes[held.id]);
-          moveLock(cx+pos.x*factor-held.x,cy-pos.y*factor-held.y);
-          pulled=null;
-        }
-      }else {tx+=dx;ty+=dy;moveLock(dx,dy);}
+      if(spatial() && prev.button===1)zoom(Math.exp(-dy*.009),prev.startX,prev.startY);
+      else if(spatial() && prev.button===0 && !e.shiftKey && !style.pan)orbit(dx,dy);
+      else {tx+=dx;ty+=dy;moveLock(dx,dy);}
     }
     prev.x=x;prev.y=y;
     if(dragged>4){
@@ -1019,7 +1074,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   });
   canvas.addEventListener('pointerup',e=>{
     pointers.delete(e.pointerId);
-    if (dragged>4 || e.button!==0 || !graph) return;
+    if(dragged>4){schedule();return;}
+    if(e.button!==0 || !graph)return;
     // Clicks use displayed geometry immediately, independently of dwell.
     const best=displayedNode(e.offsetX,e.offsetY,e.pointerType==='touch');
     const strand=best<0?pickLink(e.offsetX,e.offsetY,e.pointerType==='touch'?10:5):null;
