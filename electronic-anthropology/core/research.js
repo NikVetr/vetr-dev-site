@@ -1,4 +1,4 @@
-import {ALL,criteria,validateOverlay} from './network.js';
+import {ALL,FIRST,connectionYear,criteria,validateOverlay} from './network.js';
 
 /** @typedef {import('./network.js').Dataset} Dataset */
 /** @typedef {import('./network.js').Request} Request */
@@ -28,8 +28,15 @@ export async function decryptResearch(data,token,file) {
 }
 
 /** @param {Role} row @param {ReturnType<typeof criteria>} filter */
-function qualifies([,layer,start,indexed],{year,layers,excludeIndexed}) {
-  return start<=year && layers.includes(layer) && !(excludeIndexed && indexed);
+function qualifies([,,start,indexed],{year,excludeIndexed}) {
+  return start<=year && !(excludeIndexed && indexed);
+}
+
+/** @param {Role[]} rows @param {number[]} layers */
+export function firstMatch(rows,layers){
+  let first=Infinity;
+  for(const row of rows)if(layers.includes(row[1]))first=Math.min(first,row[2]);
+  return first;
 }
 
 /** @param {string} text */
@@ -73,24 +80,36 @@ export function tracePerson(data,directory,request,id,kind='all') {
   const {people,ties}=directory;
   if(!Number.isInteger(id)||!people[id])throw new Error('Unknown person.');
   const affiliations=(/** @type {number} */ person)=>personRoles(directory,filter,person);
-  const roles=affiliations(id),nodes=new Set(roles.keys());
+  const all=affiliations(id);
+  const matches=(/** @type {Role[]} */ rows)=>firstMatch(rows,filter.layers)<=filter.year;
+  const roles=new Map([...all].filter(([,rows])=>matches(rows)));
   const edges=[];
-  for(const a of roles.keys()) for(const b of roles.keys()) if(a<b)edges.push({a,b,weight:1});
+  for(const [a,left] of all)for(const [b,right] of all){
+    if(a>=b || !(matches(left)||matches(right)))continue;
+    edges.push({a,b,weight:1});
+    roles.set(a,left);roles.set(b,right);
+  }
+  const nodes=new Set(roles.keys());
   /** @type {Map<number, import('./network.js').Link>} */ const pairs=new Map();
   const disclosures=[];
   if(filter.year===ALL && kind)for(const tie of ties){
     const [x,y,type]=tie;
     if((id!==x && id!==y) || (kind!=='all' && kind!==type))continue;
     const other=id===x?y:x,otherRoles=affiliations(other);
-    disclosures.push({tie,other,otherRoles});
-    for(const left of roles.keys())for(const right of otherRoles.keys()){
-      if(left===right)continue;
-      nodes.add(right);
+    if(filter.restricted && ![...all.values(),...otherRoles.values()].some(matches))continue;
+    for(const [left,source] of all)for(const [right,target] of otherRoles){
+      if(left===right || !(matches(source)||matches(target)))continue;
+      roles.set(left,source);
+      nodes.add(left);nodes.add(right);
       const a=Math.min(left,right),b=Math.max(left,right),key=a*filter.limit+b;
       const link=pairs.get(key)??{a,b,weight:0};
       link.weight++;
       pairs.set(key,link);
     }
+    if(filter.restricted && ![...all.values()].some(matches)){
+      for(const [org,rows] of otherRoles)if(!matches(rows))otherRoles.delete(org);
+    }
+    disclosures.push({tie,other,otherRoles});
   }
   return {id,roles,nodes,edges,paths:[...pairs.values()],disclosures};
 }
@@ -117,15 +136,42 @@ export function inspectPeople(data,records,request,a,b=-1,kind='all') {
     return result;
   }
   const left=roster(a),right=b<0?null:roster(b);
-  const people=[...left.keys()].filter(p=>!right||right.has(p))
-    .sort((x,y)=>records.names[x].localeCompare(records.names[y]));
+  /** @type {Map<number,number>} */ const arrivals=new Map();
+  const people=[...left.keys()].filter(id=>{
+    if(!right)return true;
+    const x=left.get(id)??[],y=right.get(id);
+    if(!y)return false;
+    const date=connectionYear(Math.min(...x.map(r=>r[2])),Math.min(...y.map(r=>r[2])),
+      firstMatch(x,filter.layers),firstMatch(y,filter.layers));
+    if(date>year)return false;
+    arrivals.set(id,Math.max(FIRST,date));
+    return true;
+  }).sort((x,y)=>records.names[x].localeCompare(records.names[y]));
   /** @type {{tie:Disclosure,from:number,to:number}[]} */
   const paths=[];
+  // A single organization can also have disclosures with no second roster.
+  // When filtering those, look for a matching counterpart in this scope.
+  const elsewhere=new Set();
+  if(!right && year===ALL && kind && filter.restricted){
+    for(let i=0;i<limit;i++)if(i!==a)for(const row of records.roles[i]){
+      if(qualifies(row,filter) && filter.layers.includes(row[1]))elsewhere.add(row[0]);
+    }
+  }
+  /** @param {number} from @param {number} to */
+  function connects(from,to){
+    const source=left.get(from);
+    if(!source)return false;
+    const match=firstMatch(source,filter.layers)<=year;
+    if(!right)return !filter.restricted || match || elsewhere.has(to);
+    const target=right.get(to);
+    return target && (match || firstMatch(target,filter.layers)<=year);
+  }
   if (year===ALL && kind) for(const tie of records.ties) {
     const [x,y,type]=tie;
     if(kind!=='all' && type!==kind) continue;
-    if(left.has(x) && (!right || right.has(y))) paths.push({tie,from:x,to:y});
-    if(left.has(y) && (right?right.has(x):!left.has(x))) paths.push({tie,from:y,to:x});
+    const forward=connects(x,y);
+    if(forward)paths.push({tie,from:x,to:y});
+    if((right || !forward) && connects(y,x))paths.push({tie,from:y,to:x});
   }
-  return {people,left,right,paths};
+  return {people,left,right,paths,arrivals};
 }

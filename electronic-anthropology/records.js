@@ -1,7 +1,7 @@
 import {el} from '../shared/dom.js';
-import {inspectPeople,searchKey,personRoles} from './core/research.js';
+import {inspectPeople,searchKey,personRoles,firstMatch} from './core/research.js';
 import {labelFor,format} from './map.js';
-import {ALL,FIRST,criteria} from './core/network.js';
+import {ALL,criteria} from './core/network.js';
 
 /** @typedef {import('./core/research.js').Research} Research */
 /** @typedef {import('./core/research.js').Role} Role */
@@ -147,9 +147,8 @@ function citations([,,,,indexed,url,sources]) {
  * @param {Request} request @param {number} a @param {number} b @param {string} kind
  * @param {boolean} personal @param {Choose} select @param {Directory} directory @param {number} [period] */
 export function showRecords(box,data,records,request,a,b,kind,personal,select,directory,period=0) {
-  const {people:roster,left,right,paths}=inspectPeople(data,records,request,a,b,kind);
-  const people=period && right?roster.filter(id=>
-    Math.max(FIRST,firstYear(left.get(id)??[]),firstYear(right.get(id)??[]))===period):roster;
+  const {people:roster,left,right,paths,arrivals}=inspectPeople(data,records,request,a,b,kind);
+  const people=period && right?roster.filter(id=>arrivals.get(id)===period):roster;
   const org=data.nodes[a][0],other=b>=0?data.nodes[b][0]:'';
   if(personal) {
     const list=el('div',{class:'records'});
@@ -159,6 +158,9 @@ export function showRecords(box,data,records,request,a,b,kind,personal,select,di
       const first=records.names[from],second=records.names[to];
       const origin=left.get(from)??[];
       const destinations=right?new Map([[b,right.get(to)??[]]]):personRoles(directory,filter,to);
+      if(!right && firstMatch(origin,filter.layers)>filter.year){
+        for(const [id,rows] of destinations)if(id===a || firstMatch(rows,filter.layers)>filter.year)destinations.delete(id);
+      }
       const heading=el('summary',{},[
         el('b',{},[relationship(tie,from,first,second)]),el('small',{class:'tie'},[tieLabel(tie)]),
         roleLine(first+' at '+org,origin)

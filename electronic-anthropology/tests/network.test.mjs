@@ -66,8 +66,8 @@ test('all years reproduces the public family counts and reference Katz score',()
   assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),833);
   assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),2518);
   assert(Math.abs(full.nodes[11].katz-2.101570170688368)<1e-10);
-  assert.equal(submit(data,{roles:'board'}).edges.length,36);
-  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,194);
+  assert.equal(submit(data,{roles:'board'}).edges.length,140);
+  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,250);
   assert.equal(submit(data,{excludeIndexed:true}).edges.length,262);
   const wide=submit(data,{scope:'all'});
   assert.equal(wide.count,4959);
@@ -103,7 +103,7 @@ test('private overlay is validated and only available at all years',()=>{
   assert.throws(()=>validateOverlay(data,{...file,paths:[[0,1,0,0,'',1]]}));
 });
 
-test('inspection counts shared people once, filters both roles and orients personal paths',()=>{
+test('inspection counts shared people once, matches either role and orients personal paths',()=>{
   /** @type {import('../core/research.js').Research} */
   const records={dataset:data.dataset,names:['First','Second','Third'],paths:[],roles:[
     [[0,2,2012,false,'Chair',''],[0,2,2017,false,'Trustee',''],[1,0,2018,false,'Staff','']],
@@ -115,7 +115,7 @@ test('inspection counts shared people once, filters both roles and orients perso
   const edge=inspectPeople(data,records,{},0,1);
   assert.deepEqual(edge.people,[0,1]);
   assert.deepEqual(edge.paths.map(p=>[p.from,p.to]),[[0,1],[1,0]]);
-  assert.deepEqual(inspectPeople(data,records,{roles:'board'},0,1).people,[0]);
+  assert.deepEqual(inspectPeople(data,records,{roles:'board'},0,1).people,[0,1]);
   assert.deepEqual(inspectPeople(data,records,{excludeIndexed:true},0,1).people,[1]);
   assert.deepEqual(inspectPeople(data,records,{through:2018},0,1).people,[0]);
   assert.equal(inspectPeople(data,records,{through:2026},0,1).paths.length,0);
@@ -126,7 +126,7 @@ test('inspection counts shared people once, filters both roles and orients perso
   assert.deepEqual(trace.paths,[{a:0,b:1,weight:2}]);
   assert.equal(trace.roles.get(0)?.length,2);
   assert.equal(tracePerson(data,index,{excludeIndexed:true},0).edges.length,0);
-  assert.equal(tracePerson(data,index,{roles:'board'},0).paths[0].weight,1);
+  assert.equal(tracePerson(data,index,{roles:'board'},0).paths[0].weight,2);
   assert.equal(tracePerson(data,index,{through:2018},0).paths.length,0);
   assert.equal(tracePerson(data,index,{},2).roles.size,0);
   assert.equal(tracePerson(data,index,{},2).disclosures.length,1);
@@ -165,4 +165,38 @@ test('first-record years reproduce each pair and reverse with the anchor',()=>{
   assert.deepEqual(timing(data,{},11).find(r=>r.peer===23)?.counts,[6,0,18,3]);
   assert.deepEqual(timing(data,{},23).find(r=>r.peer===11)?.counts,[18,0,6,3]);
   assert.throws(()=>timing(data,{},39),/Choose an organization/);
+});
+
+test('a later board appointment admits the pair once, with earlier staff dates intact',()=>{
+  const sample={...data,patterns:[
+    [2011,0,2020,0,2011,0,0,0], [2014,0,0,0,2014,0,0,0], [2011,0,2017,0,2011,0,2017,0]
+  ],links:[0,1,0,1,1,0,1,2,1,1,0,1,1,1,1]};
+  const query={roles:'board'};
+  /** @type {import('../core/network.js').Overlay} */
+  const file={dataset:data.dataset,paths:[[0,1,1,0,'friends',1],[0,1,1,1,'friends',1]]};
+  assert.equal(submit(sample,{...query,through:2016}).edges.length,0);
+  assert.equal(submit(sample,{...query,through:2019}).edges[0].weight,1);
+  assert.equal(submit(sample,query).edges[0].weight,2);
+  assert.equal(submit(sample,{...query,excludeIndexed:true}).edges[0].weight,1);
+  assert.deepEqual(personalLinks(sample,file,query,'all'),[{a:0,b:1,weight:1}]);
+  assert.deepEqual(personalLinks(sample,file,{...query,excludeIndexed:true},'all'),[]);
+  assert.deepEqual(timing(sample,query,1)[0].years,[
+    {x:2014,y:2011,count:2,order:2,arrivals:[[2017,1],[2020,1]]}
+  ]);
+  /** @type {import('../core/research.js').Research} */
+  const records={dataset:data.dataset,names:['First','Second'],paths:[],roles:[
+    [[0,0,2011,false,'Staff',''],[0,2,2020,true,'Trustee','']],
+    [[0,0,2014,false,'Staff',''],[1,0,2015,false,'Staff','']],
+    [[0,0,2016,false,'Staff','']]
+  ],ties:[[0,1,'friends','historical',false,'']]};
+  const pair=inspectPeople(sample,records,query,1,0);
+  assert.equal(pair.arrivals.get(0),2020);
+  assert.equal(pair.paths.length,1);
+  assert.equal(inspectPeople(sample,records,{...query,through:2019},1,0).people.length,0);
+  const directory=indexPeople(records);
+  const trace=tracePerson(sample,directory,query,0);
+  assert.deepEqual(trace.edges,[{a:0,b:1,weight:1},{a:0,b:2,weight:1}]);
+  assert.deepEqual(trace.paths,[{a:0,b:1,weight:1}]);
+  assert.deepEqual(tracePerson(sample,directory,query,1).paths,trace.paths);
+  assert.equal(tracePerson(sample,directory,{...query,excludeIndexed:true},1).paths.length,0);
 });

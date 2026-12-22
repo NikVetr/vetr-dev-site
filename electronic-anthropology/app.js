@@ -267,6 +267,7 @@ function run(data) {
   function rebuild() {
     strand=undefined;
     const query=filters();
+    field('role-note').hidden=query.roles==='all';
     const three=spatialLayout(query.layout);
     field('rotation').hidden=!three;
     field('layout-note').textContent=query.layout==='smacofSphere'?'Drag to rotate · Shift-drag to pan. Fainter nodes lie on the far side.':

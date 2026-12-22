@@ -127,16 +127,17 @@
       </div>
       <p id="layout-note" class="note"></p>
       </div>
-      <label>Roles at both organizations
+      <label>Role at either end
         <select id="roles">
           <option value="all">All professional affiliations</option>
           <option value="teamBoard">Staff, leadership &amp; board</option>
           <option value="team">Staff &amp; leadership</option>
           <option value="leadershipBoard">Leadership &amp; board</option>
-          <option value="leadership">Leadership only</option>
-          <option value="board">Board only</option>
+          <option value="leadership">Leadership</option>
+          <option value="board">Board</option>
         </select>
       </label>
+      <p class="note" id="role-note" hidden>One matching role is enough for a link. Rosters include all roles.</p>
       <label class="check"><input type="checkbox" id="exclude">Exclude index-only evidence</label>
       <hr>
       <div class="map-controls">
@@ -268,7 +269,7 @@
     <p>The first step includes everything through 2010. Many rosters were captured in 2026, so that year's increase reflects coverage. The final <b>All years</b> step adds undated affiliations separately. The bars show cumulative linked pairs. A gap can mean missing evidence.</p>
     <h3>Overlap and Timing</h3>
     <p>Choose a view in Settings. Both use professional records under the current filters. Overlap compares a row organization with a column organization. Switch to roster share to divide the count by the row’s recorded people. Small or incomplete rosters can produce large percentages. Colored strips identify groups. The two axes have the same order.</p>
-    <p>Timing shows a bar from each organization’s first qualifying record to the playhead. Strands join it to the central organization in the year someone first has records at both. Each person counts once per pair. Thicker strands represent more people. Within a year, positions separate the strands. The shaded ? column holds undated records. These dates cannot establish tenure, founding dates or career moves.</p>
+    <p>Timing shows a bar from each organization’s first qualifying record to the playhead. Strands join it to the central organization when both affiliations and a matching role are first documented. Each person counts once per pair. Thicker strands represent more people. Within a year, positions separate the strands. The shaded ? column holds undated records. These dates cannot establish tenure, founding dates or career moves.</p>
     <p>Click a strand or dot to lock it, then choose Inspect strand for the people and roles behind it with the private link. Click again or press Escape to release. Use up and down to choose a row and left and right to choose a strand. Click a name for the year grid. Each circle groups people with the same two first years.</p>
     <p>Press the arrow keys on a chart to explore. Press Enter or click to select. Use Inspect pair to open evidence with the private link. Selecting a person returns to the map.</p>
     <h3>Explore</h3>
@@ -278,7 +279,7 @@
     <p>Find searches the organizations in view and everyone in the unlocked directory. Select a name here or in a roster to see only their links. Circled nodes show their own affiliations. The map expands to All if their record extends outside Core. Role, evidence and year filters still apply. Use Fit to frame the highlighted nodes.</p>
     <p>The Animations switch overrides your device’s reduced-motion preference. Your choice also applies to other vetr.dev pages that use this setting. With animations off, playback steps through years immediately and the hover lens stays off.</p>
     <p>Radius sets the area affected by the lens. Warp spreads positions apart and Zoom enlarges circles. Warp and Zoom start at 10%. Radius starts at 100%. The optional boundary shows the lens area. Lines blend the colors of their endpoints. Dashed lines have a pink center and represent personal paths.</p>
-    <p>The private link unlocks people and sources in this tab. A person on a professional link has qualifying roles at both ends. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
+    <p>The private link unlocks people and sources in this tab. A connection needs the selected role at either end. A board member can connect to staff through their own work history or through a personal disclosure. Both endpoints must meet the evidence filters. Rosters include all eligible roles. Personal paths are separate disclosures shown in All years. Each organization also lists disclosures involving its people, including those with no known organization on the other side. The index-only filter applies to professional roles. A disclosure may itself rely on a search index.</p>
     <h3>Scope and measurement</h3>
     <p>Core includes 38 selected EA and adjacent families. All adds other organizations and programs found in these work histories. Inclusion does not imply membership in EA. The Other category can include advisory roles, participation in programs, scholarships and pledges. Select Staff, leadership &amp; board to focus on those roles. “Index-only” means evidence from a search index.</p>
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>

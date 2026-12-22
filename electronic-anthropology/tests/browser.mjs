@@ -89,11 +89,15 @@ try {
     if(!ctx)throw Error('Missing map');
     const arc=ctx.arc.bind(ctx),stroke=ctx.stroke.bind(ctx);
     /** @type {number[][]} */ const rings=[];
+    // Fading connections also pass through 1.8 px. Count only strokes
+    // whose current path contains an arc, never a previous circle.
     let circle=[0,0,0];
+    const begin=ctx.beginPath.bind(ctx);
+    ctx.beginPath=()=>{circle=[];begin();};
     Object.assign(window,{rings});
     ctx.arc=(x,y,r,...args)=>{circle=[x,y,r];arc(x,y,r,...args);};
     ctx.stroke=(/** @type {Path2D|undefined} */ path=undefined)=>{
-      if(Math.abs(ctx.lineWidth-1.8)<.001)rings.push(circle);
+      if(circle.length && Math.abs(ctx.lineWidth-1.8)<.001)rings.push(circle);
       if(path)stroke(path);else stroke();
     };
   });
@@ -161,7 +165,7 @@ try {
   assert.equal(await page.locator('#node-pct').textContent(),'250%');
   assert.equal(await page.locator('#edge-pct').textContent(),'10%');
   await page.locator('#roles').selectOption('board');
-  assert.match(await totals(),/36 links$/);
+  assert.equal(await totals(),'38 organizations · 140 links');
   await page.locator('#roles').selectOption('all');
   for (const size of ['degree','strength','katz','equal','people']) await page.locator('#size').selectOption(size);
   /** @type {string[]} */ const traffic=[];

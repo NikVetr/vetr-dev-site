@@ -33,14 +33,27 @@ export function criteria(data, request) {
   const year = through === 'all' ? ALL : through;
   if (through !== 'all' && (!Number.isInteger(year) || year < FIRST || year > LAST)) throw new Error('Choose 2010–2026 or all.');
   const layers = roles[/** @type {keyof typeof roles} */ (role)];
-  const starts = data.patterns.map(v => Math.min(...layers.map(k => v[k + (excludeIndexed ? 4 : 0)] || Infinity)));
+  const first=(/** @type {number[]} */ selected)=>data.patterns.map(v=>
+    Math.min(...selected.map(k=>v[k+(excludeIndexed?4:0)] || Infinity)));
+  const starts=first(roles.all);
+  const matches=layers===roles.all?starts:first(layers);
+  // A role constrains the pair. Roster sizes still use all eligible records,
+  // so a staff-only endpoint is visible and overlap fractions stay bounded.
+  const since=(/** @type {number} */ a,/** @type {number} */ b)=>
+    connectionYear(starts[a],starts[b],matches[a],matches[b]);
   const layout=request.layout??'smacof';
   const limit=scope === 'core' ? data.core : data.nodes.length;
   const source=layout==='smacofSphere'?'smacof3':layout;
   const coords=source==='smacof'?null:data.layouts?.[scope][source];
   if (layout!=='smacof' && (typeof source!=='string' || !/^(smacof3|(force|tsne)[23])$/.test(source) ||
     data.layouts?.dataset!==(data.layoutDataset??data.dataset) || coords?.length!==limit)) throw new Error('Unknown or unavailable layout.');
-  return {year, starts, layers, excludeIndexed, limit,coords,layout};
+  return {year, starts, since, layers, restricted:role!=='all', excludeIndexed, limit,coords,layout};
+}
+
+/** Earliest evidence of both affiliations and a matching role on either side.
+ * @param {number} a @param {number} b @param {number} matchA @param {number} matchB */
+export function connectionYear(a,b,matchA,matchB){
+  return Math.max(a,b,Math.min(matchA,matchB));
 }
 
 /** Fixed attenuation from the retained sensitivity analysis. Each filtered graph is
@@ -64,7 +77,7 @@ function katz(n, edges, beta) {
 
 /** @param {Dataset} data @param {Request} [request] */
 export function submit(data, request = {}) {
-  const {year,starts,limit,coords,layout} = criteria(data,request);
+  const {year,starts,since,limit,coords,layout} = criteria(data,request);
   const nodes = data.nodes.slice(0,limit).map(([name,group,x,y,members,cx,cy],id) => {
     let people = 0;
     for (let i=0;i<members.length;i+=2) {
@@ -83,7 +96,7 @@ export function submit(data, request = {}) {
   for (let i=0;i<v.length;i+=5) {
     const a=v[i], b=v[i+1];
     if (a >= limit) break;
-    if (b >= limit || starts[v[i+2]] > year || starts[v[i+3]] > year) continue;
+    if (b >= limit || since(v[i+2],v[i+3]) > year) continue;
     const last = edges.at(-1);
     if (last && last.a===a && last.b===b) last.weight+=v[i+4];
     else {
@@ -145,12 +158,12 @@ export function validateOverlay(data,file) {
  * the professional metrics and every historical frame.
  * @param {Dataset} data @param {Overlay} file @param {Request} request @param {string} kind */
 export function personalLinks(data,file,request,kind) {
-  const {year,starts,limit}=criteria(data,request);
+  const {year,since,limit}=criteria(data,request);
   /** @type {Link[]} */
   const edges=[];
   if (year !== ALL) return edges;
   for (const [a,b,x,y,type,w] of file.paths) {
-    if (b>=limit || starts[x]>year || starts[y]>year || (kind!=='all' && kind!==type)) continue;
+    if (b>=limit || since(x,y)>year || (kind!=='all' && kind!==type)) continue;
     const last=edges.at(-1);
     if (last && last.a===a && last.b===b) last.weight+=w;
     else edges.push({a,b,weight:w});
@@ -162,9 +175,9 @@ export function personalLinks(data,file,request,kind) {
  * Exact years are retained even when the timeline folds them into the first frame.
  * @param {Dataset} data @param {Request} request @param {number} org */
 export function timing(data,request,org){
-  const {year,starts,limit}=criteria(data,request);
+  const {year,starts,since,limit}=criteria(data,request);
   if(!Number.isInteger(org) || org<0 || org>=limit)throw new Error('Choose an organization in this view.');
-  /** @type {Map<number,Map<number,number>>} */
+  /** @type {Map<number,Map<number,Map<number,number>>>} */
   const groups=new Map();
   const links=data.links;
   for(let i=0;i<links.length;i+=5){
@@ -173,19 +186,25 @@ export function timing(data,request,org){
     if(b>=limit || (a!==org && b!==org))continue;
     const peer=org===a?b:a;
     const x=starts[links[i+(org===a?2:3)]],y=starts[links[i+(org===a?3:2)]];
-    if(x>year || y>year)continue;
+    const date=since(links[i+2],links[i+3]);
+    if(date>year)continue;
     const group=groups.get(peer)??new Map();
     const cell=x*(ALL+1)+y;
-    group.set(cell,(group.get(cell)??0)+links[i+4]);
+    const arrivals=group.get(cell)??new Map();
+    const period=Math.max(FIRST,date);
+    arrivals.set(period,(arrivals.get(period)??0)+links[i+4]);
+    group.set(cell,arrivals);
     groups.set(peer,group);
   }
   return [...groups].map(([peer,cells])=>{
     const counts=[0,0,0,0];
-    const years=[...cells].map(([key,count])=>{
+    const years=[...cells].map(([key,entries])=>{
+      const arrivals=[...entries].sort((a,b)=>a[0]-b[0]);
+      const count=arrivals.reduce((n,[,v])=>n+v,0);
       const x=Math.floor(key/(ALL+1)),y=key%(ALL+1);
       const order=x===ALL || y===ALL?3:x<y?0:x===y?1:2;
       counts[order]+=count;
-      return {x,y,count,order};
+      return {x,y,count,order,arrivals};
     }).sort((a,b)=>Math.max(a.x,a.y)-Math.max(b.x,b.y)||a.x-b.x||a.y-b.y);
     return {peer,counts,years,total:counts.reduce((a,b)=>a+b,0)};
   }).sort((a,b)=>b.total-a.total||a.peer-b.peer);

@@ -74,7 +74,10 @@ export function comparison(data,inspect,openTiming,field){
   const pair=()=>rows.find(r=>r.peer===peer);
   const selectedRow=()=>lanes[cursor?.row??center-1];
   const sliced=()=>rows.slice(page*pageSize,(page+1)*pageSize);
-  const dateOf=(/** @type {{x:number,y:number}} */ cell)=>Math.max(FIRST,cell.x,cell.y);
+  // Earliest affiliations determine grid coordinates. A matching role may
+  // appear later, so people in one cell can arrive in different frames.
+  const included=(/** @type {Row['years'][number]} */ cell,period=0,through=year)=>
+    cell.arrivals.reduce((n,[date,v])=>date<=through && (!period || date===period)?n+v:n,0);
   const weight=(/** @type {number} */ a,/** @type {number} */ b)=>current.get(key(a,b))??0;
   function colors(){
     const css=getComputedStyle(canvas);
@@ -113,7 +116,7 @@ export function comparison(data,inspect,openTiming,field){
       center=Math.ceil(slice.length/2);
       lanes=ordered.map(row=>{
         const counts=periods.map(()=>0);
-        for(const d of row.years)counts[dateOf(d)-FIRST]+=d.count;
+        for(const d of row.years)for(const [date,n] of d.arrivals)counts[date-FIRST]+=n;
         return {...row,cohorts:counts};
       });
       choose.value=String(org);
@@ -131,7 +134,7 @@ export function comparison(data,inspect,openTiming,field){
       (fraction()?'Shared people as a share of each row’s roster.':'Each cell counts people recorded at both organizations.')+
       ' '+ids.length+' organizations grouped by field. Select a cell to compare.' :
       grid?'Each circle groups people with the same two first years. Only observed years are shown.':
-      'Bars start at the first recorded affiliation. A strand appears when a person has records at both organizations.';
+      'Bars start at the first recorded affiliation. A strand appears when both records and the selected role are documented.';
     field('all-peers').hidden=field('swap').hidden=!grid;
     field('pages').hidden=matrix || grid || rows.length<=pageSize;
     field('page-count').textContent=(page*pageSize+1)+'–'+Math.min(rows.length,(page+1)*pageSize)+' of '+rows.length;
@@ -176,7 +179,7 @@ export function comparison(data,inspect,openTiming,field){
       if(!row)throw new Error('Missing pair history.');
       const counts=[0,0,0,0];
       const cohort=overview() && cursor && cursor.col>=0?FIRST+cursor.col:0;
-      for(const d of row.years)if(dateOf(d)<=year && (!cohort || dateOf(d)===cohort))counts[d.order]+=d.count;
+      for(const d of row.years)counts[d.order]+=included(d,cohort);
       if(cohort){
         const total=counts.reduce((sum,k)=>sum+k,0);
         const when=cohort===FIRST?'≤ 2010':yearName(cohort);
@@ -186,7 +189,7 @@ export function comparison(data,inspect,openTiming,field){
       if(peer>=0 && cursor){
         const x=years[cursor.col],y=years[cursor.row];
         const c=row.years.find(d=>d.x===x && d.y===y);
-        const count=c && dateOf(c)<=year?c.count:0;
+        const count=c?included(c):0;
         title=name(a)+' '+yearName(x)+' × '+name(b)+' '+yearName(y)+' · '+count+' of '+n+' shared';
       }
     }
@@ -374,8 +377,7 @@ export function comparison(data,inspect,openTiming,field){
     const row=pair();
     if(!row)return;
     const top=Math.max(...row.years.map(d=>d.count));
-    // The later endpoint determines when a cell enters. Highlight just that
-    // year's row and column up to the diagonal, including the undated margin.
+    // Highlight the current first-year axes, then pulse every growing cell.
     const pulse=Math.sin(Math.PI*progress);
     const active=years.filter(v=>Math.max(FIRST,v)===year).length;
     const end=years.filter(v=>Math.max(FIRST,v)<=year).length;
@@ -401,17 +403,18 @@ export function comparison(data,inspect,openTiming,field){
       }
     }
     for(const cell of row.years){
-      const seen=dateOf(cell);
-      if(seen>year)continue;
+      const count=included(cell);
+      if(!count)continue;
+      const added=included(cell,year);
       const x=ox+(years.indexOf(cell.x)+.5)*dx,y=oy+(years.indexOf(cell.y)+.5)*dy;
-      const f=seen<year?1:ease(progress);
-      const r=Math.min(dx,dy)*.44*Math.sqrt(cell.count/top);
-      if(seen===year && progress<1){
+      const f=1-added/count*(1-ease(progress));
+      const r=Math.min(dx,dy)*.44*Math.sqrt(count/top);
+      if(added && progress<1){
         ctx.lineWidth=1.4;ctx.strokeStyle=orders[cell.order];ctx.globalAlpha=pulse;
         ctx.beginPath();ctx.arc(x,y,r*(.55+progress),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
       }
       dot(x,y,r*Math.sqrt(f),orders[cell.order]);
-      if(f>.72 && r>10)text(String(cell.count),x,y,2*r,'center',paper,true,12);
+      if(f>.72 && r>10)text(String(count),x,y,2*r,'center',paper,true,12);
     }
     if(cursor)outline(cursor.row,cursor.col);
     const cx=ox+dx*nx/2,cy=oy+dy*ny/2;
