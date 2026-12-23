@@ -93,7 +93,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   /** @type {({pin:Anchor} & ReturnType<typeof fitNeighbors>)|null} */ let pulled=null;
   /** @type {Anchor|null} */ let pending=null;
   /** @type {Link|null} */ let edge=null;
-  let dwell=0, candidate='', activeKey='', pointerX=0,pointerY=0;
+  let dwell=0, candidate='', activeKey='', pointerX=0,pointerY=0,peek=false;
   // Weights mix the unfiltered drawing (-1) and focused drawings. Interrupting
   // a fade starts from the last painted mix, even during rapid target changes.
   let weights=new Map([[-1,1]]), previous=weights, goal=-1, fadeStart=0;
@@ -394,6 +394,9 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   function aim(x,y) {
     pointerX=x;pointerY=y;
     const id=displayedNode(x,y);
+    // A second, label-only neighborhood follows the pointer while the lens stays pinned.
+    const nearby=selection>=0 && id!==selection;
+    if(nearby || peek){peek=nearby;schedule();}
     const link=other<0 && id<0?pickLink(x,y):null;
     const key=link?'edge'+link.a+','+link.b:'node'+id;
     if(key===candidate && dwell)return;
@@ -809,19 +812,23 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       if ((neighbors.has(i) || (!trace && assessed(i)) || i===focus) && r>0 && x+r>=0 && y+r>=0 && x-r<width && y-r<height)
         boxes.push([x-r-2,y-r-2,x+r+2,y+r+2]);
     }
-    const lens=power && focus<0?priority.filter(i=>points[i].inside):[];
-    if(wide) lens.sort((a,b)=>{
-      const p=points[a],q=points[b];
-      return (p.x-lensX)**2+(p.y-lensY)**2-(q.x-lensX)**2-(q.y-lensY)**2;
-    });
-    const order=new Set([...(focus>=0?[focus]:[]),...(trace?.nodes??[]),...lens,
+    const pinned=peek && selection>=0;
+    const distance=(/** @type {number} */ i)=>{
+      const p=points[i];
+      return (p.x-(pinned?pointerX:lensX))**2+(p.y-(pinned?pointerY:lensY))**2;
+    };
+    const lens=pinned?priority.filter(i=>distance(i)<Math.max(points[i].r+8,style.lens?range:52)**2):
+      power && focus<0?priority.filter(i=>points[i].inside):[];
+    if(wide || pinned)lens.sort((a,b)=>distance(a)-distance(b));
+    const nearby=new Set(pinned?lens:[]);
+    const order=new Set([...(focus>=0?[focus]:[]),...nearby,...(trace?.nodes??[]),...lens,
       ...priority.filter(i=>neighbors.has(i)),...(!trace && focus<0?priority:[])]);
     // Thin the labels while the two fits cross, then restore detail.
     const detail=transition && focus<0?ease(Math.abs(2*transition.mix-1)):1;
     const limit=8+Math.round(((mobile?18:wide?32:38)-8)*detail);
     let painted=0;
     for (const i of order) {
-      const local=points[i].inside || moving.has(i) || trace?.nodes.has(i);
+      const local=nearby.has(i) || points[i].inside || moving.has(i) || trace?.nodes.has(i);
       if(sphere() && points[i].z<0 && i!==focus && !local && !neighbors.has(i))continue;
       if (!style.labels && i!==focus && !local)continue;
       if (painted>=limit) break;
@@ -866,7 +873,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
     for(const [i,tag] of annotations){
       const {x,y,r,inside}=points[i];
-      const local=(focus<0 && (inside || moving.has(i))) || trace?.nodes.has(i);
+      const local=nearby.has(i) || (focus<0 && (inside || moving.has(i))) || trace?.nodes.has(i);
       const alpha=!tag.visible?0:local || i===focus || neighbors.has(i)?1:weights.get(-1)??0;
       tag.alpha+=(alpha-tag.alpha)*step;
       if(Math.abs(alpha-tag.alpha)<.01)tag.alpha=alpha;
@@ -1047,7 +1054,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   }
   function clearPreview(){
     clearTimeout(dwell);dwell=0;candidate=activeKey='';
-    hover=-1;pending=edge=null;updateTip();
+    peek=false;hover=-1;pending=edge=null;updateTip();
   }
   function leave(){
     clearPreview();px=py=-1;held=null;pulled=null;schedule();
@@ -1096,6 +1103,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   }
   function zoom(/** @type {number} */ ratio,x=width/2,y=height/2) {
     steadyPan=false;
+    // A pending dwell belongs to the pre-zoom screen coordinates.
+    if(dwell && !held)clearPreview();
     const next=Math.max(.5,Math.min(24,scale*ratio));
     const f=next/scale;
     const offset=width<720 && height>width?28:0;

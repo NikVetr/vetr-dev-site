@@ -65,13 +65,17 @@ try{
   const centers=async()=>/** @type {number[][]} */(await page.evaluate(()=>(/** @type {any} */(window)).circles));
   const f=Math.exp(.0017*1140),cx=bounds.width/2,cy=45;
   const move=(/** @type {number} */ x,/** @type {number} */ y)=>page.mouse.move(bounds.x+x,bounds.y+y);
-  await move((origin[0]*f-cx)/(f-1),(origin[1]*f-cy)/(f-1));
-  await page.mouse.wheel(0,-1140);
+  // The zoom center lies over Founders Pledge. Deliver the wheel at that
+  // position without dwelling there first, which would lock a different anchor.
+  await canvas.evaluate((/** @type {HTMLCanvasElement} */c,/** @type {{x:number,y:number}} */{x,y})=>{
+    const rect=c.getBoundingClientRect();
+    c.dispatchEvent(new WheelEvent('wheel',{clientX:rect.left+x,clientY:rect.top+y,deltaY:-1140,cancelable:true}));
+  },{x:Math.round((origin[0]*f-cx)/(f-1)),y:Math.round((origin[1]*f-cy)/(f-1))});
   await page.waitForTimeout(90);
   await move(cx,cy);
   await page.waitForTimeout(1200);
   const top=await centers(),pin=top[top.length-1];
-  assert.ok(top.length>=31 && Math.hypot(pin[0]-cx,pin[1]-cy)<10);
+  assert.ok(top.length>=31 && Math.hypot(pin[0]-cx,pin[1]-cy)<10,JSON.stringify({circles:top.length,pin,cx,cy,origin,bounds}));
   assert.ok(Math.max(...top.map(p=>p[1]))>bounds.height*.82);
   assert.ok(Math.max(...top.map(p=>p[0]))-Math.min(...top.map(p=>p[0]))>bounds.width*.57);
   await page.mouse.click(bounds.x+cx,bounds.y+cy);
@@ -118,6 +122,21 @@ try{
   });
   const allowed=new Set(nearby.map(labelFor));
   assert.ok(labels.length>5 && labels.every(label=>allowed.has(label)),labels.join(', '));
+  // The pointer can reveal a non-neighbor without unlocking or recentering.
+  await page.locator('#motion[aria-checked=true]').click();
+  await page.locator('#adjacent').click();
+  await page.locator('#labels').selectOption('hover');
+  await page.locator('#fit').click();
+  await page.mouse.click(x,y);
+  const target=await page.evaluate(()=>(/** @type {any} */(window)).ElectronicAnthropology.submit({}).nodes[252]);
+  const name=labelFor(target);
+  assert.ok(!allowed.has(name));
+  await move(bounds.width/2+target.x*k+12,bounds.height/2-target.y*k+14);
+  await page.waitForFunction((/** @type {string} */ n)=>(/** @type {any} */(window)).names.has(n),name);
+  assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
+  await page.mouse.move(55,16);
+  await page.waitForFunction((/** @type {string} */ n)=>!(/** @type {any} */(window)).names.has(n),name);
+  assert.ok(await page.locator('#inspect').isVisible());
   assert.deepEqual(errors,[]);
   console.log('Stable lock and release, top-edge coverage, pan and zoom passed');
 }finally{await close();}

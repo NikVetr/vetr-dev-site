@@ -14,6 +14,8 @@ On a desktop the right-hand settings panel stays visible during inspection. In 3
 
 Hover for 125 ms to focus. Click to keep the lens, highlighted connections and pulled neighbors in place while reading the details. Click a connected line to lock it. Click it again or press Escape to return to the organization. Click empty space to unpin. Dragging or zooming keeps the pulled-in neighborhood together. Press Escape, close the inspector or click the pinned node again to release it and ease the neighbors back. With animations on, unrelated links fade over 750 ms. Clicks respond immediately. Adjust **Radius** to change the area of the hover lens, **Warp** to spread positions and **Zoom** to enlarge circles. Radius starts at 100%, Warp and Zoom at 10%. **Show bubble boundary** starts off. Solid lines blend endpoint colors. Dashed lines include pink at the center. To keep the full map responsive, single-person peripheral links in the background sample five color steps. Focused links use continuous gradients. Turn off **Blend endpoint colors** to use neutral professional lines and pink personal paths.
 
+While an organization is pinned, move near any other node to reveal nearby names without moving the pinned lens. This works with animations disabled and in **In lens only** mode.
+
 ## Choosing organizations
 
 **Core** includes 156 records across three tiers. The default **+ Adjacent** adds 17 records with institutional ties and 285 doing related work. For a narrower view, uncheck **Related work**. **All** also shows 254 records outside the criteria, 44 unresolved cases and 4,203 awaiting review. Unresolved or unassessed records may qualify. The 38 organizations with leadership or historical profiles have especially extensive roster research.
