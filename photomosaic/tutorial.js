@@ -1,12 +1,12 @@
-// Wait for the example photos and first match before offering Generate.
-import './app.js';
 import { tutorial } from '../shared/tutorial/tutorial.js';
 
 tutorial({
   app: 'photomosaic', guided: true,
   steps: [
-    { target: '#target-preview', title: 'One picture from many',
-      text: '<p>The <b>Target picture</b> sets the composition. Each cell gets a photo whose average colour resembles that part of the target.</p>' },
+    { target: '#target-preview', reveal: ['#photo-status'], title: 'One picture from many',
+      text: '<p>Each tile uses a photo that matches part of the <b>Target picture</b>. The app builds an example once the photos load. If you supply your own pictures, press <b>Generate</b>.</p>',
+      done: { watch: '#result', when: () => !!document.querySelector('#result:not([hidden])') },
+      reaction: 'The first mosaic is ready to compare.' },
     { target: '#metric', title: 'Choose what counts as close',
       text: '<p>Switch <b>Colour match</b>. HSL considers hue first. CIELAB gives lightness a role in the match.</p>',
       done: { on: 'change' }, reaction: 'The next match uses this colour comparison.' },
