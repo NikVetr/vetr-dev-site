@@ -5,8 +5,8 @@ Each app can have a short tutorial led by the guide of its section on the landin
 - **The offer.** A visitor with **Tutorials** on (the landing page's switch, on by default) is offered each app's tutorial once: the guide's head and paws peek in from the right edge of the screen beside a bubble, "Tutorial? Yes / No". On Yes the guide walks out, grips the actual first-step panel and draws it in from the right with its feet level with the bottom edge. It ducks behind the panel, which settles beside the first target. No, or starting to use the app (typing, clicking or tapping elsewhere, scrolling with the wheel or a finger), sends the guide back behind the edge. Tab moves focus to the bubble without dismissing it; it is first in the tab order after any skip link. Guides move unless motion is off: the landing page's **Animations** switch decides when the visitor has chosen on or off, and otherwise the device's reduced-motion request does (`shared/motion.js`; Windows sends that request whenever its Animation effects setting is off). With motion off the head appears and leaves without moving.
 - **Once per app.** Showing the offer records the app in `vetr:tutorials-offered`, so it does not come back on its own. Turning Tutorials off stops offers (`vetr:tutorials` = `off`); turning it on again clears the record, so each app offers once more. Under automation (`navigator.webdriver`), offers appear only when `vetr:tutorials` is set to `on`, so tests and the landing-art builder see the plain app.
 - **Replay from the corner.** With Tutorials on, the guide peeks quietly from the lower-right edge after the first question is dismissed, after a tour ends, and on return visits. Activate its head to open the question again. Yes draws the panel back in.
-- **Starting it any time.** Any element with `data-tutorial-start` starts the tutorial, whatever the setting; the three apps put a small **Tutorial** button in their header beside the theme switch. `?tutorial` in the address starts it on arrival.
-- **The tutorial.** The panel from `shared/tour-guide/` holds every word: a step counter, title, instruction and, once the visitor has done the step, a ✓ line. Back, Next, Restart and End (Done on the last step) are buttons; ← and → step and Esc ends while focus is in the panel; the panel takes focus when the tutorial starts and gives it back when it ends. It docks in a corner of the screen clear of the step's target and its `reveal` regions (scrolling them into view first; on a phone above or below the panel) and of as many controls as it can, and can be dragged by its header (or moved with the arrow keys on its grip) until **Snap back**.
+- **Starting it any time.** Add `?tutorial` to an app address or select its corner guide. Additional `data-tutorial-start` buttons also work when offers are off. The two desktop demos use `?tour=1`.
+- **The tutorial.** Drag the panel by its header, or use the arrow keys on its grip. **Snap back** restores automatic placement. While the panel has focus, ← and → navigate and Esc ends the tour. Focus returns when the tour ends.
 - **The guide** lives behind the panel and moves only with it (`peek.js`): its head and paws show over the panel edge that faces the step's target, its body hidden behind the panel, and it looks at the target. As the panel starts to glide or is dragged, the guide retracts. Once the panel lands or the visitor releases it, the guide peeks out toward the target, including from the left or right when there is room. It releases one paw to point when its extended arm has room and a ray from its paw reaches the target. A step gets at most one gesture, and after two consecutive pointing steps the guide takes a step off. In between, its eyes follow a mouse or pen, about a dozen times a second at most and not at all while the pointer is still or the tab is hidden; on a touch screen they stay on the target. With motion off it changes edge at once and its eyes rest on the target. It never covers visible text, a control, the target or a reveal region, nor the panel's own words and buttons (`placement.js` measures each line of text through a Range, and every control): if the facing edge has no room it tries the others, and with none it stays out of sight. Click or tap the guide, or focus it and press Enter or Space, to invite it out. A side peek walks out, a top peek climbs onto the rim, and a bottom peek swings into a two-paw hang. Click the exposed body to tuck it back. A double-click gives a short visit and a middle click requests a reaction. At the end of the tour the guide grips the bottom rim and pulls the panel below the viewport. With motion off, ending dismisses the panel immediately. Restarting brings the guide back at the right edge to pull the first panel into place. Nothing advances by itself.
 - **Cost.** An app loads only `tutorial.js` and `settings.js` (and the site map) until the offer or the tutorial shows. The offer loads the player, one character and the barrier scenes. A running tour also loads the pointing gestures, and accepting the animated offer loads the card-pull scene. A guide at rest schedules no frames; the rig pauses while the tab is hidden or the guide is off screen. With the mouse moving continuously, gaze-following measured about 7% of the main thread in headless Chromium (software rendering) above the same movement without a guide; with the pointer still, nothing.
 
@@ -14,12 +14,10 @@ The Agent Bar and ROTA demo tours use the same pieces: their own steps in `ui/to
 
 ## Adding a tutorial
 
-Write `tutorial.js` in the app's folder and load it from the page as a module, after the app's own script. Add a start button where the app keeps its secondary actions.
+Write `tutorial.js` in the app’s folder and load it as a module after the app’s own script. Start once its controls are ready. The corner guide provides both the invitation and replay.
 
 ```html
 <script type="module" src="tutorial.js"></script>
-…
-<button type="button" class="chip" data-tutorial-start title="Start the tutorial">Tutorial</button>
 ```
 
 ```js
@@ -27,11 +25,11 @@ import { tutorial } from '../shared/tutorial/tutorial.js';
 
 tutorial({
   app: 'crossword',              // the app's key in shared/site-map.js, which also picks the guide
+  guided: true,
   // page: 'zscore-outliers',    // a page inside the app with its own tutorial, offered separately
   steps: [
     { target: '#load-example', title: 'Answers and clues',
       text: '<p>Click <b>Load example</b>, or type your own lines.</p>',
-      action: 'tap',
       done: { when: () => document.getElementById('entries').value.trim() !== '' },
       reaction: 'Those are the words to lay out.' },
     { target: '#generate', title: 'Generate', text: '<p>Click <b>Generate</b>.</p>',
@@ -41,7 +39,9 @@ tutorial({
 });
 ```
 
-Four to seven steps that do something real (enter input, run, see the result, export) suit a first tutorial. Write the text for someone who cannot see the guide: name the control in bold as it is labelled on the page.
+Use short steps that do something real. Name the control in bold and give an example someone can try without an upload or an account.
+
+With `guided: true`, the panel sits beside the target and the yellow outline marks it. A step with `done` disables Next and the right arrow until the action succeeds. The outline then moves to Next. Visitors choose when to advance and can always end the tour. Going back remembers completed steps. **Reset step** clears that step’s completion and shows the relevant controls again. A condition already met can immediately pass. With `guided` omitted, the original corner placement and optional tasks remain available.
 
 ## Step format
 
@@ -51,6 +51,8 @@ Four to seven steps that do something real (enter input, run, see the result, ex
 | `reveal` | Selectors for anything else the step asks the reader to look at, such as the table a readout sums up. The panel keeps clear of them too, and they are scrolled into view with the target. |
 | `title` | Optional heading in the panel. |
 | `text` | The instruction, as HTML written by the app (never visitor input). |
+| `prepare` | Optional function to expose controls on entry, Back and Reset step. For instance, open a collapsed section. |
+| `reset` | Optional function to restore this step’s view before `prepare` on Reset step. Preserve the visitor’s data. |
 | `done` | What the visitor does to complete the step; leave it out for a step that only explains. See below. |
 | `reaction` | The ✓ line once the step is done (default "Done."). |
 
@@ -64,7 +66,7 @@ Four to seven steps that do something real (enter input, run, see the result, ex
 
 ## Files
 
-- `tutorial.js`: `tutorial({app, page, steps})` for an app, `offerTutorial({app, page, start})` for a page with its own tour (the demos), `guideFor(app)`. It sets `window.vetrTutorial` (`start(step)`, `go(step)`, `stop()`, `state()`) for scripts and tests.
+- `tutorial.js`: `tutorial({app, page, guided, steps})` for an app, `offerTutorial({app, page, start})` for a page with its own tour (the demos), `guideFor(app)`. It sets `window.vetrTutorial` (`start(step)`, `go(step)`, `stop()`, `state()`) for scripts and tests.
 - `settings.js`: the Tutorials setting and the record of offers, through `shared/storage.js`. The landing page's switch uses it.
 - `offer.js`: the first-visit offer (the barrier scene's `left` edge, cropped to the head and paws, with the panel just past the screen edge).
 - `runner.js`: the tutorial: panel, docking and scrolling, the guide's edge, steps and completion.
@@ -74,4 +76,4 @@ Four to seven steps that do something real (enter input, run, see the result, ex
 - `rig.js`: loads the rig's scripts on demand, in order and once each.
 - `styles.js`, `tutorial.css`: the offer's and panel's own colours, type and buttons, light and dark, with each guide's accent; linked on first use.
 
-`shared/tests/tutorial.browser.mjs` checks the offer (once per app, retreat on activity, the landing switch, reduced motion, nothing loaded without an offer) and Travel Prompt's tutorial end to end. `shared/tests/guide-placement.browser.mjs` walks every step of the three tutorials and both demo tours at 1280 and 390 px and checks that the guide covers no text, control, target or reveal region past the panel's edge, nor the panel's own words, and that the panel keeps off the target and reveal regions; any unavoidable overlap is named with its reason. Run them with `node --test` (`BROWSER_ENGINE=webkit` for WebKit).
+`shared/tests/guided-tutorial.browser.mjs` starts the tour on every interactive page in the directory and checks keyboard gating, async search, reset and cleanup on a phone. `shared/tests/tutorial.browser.mjs` checks the offer (once per app, retreat on activity, the landing switch, reduced motion, nothing loaded without an offer) and Travel Prompt's tutorial end to end. `shared/tests/guide-placement.browser.mjs` walks every step of the three corner tutorials and both demo tours at 1280 and 390 px and checks that the guide covers no text, control, target or reveal region past the panel's edge, nor the panel's own words, and that the panel keeps off the target and reveal regions; any unavoidable overlap is named with its reason. Run them with `node --test` (`BROWSER_ENGINE=webkit` for WebKit).

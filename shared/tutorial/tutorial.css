@@ -9,12 +9,12 @@
 }
 :is(.tutorial-offer, .tutorial-panel)[data-guide="monte"] { --tut-accent: #6a3fa0; }
 :is(.tutorial-offer, .tutorial-panel)[data-guide="carlo"] { --tut-accent: #a5432a; }
-:root[data-theme="dark"] :is(.tutorial-offer, .tutorial-panel) {
+:is(:root[data-theme="dark"], body.dark) :is(.tutorial-offer, .tutorial-panel) {
   --tut-paper: #1c1f25; --tut-ink: #eceef1; --tut-muted: #aab1b9; --tut-line: #474d57; --tut-button: #2a2e36;
   --tut-ok: #86d99b; --tut-accent: #8fd3a5; --tut-accent-ink: #10231a;
 }
-:root[data-theme="dark"] :is(.tutorial-offer, .tutorial-panel)[data-guide="monte"] { --tut-accent: #c9adf2; --tut-accent-ink: #24123b; }
-:root[data-theme="dark"] :is(.tutorial-offer, .tutorial-panel)[data-guide="carlo"] { --tut-accent: #f2ab92; --tut-accent-ink: #3a160b; }
+:is(:root[data-theme="dark"], body.dark) :is(.tutorial-offer, .tutorial-panel)[data-guide="monte"] { --tut-accent: #c9adf2; --tut-accent-ink: #24123b; }
+:is(:root[data-theme="dark"], body.dark) :is(.tutorial-offer, .tutorial-panel)[data-guide="carlo"] { --tut-accent: #f2ab92; --tut-accent-ink: #3a160b; }
 
 :is(.tutorial-offer, .tutorial-panel) button {
   font: inherit; font-size: 14px; line-height: 1.2; min-height: 34px; padding: 6px 12px; margin: 0;
@@ -75,6 +75,26 @@
 .tutorial-done { margin: 6px 0 0; color: var(--tut-ok); font-weight: 600; }
 .tutorial-done:empty { display: none; }
 .tutorial-panel .tour-panel-nav { margin-top: 10px; }
+
+/* Action-by-action tours use the same yellow cue as Agent Bar. Keep it
+   inside edge-to-edge rows so a scrolling pane can't crop the outline. */
+body:has(> .tutorial-guided:not([hidden])) [data-tour-target] {
+  scroll-margin: 48px 12px;
+  outline: 3px solid #f4c36a; outline-offset: -3px;
+  box-shadow: 0 0 0 3px #47350eba, 0 0 10px 2px #f4c36a80;
+}
+body:has(> .tutorial-guided:not([hidden])) :is(button, input, select, textarea, label, summary)[data-tour-target] {
+  outline-offset: 2px;
+}
+.tutorial-guided .tutorial-panel { max-height: calc(100dvh - 24px); overflow: auto; }
+.tutorial-panel button[hidden] { display: none; }
+.tutorial-guided .tour-step-reset { font-size: 12px; min-height: 28px; padding: 3px 8px; }
+.tutorial-guided .tour-panel-nav button { font-size: 13px; padding-inline: 8px; }
+.tutorial-guided .tour-panel-nav:has([data-tour="replay"]:not([hidden])) [data-tour="next"] { display: none; }
+@media (max-width: 360px), (max-height: 540px) {
+  .tutorial-guided .tutorial-panel { font-size: 14px; line-height: 1.35; padding: 8px 10px; }
+  .tutorial-guided .tour-panel-nav button { padding-inline: 6px; }
+}
 
 /* Let the actor step past the small offer crop. The stage clips the walk at the viewport edge. */
 .tutorial-offer-emerging { overflow: visible; clip-path: inset(-240px 0 -240px -240px); }

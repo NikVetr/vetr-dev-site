@@ -22,6 +22,8 @@ import { markOffered, offered, offersAllowed, tutorialChanges } from './settings
  *   clear of them and of the target, which are scrolled into view first
  * @property {string} [title]
  * @property {string} text the instruction, as HTML
+ * @property {() => void} [prepare] expose this step's controls on entry, Back and Reset step
+ * @property {() => void} [reset] optional, non-destructive reset before preparing the step again
  * @property {TutorialDone} [done] omit for a step that only explains
  * @property {string} [reaction] said once the step is done (default "Done.")
  */
@@ -55,6 +57,7 @@ export async function offerTutorial({ app, page, start, signal }) {
   let busy = false;
   const early = () => { busy = true; };
   for (const type of ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove']) document.addEventListener(type, early, { capture: true, passive: true, once: true });
+  /** @returns {Promise<void>} */
   const visible = () => document.hidden ? new Promise((r) => document.addEventListener('visibilitychange', r, { once: true })).then(visible) : Promise.resolve();
   const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
   await loaded;
@@ -91,7 +94,7 @@ export function cornerGuide({ app, page, start, allowed = offersAllowed }) {
   tutorialChanges.addEventListener('change', () => { void sync(); });
   return {
     firstVisit: () => sync(true),
-    setActive(on) {
+    setActive(/** @type {boolean} */ on) {
       active = on;
       if (on) markOffered(page ? `${app}/${page}` : app);
       void sync();
@@ -101,14 +104,16 @@ export function cornerGuide({ app, page, start, allowed = offersAllowed }) {
 
 /**
  * Sets up an app's tutorial: the offer, `data-tutorial-start` buttons, `?tutorial`, and `window.vetrTutorial`.
- * @param {{app: string, page?: string, steps: TutorialStep[]}} options app: its key in shared/site-map.js
+ * @param {{app: string, page?: string, steps: TutorialStep[], guided?: boolean}} options app: its key in shared/site-map.js.
+ *   Guided tours highlight actions and require completing each task before Next.
  */
-export function tutorial({ app, page, steps }) {
+export function tutorial({ app, page, steps, guided = false }) {
   const guide = guideFor(app);
   steps.forEach(check);
   /** @type {Promise<any> | null} */
   let runner = null;
-  const load = () => (runner ??= import('./runner.js').then((m) => m.createTutorial({ guide, name: nameOf(app, page), steps, onActive: edge.setActive })));
+  const load = () => (runner ??= import('./runner.js').then((m) => m.createTutorial({ guide, name: nameOf(app, page), steps, guided, onActive: edge.setActive })));
+  /** @param {number} [at] @param {import('./offer-entrance.js').Entrance} [entrance] */
   const start = async (at = 0, entrance = undefined) => (await load()).start(at, entrance);
   const edge = cornerGuide({ app, page, start: entrance => start(0, entrance) });
   document.addEventListener('click', (e) => {
