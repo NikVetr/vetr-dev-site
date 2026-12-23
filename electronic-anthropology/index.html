@@ -11,10 +11,11 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="stories.css">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=16"></script>
+  <script type="module" src="app.js?v=17"></script>
 </head>
 <body>
 <header>
@@ -28,6 +29,14 @@
     <button id="adjacent" aria-pressed="true" title="Core plus adjacent organizations">+ Adjacent <b></b></button>
     <button id="all" aria-pressed="false">All <b></b></button>
   </div>
+  <nav id="story-nav" aria-label="Explore and research stories">
+    <a href="#explore" aria-current="page">Explore</a>
+    <a href="#story/causes">Causes</a>
+    <a href="#story/paths">Paths</a>
+    <a href="#story/core-ties">Core ties</a>
+    <a href="#story/lineage">Lineage</a>
+    <a href="#story/timing">Timing</a>
+  </nav>
   <div class="actions">
     <button id="find" title="Find an organization (/)" aria-label="Find an organization"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><span>Find</span></button>
     <button id="settings" title="Display and filters" aria-label="Settings" aria-expanded="false" aria-controls="options"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg><span>Settings</span></button>
@@ -36,7 +45,7 @@
   </div>
   <button id="motion" type="button" aria-label="Animations">Animations</button>
 </header>
-<main>
+<main id="workspace">
   <section id="stage" aria-label="Organization network">
     <canvas id="map" aria-label="Interactive map of shared professional affiliations. Use Find for keyboard access to every visible organization."></canvas>
     <div id="summary">
@@ -254,7 +263,8 @@
     </div>
   </aside>
 </main>
-<footer>
+<section id="stories" role="main" tabindex="-1" aria-label="Research stories" hidden></section>
+<footer id="playback">
   <button id="play" aria-label="Play" title="Play cumulative history (Space)" disabled><svg viewBox="0 0 24 24"><path id="play-symbol" d="M7 4 20 12 7 20Z"/></svg></button>
   <div id="time"><output id="period" for="year">All years</output><small id="meaning">Includes undated</small></div>
   <div id="timeline">

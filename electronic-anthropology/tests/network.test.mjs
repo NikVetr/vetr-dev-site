@@ -321,3 +321,33 @@ test('great circles follow the surface in both directions and keep displayed end
   assert.ok(Math.hypot(points[0][0]-x,points[0][1]-y)<1e-8);
   assert.ok(Math.hypot(points[points.length-1][0]-200,points[points.length-1][1])<1e-8);
 });
+
+test('the stories count unique people, preserve missing dates and use distinct public pairs',async()=>{
+  const {checkStudy,fieldYears,fieldPair,followUp,distribution}=await import('../core/stories.js');
+  const study=checkStudy(data,JSON.parse(readFileSync(new URL('../data/stories.json',import.meta.url),'utf8')));
+  const g=submit(data);
+  const within=g.edges.filter(e=>g.nodes[e.a].causes[0]===g.nodes[e.b].causes[0]);
+  assert.equal(study.base.causes.overall.within,within.reduce((n,e)=>n+e.weight,0));
+  assert.equal(study.base.causes.overall.total,g.edges.reduce((n,e)=>n+e.weight,0));
+  assert.equal(distribution(study.both.core[2]).mean,857.886);
+  assert.throws(()=>checkStudy(data,{...study,catalog:[]}),/different versions/);
+  assert.deepEqual(followUp(data)[8],{year:2022,organizations:122,linked:{total:233,gained:42},unlinked:{total:7148,gained:78}});
+  assert.deepEqual(followUp(data,{minimum:5,sameCause:true})[8].linked,{total:39,gained:11});
+  const fields={0:'animals',1:'ai',2:'animals'};
+  const roles=/** @type {Array<Array<[number,number,number,boolean]>>} */([
+    [[0,0,2023,false],[1,0,ALL,false],[2,2,2018,false],[3,0,2023,false]],
+    [[0,1,2020,false],[1,0,2024,true],[2,0,2017,false],[3,1,2023,false]],
+    [[0,0,2019,false],[0,0,2019,false]]]);
+  assert.deepEqual(fieldPair(fieldYears(fields,roles,false),'animals','ai').totals,
+    {people:4,first:1,second:1,tied:1,undated:1});
+  assert.deepEqual(fieldPair(fieldYears(fields,roles,true),'animals','ai').totals,
+    {people:3,first:1,second:0,tied:1,undated:0});
+  for(const tab of [study.paths.all,study.paths.work])for(const [a,targets] of Object.entries(tab)){
+    for(const [b,row] of Object.entries(targets)){
+      assert.equal(row.first,tab[b][a].second);
+      assert.equal(row.tied,tab[b][a].tied);
+      assert.equal(row.undated,tab[b][a].undated);
+      assert.ok(row.first+row.second+row.tied+row.undated<=row.people);
+    }
+  }
+});

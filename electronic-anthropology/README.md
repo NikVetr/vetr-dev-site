@@ -16,6 +16,18 @@ Hover for 125 ms to focus. Click to keep the lens, highlighted connections and p
 
 While an organization is pinned, move near any other node to reveal nearby names without moving the pinned lens. This works with animations disabled and in **In lens only** mode.
 
+## Research stories
+
+Use the links beside the scope selector to open a study. The stories use the 22 December 2026 Core + Adjacent sample. Opening one pauses playback and leaves the Explore filters, year and pin intact. **Explore** or Escape returns to that workspace. A scope button returns to Explore with the chosen coverage. Each story has a shareable fragment and its own controls.
+
+- [Causes](https://vetr.dev/electronic-anthropology/#story/causes) compares the share of overlap within each primary cause against constrained exchanges of affiliations. Select a field and try matching organization type, restricting both ends to professional roles or requiring dated evidence.
+- [Paths](https://vetr.dev/electronic-anthropology/#story/paths) compares the earliest recorded years in any two fields, initially animal welfare and AI. A person counts once in each applicable field. Ties and undated records have separate counts. The narrower option requires staff or leadership evidence beyond a search index in both fields. Unlock in Explore to inspect names and follow individual traces. The app never puts a person in the URL.
+- [Core ties](https://vetr.dev/electronic-anthropology/#story/core-ties) distinguishes the number of people on multiple rosters, the number of linked organization pairs and the sum of shared people over those pairs. Change the matching criteria or the definition of Core. These comparisons condition on the archived population. There is no separate sample of other professional communities.
+- [Lineage](https://vetr.dev/electronic-anthropology/#story/lineage) follows six organizations selected after inspecting the four largest Core overlaps. Select an organization for sources and counts. Methods includes a repeat of the comparison with all six removed.
+- [Timing](https://vetr.dev/electronic-anthropology/#story/timing) compares pairs already sharing someone at the starting year with other pairs, following each for three years. A larger overlap can reflect better documentation. The sources cannot establish job changes, recruitment or favoritism.
+
+To regenerate the small public study extract after updating the network or catalog, run `python3 stories.py --password-file ~/Downloads/electronic-anthropology-password.txt` from this directory with NumPy, cryptography, Python 3.10+ and Node 22+. Keep the password file outside the repository. The analysis uses the existing encrypted extract locally. Its output contains only group totals, catalog identifiers, and simulated distributions. Review the cohort, date coverage, historical examples and study text before publishing a different sample.
+
 ## Choosing organizations
 
 **Core** includes 156 records across three tiers. The default **+ Adjacent** adds 17 records with institutional ties and 285 doing related work. For a narrower view, uncheck **Related work**. **All** also shows 254 records outside the criteria, 44 unresolved cases and 4,203 awaiting review. Unresolved or unassessed records may qualify. The 38 organizations with leadership or historical profiles have especially extensive roster research.
@@ -128,4 +140,4 @@ The help table compares each organization's closest other organization by Euclid
 
 ## Development
 
-See [Rendering the affiliation history](docs/architecture.md) for playback and comparison data flow. Both the browser and [JSON CLI](api.md) use `core/network.js`. The UI holds annual summaries for the selected filters. Canvas rendering runs on demand. Run `node --test tests/network.test.mjs`, `tsc -p tsconfig.json`, `node tests/browser.mjs`, `node tests/animation.mjs`, `node tests/scope.mjs`, `node tests/charts.mjs`, `node tests/lock.mjs`, `node tests/catalog.mjs`, `node tests/spatial.mjs` and `node tests/people.mjs` from this folder. The browser scripts use the site's Playwright runner. The people test uses fictional records encrypted with a temporary key. No dependencies need to be installed in this folder.
+See [Rendering the affiliation history](docs/architecture.md) for playback and comparison data flow. Both the browser and [JSON CLI](api.md) use `core/network.js`. The UI holds annual summaries for the selected filters. Canvas rendering runs on demand. Run `node --test tests/network.test.mjs`, `tsc -p tsconfig.json`, `node tests/browser.mjs`, `node tests/animation.mjs`, `node tests/scope.mjs`, `node tests/charts.mjs`, `node tests/lock.mjs`, `node tests/catalog.mjs`, `node tests/spatial.mjs`, `node tests/stories.mjs` and `node tests/people.mjs` from this folder. The browser scripts use the site's Playwright runner. The people test uses fictional records encrypted with a temporary key. No dependencies need to be installed in this folder.

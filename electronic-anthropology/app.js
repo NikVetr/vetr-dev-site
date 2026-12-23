@@ -5,6 +5,7 @@ import {lightSwitch} from '../shared/light-switch.js';
 import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../shared/motion.js';
 import {ALL,FIRST,periodName,periods,submit,timing,validateOverlay,personalLinks,neighborhood,spatialLayout} from './core/network.js';
 import {comparison} from './charts.js';
+import {researchStories} from './stories.js';
 import {networkMap,format,sizeNames,palette,agePalette} from './map.js';
 import {decryptResearch,indexPeople,tracePerson} from './core/research.js';
 import {showRecords,showTrace,findRecords,showRosters,showEdgePeople} from './records.js';
@@ -91,6 +92,7 @@ function run(data,profiles) {
   });
   function syncMotion() {
     const on=motionEnabled();
+    field('stories').classList.toggle('animated',on);
     motion.show();
     motion.button.title='Animations '+(on?'on':'off')+(motionChoice()===null?' · Following device preference':' · Saved site preference');
     input('lens').disabled=!on;
@@ -464,6 +466,7 @@ function run(data,profiles) {
   finder.addEventListener('close',()=>{input('query').value='';field('results').replaceChildren();});
   syncFinder();
   for(const id of scopes)field(id).onclick=()=>{
+    stories.explore();
     if (id===scope)return;
     stop();scope=id;selected=other=-1;
     if(person<0){inspector.hidden=true;returnPerson=-1;}
@@ -486,6 +489,7 @@ function run(data,profiles) {
   }
   dock();pinned.addEventListener('change',dock);
   field('settings').onclick=()=>{
+    stories.explore();
     const open=options.hidden;
     inspector.hidden=open || (person<0 && selected<0);field('resume').hidden=true;
     options.hidden=!open;
@@ -493,6 +497,7 @@ function run(data,profiles) {
   };
   field('more').onclick=()=>{limit+=40;details();};
   field('find').onclick=()=>{
+    stories.explore();
     stop();input('query').value='';syncFinder();search();finder.showModal();input('query').focus();
   };
   input('query').oninput=search;
@@ -534,6 +539,10 @@ function run(data,profiles) {
   }
   document.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||finder.open||guide.open)return;
+    if(!field('stories').hidden){
+      if(e.key==='Escape')stories.explore();
+      return;
+    }
     if(e.key==='Escape'){if(other>=0)inspect(selected,false);else closePanel();return;}
     if(e.target instanceof HTMLInputElement && e.target!==slider)return;
     if(e.code==='Slash'){e.preventDefault();field('find').click();}
@@ -629,7 +638,12 @@ function run(data,profiles) {
     if(kinds && e.target instanceof HTMLInputElement && e.target.checked){stop();year=ALL;}
     refresh();if(person>=0)map.fit();
   };
+  const stories=researchStories(data,field,pause,{
+    current:()=>research,
+    inspect:id=>{stories.explore();focusPerson(id);}
+  });
   readFilters();rebuild();play.disabled=false;
+  stories.show();
 }
 
 try {
