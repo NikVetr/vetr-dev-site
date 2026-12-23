@@ -16,9 +16,9 @@ Hover for 125 ms to focus. Click to keep the lens, highlighted connections and p
 
 ## Choosing organizations
 
-**Core** includes all three tiers below. The default **+ Adjacent** includes Core and 30 selected organizations in related fields, for 162 records. **All** adds the other 4,797 records. Unassessed records can include qualifying organizations. Research coverage varies considerably. The 38 organizations with leadership or historical profiles have especially extensive roster research.
+**Core** includes 155 records across three tiers. The default **+ Adjacent** adds 16 records with institutional ties and 279 doing related work. For a narrower view, uncheck **Related work**. **All** also shows 246 records outside the criteria, 60 unresolved cases and 4,203 awaiting review. Unresolved or unassessed records may qualify. The 38 organizations with leadership or historical profiles have especially extensive roster research.
 
-The counts reflect asymmetric coverage. Core includes 79 geographic or campus groups and 18 hosted projects or funds. Excluding those types from both sets leaves 35 Core and 30 adjacent records. Of the latter, 21 have profiles. The adjacent sample has had no comparable systematic screening. Use the counts to describe this archive only.
+The archive counts chapters and programs separately. Core includes 84 geographic or campus groups and 22 hosted projects or funds. Excluding those types from both sets leaves 49 Core and 224 adjacent records. These counts describe the archive. They depend heavily on which institutions received research attention and how units were defined.
 
 On the map, changing scope grows new circles and links or retracts departing ones. Shared organizations stay in place between Core and + Adjacent. Switching to or from All moves them between two fitted layouts. This motion illustrates the change in projection. The year stays the same and counts immediately describe the selected scope.
 
@@ -26,13 +26,24 @@ Use **Settings → Organizations** to compare narrower definitions. Select **Onl
 
 | Tier | Records | Evidence used |
 | --- | ---: | --- |
-| 1 · EA identity or service | 119 | Explicit name, self-identification or documented involvement in running movement infrastructure. Includes 79 geographic and campus groups. |
-| 2 · EA origins | 6 | Founding or launch evidence of a deliberate application of EA principles. A founder’s views or a grant alone are insufficient. |
-| 3 · Cross-cause comparison | 7 | An explicit method of prioritizing between causes for decisions about resources, including careers. This is a comparison group with no requirement for EA identification. |
+| 1 · EA identity or service | 136 | Explicit name, self-identification or documented involvement in running movement infrastructure. Includes 83 geographic and campus groups. |
+| 2 · EA origins | 10 | Founding or launch evidence of a deliberate application of EA principles. A founder’s views or a grant alone are insufficient. |
+| 3 · Cross-cause comparison | 9 | An explicit method of prioritizing between causes for decisions about resources, including careers. This is a comparison group with no requirement for EA identification. |
+
+The two adjacent groups have separate evidence standards.
+
+- **Institutional tie** requires a documented relationship such as incubation, hosting or ongoing collaboration with an EA organization. A grant or directory listing alone is insufficient. Some relationships are historical.
+- **Related work** covers a specific overlapping mission, such as AI safety research, animal welfare advocacy or evidence-led health programs. An organization can explicitly disclaim EA affiliation and still qualify for this comparison group.
 
 For a narrow institutional analysis I would start with tiers 1 and 2, exclude geographic and campus groups and hosted projects, then add each category back to test sensitivity. **Organization type** describes the primary function or unit. A geographically defined group may itself be a national institution. **Cause area** matches any tagged field, including secondary areas. Tags describe selected parts of an organization’s work and may span several years. Color by main cause or by tier on the map. Expand the tier on a pinned node for the reasoning, source link or explicit name evidence.
 
 No membership rule uses the observed people, links, funding amounts or network scores. The archive itself was assembled by following affiliations, so it still has selection bias. The tiers are fixed historical classifications. For example, [GiveWell identified with EA in 2013](https://blog.givewell.org/2013/08/13/effective-altruism/) and [Leverage describes its early movement work and subsequent change of direction](https://forum.effectivealtruism.org/posts/hkAYutkaMkqg4ooo4/). An organization’s tier on an earlier or later frame makes no claim about its position that year. Hosts, hosted projects and possible aliases such as the French and English records for EA France can appear separately. Never sum records as a count of independent institutions without resolving these cases.
+
+### Review and coverage
+
+The review screened 608 archive records by name across AI, risk, animals and health, and giving and evaluation. This included a fresh review of the 30 previously selected adjacent records. Independent directory checks supplied 16 further archive records. Each review used public institutional evidence. An unresolved match stays in All. Only standing organizations, groups, funds and programs qualify. A publication or one-off event cannot qualify on its own. The earlier Core screen still includes 77 explicit names without a separate source link. These are priorities for verification.
+
+**Settings → Organizations → Tiers & coverage** shows a [directory sample](data/coverage.json) selected before matching archive names. It covers [Giving What We Can’s donation platform](https://www.givingwhatwecan.org/donate/organizations), [GiveWell’s 2019 recommendations](https://www.givewell.org/charities/top-charities/2019/major-updates) and [US Department of Energy national labs](https://www.energy.gov/national-laboratories). Of 108 listings, 34 matched exactly, 11 had possible matches and 63 had no separate match. The 63 represent 22 institutions, 22 funds and 15 hosted programs after accounting for repeated listings. These entries are research leads with no graph statistics. Directory selection, uneven dates and possible aliases limit generalization.
 
 ## Comparing organizations
 
@@ -105,7 +116,7 @@ Choose **SMACOF · 2.5D sphere** to project the centered 3D fit radially onto a 
 
 Regenerate `data/focus.json` after a change to the catalog roster or professional network with `Rscript layouts.R` followed by `uv run --python 3.12 smacof3.py`. For the full archived `data/layouts.json`, prepare the Expansion 23 baseline in a separate working copy with only the archive argument, then append `--all` to both commands. The force and t-SNE coordinates used R 4.6.1, igraph 2.3.4, Rtsne 0.17 and jsonlite 2.0.0. The Python script pins its dependencies inline. Each fit uses all years and all professional roles. Filters preserve positions. The browser projects 3D coordinates orthographically.
 
-Metric SMACOF uses off-diagonal distances equal to one divided by the square root of one plus affinity. The catalog uses direct shared-person weights. All uses the full Katz affinity matrix with the archive's attenuation. The catalog takes the lowest raw stress of four starts, with a 3,000 iteration cap. Its 2D and 3D fits reached Stress-1 of 0.435 and 0.323 in 713 and 731 iterations respectively. The All 3D fit starts from the archived 2D coordinates with seeded depth and reached 0.352 in 310 iterations. The 3D results are rotated to align with their 2D maps and scaled uniformly. Lower overall stress need not improve nearest-neighbor link recovery.
+Metric SMACOF uses off-diagonal distances equal to one divided by the square root of one plus affinity. The catalog uses direct shared-person weights. All uses the full Katz affinity matrix with the archive's attenuation. The catalog takes the lowest raw stress of four starts, with a 3,000 iteration cap. The selected 2D and 3D fits reached Stress-1 of 0.454 and 0.342 in 1,040 and 865 iterations respectively. Two other starts in each dimension reached the iteration cap. The All 3D fit starts from the archived 2D coordinates with seeded depth and reached 0.352 in 310 iterations. The 3D results are rotated to align with their 2D maps and scaled uniformly. Lower overall stress need not improve nearest-neighbor link recovery.
 
 Fruchterman–Reingold uses shared-person counts as attraction weights. Each disconnected component is fitted separately. The five small components in All sit beside the main component. t-SNE uses nearest neighbors by the square root of one minus binary roster cosine similarity. The cosine is shared people divided by the geometric mean of the two recorded roster sizes. Perplexities are 5 in the catalog and 15 in All. Sparse rosters have many ties, including zero overlaps. Tie breaking is seeded. Neither global spacing nor an apparent cluster establishes a real-world relationship.
 

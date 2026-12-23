@@ -4,6 +4,9 @@ wide <- "--all" %in% commandArgs(trailingOnly = TRUE)
 raw <- matrix(unlist(data$links), ncol = 5L, byrow = TRUE)
 if (!wide) {
   catalog <- jsonlite::read_json("data/catalog.json")
+  # Reviewed exclusions and unresolved identities are visible only in All.
+  catalog <- Filter(function(entry) entry$tier %in%
+    c("explicit", "origin", "comparison", "institutional", "specialist"), catalog)
   ids <- which(vapply(data$nodes, `[[`, "", 1L) %in% names(catalog))
   stopifnot(length(ids) == length(catalog))
   data$nodes <- data$nodes[ids]

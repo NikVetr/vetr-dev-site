@@ -226,10 +226,18 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
   font-size:12px; text-align:left; text-decoration:underline; text-underline-offset:3px; min-height:24px; }
 #provisional:hover { color:var(--text); }
 .caution { border-left:3px solid var(--primary); background:var(--surface-2); padding:12px; }
+#guide :is(h3, #directories) { scroll-margin-top:80px; }
 #guide table { width:100%; margin-bottom:10px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 #guide caption { text-align:left; font-weight:600; margin-bottom:6px; }
 #guide :is(th,td) { padding:5px; text-align:right; border-bottom:1px solid var(--border); }
 #guide :is(th,td):first-child { text-align:left; }
+#directories details { border-top:1px solid var(--border); padding:10px 0; }
+#directories summary { cursor:pointer; font-weight:600; color:var(--primary); }
+#directories small { display:block; margin:4px 0 0 17px; color:var(--muted); font-weight:450; }
+#directories ul { list-style:none; margin:0; padding:0; max-height:42dvh; overflow:auto; }
+#directories li { border-top:1px solid var(--border); padding:8px 0; overflow-wrap:anywhere; }
+#directories li small { margin-left:0; }
+#directories p { margin:9px 0; }
 #options { width:clamp(284px,22vw,332px); flex:none; }
 #options .panel-title { padding-block:12px; }
 #options .panel-body { padding:14px 17px 20px; }
@@ -393,6 +401,7 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 #classification { font-size:13px; margin:0 0 12px; }
 #classification summary { color:var(--primary); padding:0; font-weight:600; }
 #classification p { margin:6px 0; }
+#classification a { display:block; overflow-wrap:anywhere; margin:4px 0; }
 #org-filters .note { margin:0 10px 4px; font-size:12px; }
 #org-filters button { padding:2px 5px; font-size:12px; min-height:26px; color:var(--primary); background:none; border:none; }
 #org-filters button:hover { text-decoration:underline; }

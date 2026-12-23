@@ -79,17 +79,17 @@ test('layout alternatives change coordinates alone, including depth in 3D',()=>{
 });
 test('all years reproduces the public family counts and reference Katz score',()=>{
   const full=submit(data);
-  assert.equal(full.count,162);
-  assert.equal(full.edges.length,845);
-  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),1712);
-  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),3129);
-  assert(Math.abs(full.nodes[11].katz-2.61868037348829)<1e-10);
-  assert.equal(submit(data,{roles:'board'}).edges.length,284);
-  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,720);
+  assert.equal(full.count,450);
+  assert.equal(full.edges.length,2088);
+  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),3245);
+  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),3862);
+  assert(Math.abs(full.nodes[11].katz-3.208187788473011)<1e-10);
+  assert.equal(submit(data,{roles:'board'}).edges.length,649);
+  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,1661);
   assert.deepEqual(submit(data,{roles:['board','staff','leadership']}),submit(data,{roles:'teamBoard'}));
   assert.equal(submit(data,{roles:[]}).edges.length,0);
   assert.throws(()=>submit(data,{roles:['staff','unknown']}),/role/);
-  assert.equal(submit(data,{excludeIndexed:true}).edges.length,744);
+  assert.equal(submit(data,{excludeIndexed:true}).edges.length,1825);
   const wide=submit(data,{scope:'all'});
   assert.equal(wide.count,4959);
   assert.equal(wide.edges.length,40860);
@@ -102,7 +102,7 @@ test('all years reproduces the public family counts and reference Katz score',()
 
 test('cumulative playback retains previous nodes, people and weights, then admits undated claims',()=>{
   let prior=submit(data,{through:2010});
-  assert.equal(prior.count,7);
+  assert.equal(prior.count,11);
   for(const y of periods.slice(1)){
     const next=submit(data,{through:y===ALL?'all':y});
     for(const n of prior.nodes)assert(next.nodes[n.id].people>=n.people);
@@ -110,11 +110,11 @@ test('cumulative playback retains previous nodes, people and weights, then admit
       const found=next.edges.find(e=>e.a===edge.a && e.b===edge.b);
       assert(found && found.weight>=edge.weight);
     }
-    if(y===2025)assert.equal(next.edges.length,243);
-    if(y===2026)assert.equal(next.edges.length,401);
+    if(y===2025)assert.equal(next.edges.length,366);
+    if(y===2026)assert.equal(next.edges.length,702);
     prior=next;
   }
-  assert.equal(prior.edges.length,845);
+  assert.equal(prior.edges.length,2088);
 });
 
 test('private overlay is validated and only available at all years',()=>{
@@ -229,10 +229,47 @@ test('a later board appointment admits the pair once, with earlier staff dates i
   assert.equal(tracePerson(sample,directory,combination,1,['family']).paths.length,0);
 });
 
+test('adjacent subgroups have distinct evidence and the directory sample creates no archive nodes',()=>{
+  const institutional=submit(data,{tiers:['institutional']});
+  const related=submit(data,{tiers:['specialist']});
+  assert.equal(institutional.nodes[19].included,true);
+  assert.equal(related.nodes[19].included,false);
+  assert.equal(related.nodes[27].included,true);
+  const combined=submit(data,{tiers:['adjacent']});
+  assert.equal(combined.count,institutional.count+related.count);
+  assert.deepEqual(combined,submit(data,{tiers:['institutional','specialist']}));
+  assert.equal(combined.nodes[1687].included,false);
+  assert.equal(combined.nodes[1687].tier,'unclear');
+  const all=submit(data,{scope:'all'});
+  assert.equal(all.nodes[1687].included,true);
+  assert.equal(all.nodes[3669].tier,'outside');
+  assert.equal(all.nodes.filter(n=>n.tier==='explicit'&&!n.source).length,77);
+  assert.equal(all.nodes.filter(n=>n.tier==='unclear').length,60);
+  assert.equal(all.nodes.filter(n=>n.tier==='outside').length,246);
+  for(const n of all.nodes){
+    if(n.tier==='institutional'||n.tier==='specialist')assert.ok(n.source);
+    if(['outside','unclear','unknown'].includes(n.tier))assert.equal(data.organizations.rows[n.id],-1);
+  }
+  const sample=JSON.parse(readFileSync(new URL('../data/coverage.json',import.meta.url),'utf8'));
+  assert.equal(sample.dataset,data.dataset);
+  const missing=new Set();
+  /** @type {Record<string,number>} */
+  const matches={exact:0,'possible alias':0,absent:0};
+  for(const {rows} of sample.groups)for(const row of rows){
+    matches[row.match]++;
+    if(row.match==='absent'){
+      assert.equal(row.id,undefined);
+      missing.add(row.local);
+    }else assert.ok(all.nodes[row.id].tier!=='unknown');
+  }
+  assert.deepEqual(matches,{exact:34,'possible alias':11,absent:63});
+  assert.equal(missing.size,59);
+});
+
 test('tiers are independent of the links and facets apply at both ends of all projections',()=>{
   const base=submit(data),core=submit(data,{scope:'core'});
-  assert.equal(core.count,132);
-  assert.equal(core.edges.length,384);
+  assert.equal(core.count,155);
+  assert.equal(core.edges.length,503);
   assert.equal(core.nodes[10].tier,'explicit');
   assert.equal(core.nodes[3].tier,'origin');
   assert.equal(core.nodes[11].tier,'comparison');
@@ -241,12 +278,12 @@ test('tiers are independent of the links and facets apply at both ends of all pr
   assert.equal(core.nodes[10].x,base.nodes[10].x);
   assert.equal(submit({...data,links:[]},{scope:'core'}).count,core.count);
   const r={causes:['animals'],kinds:['research']},g=submit(data,r);
-  assert.equal(g.count,5);
-  assert.equal(g.edges.length,8);
+  assert.equal(g.count,19);
+  assert.equal(g.edges.length,31);
   for(const n of g.nodes.filter(n=>n.people))assert.ok(n.causes.includes('animals') && n.kind==='research');
   assert.deepEqual(g.edges,base.edges.filter(({a,b})=>g.nodes[a].included && g.nodes[b].included));
-  assert.equal(submit(data,{tiers:['explicit','origin']}).count,125);
-  assert.equal(submit(data,{scope:'all',tiers:['unknown']}).count,4797);
+  assert.equal(submit(data,{tiers:['explicit','origin']}).count,146);
+  assert.equal(submit(data,{scope:'all',tiers:['unknown']}).count,4203);
   assert.equal(submit(data,{causes:[]}).count,0);
   assert.throws(()=>submit(data,{tiers:['fake']}),/filter/);
   assert.throws(()=>timing(data,r,10),/organization/);

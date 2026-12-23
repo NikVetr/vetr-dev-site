@@ -35,11 +35,15 @@ try{
     return marks.size>15 && [...marks.values()].every(p=>p.size===1);
   }),'Visible labels must retain their offsets during a pan');
   await page.locator('#move-names').check();
+  // In Core, expanding the circles leaves room for labels to change sides.
+  // In the full cluster, the same names can run out of room and fade away.
+  await page.locator('#core').click();
   await page.locator('#fit').click();
   await page.waitForTimeout(900);
   await page.evaluate(()=>(/** @type {any} */(window)).labels.clear());
   await page.locator('#node-scale').press('End');
   await page.waitForFunction(()=>[...(/** @type {any} */(window)).labels.values()].some(positions=>positions.size>5));
+  await page.locator('#adjacent').click();
   await page.locator('#year').press('Home');
   await page.waitForTimeout(450);
   await page.evaluate(()=>{
@@ -67,7 +71,7 @@ try{
   await page.locator('#play').click();
   await page.waitForFunction(()=>document.querySelector('#play')?.getAttribute('aria-label')==='Play',{},{timeout:10000});
   assert.equal(await page.locator('#year').inputValue(),'2027');
-  assert.equal(await page.locator('#totals').textContent(),'162 organizations · 845 links');
+  assert.equal(await page.locator('#totals').textContent(),'450 organizations · 2,088 links');
   assert.deepEqual(errors,[]);
   console.log('Steady pan labels, optional gliding labels, growing links, continuous play, pause and resume passed');
 }finally{await close();}

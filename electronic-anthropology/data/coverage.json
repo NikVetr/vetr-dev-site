@@ -1,0 +1,1078 @@
+{
+ "dataset": "fc77e5d5ebfcf2b82eec8ea8fabe6ca3b6970631001e1ef741cde8d2d54510b9",
+ "checked": "2026-12-22",
+ "groups": [
+  {
+   "name": "Giving What We Can · donation platform",
+   "url": "https://www.givingwhatwecan.org/donate/organizations",
+   "rows": [
+    {
+     "name": "GiveWell — All Grants Fund",
+     "url": "https://www.givingwhatwecan.org/charities/givewell-all-grants-fund",
+     "match": "absent",
+     "local": "D001",
+     "unit": "fund",
+     "note": "The fund supports evidence-led health and development beyond the top charities. No between-cause choice rule shown.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givewell.org/all-grants-fund"
+     ]
+    },
+    {
+     "name": "EA Funds — Animal Welfare Fund",
+     "url": "https://www.givingwhatwecan.org/charities/animal-welfare-fund",
+     "match": "possible alias",
+     "id": 1311,
+     "note": "EA prefix on the fund name."
+    },
+    {
+     "name": "GiveWell — Top Charities Fund",
+     "url": "https://www.givingwhatwecan.org/charities/givewell",
+     "match": "absent",
+     "local": "D002",
+     "unit": "fund",
+     "note": "Chooses among health interventions evaluated by GiveWell. No comparison across broader causes shown.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givewell.org/top-charities-fund"
+     ]
+    },
+    {
+     "name": "Animal Charity Evaluators — Movement Grants Program",
+     "url": "https://www.givingwhatwecan.org/charities/ace-movement-grants",
+     "match": "absent",
+     "local": "D003",
+     "unit": "fund",
+     "note": "Grantmaking strengthens animal advocacy, a single cause. The movement in its title is animal advocacy.",
+     "tier": "specialist",
+     "sources": [
+      "https://animalcharityevaluators.org/movement-grants/"
+     ]
+    },
+    {
+     "name": "Longview Philanthropy — Nuclear Weapons Policy Fund",
+     "url": "https://www.givingwhatwecan.org/charities/longview-philanthropy-nuclear-weapons-policy-fund",
+     "match": "absent",
+     "local": "D004",
+     "unit": "fund",
+     "note": "Explicit management support and recurring donation arrangements with self-identified EA participant GWWC extend beyond a listing.",
+     "tier": "institutional",
+     "sources": [
+      "https://www.longview.org/fund/nuclear-weapons-policy-fund/",
+      "https://www.givingwhatwecan.org/faq/about-us/what-is-giving-what-we-can-s-mission"
+     ]
+    },
+    {
+     "name": "Global Health and Wellbeing Fund",
+     "url": "https://www.givingwhatwecan.org/charities/global-health-and-wellbeing-fund",
+     "match": "absent",
+     "local": "D005",
+     "unit": "fund",
+     "note": "GWWC operates this health fund and selects recipients through its research. The host explicitly participates in EA.",
+     "tier": "institutional",
+     "sources": [
+      "https://www.givingwhatwecan.org/faq/about-us/what-is-giving-what-we-can-s-mission"
+     ]
+    },
+    {
+     "name": "Effective Animal Advocacy Fund",
+     "url": "https://www.givingwhatwecan.org/charities/effective-animal-advocacy-fund",
+     "match": "absent",
+     "local": "D006",
+     "unit": "fund",
+     "note": "Hosted and directed by GWWC, which explicitly participates in EA. Selection stays within animal welfare.",
+     "tier": "institutional",
+     "sources": [
+      "https://www.givingwhatwecan.org/faq/about-us/what-is-giving-what-we-can-s-mission"
+     ]
+    },
+    {
+     "name": "Risks and Resilience Fund",
+     "url": "https://www.givingwhatwecan.org/charities/risks-and-resilience-fund",
+     "match": "absent",
+     "local": "D007",
+     "unit": "fund",
+     "note": "The EA participant GWWC manages the vehicle. Coverage of several threats alone does not establish a method of comparison.",
+     "tier": "institutional",
+     "sources": [
+      "https://www.givingwhatwecan.org/faq/about-us/what-is-giving-what-we-can-s-mission"
+     ]
+    },
+    {
+     "name": "Malaria Consortium — Seasonal Malaria Chemoprevention",
+     "url": "https://www.givingwhatwecan.org/charities/malaria-consortium",
+     "match": "absent",
+     "local": "D008",
+     "unit": "hosted program",
+     "note": "Seasonal prevention targets childhood malaria. GiveWell’s earlier assessment and current program description document the same intervention.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givewell.org/charities/top-charities/2019/major-updates",
+      "https://www.malariaconsortium.org/implementation/seasonal-malaria-chemoprevention-smc"
+     ]
+    },
+    {
+     "name": "Against Malaria Foundation",
+     "url": "https://www.givingwhatwecan.org/charities/against-malaria-foundation",
+     "match": "exact",
+     "id": 223
+    },
+    {
+     "name": "Helen Keller Intl — Vitamin A Supplementation",
+     "url": "https://www.givingwhatwecan.org/charities/helen-keller-international",
+     "match": "absent",
+     "local": "D009",
+     "unit": "hosted program",
+     "note": "Vitamin A delivery for children is a defined evaluated health intervention. Parent organization has a wider mandate.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givewell.org/charities/top-charities/2019/major-updates",
+      "https://helenkellerintl.org/our-stories/vitamin-expert-forefront-hki-s-work/"
+     ]
+    },
+    {
+     "name": "New Incentives",
+     "url": "https://www.givingwhatwecan.org/charities/new-incentives",
+     "match": "exact",
+     "id": 3030
+    },
+    {
+     "name": "Founders Pledge — Global Health and Development Catalytic Impact Fund",
+     "url": "https://www.givingwhatwecan.org/charities/founders-pledge-global-health-and-development-fund",
+     "match": "absent",
+     "local": "D010",
+     "unit": "fund",
+     "note": "Uses leverage within global health and poverty work. The fund page shortens its title to Catalytic Impact Fund.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.founderspledge.com/programs/ghd-catalytic-impact-fund"
+     ]
+    },
+    {
+     "name": "EA Funds — Global Health & Development Fund",
+     "url": "https://www.givingwhatwecan.org/charities/global-health-and-development-fund",
+     "match": "possible alias",
+     "id": 1862,
+     "note": "Identical fund title with & expanded. Confirm sponsor."
+    },
+    {
+     "name": "Suvita",
+     "url": "https://www.givingwhatwecan.org/charities/suvita",
+     "match": "exact",
+     "id": 4001
+    },
+    {
+     "name": "StrongMinds",
+     "url": "https://www.givingwhatwecan.org/charities/strongminds",
+     "match": "absent",
+     "local": "D011",
+     "unit": "institution",
+     "note": "Delivers and tests lay-led depression treatment in Africa.",
+     "tier": "specialist",
+     "sources": [
+      "https://strongminds.org/"
+     ]
+    },
+    {
+     "name": "GiveDirectly",
+     "url": "https://www.givingwhatwecan.org/charities/givedirectly",
+     "match": "exact",
+     "id": 22
+    },
+    {
+     "name": "DIV Fund",
+     "url": "https://www.givingwhatwecan.org/charities/div-fund-evidence-driven-innovation-fund",
+     "match": "absent",
+     "local": "D012",
+     "unit": "fund",
+     "note": "Evidence-driven innovation in global development. Sector eligibility alone leaves cross-cause comparisons unproven.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.div.fund/",
+      "https://www.div.fund/news/new-48m-fund-launches-to-advance-cost-effective-global-development-solutions"
+     ]
+    },
+    {
+     "name": "Happier Lives Institute — Happier Lives Fund",
+     "url": "https://www.givingwhatwecan.org/charities/happier-lives-institute-happier-lives-fund",
+     "match": "absent",
+     "local": "D013",
+     "unit": "fund",
+     "note": "Expected wellbeing improvement guides the quarterly split across distinct problems. The fund reserves a portion for operations.",
+     "tier": "comparison",
+     "sources": [
+      "https://www.happierlivesinstitute.org/happier-lives-fund/"
+     ]
+    },
+    {
+     "name": "Lafiya",
+     "url": "https://www.givingwhatwecan.org/charities/lafiya-community-driven-family-planning",
+     "match": "exact",
+     "id": 2549
+    },
+    {
+     "name": "Africa Urban Lab — Urban Finance Program (UFP)",
+     "url": "https://www.givingwhatwecan.org/charities/africa-urban-lab-urban-finance-program-ufp",
+     "match": "absent",
+     "local": "D014",
+     "unit": "hosted program",
+     "note": "A municipal finance program for urban poverty and service access. Evidence for evaluation of welfare gains or institutional ties is thin.",
+     "tier": "unclear",
+     "sources": [
+      "https://www.linkedin.com/posts/africa-urban-lab_africa-urban-lab-september-newsletter-activity-7511787328109973506-wpT1"
+     ]
+    },
+    {
+     "name": "Clear Solutions",
+     "url": "https://www.givingwhatwecan.org/charities/clear-solutions-effective-treatments-for-childhood-diarrhoea",
+     "match": "absent",
+     "local": "D015",
+     "unit": "institution",
+     "note": "The US project and fiscal sponsorship disclosure links Clear Solutions to the explicitly EA-oriented incubator. Delivery targets childhood diarrhoea.",
+     "tier": "institutional",
+     "sources": [
+      "https://www.clearsolutions.global/",
+      "https://forum.effectivealtruism.org/posts/k8adLKtEBJw7QWPK5/introducing-charity-entrepreneurship-an-incubation-and"
+     ]
+    },
+    {
+     "name": "Africa Jobs Fund",
+     "url": "https://www.givingwhatwecan.org/charities/africa-jobs-fund-building-companies-to-create-jobs",
+     "match": "absent",
+     "local": "D016",
+     "unit": "fund",
+     "note": "The job-creation focus is clear. General venture support for higher wages lacks a demonstrated welfare evaluation method in the material reviewed.",
+     "tier": "unclear",
+     "sources": [
+      "https://africajobsfund.com/about"
+     ]
+    },
+    {
+     "name": "Ansh",
+     "url": "https://www.givingwhatwecan.org/charities/ansh-neonatal-care",
+     "match": "absent",
+     "local": "D017",
+     "unit": "institution",
+     "note": "Charity Entrepreneurship explicitly names Ansh in the first 2023 incubation round. Its launch mandate was to incubate EA charities.",
+     "tier": "institutional",
+     "sources": [
+      "https://www.ansh.health/",
+      "https://forum.effectivealtruism.org/posts/k8adLKtEBJw7QWPK5/introducing-charity-entrepreneurship-an-incubation-and",
+      "https://forum.effectivealtruism.org/posts/fFgfkZm7SHWQ2Lwyh/presenting-2023-incubated-charities-round-1-charity",
+      "https://www.ambitiousimpact.com/support-our-work"
+     ]
+    },
+    {
+     "name": "Teaching at the Right Level Africa",
+     "url": "https://www.givingwhatwecan.org/charities/tarl-africa",
+     "match": "exact",
+     "id": 4092
+    },
+    {
+     "name": "Lead Exposure Elimination Project",
+     "url": "https://www.givingwhatwecan.org/charities/leep",
+     "match": "exact",
+     "id": 2577
+    },
+    {
+     "name": "Family Empowerment Media",
+     "url": "https://www.givingwhatwecan.org/charities/family-empowerment-media",
+     "match": "exact",
+     "id": 1598
+    },
+    {
+     "name": "Fortify Health",
+     "url": "https://www.givingwhatwecan.org/charities/fortify-health-anaemia-reduction-at-scale",
+     "match": "exact",
+     "id": 1691
+    },
+    {
+     "name": "Sightsavers — Deworming Program",
+     "url": "https://www.givingwhatwecan.org/charities/sightsavers",
+     "match": "absent",
+     "local": "D018",
+     "unit": "hosted program",
+     "note": "School-based deworming is a defined health intervention with GiveWell evaluation. Support alone does not prove movement affiliation.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givewell.org/charities/top-charities/2019/major-updates",
+      "https://www.sightsavers.org/how-to-help/governments-and-institutions/sightsavers-and-givewell/"
+     ]
+    },
+    {
+     "name": "Evidence Action — Deworm the World",
+     "url": "https://www.givingwhatwecan.org/charities/deworm-the-world",
+     "match": "absent",
+     "local": "D019",
+     "unit": "hosted program",
+     "note": "Child deworming implementation is tracked by program and evaluated separately from Evidence Action.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givewell.org/charities/top-charities/2019/major-updates",
+      "https://www.evidenceaction.org/programs/deworm-the-world"
+     ]
+    },
+    {
+     "name": "Unlimit Health — Deworming Program",
+     "url": "https://www.givingwhatwecan.org/charities/unlimit-health",
+     "match": "absent",
+     "local": "D020",
+     "unit": "hosted program",
+     "note": "The listed deworming activity falls within the parasite-control mandate. Historical SCI Foundation was the institution, a different level.",
+     "tier": "specialist",
+     "sources": [
+      "https://unlimithealth.org/",
+      "https://unlimithealth.org/news/cool_timeline/sci-becomes-an-independent-organisation-sci-foundation/"
+     ]
+    },
+    {
+     "name": "Evidence Action — Safe Water Now",
+     "url": "https://www.givingwhatwecan.org/charities/dispensers-for-safe-water",
+     "match": "absent",
+     "local": "D021",
+     "unit": "hosted program",
+     "note": "Evidence Action’s current chlorination program combines dispensers with in-line treatment. It is broader than the 2019 dispenser listing.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.evidenceaction.org/programs/safe-water-now"
+     ]
+    },
+    {
+     "name": "Action for Happiness",
+     "url": "https://www.givingwhatwecan.org/charities/action-for-happiness",
+     "match": "absent",
+     "local": "D022",
+     "unit": "institution",
+     "note": "The specific activity is community delivery of evidence-informed wellbeing practices.",
+     "tier": "specialist",
+     "sources": [
+      "https://actionforhappiness.org/"
+     ]
+    },
+    {
+     "name": "GiveWell — Unrestricted Fund",
+     "url": "https://www.givingwhatwecan.org/charities/givewell-unrestricted-fund",
+     "match": "absent",
+     "local": "D023",
+     "unit": "fund",
+     "note": "Flexible support sustains an evidence-based global health evaluator. No separate cross-cause decision rule is stated.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givewell.org/unrestricted-fund"
+     ]
+    },
+    {
+     "name": "Happier Lives Institute",
+     "url": "https://www.givingwhatwecan.org/charities/happier-lives-institute",
+     "match": "exact",
+     "id": 1983
+    },
+    {
+     "name": "Animal Charity Evaluators — Recommended Charity Fund",
+     "url": "https://www.givingwhatwecan.org/charities/ace-current-recommendation",
+     "match": "absent",
+     "local": "D024",
+     "unit": "fund",
+     "note": "Distributes funds from comparative animal charity evaluation within one cause.",
+     "tier": "specialist",
+     "sources": [
+      "https://animalcharityevaluators.org/donate/"
+     ]
+    },
+    {
+     "name": "The Humane League — Corporate Animal Welfare Campaigns",
+     "url": "https://www.givingwhatwecan.org/charities/the-humane-league",
+     "match": "absent",
+     "local": "D025",
+     "unit": "hosted program",
+     "note": "Targets corporate animal welfare standards. The archive’s record for the sponsor does not identify this campaign separately.",
+     "tier": "specialist",
+     "sources": [
+      "https://thehumaneleague.org/"
+     ]
+    },
+    {
+     "name": "Good Food Institute",
+     "url": "https://www.givingwhatwecan.org/charities/good-food-institute",
+     "match": "exact",
+     "id": 1893
+    },
+    {
+     "name": "Aquatic Life Institute",
+     "url": "https://www.givingwhatwecan.org/charities/aquatic-life-institute-aquatic-animal-welfare",
+     "match": "exact",
+     "id": 401
+    },
+    {
+     "name": "Wild Animal Initiative",
+     "url": "https://www.givingwhatwecan.org/charities/wild-animal-initiative",
+     "match": "exact",
+     "id": 37
+    },
+    {
+     "name": "Shrimp Welfare Project — Humane Slaughter Initiative",
+     "url": "https://www.givingwhatwecan.org/charities/shrimp-welfare-project-humane-slaughter-initiative",
+     "match": "absent",
+     "local": "D026",
+     "unit": "hosted program",
+     "note": "The intervention addresses pain during farmed shrimp slaughter.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.shrimpwelfareproject.org/"
+     ]
+    },
+    {
+     "name": "Animal Charity Evaluators — Greatest Needs Fund",
+     "url": "https://www.givingwhatwecan.org/charities/animal-charity-evaluators-greatest-needs-fund",
+     "match": "absent",
+     "local": "D027",
+     "unit": "fund",
+     "note": "Compares two routes to support animal advocacy within the same cause.",
+     "tier": "specialist",
+     "sources": [
+      "https://animalcharityevaluators.org/donate/"
+     ]
+    },
+    {
+     "name": "Animal Welfare Observatory",
+     "url": "https://www.givingwhatwecan.org/charities/animal-welfare-observatory-farmed-animal-welfare",
+     "match": "possible alias",
+     "id": 3130,
+     "note": "The association’s 2023 report identifies it under both its Spanish and English names.",
+     "sources": [
+      "https://animalwelfareobservatory.org/uploads/common_files/2023impactaccountabilityreport_1717149488.pdf#page=19"
+     ]
+    },
+    {
+     "name": "Animal Advocacy Africa",
+     "url": "https://www.givingwhatwecan.org/charities/animal-advocacy-africa",
+     "match": "absent",
+     "local": "D029",
+     "unit": "institution",
+     "note": "Develops farmed animal advocacy capacity in Africa, with a training emphasis since 2024.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.animaladvocacyafrica.org/"
+     ]
+    },
+    {
+     "name": "Faunalytics",
+     "url": "https://www.givingwhatwecan.org/charities/faunalytics",
+     "match": "exact",
+     "id": 17
+    },
+    {
+     "name": "Fish Welfare Initiative",
+     "url": "https://www.givingwhatwecan.org/charities/fish-welfare-initiative",
+     "match": "exact",
+     "id": 1643
+    },
+    {
+     "name": "Animal Charity Evaluators",
+     "url": "https://www.givingwhatwecan.org/charities/animal-charity-evaluators",
+     "match": "exact",
+     "id": 6
+    },
+    {
+     "name": "Founders Pledge — Global Catastrophic Risks Fund",
+     "url": "https://www.givingwhatwecan.org/charities/founders-pledge-global-catastrophic-risks-fund",
+     "match": "absent",
+     "local": "D030",
+     "unit": "fund",
+     "note": "The fund concentrates on existential threats. A list of hazards does not establish cross-cause prioritization.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.founderspledge.com/funds/global-catastrophic-risks-fund"
+     ]
+    },
+    {
+     "name": "EA Funds — Transformative AI Fund",
+     "url": "https://www.givingwhatwecan.org/charities/transformative-ai-fund",
+     "match": "absent",
+     "local": "D031",
+     "unit": "fund",
+     "note": "An operating fund of EA Funds, which identifies itself with the EA community. Its own objective is advanced AI risk reduction.",
+     "tier": "institutional",
+     "sources": [
+      "https://funds.effectivealtruism.org/funds/transformative-ai",
+      "https://funds.effectivealtruism.org/funds/far-future",
+      "https://funds.effectivealtruism.org/about-us"
+     ]
+    },
+    {
+     "name": "Founders Pledge — Patient Philanthropy Fund",
+     "url": "https://www.givingwhatwecan.org/charities/patient-philanthropy-fund",
+     "match": "absent",
+     "local": "D032",
+     "unit": "fund",
+     "note": "The method concerns timing of grants for the long-term future. An explicit cause comparison is unproven.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.founderspledge.com/programs/patient-philanthropy-fund"
+     ]
+    },
+    {
+     "name": "GovAI",
+     "url": "https://www.givingwhatwecan.org/charities/govai",
+     "match": "possible alias",
+     "id": 933,
+     "note": "GovAI legal disclosure names the Centre and US/UK entities. Resolve jurisdiction.",
+     "sources": [
+      "https://www.governance.ai/legal/conflict-of-interest"
+     ]
+    },
+    {
+     "name": "Nuclear Threat Initiative — Global Biological Policy and Programs",
+     "url": "https://www.givingwhatwecan.org/charities/nuclear-threat-initiative",
+     "match": "absent",
+     "local": "D033",
+     "unit": "hosted program",
+     "note": "Prevention of catastrophic biological risks is a defined mission of this policy program.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.nti.org/about/programs-projects/program/global-biological-policy-programs-nti-bio/"
+     ]
+    },
+    {
+     "name": "The Centre for Long-Term Resilience",
+     "url": "https://www.givingwhatwecan.org/charities/the-centre-for-long-term-resilience-transforming-global-resilience-to-extreme-risks",
+     "match": "possible alias",
+     "id": 930,
+     "note": "Only the initial article differs."
+    },
+    {
+     "name": "Alliance to Feed The Earth in Disasters (ALLFED)",
+     "url": "https://www.givingwhatwecan.org/charities/allfed",
+     "match": "possible alias",
+     "id": 127,
+     "note": "Listed expansion includes the archive acronym."
+    },
+    {
+     "name": "Forethought",
+     "url": "https://www.givingwhatwecan.org/charities/forethought-superintelligent-ai-transitions-research",
+     "match": "exact",
+     "id": 19
+    },
+    {
+     "name": "The Johns Hopkins Center for Health Security — Pandemic Prevention Program",
+     "url": "https://www.givingwhatwecan.org/charities/johns-hopkins-center-for-health-security",
+     "match": "absent",
+     "local": "D034",
+     "unit": "hosted program",
+     "note": "The donor page describes pandemic prevention activities. The Center states a broader mission without confirming that separate named program.",
+     "tier": "unclear",
+     "sources": [
+      "https://centerforhealthsecurity.org/"
+     ]
+    },
+    {
+     "name": "80,000 Hours",
+     "url": "https://www.givingwhatwecan.org/charities/80000-hours",
+     "match": "exact",
+     "id": 0
+    },
+    {
+     "name": "Center on Long-Term Risk",
+     "url": "https://www.givingwhatwecan.org/charities/center-on-long-term-risk",
+     "match": "exact",
+     "id": 906
+    },
+    {
+     "name": "Longview Philanthropy",
+     "url": "https://www.givingwhatwecan.org/charities/longview-philanthropy",
+     "match": "exact",
+     "id": 28
+    },
+    {
+     "name": "Founders Pledge — Climate Change Fund",
+     "url": "https://www.givingwhatwecan.org/charities/founders-pledge-climate-change-fund",
+     "match": "absent",
+     "local": "D035",
+     "unit": "fund",
+     "note": "The fund directs research-led philanthropy to climate mitigation alone. Its own page uses Climate Fund.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.founderspledge.com/funds/climate-fund"
+     ]
+    },
+    {
+     "name": "Giving Green — Giving Green Grantmaking Fund",
+     "url": "https://www.givingwhatwecan.org/charities/giving-green-fund",
+     "match": "absent",
+     "local": "D036",
+     "unit": "fund",
+     "note": "Grantmaking compares environmental organizations within climate mitigation.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givinggreen.earth/giving-green-fund"
+     ]
+    },
+    {
+     "name": "Clean Air Task Force",
+     "url": "https://www.givingwhatwecan.org/charities/clean-air-task-force",
+     "match": "absent",
+     "local": "D037",
+     "unit": "institution",
+     "note": "Advances technology-specific policy for emissions abatement.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.catf.us/"
+     ]
+    },
+    {
+     "name": "Opportunity Green",
+     "url": "https://www.givingwhatwecan.org/charities/opportunity-green-climate-solutions",
+     "match": "absent",
+     "local": "D038",
+     "unit": "institution",
+     "note": "Focuses on decarbonizing shipping and aviation, a specific mitigation intervention.",
+     "tier": "specialist",
+     "sources": [
+      "https://opportunitygreen.org/"
+     ]
+    },
+    {
+     "name": "Future Cleantech Architects",
+     "url": "https://www.givingwhatwecan.org/charities/future-cleantech-architects-cleantech-innovation",
+     "match": "absent",
+     "local": "D039",
+     "unit": "institution",
+     "note": "Works on policy for underdeveloped decarbonization technologies.",
+     "tier": "specialist",
+     "sources": [
+      "https://fcarchitects.org/about-us/"
+     ]
+    },
+    {
+     "name": "Giving Green",
+     "url": "https://www.givingwhatwecan.org/charities/giving-green",
+     "match": "exact",
+     "id": 1835
+    },
+    {
+     "name": "EA Funds — Effective Altruism Infrastructure Fund",
+     "url": "https://www.givingwhatwecan.org/charities/effective-altruism-infrastructure-fund",
+     "match": "absent",
+     "local": "D040",
+     "unit": "fund",
+     "note": "Its stated purpose is infrastructure for projects applying EA principles and it operates under the movement’s own name.",
+     "tier": "explicit",
+     "sources": [
+      "https://funds.effectivealtruism.org/funds/ea-community",
+      "https://funds.effectivealtruism.org/about-us"
+     ]
+    },
+    {
+     "name": "Charity Entrepreneurship — Incubated Charities Fund",
+     "url": "https://www.givingwhatwecan.org/charities/charity-entrepreneurship-incubated-charities",
+     "match": "absent",
+     "local": "D041",
+     "unit": "fund",
+     "note": "The fund is dedicated to graduates of Charity Entrepreneurship’s explicitly EA-oriented incubation program. No comparative allocation formula is given.",
+     "tier": "institutional",
+     "sources": [
+      "https://forum.effectivealtruism.org/posts/k8adLKtEBJw7QWPK5/introducing-charity-entrepreneurship-an-incubation-and",
+      "https://www.ambitiousimpact.com/support-our-work"
+     ]
+    },
+    {
+     "name": "Charity Entrepreneurship",
+     "url": "https://www.givingwhatwecan.org/charities/charity-entrepreneurship",
+     "match": "possible alias",
+     "id": 3,
+     "note": "Ambitious Impact is the operating name of Charity Entrepreneurship.",
+     "sources": [
+      "https://www.ambitiousimpact.com/"
+     ]
+    },
+    {
+     "name": "Centre for Effective Altruism",
+     "url": "https://www.givingwhatwecan.org/charities/centre-for-effective-altruism",
+     "match": "exact",
+     "id": 10
+    },
+    {
+     "name": "Rethink Priorities",
+     "url": "https://www.givingwhatwecan.org/charities/rethink-priorities",
+     "match": "exact",
+     "id": 35
+    },
+    {
+     "name": "Social Change Lab",
+     "url": "https://www.givingwhatwecan.org/charities/social-change-lab",
+     "match": "exact",
+     "id": 3833
+    },
+    {
+     "name": "Rethink Priorities — Cross-Cause Fund",
+     "url": "https://www.givingwhatwecan.org/charities/rethink-priorities-cross-cause-fund",
+     "match": "absent",
+     "local": "D042",
+     "unit": "fund",
+     "note": "A model informs allocation between different cause areas. A single fixed allocation is expressly rejected.",
+     "tier": "comparison",
+     "sources": [
+      "https://ccf.rethinkpriorities.org/faq/"
+     ]
+    },
+    {
+     "name": "High Impact Professionals",
+     "url": "https://www.givingwhatwecan.org/charities/career-ecosystem-support",
+     "match": "exact",
+     "id": 2045
+    },
+    {
+     "name": "Founders Pledge",
+     "url": "https://www.givingwhatwecan.org/charities/founders-pledge",
+     "match": "exact",
+     "id": 20
+    },
+    {
+     "name": "Giving What We Can",
+     "url": "https://www.givingwhatwecan.org/charities/giving-what-we-can",
+     "match": "exact",
+     "id": 24
+    }
+   ]
+  },
+  {
+   "name": "GiveWell · 2019 top and standout charities",
+   "url": "https://www.givewell.org/charities/top-charities/2019/major-updates",
+   "rows": [
+    {
+     "name": "Against Malaria Foundation (AMF)",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Against%20Malaria%20Foundation%20(AMF)",
+     "match": "possible alias",
+     "id": 223,
+     "note": "Only the parenthetical acronym differs."
+    },
+    {
+     "name": "The END Fund's deworming program",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=The%20END%20Fund's%20deworming%20program",
+     "match": "absent",
+     "local": "D043",
+     "unit": "hosted program",
+     "note": "The 2019 review isolates deworming grants within a larger disease portfolio.",
+     "tier": "specialist",
+     "sources": [
+      "https://endfund.org/"
+     ]
+    },
+    {
+     "name": "Evidence Action's Deworm the World Initiative",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Evidence%20Action's%20Deworm%20the%20World%20Initiative",
+     "match": "absent",
+     "local": "D019",
+     "unit": "hosted program",
+     "note": "Child deworming implementation is tracked by program and evaluated separately from Evidence Action.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givingwhatwecan.org/donate/organizations",
+      "https://www.evidenceaction.org/programs/deworm-the-world"
+     ]
+    },
+    {
+     "name": "GiveDirectly",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=GiveDirectly",
+     "match": "exact",
+     "id": 22
+    },
+    {
+     "name": "Helen Keller International (HKI)'s vitamin A supplementation (VAS) program",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Helen%20Keller%20International%20(HKI)'s%20vitamin%20A%20supplementation%20(VAS)%20program",
+     "match": "absent",
+     "local": "D009",
+     "unit": "hosted program",
+     "note": "Vitamin A delivery for children is a defined evaluated health intervention. Parent organization has a wider mandate.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givingwhatwecan.org/donate/organizations",
+      "https://helenkellerintl.org/our-stories/vitamin-expert-forefront-hki-s-work/"
+     ]
+    },
+    {
+     "name": "Malaria Consortium's seasonal malaria chemoprevention (SMC) program",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Malaria%20Consortium's%20seasonal%20malaria%20chemoprevention%20(SMC)%20program",
+     "match": "absent",
+     "local": "D008",
+     "unit": "hosted program",
+     "note": "Seasonal prevention targets childhood malaria. GiveWell’s earlier assessment and current program description document the same intervention.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givingwhatwecan.org/donate/organizations",
+      "https://www.malariaconsortium.org/implementation/seasonal-malaria-chemoprevention-smc"
+     ]
+    },
+    {
+     "name": "SCI Foundation (SCI)",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=SCI%20Foundation%20(SCI)",
+     "match": "absent",
+     "local": "D044",
+     "unit": "institution",
+     "note": "The 2019 review tracks monitored deworming treatment during the separation from Imperial College London. The institution later became Unlimit Health.",
+     "tier": "specialist",
+     "sources": [
+      "https://unlimithealth.org/news/cool_timeline/sci-becomes-an-independent-organisation-sci-foundation/",
+      "https://blog.givewell.org/2019/11/26/announcing-our-2019-top-charities/"
+     ]
+    },
+    {
+     "name": "Sightsavers' deworming program",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Sightsavers'%20deworming%20program",
+     "match": "absent",
+     "local": "D018",
+     "unit": "hosted program",
+     "note": "School-based deworming is a defined health intervention with GiveWell evaluation. Support alone does not prove movement affiliation.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.givingwhatwecan.org/donate/organizations",
+      "https://www.sightsavers.org/how-to-help/governments-and-institutions/sightsavers-and-givewell/"
+     ]
+    },
+    {
+     "name": "Development Media International (DMI)",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Development%20Media%20International%20(DMI)",
+     "match": "possible alias",
+     "id": 1247,
+     "note": "Only the parenthetical acronym differs."
+    },
+    {
+     "name": "Evidence Action's Dispensers for Safe Water (DSW)",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Evidence%20Action's%20Dispensers%20for%20Safe%20Water%20(DSW)",
+     "match": "absent",
+     "local": "D045",
+     "unit": "hosted program",
+     "note": "The 2019 review identifies maintenance and refilling of public chlorine dispensers in three countries. Current Safe Water Now also covers in-line chlorination.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.evidenceaction.org/programs/safe-water-now"
+     ]
+    },
+    {
+     "name": "Food Fortification Initiative (FFI)",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Food%20Fortification%20Initiative%20(FFI)",
+     "match": "absent",
+     "local": "D046",
+     "unit": "institution",
+     "note": "GiveWell documented technical assistance to food fortification programs in several countries in 2019.",
+     "tier": "specialist",
+     "sources": [
+      "https://ffinetwork.org/"
+     ]
+    },
+    {
+     "name": "Georgetown University Initiative on Innovation, Development, and Evaluation (gui2de)—Zusha! Road Safety Campaign",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Georgetown%20University%20Initiative%20on%20Innovation%2C%20Development%2C%20and%20Evaluation%20(gui2de)%E2%80%94Zusha!%20Road%20Safety%20Campaign",
+     "match": "absent",
+     "local": "D047",
+     "unit": "hosted program",
+     "note": "The campaign tested a low-cost road safety intervention in East Africa. GiveWell reported Kenyan activity and closed trials elsewhere.",
+     "tier": "specialist",
+     "sources": [
+      "https://gui2de.georgetown.edu/zusha/"
+     ]
+    },
+    {
+     "name": "The Global Alliance for Improved Nutrition (GAIN)—Universal Salt Iodization (USI) program",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=The%20Global%20Alliance%20for%20Improved%20Nutrition%20(GAIN)%E2%80%94Universal%20Salt%20Iodization%20(USI)%20program",
+     "match": "absent",
+     "local": "D048",
+     "unit": "hosted program",
+     "note": "GiveWell documents iodate procurement, monitoring and legislative support for universal salt iodization in 2019. The parent mission is broader.",
+     "tier": "specialist",
+     "sources": [
+      "https://www.gainhealth.org/"
+     ]
+    },
+    {
+     "name": "Iodine Global Network (IGN)",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Iodine%20Global%20Network%20(IGN)",
+     "match": "absent",
+     "local": "D049",
+     "unit": "institution",
+     "note": "GiveWell describes guidance for governments on iodization of salt in processed foods in 2019.",
+     "tier": "specialist",
+     "sources": [
+      "https://ign.org/"
+     ]
+    },
+    {
+     "name": "Living Goods",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Living%20Goods",
+     "match": "exact",
+     "id": 2632
+    },
+    {
+     "name": "Sanku-Project Healthy Children (Sanku-PHC)",
+     "url": "https://www.givewell.org/charities/top-charities/2019/major-updates#:~:text=Sanku-Project%20Healthy%20Children%20(Sanku-PHC)",
+     "match": "possible alias",
+     "id": 3712,
+     "note": "Sanku is part of the combined Sanku-PHC name. Verify historical scope."
+    }
+   ]
+  },
+  {
+   "name": "US Department of Energy · national labs",
+   "url": "https://www.energy.gov/national-laboratories",
+   "rows": [
+    {
+     "name": "Ames National Laboratory",
+     "url": "https://www.ameslab.gov/",
+     "match": "absent",
+     "local": "D050",
+     "unit": "institution",
+     "note": "Materials research is the demonstrated remit. The sponsor’s broad national security language gives no specific risk reduction mandate.",
+     "tier": "outside"
+    },
+    {
+     "name": "Argonne National Laboratory",
+     "url": "https://www.anl.gov/",
+     "match": "absent",
+     "local": "D051",
+     "unit": "institution",
+     "note": "DOE describes a multi-purpose research center. The specific nonproliferation mandate is documented at division level.",
+     "tier": "unclear",
+     "sources": [
+      "https://www.anl.gov/sss"
+     ]
+    },
+    {
+     "name": "Brookhaven National Laboratory",
+     "url": "https://www.bnl.gov/",
+     "match": "absent",
+     "local": "D052",
+     "unit": "institution",
+     "note": "Brookhaven has a dedicated security portfolio alongside broad physical science research. The office’s mission alone cannot resolve lab-level eligibility.",
+     "tier": "unclear",
+     "sources": [
+      "https://www.bnl.gov/natsec/"
+     ]
+    },
+    {
+     "name": "Fermi National Accelerator Laboratory",
+     "url": "https://www.fnal.gov/",
+     "match": "absent",
+     "local": "D053",
+     "unit": "institution",
+     "note": "Fundamental particle research has a distinct purpose from nuclear threat reduction.",
+     "tier": "outside"
+    },
+    {
+     "name": "Lawrence Berkeley National Laboratory",
+     "url": "https://www.lbl.gov/",
+     "match": "exact",
+     "id": 2571
+    },
+    {
+     "name": "Oak Ridge National Laboratory",
+     "url": "https://www.ornl.gov/",
+     "match": "absent",
+     "local": "D054",
+     "unit": "institution",
+     "note": "The overall laboratory covers science and energy. Only a specific technical group is documented here for threat reduction.",
+     "tier": "unclear",
+     "sources": [
+      "https://www.ornl.gov/project/nonproliferation-systems"
+     ]
+    },
+    {
+     "name": "Pacific Northwest National Laboratory",
+     "url": "https://www.pnnl.gov/",
+     "match": "absent",
+     "local": "D055",
+     "unit": "institution",
+     "note": "A dedicated portfolio supports nonproliferation. DOE’s lab-level mandate is much wider.",
+     "tier": "unclear",
+     "sources": [
+      "https://www.pnnl.gov/nuclear-nonproliferation"
+     ]
+    },
+    {
+     "name": "Princeton Plasma Physics Laboratory",
+     "url": "https://www.pppl.gov/",
+     "match": "absent",
+     "local": "D056",
+     "unit": "institution",
+     "note": "Basic fusion research addresses energy production. Neither the DOE mandate nor the lab overview identifies a specific catastrophic risk role.",
+     "tier": "outside"
+    },
+    {
+     "name": "SLAC National Accelerator Laboratory",
+     "url": "https://www6.slac.stanford.edu/",
+     "match": "exact",
+     "id": 3669
+    },
+    {
+     "name": "Thomas Jefferson National Accelerator Facility",
+     "url": "https://www.jlab.org/",
+     "match": "absent",
+     "local": "D057",
+     "unit": "institution",
+     "note": "The lab undertakes fundamental nuclear physics at an accelerator. The nuclear subject here concerns matter structure.",
+     "tier": "outside"
+    },
+    {
+     "name": "Lawrence Livermore National Laboratory",
+     "url": "https://www.llnl.gov/",
+     "match": "exact",
+     "id": 2572
+    },
+    {
+     "name": "Los Alamos National Laboratory",
+     "url": "https://www.lanl.gov/",
+     "match": "exact",
+     "id": 2649
+    },
+    {
+     "name": "Sandia National Laboratories",
+     "url": "https://www.sandia.gov/",
+     "match": "exact",
+     "id": 3710
+    },
+    {
+     "name": "Idaho National Laboratory",
+     "url": "https://inl.gov/",
+     "match": "absent",
+     "local": "D058",
+     "unit": "institution",
+     "note": "The institution pursues nuclear energy development and security. Its dedicated nonproliferation division has the more specific relevant mandate.",
+     "tier": "unclear",
+     "sources": [
+      "https://inl.gov/national-security/nuclear-nonproliferation/"
+     ]
+    },
+    {
+     "name": "National Energy Technology Laboratory",
+     "url": "https://www.netl.doe.gov/",
+     "match": "absent",
+     "local": "D059",
+     "unit": "institution",
+     "note": "DOE also mentions carbon management, but the lab’s own mandate emphasizes increasing supply and reliability of oil, coal, gas and geothermal resources.",
+     "tier": "outside",
+     "sources": [
+      "https://netl.doe.gov/about/mission-overview"
+     ]
+    },
+    {
+     "name": "National Laboratory of the Rockies",
+     "url": "https://www.nlr.gov/",
+     "match": "possible alias",
+     "id": 2969,
+     "note": "DOE identifies NREL as the renamed laboratory.",
+     "sources": [
+      "https://www.energy.gov/cmei/articles/energy-department-renames-nrel-national-lab-rockies"
+     ]
+    },
+    {
+     "name": "Savannah River National Laboratory",
+     "url": "https://www.srnl.gov/",
+     "match": "absent",
+     "local": "D060",
+     "unit": "institution",
+     "note": "The laboratory itself describes an explicit global nuclear threat-reduction function alongside stewardship and deterrence.",
+     "tier": "specialist"
+    }
+   ]
+  }
+ ]
+}

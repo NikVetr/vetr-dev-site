@@ -1,5 +1,5 @@
 import {causes,inScope,organize,tiers} from './core/catalog.js';
-import {classification,organizationFilters} from './organization-filters.js';
+import {classification,organizationFilters,directoryCheck} from './organization-filters.js';
 import {el} from '../shared/dom.js';
 import {lightSwitch} from '../shared/light-switch.js';
 import {motionEnabled,motionChanges,setMotionChoice,motionChoice} from '../shared/motion.js';
@@ -75,7 +75,7 @@ function run(data,profiles) {
     if(count)count.textContent=format(data.organizations.entries.filter(item=>inScope(item,id)).length);
   }
   const tierCount=(/** @type {string} */ tier)=>format(data.organizations.entries.filter(e=>e.tier===tier).length);
-  field('adjacent').title='Core plus '+tierCount('adjacent')+' selected adjacent organizations';
+  field('adjacent').title='Core plus '+tierCount('institutional')+' with institutional ties and '+tierCount('specialist')+' with related work';
   field('all').title='Includes '+tierCount('unknown')+' unassessed records';
   const orgFilters=organizationFilters(data.organizations.entries,field,()=>{
     stop();rebuild();if(person>=0)map.fit();
@@ -330,7 +330,7 @@ function run(data,profiles) {
   function rebuild() {
     strand=undefined;
     selection=orgFilters.update(scope);
-    field('scope-name').textContent=scope==='all'?'All organizations':scope==='core'?'Core · Tiers 1–3':'Effective altruism & adjacent organizations';
+    field('scope-name').textContent=scope==='all'?'All organizations':scope==='core'?'Core · Tiers 1–3':'Core, institutional ties & related work';
     const query=filters();
     const three=spatialLayout(query.layout);
     field('rotation').hidden=!three;
@@ -633,12 +633,13 @@ function run(data,profiles) {
 }
 
 try {
-  const [data,layouts,profiles,catalog,fit]=await Promise.all(['network','layouts','organizations','catalog','focus'].map(async file=>{
+  const [data,layouts,profiles,catalog,fit,coverage]=await Promise.all(['network','layouts','organizations','catalog','focus','coverage'].map(async file=>{
     const response=await fetch('./data/'+file+'.json');
     if(!response.ok)throw new Error('Could not load '+file+' ('+response.status+').');
     return response.json();
   }));
   if((data.layoutDataset??data.dataset)!==layouts.dataset)throw new Error('Layout version mismatch. Reload the page.');
+  directoryCheck(coverage,data,field('coverage-summary'),field('directories'));
   run({...data,layouts,groups:Object.values(causes),organizations:organize(data,catalog,fit)},profiles);
 } catch (error) {
   field('totals').textContent='Network unavailable';

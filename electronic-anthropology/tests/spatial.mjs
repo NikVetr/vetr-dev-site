@@ -58,10 +58,10 @@ try {
   await page.locator('#org-filters summary').click();
   await page.getByRole('button',{name:'Only 3 · Cross-cause comparison',exact:true}).click();
   // Click a node away from the pole. Arcs to the pole project to straight radii.
-  const org=await page.evaluate(()=>(/** @type {any} */(window)).ElectronicAnthropology.submit({layout:'smacofSphere'}).nodes[25]);
+  const org=await page.evaluate(()=>(/** @type {any} */(window)).ElectronicAnthropology.submit({layout:'smacofSphere'}).nodes[412]);
   const r=Math.min(bounds.width-135,bounds.height-78)*.465;
   await wait(650);await page.mouse.click(x+r*org.x,y-r*(org.y*Math.cos(.28)-org.z*Math.sin(.28)));
-  assert.equal(await id('name').textContent(),'Good Ventures');await wait(950);
+  assert.equal(await id('name').textContent(),'Ark Philanthropy');await wait(950);
   const links=/** @type {number[][][]} */(await page.evaluate(()=>(/** @type {any} */(window)).links));
   // The inspection point is on a displayed arc well away from its straight chord.
   let hit=false;
@@ -71,7 +71,7 @@ try {
     if(d<20)continue;
     await page.mouse.move(bounds.x+m,bounds.y+n);await wait(260);
     if(!await id('tip').isVisible())continue;
-    assert.match(await id('tip').textContent(),/Good Ventures/);
+    assert.match(await id('tip').textContent(),/Ark Philanthropy/);
     await page.mouse.click(bounds.x+m,bounds.y+n);
     assert.equal(await id('name').textContent(),'Connection');
     hit=true;break;

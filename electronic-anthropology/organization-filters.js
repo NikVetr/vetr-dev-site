@@ -1,6 +1,61 @@
 import {el} from '../shared/dom.js';
 import {causes,facets,inScope,kinds,tiers} from './core/catalog.js';
 
+/** @typedef {{name:string,url:string,note?:string,sources?:string[]} & (
+ * {match:'exact'|'possible alias',id:number} |
+ * {match:'absent',local:string,unit:string,tier:keyof typeof tiers}
+ * )} Listing */
+/** @typedef {{name:string,url:string,rows:Listing[]}} Directory */
+/** The independent sample includes funds and programs with no roster. Keep
+ * these outside the graph and count listings, including repeats.
+ * @param {{dataset:string,checked:string,groups:Directory[]}} sample
+ * @param {import('./core/network.js').Dataset} data
+ * @param {HTMLElement} summary @param {HTMLElement} container */
+export function directoryCheck(sample,data,summary,container){
+  if(sample.dataset!==data.dataset)throw new Error('Directory archive mismatch.');
+  const rows=sample.groups.flatMap(g=>g.rows);
+  const absent=rows.filter(row=>row.match==='absent');
+  const units=new Map(absent.map(row=>[row.local,row.unit]));
+  const institutions=[...units.values()].filter(unit=>unit==='institution').length;
+  summary.textContent='We selected '+rows.length+' directory listings before comparing names with the archive on '+sample.checked+'. '+
+    absent.length+' had no separate match. After removing repeat listings, that leaves '+institutions+' institutions and '+
+    (units.size-institutions)+' funds or hosted programs. The sample covers selected fields and years. It cannot estimate overall coverage.';
+  const link=(/** @type {string} */ url,/** @type {string} */ name)=>{
+    if(!url.startsWith('https://'))throw new Error('Invalid directory URL.');
+    return el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},[name+' ↗']);
+  };
+  for(const group of sample.groups){
+    const exact=group.rows.filter(row=>row.match==='exact').length;
+    const possible=group.rows.filter(row=>row.match==='possible alias').length;
+    const counts=exact+' exact · '+possible+' possible · '+(group.rows.length-exact-possible)+' unmatched';
+    const list=el('ul');
+    for(const row of group.rows){
+      let status;
+      if(row.match==='absent'){
+        if(!row.local || !row.unit || !tiers[row.tier])throw new Error('Invalid directory unit for '+row.name);
+        status='No separate match · '+row.unit+' · '+tiers[row.tier];
+      }else{
+        const match=data.nodes[row.id]?.[0];
+        if(!match || (row.match==='exact' && row.name!==match))throw new Error('Invalid directory match for '+row.name);
+        status=row.match==='exact'?'Exact match':'Possible match · '+match;
+      }
+      const item=el('li',{},[link(row.url,row.name),el('small',{},[status])]);
+      if(row.note)item.append(el('small',{},[row.note]));
+      if(row.sources?.length)item.append(el('small',{},row.sources.flatMap((url,i)=>[
+        i?' · ':'',link(url,new URL(url).hostname.replace(/^www\./,''))
+      ])));
+      list.append(item);
+    }
+    const missing=document.createElement('input');
+    missing.type='checkbox';
+    missing.onchange=()=>group.rows.forEach((row,i)=>{
+      list.children[i].toggleAttribute('hidden',missing.checked && row.match!=='absent');
+    });
+    container.append(el('details',{},[el('summary',{},[group.name,el('small',{},[counts])]),
+      el('p',{},[link(group.url,'Directory source')]),el('label',{class:'check'},[missing,'Show unmatched listings only']),list]));
+  }
+}
+
 /** @typedef {import('./core/catalog.js').Selection} Selection */
 /** @typedef {import('./core/catalog.js').Entry} Entry */
 /** @param {Record<string,string>} labels @param {string} key */
@@ -9,12 +64,18 @@ const label=(labels,key)=>labels[key];
 /** @param {HTMLElement} box @param {Entry} entry */
 export function classification(box,entry){
   box.replaceChildren(el('summary',{},[label(tiers,entry.tier)]));
-  if(entry.tier!=='unknown'){
+  if(entry.kind!=='unknown'){
     box.append(el('p',{},[label(kinds,entry.kind),' · ',entry.causes.map(area=>label(causes,area)).join(', ')]));
   }
+  if(entry.host)box.append(el('p',{},['Host · ',entry.host]));
   box.append(el('p',{},[entry.reason]));
-  if(entry.source)box.append(el('a',{href:entry.source,target:'_blank',rel:'noopener noreferrer'},['Classification source ↗']));
-  else if(entry.tier!=='unknown')box.append(el('small',{},['Evidence from the archived name only.']));
+  if(entry.period)box.append(el('p',{},['Evidence from ',entry.period]));
+  if(entry.source){
+    for(const url of [entry.source,...entry.also??[]]){
+      const domain=new URL(url).hostname.replace(/^www\./,'');
+      box.append(el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},[domain+' ↗']));
+    }
+  } else if(entry.tier==='explicit')box.append(el('small',{},['Evidence from the archived name only.']));
 }
 
 /** @param {Entry[]} entries @param {(id:string)=>HTMLElement} field @param {()=>void} change */

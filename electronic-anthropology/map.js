@@ -1,5 +1,5 @@
 import {surfaceArc} from './core/sphere.js';
-import {tiers} from './core/catalog.js';
+import {inScope,tiers} from './core/catalog.js';
 import {fitNeighbors} from './core/focus.js';
 import {spatialLayout} from './core/network.js';
 
@@ -136,7 +136,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   const isWide=()=>graph.wide;
-  const assessed=(/** @type {number} */ i)=>graph.nodes[i].tier!=='unknown';
+  const assessed=(/** @type {number} */ i)=>inScope(graph.nodes[i],'adjacent');
   const peripheral=(/** @type {number} */ a,/** @type {number} */ b)=>!assessed(a)||!assessed(b);
   const sphere=()=>graph.layout==='smacofSphere';
   const spatial=()=>spatialLayout(graph.layout);
@@ -224,7 +224,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       stamp='';mainLinks=[];faintLinks=[];
       faintAt=next.nodes.map(()=>[]);
       for(const e of next.edges){
-        if(next.wide && e.weight===1 && (next.nodes[e.a].tier==='unknown'||next.nodes[e.b].tier==='unknown')){
+        if(next.wide && e.weight===1 && (!inScope(next.nodes[e.a],'adjacent')||!inScope(next.nodes[e.b],'adjacent'))){
           faintLinks.push(e);faintAt[e.a].push(e);faintAt[e.b].push(e);
         }else mainLinks.push(e);
       }
@@ -955,7 +955,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       ctx.lineWidth=Math.max(1.5,3.5*style.edgeScale);ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
     }
     // Batch small context dots, separating the far hemisphere on the sphere.
-    const batch=(isWide() || transition?.wide) && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
+    const batch=(isWide() || transition?.wide) && style.color!=='age' && style.color!=='tier' &&
+      style.size!=='degree' && style.size!=='strength';
     if(batch) {
       // Keep paths short. Appending thousands of arcs to one Path2D can
       // dominate frame time, particularly with continuously changing radii.

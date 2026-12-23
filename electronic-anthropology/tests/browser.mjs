@@ -8,12 +8,12 @@ const data=JSON.parse(readFileSync(new URL('../data/network.json',import.meta.ur
 const {page,errors,close}=await openPage('electronic-anthropology/',{width:1400,height:900});
 try {
   const totals=()=>page.locator('#totals').textContent();
-  assert.equal(await totals(),'162 organizations · 845 links');
+  assert.equal(await totals(),'450 organizations · 2,088 links');
   const simulated=await page.evaluate(()=>{
     const api=/** @type {Window & {ElectronicAnthropology:{submit:(r:object)=>{edges:unknown[]}}}} */ (/** @type {unknown} */ (window));
     return api.ElectronicAnthropology.submit({through:2025}).edges.length;
   });
-  assert.equal(simulated,243);
+  assert.equal(simulated,366);
   const pos=await page.locator('#map').boundingBox();
   assert.ok(await page.locator('#options').isVisible());
   await page.locator('#provisional').click();
@@ -65,7 +65,7 @@ try {
     ctx.clearRect=(...args)=>{frames.push([performance.now(),1]);strokes=0;clear(...args);};
     ctx.stroke=(/** @type {Path2D|undefined} */ path=undefined)=>{
       const frame=frames.at(-1);
-      if(frame && ++strokes<=845)frame[1]=Math.min(frame[1],ctx.globalAlpha);
+      if(frame && ++strokes<=2088)frame[1]=Math.min(frame[1],ctx.globalAlpha);
       if(path)stroke(path);else stroke();
     };
   });
@@ -147,10 +147,10 @@ try {
   await page.locator('#play').click();
   await page.waitForFunction(()=>document.querySelector('#period')?.textContent==='2015');
   await page.locator('#play').click();
-  assert.match(await totals(),/organizations · (36|43) links/);
+  assert.match(await totals(),/organizations · (48|57) links/);
   await page.locator('#year').press('End');
   await page.locator('#year').press('ArrowLeft');
-  assert.equal(await totals(),'90 organizations · 401 links');
+  assert.equal(await totals(),'204 organizations · 702 links');
   await page.locator('#year').press('End');
   await page.locator('#all').click();
   assert.equal(await totals(),'4,959 organizations · 40,860 links');
@@ -158,7 +158,7 @@ try {
   for(const layout of ['force2','force3','tsne2','tsne3','smacof3','smacofSphere','smacof']){
     await page.locator('#layout').selectOption(layout);
     assert.equal(await page.locator('#rotation').isVisible(),layout.endsWith('3')||layout==='smacofSphere');
-    assert.equal(await totals(),'162 organizations · 845 links');
+    assert.equal(await totals(),'450 organizations · 2,088 links');
   }
   await page.locator('#node-law').selectOption('log');
   await page.locator('#edge-law').selectOption('linear');
@@ -169,14 +169,14 @@ try {
   await page.locator('#roles summary').click();
   assert.ok(await page.locator('#path-options').isHidden());
   await page.locator('#all-roles').uncheck();
-  assert.equal(await totals(),'162 organizations · 0 links');
+  assert.equal(await totals(),'450 organizations · 0 links');
   await page.locator('#role-list [value=board]').check();
-  assert.equal(await totals(),'162 organizations · 284 links');
+  assert.equal(await totals(),'450 organizations · 649 links');
   await page.locator('#role-list [value=other]').check();
-  assert.equal(await totals(),'162 organizations · 794 links');
+  assert.equal(await totals(),'450 organizations · 1,926 links');
   assert.equal(await page.locator('#role-summary').textContent(),'Board, Other');
   await page.locator('#all-roles').check();
-  assert.equal(await totals(),'162 organizations · 845 links');
+  assert.equal(await totals(),'450 organizations · 2,088 links');
   for (const size of ['degree','strength','katz','equal','people']) await page.locator('#size').selectOption(size);
   /** @type {string[]} */ const traffic=[];
   page.on('request', (/** @type {{url:()=>string}} */ r)=>traffic.push(r.url()));
@@ -186,7 +186,7 @@ try {
   await page.locator('#personal-options').waitFor({state:'visible'});
   assert.equal(await page.locator('#private-key').isVisible(),true);
   await page.locator('#personal-only').check();
-  assert.equal(await totals(),'162 organizations · 3 personal pairs');
+  assert.equal(await totals(),'450 organizations · 3 personal pairs');
   await page.locator('#personal-only').uncheck();
   await page.locator('#path-list [value=friends]').uncheck();
   assert.match(await page.locator('#filter-note').textContent(),/2 pairs with personal paths/);
@@ -195,9 +195,9 @@ try {
   await page.locator('#path-list [value=roommates]').uncheck();
   assert.ok(await page.locator('#private-key').isHidden());
   await page.locator('#personal-only').check();
-  assert.equal(await totals(),'162 organizations · 3 personal pairs');
+  assert.equal(await totals(),'450 organizations · 3 personal pairs');
   await page.locator('#clear-file').click();
-  assert.equal(await totals(),'162 organizations · 845 links');
+  assert.equal(await totals(),'450 organizations · 2,088 links');
   assert.equal(await page.locator('#path-list input').count(),0);
   assert.equal(await page.locator('#private-key').isVisible(),false);
   assert.deepEqual(traffic,[]);

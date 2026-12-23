@@ -33,10 +33,10 @@ try {
       return stats;
     }
     click('fit'); // Flush any outstanding native frame before stepping.
-    const switches=['core','adjacent','all','core','all','adjacent'].map(id=>{
+    const switches=['core','adjacent','all','core','all','adjacent'].map((id,i)=>{
       click(id);
       const totals=document.getElementById('totals')?.textContent;
-      const start=step(0),middle=step(id==='all'||start.dots>162?500:280),finish=step(1100);
+      const start=step(0),middle=step(i>=2?500:280),finish=step(1100);
       return {id,totals,start,middle,finish};
     });
     click('all');
@@ -51,8 +51,8 @@ try {
     return {switches,interrupted,reversed,instant,back};
   });
   const [{finish:core},{finish:adjacent},{finish:all}]=frames.switches;
-  assert.equal(core.dots,132);
-  assert.equal(adjacent.dots,162);
+  assert.equal(core.dots,155);
+  assert.equal(adjacent.dots,450);
   // Small context dots are batched in Path2D, outside the fill counter.
   assert.ok(all.dots>adjacent.dots);
   const {switches,interrupted,reversed,instant,back}=frames;
@@ -63,7 +63,7 @@ try {
     assert.ok(near(start.area,prev.area),s.id+' should retain its starting circles');
     assert.ok((middle.area-start.area)*(finish.area-middle.area)>0,s.id+' should interpolate circle sizes');
     assert.ok(middle.lines>core.lines,'Links must remain visible through the transition');
-    assert.ok(s.totals?.startsWith(s.id==='all'?'4,959':s.id==='core'?'132':'162'));
+    assert.ok(s.totals?.startsWith(s.id==='all'?'4,959':s.id==='core'?'155':'450'));
     if(i<2)assert.ok(near(start.x,finish.x) && near(start.y,finish.y));
     else {
       // The largest organization is shared by both fits.

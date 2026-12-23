@@ -6,12 +6,12 @@ From this folder with Node 22 or later, run
 echo '{"scope":"core","through":2025}' | node cli.mjs
 ```
 
-Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` after loading the network. Both return 55 represented families and 109 professional links for this example.
+Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` after loading the network. Both return 63 represented families and 117 professional links for this example.
 
 | Input | Values | Default |
 | --- | --- | --- |
-| scope | `core` (tiers 1–3), `adjacent` (Core plus adjacent) or `all` (also unassessed) | `adjacent` |
-| tiers | Array of `explicit`, `origin`, `comparison`, `adjacent`, `unknown` | All in scope |
+| scope | `core` (tiers 1–3), `adjacent` (Core plus both adjacent groups) or `all` (all archive records) | `adjacent` |
+| tiers | Array of `explicit`, `origin`, `comparison`, `institutional`, `specialist`, `outside`, `unclear`, `unknown` | All in scope |
 | causes | Array of `community`, `priorities`, `ai`, `animals`, `health`, `risk`, `reasoning`, `climate`, `unknown` | All in scope |
 | kinds | Array of `community`, `group`, `research`, `funding`, `careers`, `delivery`, `company`, `program`, `unknown` | All in scope |
 | layout | `smacof` (2D), `smacofSphere` (2.5D), `smacof3`, `tsne2`, `tsne3`, `force2` or `force3` | `smacof` |
@@ -19,7 +19,9 @@ Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` aft
 | roles | Array of `staff`, `leadership`, `board` or `other`, or a preset from `all`, `teamBoard`, `team`, `leadershipBoard`, `leadership`, `board` | `all` |
 | excludeIndexed | Boolean | false |
 
-Organization filters intersect. Values inside one array are alternatives and an empty array selects no organizations. Both ends of a link must match. For example, `{"causes":["animals"],"kinds":["research"]}` returns five organizations and eight links in the default scope. Filtering recomputes network metrics. Each node includes `tier`, `kind`, `causes`, `reason` and an optional `source`. The group label is the first listed cause. See the [tier definitions](README.md#choosing-organizations).
+Organization filters intersect. Values inside one array are alternatives and an empty array selects no organizations. Both ends of a link must match. For example, `{"tiers":["explicit","origin","comparison","institutional"]}` includes Core and institutional ties. The older filter `{"tiers":["adjacent"]}` selects the union of `institutional` and `specialist` without Core. The response distinguishes those two values. Only `scope:"all"` includes records outside the criteria, unresolved cases and unassessed records. These have `unknown` as their type and cause.
+
+Filtering recomputes network metrics. Each node includes `tier`, `kind`, `causes`, `reason` and, where available, a primary `source`, further URLs in `also`, `host` and evidence `period`. The group label is the first listed cause. See the [tier definitions](README.md#choosing-organizations).
 
 For example, `{"roles":["staff","board"]}` accepts either role. An empty array returns no links. The `team` preset includes staff and leadership. At least one endpoint of each link must have a selected role. Both must have eligible affiliations. Node roster counts include all eligible roles and supply the overlap denominator. A response contains `through`, `count`, `nodes` and `edges`. The node array retains all archive indices across scopes. The `included` flag records membership before applying year and evidence filters. Nodes outside the coordinate bank have zero coordinates. Filter to `people > 0` for the represented families counted by `count`. A link's `a` and `b` are zero-based indices and `weight` counts shared people. Node `degree` counts neighbors. `strength` sums weights. For represented families, `katz` solves `c = 1 + β W c` using the symmetric weights and the archive’s fixed β of 0.004116497549871457. Inactive nodes have zero scores. See [data notes](README.md) for scope and limitations.
 
