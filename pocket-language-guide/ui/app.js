@@ -18,6 +18,12 @@ import { messagesReady, t } from './i18n.js';
 import { readProfile } from './speaker-settings.js';
 import * as store from './platform/store.js';
 
+// The directory's guides live outside Wanderwart's offline and native bundles.
+if (typeof window !== 'undefined' && location.pathname.startsWith('/pocket-language-guide/') && navigator.onLine && !isNative()) {
+  void import(new URL('../tutorial.js', import.meta.url).href)
+    .catch(error => console.warn('The online tutorial could not load.', error));
+}
+
 /**
  * **The typesetting engine is loaded on demand, not on import.**
  *

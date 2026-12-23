@@ -14,6 +14,11 @@ native bundle self-contained; `npm run shell -- --check` checks those copies aga
 their source. At any address the site map does not know, such as the standalone
 server or the native bundle, the path stays hidden. App Help links stay local.
 
+On vetr.dev, the gallery and each of its six activities offer an English walkthrough
+after the controls load. Select Pipsqueak in the corner to replay it, or append
+`?tutorial` to a page address. `ui/app.js` loads `tutorial.js` only for the online
+site so that the standalone, offline and native builds need no site guide assets.
+
 The corpus contains 1,012 concepts in 70 sections, 54 ready targets (53 languages
 plus Morse), 53 reader languages and 53 interface catalogues. The gallery contains
 2,809 ordered language pairs. Quenya, Klingon and Morse have deliberately partial
