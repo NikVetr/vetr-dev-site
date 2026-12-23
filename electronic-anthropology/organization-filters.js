@@ -2,8 +2,8 @@ import {el} from '../shared/dom.js';
 import {causes,facets,inScope,kinds,tiers} from './core/catalog.js';
 
 /** @typedef {{name:string,url:string,note?:string,sources?:string[]} & (
- * {match:'exact'|'possible alias',id:number} |
- * {match:'absent',local:string,unit:string,tier:keyof typeof tiers}
+ * {match:'exact'|'variant'|'nested',id:number} |
+ * {match:'absent',local:string,unit:string,tier:keyof typeof tiers,related?:number}
  * )} Listing */
 /** @typedef {{name:string,url:string,rows:Listing[]}} Directory */
 /** The independent sample includes funds and programs with no roster. Keep
@@ -17,29 +17,35 @@ export function directoryCheck(sample,data,summary,container){
   const absent=rows.filter(row=>row.match==='absent');
   const units=new Map(absent.map(row=>[row.local,row.unit]));
   const institutions=[...units.values()].filter(unit=>unit==='institution').length;
+  const nested=rows.filter(row=>row.match==='nested').length;
   summary.textContent='We selected '+rows.length+' directory listings before comparing names with the archive on '+sample.checked+'. '+
-    absent.length+' had no separate match. After removing repeat listings, that leaves '+institutions+' institutions and '+
+    (rows.length-absent.length-nested)+' matched a graph record and '+nested+' appeared under another record. '+
+    absent.length+' had no match. After removing repeat listings, that leaves '+institutions+' institutions and '+
     (units.size-institutions)+' funds or hosted programs. The sample covers selected fields and years. It cannot estimate overall coverage.';
   const link=(/** @type {string} */ url,/** @type {string} */ name)=>{
     if(!url.startsWith('https://'))throw new Error('Invalid directory URL.');
     return el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},[name+' ↗']);
   };
   for(const group of sample.groups){
-    const exact=group.rows.filter(row=>row.match==='exact').length;
-    const possible=group.rows.filter(row=>row.match==='possible alias').length;
-    const counts=exact+' exact · '+possible+' possible · '+(group.rows.length-exact-possible)+' unmatched';
+    const counts=Object.entries({exact:'exact',variant:'other names',nested:'under a parent',absent:'unmatched'})
+      .map(([key,label])=>group.rows.filter(row=>row.match===key).length+' '+label).join(' · ');
     const list=el('ul');
     for(const row of group.rows){
       let status;
       if(row.match==='absent'){
         if(!row.local || !row.unit || !tiers[row.tier])throw new Error('Invalid directory unit for '+row.name);
-        status='No separate match · '+row.unit+' · '+tiers[row.tier];
+        status='Unmatched · '+row.unit+' · '+tiers[row.tier];
       }else{
         const match=data.nodes[row.id]?.[0];
         if(!match || (row.match==='exact' && row.name!==match))throw new Error('Invalid directory match for '+row.name);
-        status=row.match==='exact'?'Exact match':'Possible match · '+match;
+        status=row.match==='exact'?'Exact match':(row.match==='nested'?'Recorded under ':'Other name · ')+match;
       }
       const item=el('li',{},[link(row.url,row.name),el('small',{},[status])]);
+      if(row.match==='absent' && row.related!==undefined){
+        const name=data.nodes[row.related]?.[0];
+        if(!name)throw new Error('Unknown related record for '+row.name);
+        item.append(el('small',{},['Related record · '+name]));
+      }
       if(row.note)item.append(el('small',{},[row.note]));
       if(row.sources?.length)item.append(el('small',{},row.sources.flatMap((url,i)=>[
         i?' · ':'',link(url,new URL(url).hostname.replace(/^www\./,''))
@@ -75,7 +81,7 @@ export function classification(box,entry){
       const domain=new URL(url).hostname.replace(/^www\./,'');
       box.append(el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},[domain+' ↗']));
     }
-  } else if(entry.tier==='explicit')box.append(el('small',{},['Evidence from the archived name only.']));
+  } else if(entry.tier==='unclear')box.append(el('small',{},['No verifiable public source for this record yet.']));
 }
 
 /** @param {Entry[]} entries @param {(id:string)=>HTMLElement} field @param {()=>void} change */

@@ -71,7 +71,7 @@ try{
   await page.locator('#play').click();
   await page.waitForFunction(()=>document.querySelector('#play')?.getAttribute('aria-label')==='Play',{},{timeout:10000});
   assert.equal(await page.locator('#year').inputValue(),'2027');
-  assert.equal(await page.locator('#totals').textContent(),'450 organizations · 2,088 links');
+  assert.equal(await page.locator('#totals').textContent(),'458 organizations · 2,134 links');
   assert.deepEqual(errors,[]);
   console.log('Steady pan labels, optional gliding labels, growing links, continuous play, pause and resume passed');
 }finally{await close();}

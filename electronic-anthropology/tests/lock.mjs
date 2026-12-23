@@ -36,7 +36,7 @@ try{
     ctx.clearRect=(...args)=>{row=[0,1];frames.push(row);count=0;clear(...args);};
     ctx.arc=(x,y,r,...args)=>{if(x>=0&&x<c.clientWidth&&y>=0&&y<c.clientHeight)row[0]++;arc(x,y,r,...args);};
     ctx.stroke=(/** @type {Path2D|undefined} */ path=undefined)=>{
-      if(++count<=2088)row[1]=Math.min(row[1],ctx.globalAlpha);
+      if(++count<=2134)row[1]=Math.min(row[1],ctx.globalAlpha);
       if(path)stroke(path);else stroke();
     };
   });

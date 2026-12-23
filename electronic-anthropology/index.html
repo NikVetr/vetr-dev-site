@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=15">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=15"></script>
+  <script type="module" src="app.js?v=16"></script>
 </head>
 <body>
 <header>
@@ -304,7 +304,7 @@
     <h3 id="tier-heading">Which organizations count as Core?</h3>
     <p>Core combines three definitions, applied in order. Choose one or more under Organizations to test how the definition affects the graph. No tier uses staff overlap, personal ties or network scores.</p>
     <ol>
-      <li><b>EA identity or service.</b> An explicit EA name, public identification with the movement, or a documented purpose serving its community. For 77 entries the only evidence so far is the archived name.</li>
+      <li><b>EA identity or service.</b> Public records identify the organization as part of EA or document a service it provided to the movement. Historical evidence can establish a group’s existence without confirming that it still operates.</li>
       <li><b>EA origins.</b> Founding evidence describes a project created to put EA principles into practice. A founder’s personal views alone are insufficient.</li>
       <li><b>Cross-cause comparison.</b> A stated method for choosing among different causes when allocating resources or advising others. This broader comparison group need not identify with EA.</li>
     </ol>
@@ -313,8 +313,24 @@
     <p>Inspect a node and expand its tier for the evidence. A classification applies across the timeline, including when the evidence is historical. Chapters, programs, hosts and potential aliases can have separate records. Counts describe archive records, not distinct legal entities. Color shows the first cause by default. Filters match any listed cause.</p>
     <h3>What’s missing from the archive?</h3>
     <p id="coverage-summary"></p>
-    <p class="note">Unmatched entries show a provisional classification for future research. They may appear under another name. They have no graph position or connectivity estimate.</p>
+    <p class="note">Matches refer to organization families. Some programs appear only under a parent in the original archive. A related record can be a host, predecessor or partner. Its roster cannot stand in for the missing program’s roster.</p>
     <div id="directories"></div>
+    <h3>Two organizations missing from the network</h3>
+    <p class="note">These profiles cover public evidence through December 2026. Grant recommendations describe individual projects. Neither organization has a roster in this archive, so neither enters the connectivity estimates.</p>
+    <div id="coverage-profiles">
+      <details>
+        <summary>Ansh · newborn care in India</summary>
+        <p><a target="_blank" rel="noopener noreferrer" href="https://forum.effectivealtruism.org/posts/fFgfkZm7SHWQ2Lwyh/presenting-2023-incubated-charities-round-1-charity">Charity Entrepreneurship’s first 2023 cohort</a> included Ansh. In India it operates as a <a target="_blank" rel="noopener noreferrer" href="https://www.ansh.health/">project of Development Consortium</a>. Ansh UK provides funding and technical support.</p>
+        <p>Ansh UK <a target="_blank" rel="noopener noreferrer" href="https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/5254836/governance">registered in October 2025</a>. The register lists <a target="_blank" rel="noopener noreferrer" href="https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/5254836/trustees">three trustees</a>. The <a target="_blank" rel="noopener noreferrer" href="https://www.ansh.health/team-4">program team</a> is listed separately.</p>
+        <p>In December 2024, GiveWell <a target="_blank" rel="noopener noreferrer" href="https://www.givewell.org/research/grants/ansh-kangaroo-care-scaling-grant-rajasthan-india-december-2024">recommended $1,976,578</a> for the Rajasthan program in 2025–26. The recommendation predates the UK charity’s registration.</p>
+      </details>
+      <details>
+        <summary>Clear Solutions · child health in Nigeria and Chad</summary>
+        <p>Clear Solutions <a target="_blank" rel="noopener noreferrer" href="https://www.clearsolutions.global/post/3-years-of-clear-solutions-taking-layering-to-scale">launched through Charity Entrepreneurship in 2023</a>. It works with local partners on access to oral rehydration solution and zinc. In the US it describes a <a target="_blank" rel="noopener noreferrer" href="https://www.clearsolutions.global/">project of Charity Entrepreneurship with fiscal sponsorship from Players Philanthropy Fund</a>.</p>
+        <p>Clear Solutions UK <a target="_blank" rel="noopener noreferrer" href="https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/5258985/governance">registered in September 2025</a>. The register lists <a target="_blank" rel="noopener noreferrer" href="https://register-of-charities.charitycommission.gov.uk/en/charity-search/-/charity-details/5258985/trustees">three trustees</a>. Its <a target="_blank" rel="noopener noreferrer" href="https://www.clearsolutions.global/team">team page</a> distinguishes advisers and implementation partners.</p>
+        <p>In July 2025, GiveWell <a target="_blank" rel="noopener noreferrer" href="https://www.givewell.org/research/grants/Clear-Solutions-Evaluation-of-Oral-Rehydration-Solution-and-Zinc-Distribution-Pilot-in-Chad-July-2025">recommended an $81,573 grant</a> to evaluate a pilot with Malaria Consortium in Chad.</p>
+      </details>
+    </div>
     <h3>Scope and measurement</h3>
     <p>The Other category can include advisory roles, participation in programs, scholarships and pledges. Uncheck Other to focus on staff, leadership and board roles. “Index-only” means evidence from a search index.</p>
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>
@@ -326,13 +342,13 @@
       <caption>How often is the nearest neighbor linked?</caption>
       <thead><tr><th>Layout</th><th>Core</th><th>+ Adjacent</th><th>All</th></tr></thead>
       <tbody>
-        <tr><td>SMACOF 2D</td><td>69 / 155</td><td>228 / 450</td><td>26.8%</td></tr>
-        <tr><td>SMACOF sphere</td><td>72 / 155</td><td>242 / 450</td><td>7.1%</td></tr>
-        <tr><td>SMACOF 3D</td><td>73 / 155</td><td>246 / 450</td><td>11.5%</td></tr>
-        <tr><td>t-SNE 2D</td><td>116 / 155</td><td>423 / 450</td><td>96.4%</td></tr>
-        <tr><td>t-SNE 3D</td><td>123 / 155</td><td>439 / 450</td><td>98.5%</td></tr>
-        <tr><td>Force 2D</td><td>47 / 155</td><td>149 / 450</td><td>47.5%</td></tr>
-        <tr><td>Force 3D</td><td>67 / 155</td><td>190 / 450</td><td>72.2%</td></tr>
+        <tr><td>SMACOF 2D</td><td>73 / 156</td><td>233 / 458</td><td>26.8%</td></tr>
+        <tr><td>SMACOF sphere</td><td>70 / 156</td><td>247 / 458</td><td>7.1%</td></tr>
+        <tr><td>SMACOF 3D</td><td>71 / 156</td><td>243 / 458</td><td>11.5%</td></tr>
+        <tr><td>t-SNE 2D</td><td>116 / 156</td><td>433 / 458</td><td>96.4%</td></tr>
+        <tr><td>t-SNE 3D</td><td>116 / 156</td><td>446 / 458</td><td>98.5%</td></tr>
+        <tr><td>Force 2D</td><td>44 / 156</td><td>147 / 458</td><td>47.5%</td></tr>
+        <tr><td>Force 3D</td><td>66 / 156</td><td>200 / 458</td><td>72.2%</td></tr>
       </tbody>
     </table>
     <p class="note">Each organization gets one vote. Distances use the original coordinates, including depth in 3D. Links use the updated all-years professional records. The All layouts predate the follow-up. This check measures adjacency and cannot establish record accuracy.</p>

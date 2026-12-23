@@ -11,18 +11,25 @@ try{
     await id('find').click();await id('query').fill(name);await id('query').press('Enter');
   };
   await id('core').click();
-  assert.equal(await id('totals').textContent(),'155 organizations · 503 links');
+  assert.equal(await id('totals').textContent(),'156 organizations · 504 links');
   await page.locator('#org-filters summary').click();
   await id('tier-guide').click();
-  assert.match(await id('coverage-summary').textContent(),/108 directory listings.*63 had no separate match/);
+  assert.match(await id('coverage-summary').textContent(),/108 directory listings.*59 had no match/);
   const directory=page.locator('#directories details').first();
   await directory.locator('summary').click();
   assert.equal(await directory.locator('li:visible').count(),75);
-  assert.match(await directory.locator('li').filter({hasText:'Animal Welfare Observatory'}).textContent(),/Possible match · Observatorio/);
+  assert.match(await directory.locator('li').filter({hasText:'Animal Welfare Observatory'}).textContent(),/Other name · Observatorio/);
+  assert.match(await directory.locator('li').filter({hasText:'Deworm the World'}).first().textContent(),/Recorded under Evidence Action/);
   await directory.locator('input').check();
-  assert.equal(await directory.locator('li:visible').count(),41);
+  assert.equal(await directory.locator('li:visible').count(),39);
   const ansh=directory.locator('li').filter({hasText:'Ansh'});
   assert.equal(await ansh.locator('a[href*="fFgfkZm7SHWQ2Lwyh"]').count(),1);
+  const profiles=id('coverage-profiles');
+  for(const profile of await profiles.locator('details').all()){
+    await profile.locator('summary').click();
+    assert.equal(await profile.locator('a[href$="/trustees"]:visible').count(),1);
+    assert.equal(await profile.locator('a[href*="givewell.org/research/grants/"]:visible').count(),1);
+  }
   await page.keyboard.press('Escape');
   await only('1 · EA identity or service');
   assert.equal(await id('totals').textContent(),'136 organizations · 282 links');
@@ -34,14 +41,14 @@ try{
   assert.match(await page.locator('#classification a').getAttribute('href'),/blog.givewell.org/);
   await id('adjacent').click();
   await page.locator('#tiers [value=specialist]').uncheck();
-  assert.equal(await id('totals').textContent(),'171 organizations · 615 links');
+  assert.equal(await id('totals').textContent(),'173 organizations · 632 links');
   await only('Institutional tie');
-  assert.equal(await id('totals').textContent(),'16 organizations · 7 links');
+  assert.equal(await id('totals').textContent(),'17 organizations · 11 links');
   await find('Forethought');
   assert.match(await id('classification').textContent(),/Effective Ventures/);
   assert.match(await id('classification').textContent(),/2025-02-28/);
   await only('Related work');
-  assert.equal(await id('totals').textContent(),'279 organizations · 663 links');
+  assert.equal(await id('totals').textContent(),'285 organizations · 672 links');
   assert.ok(await id('inspect').isHidden());
   await id('reset-orgs').click();
   await only('Animal welfare');
@@ -62,7 +69,7 @@ try{
   await view('map');
   assert.equal(await id('totals').textContent(),'0 organizations · 0 links');
   await id('reset-orgs').click();
-  assert.equal(await id('totals').textContent(),'450 organizations · 2,088 links');
+  assert.equal(await id('totals').textContent(),'458 organizations · 2,134 links');
   await id('color').selectOption('tier');
   assert.match(await id('groups').textContent(),/EA origins/);
   await page.setViewportSize({width:390,height:844});

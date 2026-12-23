@@ -81,7 +81,7 @@ try {
   assert.equal(await tip.locator('.personal').count(),0);
   await page.locator('#show-paths').check();
   assert.equal(await page.locator('.roster tbody tr').count(),2);
-  assert.deepEqual(await page.locator('#distances span').allTextContents(),['130','298','19','2']);
+  assert.deepEqual(await page.locator('#distances span').allTextContents(),['130','306','20','1']);
   assert.match(await page.locator('#clustering').textContent(),/748 of 8,385 neighbor pairs/);
   await page.locator('.roster summary').first().click();
   assert.equal(await page.locator('.evidence a').first().getAttribute('href'),'https://example.org/source');

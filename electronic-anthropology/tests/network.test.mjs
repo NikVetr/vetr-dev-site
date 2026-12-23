@@ -79,17 +79,17 @@ test('layout alternatives change coordinates alone, including depth in 3D',()=>{
 });
 test('all years reproduces the public family counts and reference Katz score',()=>{
   const full=submit(data);
-  assert.equal(full.count,450);
-  assert.equal(full.edges.length,2088);
-  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),3245);
-  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),3862);
-  assert(Math.abs(full.nodes[11].katz-3.208187788473011)<1e-10);
-  assert.equal(submit(data,{roles:'board'}).edges.length,649);
-  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,1661);
+  assert.equal(full.count,458);
+  assert.equal(full.edges.length,2134);
+  assert.equal(full.edges.reduce((n,e)=>n+e.weight,0),3302);
+  assert.equal(full.nodes.reduce((n,v)=>n+v.people,0),3881);
+  assert(Math.abs(full.nodes[11].katz-3.2423472246582534)<1e-10);
+  assert.equal(submit(data,{roles:'board'}).edges.length,659);
+  assert.equal(submit(data,{roles:'teamBoard'}).edges.length,1703);
   assert.deepEqual(submit(data,{roles:['board','staff','leadership']}),submit(data,{roles:'teamBoard'}));
   assert.equal(submit(data,{roles:[]}).edges.length,0);
   assert.throws(()=>submit(data,{roles:['staff','unknown']}),/role/);
-  assert.equal(submit(data,{excludeIndexed:true}).edges.length,1825);
+  assert.equal(submit(data,{excludeIndexed:true}).edges.length,1869);
   const wide=submit(data,{scope:'all'});
   assert.equal(wide.count,4959);
   assert.equal(wide.edges.length,40860);
@@ -110,11 +110,11 @@ test('cumulative playback retains previous nodes, people and weights, then admit
       const found=next.edges.find(e=>e.a===edge.a && e.b===edge.b);
       assert(found && found.weight>=edge.weight);
     }
-    if(y===2025)assert.equal(next.edges.length,366);
-    if(y===2026)assert.equal(next.edges.length,702);
+    if(y===2025)assert.equal(next.edges.length,367);
+    if(y===2026)assert.equal(next.edges.length,709);
     prior=next;
   }
-  assert.equal(prior.edges.length,2088);
+  assert.equal(prior.edges.length,2134);
 });
 
 test('private overlay is validated and only available at all years',()=>{
@@ -238,14 +238,17 @@ test('adjacent subgroups have distinct evidence and the directory sample creates
   const combined=submit(data,{tiers:['adjacent']});
   assert.equal(combined.count,institutional.count+related.count);
   assert.deepEqual(combined,submit(data,{tiers:['institutional','specialist']}));
-  assert.equal(combined.nodes[1687].included,false);
-  assert.equal(combined.nodes[1687].tier,'unclear');
+  assert.equal(combined.nodes[1687].included,true);
+  assert.equal(combined.nodes[1687].tier,'institutional');
+  assert.match(combined.nodes[1687].reason,/distinct/);
+  assert.equal(combined.nodes[2268].included,false);
+  assert.equal(combined.nodes[2268].tier,'unclear');
   const all=submit(data,{scope:'all'});
-  assert.equal(all.nodes[1687].included,true);
+  assert.equal(all.nodes[2268].included,true);
   assert.equal(all.nodes[3669].tier,'outside');
-  assert.equal(all.nodes.filter(n=>n.tier==='explicit'&&!n.source).length,77);
-  assert.equal(all.nodes.filter(n=>n.tier==='unclear').length,60);
-  assert.equal(all.nodes.filter(n=>n.tier==='outside').length,246);
+  assert.equal(all.nodes.filter(n=>n.tier==='explicit'&&!n.source).length,0);
+  assert.equal(all.nodes.filter(n=>n.tier==='unclear').length,44);
+  assert.equal(all.nodes.filter(n=>n.tier==='outside').length,254);
   for(const n of all.nodes){
     if(n.tier==='institutional'||n.tier==='specialist')assert.ok(n.source);
     if(['outside','unclear','unknown'].includes(n.tier))assert.equal(data.organizations.rows[n.id],-1);
@@ -254,22 +257,23 @@ test('adjacent subgroups have distinct evidence and the directory sample creates
   assert.equal(sample.dataset,data.dataset);
   const missing=new Set();
   /** @type {Record<string,number>} */
-  const matches={exact:0,'possible alias':0,absent:0};
+  const matches={exact:0,variant:0,nested:0,absent:0};
   for(const {rows} of sample.groups)for(const row of rows){
     matches[row.match]++;
     if(row.match==='absent'){
       assert.equal(row.id,undefined);
+      if(row.related!==undefined)assert.ok(all.nodes[row.related]?.name);
       missing.add(row.local);
     }else assert.ok(all.nodes[row.id].tier!=='unknown');
   }
-  assert.deepEqual(matches,{exact:34,'possible alias':11,absent:63});
-  assert.equal(missing.size,59);
+  assert.deepEqual(matches,{exact:34,variant:11,nested:4,absent:59});
+  assert.equal(missing.size,56);
 });
 
 test('tiers are independent of the links and facets apply at both ends of all projections',()=>{
   const base=submit(data),core=submit(data,{scope:'core'});
-  assert.equal(core.count,155);
-  assert.equal(core.edges.length,503);
+  assert.equal(core.count,156);
+  assert.equal(core.edges.length,504);
   assert.equal(core.nodes[10].tier,'explicit');
   assert.equal(core.nodes[3].tier,'origin');
   assert.equal(core.nodes[11].tier,'comparison');

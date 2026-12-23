@@ -51,8 +51,8 @@ try {
     return {switches,interrupted,reversed,instant,back};
   });
   const [{finish:core},{finish:adjacent},{finish:all}]=frames.switches;
-  assert.equal(core.dots,155);
-  assert.equal(adjacent.dots,450);
+  assert.equal(core.dots,156);
+  assert.equal(adjacent.dots,458);
   // Small context dots are batched in Path2D, outside the fill counter.
   assert.ok(all.dots>adjacent.dots);
   const {switches,interrupted,reversed,instant,back}=frames;
@@ -63,7 +63,7 @@ try {
     assert.ok(near(start.area,prev.area),s.id+' should retain its starting circles');
     assert.ok((middle.area-start.area)*(finish.area-middle.area)>0,s.id+' should interpolate circle sizes');
     assert.ok(middle.lines>core.lines,'Links must remain visible through the transition');
-    assert.ok(s.totals?.startsWith(s.id==='all'?'4,959':s.id==='core'?'155':'450'));
+    assert.ok(s.totals?.startsWith(s.id==='all'?'4,959':s.id==='core'?'156':'458'));
     if(i<2)assert.ok(near(start.x,finish.x) && near(start.y,finish.y));
     else {
       // The largest organization is shared by both fits.

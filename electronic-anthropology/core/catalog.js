@@ -34,7 +34,7 @@ export function organize(data,catalog,fit){
     if(tier==='unknown' || !Object.hasOwn(tiers,tier) || !Object.hasOwn(kinds,kind) ||
        !areas.length || !areas.every(area=>Object.hasOwn(causes,area)) || !reason ||
        (source && !source.startsWith('https://')) || also.some(url=>!url.startsWith('https://')) ||
-       (tier!=='explicit' && tier!=='unclear' && !source))
+       (tier!=='unclear' && !source))
       throw new Error('Invalid catalog entry or layout order for '+data.nodes[i][0]);
     if(!inScope(entries[i],'adjacent'))return;
     if(ids[next]!==i)throw new Error('Catalog layout mismatch for '+data.nodes[i][0]);

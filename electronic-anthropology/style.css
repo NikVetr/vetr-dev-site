@@ -231,13 +231,13 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 #guide caption { text-align:left; font-weight:600; margin-bottom:6px; }
 #guide :is(th,td) { padding:5px; text-align:right; border-bottom:1px solid var(--border); }
 #guide :is(th,td):first-child { text-align:left; }
-#directories details { border-top:1px solid var(--border); padding:10px 0; }
-#directories summary { cursor:pointer; font-weight:600; color:var(--primary); }
+#guide details { border-top:1px solid var(--border); padding:10px 0; }
+#guide summary { cursor:pointer; font-weight:600; color:var(--primary); }
 #directories small { display:block; margin:4px 0 0 17px; color:var(--muted); font-weight:450; }
 #directories ul { list-style:none; margin:0; padding:0; max-height:42dvh; overflow:auto; }
 #directories li { border-top:1px solid var(--border); padding:8px 0; overflow-wrap:anywhere; }
 #directories li small { margin-left:0; }
-#directories p { margin:9px 0; }
+#guide details p { margin:9px 0; }
 #options { width:clamp(284px,22vw,332px); flex:none; }
 #options .panel-title { padding-block:12px; }
 #options .panel-body { padding:14px 17px 20px; }
