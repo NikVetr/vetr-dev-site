@@ -18,6 +18,10 @@ Hover for 125 ms to focus. Click to keep the lens, highlighted connections and p
 
 **Core** includes all three tiers below. The default **+ Adjacent** includes Core and 30 selected organizations in related fields, for 162 records. **All** adds the other 4,797 records. Unassessed records can include qualifying organizations. Research coverage varies considerably. The 38 organizations with leadership or historical profiles have especially extensive roster research.
 
+The counts reflect asymmetric coverage. Core includes 79 geographic or campus groups and 18 hosted projects or funds. Excluding those types from both sets leaves 35 Core and 30 adjacent records. Of the latter, 21 have profiles. The adjacent sample has had no comparable systematic screening. Use the counts to describe this archive only.
+
+On the map, changing scope grows new circles and links or retracts departing ones. Shared organizations stay in place between Core and + Adjacent. Switching to or from All moves them between two fitted layouts. This motion illustrates the change in projection. The year stays the same and counts immediately describe the selected scope.
+
 Use **Settings → Organizations** to compare narrower definitions. Select **Only** on the first tier, then add tiers one at a time. Each record has the first applicable classification in [the catalog](data/catalog.json), reviewed on 22 December 2026.
 
 | Tier | Records | Evidence used |
@@ -109,4 +113,4 @@ The help table compares each organization's closest other organization by Euclid
 
 ## Development
 
-See [Rendering the affiliation history](docs/architecture.md) for playback and comparison data flow. Both the browser and [JSON CLI](api.md) use `core/network.js`. The UI holds annual summaries for the selected filters. Canvas rendering runs on demand. Run `node --test tests/network.test.mjs`, `tsc -p tsconfig.json`, `node tests/browser.mjs`, `node tests/animation.mjs`, `node tests/charts.mjs`, `node tests/lock.mjs`, `node tests/catalog.mjs`, `node tests/spatial.mjs` and `node tests/people.mjs` from this folder. The browser scripts use the site's Playwright runner. The people test uses fictional records encrypted with a temporary key. No dependencies need to be installed in this folder.
+See [Rendering the affiliation history](docs/architecture.md) for playback and comparison data flow. Both the browser and [JSON CLI](api.md) use `core/network.js`. The UI holds annual summaries for the selected filters. Canvas rendering runs on demand. Run `node --test tests/network.test.mjs`, `tsc -p tsconfig.json`, `node tests/browser.mjs`, `node tests/animation.mjs`, `node tests/scope.mjs`, `node tests/charts.mjs`, `node tests/lock.mjs`, `node tests/catalog.mjs`, `node tests/spatial.mjs` and `node tests/people.mjs` from this folder. The browser scripts use the site's Playwright runner. The people test uses fictional records encrypted with a temporary key. No dependencies need to be installed in this folder.

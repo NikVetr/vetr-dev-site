@@ -74,6 +74,9 @@ function run(data,profiles) {
     const count=field(id).querySelector('b');
     if(count)count.textContent=format(data.organizations.entries.filter(item=>inScope(item,id)).length);
   }
+  const tierCount=(/** @type {string} */ tier)=>format(data.organizations.entries.filter(e=>e.tier===tier).length);
+  field('adjacent').title='Core plus '+tierCount('adjacent')+' selected adjacent organizations';
+  field('all').title='Includes '+tierCount('unknown')+' unassessed records';
   const orgFilters=organizationFilters(data.organizations.entries,field,()=>{
     stop();rebuild();if(person>=0)map.fit();
   });
@@ -155,7 +158,7 @@ function run(data,profiles) {
     }
     const appearance=style();
     const from=progress<1?timeline[year-FIRST-1]??null:undefined;
-    map.show(only()?personalMap:graph(),first,data.groups,appearance,personal,selected,other,ms,trace,from,progress);
+    map.show(only()?personalMap:graph(),first,data.groups,appearance,personal,selected,other,ms,trace,from,progress,scope);
     const age=appearance.color==='age';
     const byTier=appearance.color==='tier';
     const names=age?['Through 2015','2016–20','2021–26','Undated only']:byTier?Object.values(tiers):data.groups;

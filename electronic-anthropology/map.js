@@ -6,7 +6,7 @@ import {spatialLayout} from './core/network.js';
 /** @typedef {import('./core/network.js').Graph} Graph */
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
-/** @typedef {{id:number,x:number,y:number,r:number,u:number,v:number,z:number,lastX:number,lastY:number,lastR:number,baseRadius:number,inside:boolean}} Point */
+/** @typedef {{id:number,x:number,y:number,r:number,u:number,v:number,z:number,lastX:number,lastY:number,lastR:number,baseRadius:number,inside:boolean,phase:number}} Point */
 /** @typedef {{id:number,x:number,y:number,r:number,reach:number}} Anchor */
 /** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, moveNames:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number, gradient:boolean, boundary:boolean, radius:number, warp:number, zoom:number}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
@@ -66,6 +66,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   /** @type {number[]} */ let oldRadius=[];
   /** @type {number[]} */ let target=[];
   /** @type {Map<number,number>} */ let oldEdges=new Map();
+  let scope='';
+  /** @type {{old:(Point & {degree:number})[],exits:number[],camera:typeof camera,wide:boolean,main:Link[],faint:Link[],private:Link[],
+   * startMix:number,mix:number,yaw:number,pitch:number,layer?:{camera:typeof camera,attached:Link[]}}|null} */
+  let transition=null;
   let playhead=1;
   function seek(/** @type {number} */ progress){
     playhead=progress;schedule();
@@ -74,6 +78,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   let px=-1,py=-1, lensX=-1,lensY=-1,power=0;
   let camera={cx:0,cy:0,factor:1};
   let range=0,yaw=0,pitch=0,lastPaint=0;
+  let gridYaw=0,gridPitch=0;
   /** @type {Map<number,{owner:number,x:number,y:number,r:number,start:number}>} */
   const journeys=new Map();
   /** @type {Link[][]} */ let incident=[];
@@ -163,12 +168,30 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     const area=transform(n[style.size],style.nodeLaw,style.size==='katz'||isWide()?1:10);
     return style.nodeScale*(area?k[style.size]*Math.sqrt(area):3.8);
   }
+  // Only the renderer keeps departing records. Hit testing, counts and
+  // inspection all use the destination graph from the first frame.
+  /** @param {Graph} next */
+  function scopeChange(next){
+    const leaving=(/** @type {Link} */ e)=>!next.nodes[e.a].people || !next.nodes[e.b].people;
+    const old=points.map(p=>({...p,phase:p.r?p.phase:0,degree:graph.nodes[p.id].degree}));
+    const exits=old.filter(p=>p.r && !next.nodes[p.id].people).map(p=>p.id);
+    const startMix=transition?.mix??Number(graph.wide);
+    return {
+      old,exits,camera,wide:startMix>0,startMix,mix:startMix,yaw:gridYaw,pitch:gridPitch,
+      main:(trace?.edges??mainLinks).concat(transition?.main??[]).filter(leaving),
+      faint:trace?[]:faintLinks.concat(transition?.faint??[]).filter(leaving),
+      private:(trace?.paths??paths).concat(transition?.private??[]).filter(leaving)
+    };
+  }
   /** @param {Graph} next @param {number[]} years @param {string[]} groups
    * @param {Style} settings @param {Link[]} personalPaths @param {number} selected
    * @param {number} neighbor @param {number} ms @param {import('./core/research.js').Trace | null} person
-   * @param {Graph|null} [from] @param {number} [progress] */
-  function show(next,years,groups,settings,personalPaths,selected,neighbor,ms,person,from,progress=1) {
+   * @param {Graph|null|undefined} from @param {number} progress @param {string} nextScope */
+  function show(next,years,groups,settings,personalPaths,selected,neighbor,ms,person,from,progress,nextScope) {
     const reset=!graph || graph.wide!==next.wide || graph.layout!==next.layout;
+    transition=graph && scope!==nextScope && graph.layout===next.layout && !!person===!!trace && ms && settings.animate && progress===1
+      ?scopeChange(next):null;
+    scope=nextScope;
     steadyPan=false;
     const changed=graph!==next;
     // A click commits the current projection. Showing its records must not
@@ -179,16 +202,20 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
        settings.nodeScale!==style.nodeScale || settings.size!==style.size || settings.nodeLaw!==style.nodeLaw) pulled=null;
     if(reset) {
       goal=selected;weights=previous=new Map([[selected,1]]);fadeStart=0;
+      resetCamera(next);
     }
-    if (reset) {
-      resetCamera(next);moving.clear();journeys.clear();annotations.clear();
-      points=next.nodes.map(({id})=>({id,x:0,y:0,r:0,u:0,v:0,z:0,lastX:0,lastY:0,lastR:0,baseRadius:0,inside:false}));
+    if(reset || transition){
+      moving.clear();journeys.clear();power=0;
+    }
+    if (reset && !transition) {
+      annotations.clear();
+      points=next.nodes.map(({id})=>({id,x:0,y:0,r:0,u:0,v:0,z:0,lastX:0,lastY:0,lastR:0,baseRadius:0,inside:false,phase:0}));
     }
     const prior=from===undefined?(reset?null:graph):from;
     style=settings;
-    oldRadius=prior?(from?prior.nodes.map(radius):target):next.nodes.map(()=>0);
+    oldRadius=transition?transition.old.map(p=>p.r):prior?(from?prior.nodes.map(radius):target):next.nodes.map(()=>0);
     oldEdges=new Map();
-    if(prior && (ms || progress<1)) {
+    if(prior && !transition && (ms || progress<1)) {
       for(const e of person?trace?.edges??[]:prior.edges)oldEdges.set(e.a*next.nodes.length+e.b,e.weight);
       if(from===undefined)for(const e of paths)oldEdges.set(-1-e.a*next.nodes.length-e.b,e.weight);
     }
@@ -212,8 +239,11 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     graph=next;paths=personalPaths;first=years;selection=selected;other=neighbor;dataGroups=groups;trace=person;
     target=graph.nodes.map(radius);
     priority=graph.nodes.filter(n=>n.people).sort((a,b)=>(Number(assessed(b.id))-Number(assessed(a.id)))||b.people-a.people).map(n=>n.id);
-    start=performance.now();duration=style.animate && progress===1?ms:0;
-    theme(); schedule();
+    start=performance.now();duration=transition?(reset?1000:560):style.animate && progress===1?ms:0;
+    const priorColors=colors;
+    theme();
+    if(transition)for(const id of transition.exits)colors[id]=priorColors[id];
+    schedule();
   }
   // Above 100% compose two monotone passes so points never cross the rim.
   function warp(/** @type {number} */ distance) {
@@ -225,7 +255,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   }
   // The graticule rotates with the fitted directions. Only draw its near half.
   function globe() {
-    const {cx,cy,factor:r}=geometry();
+    const {cx,cy,factor:r}=camera;
     const light=ctx.createRadialGradient(cx-.31*r,cy-.37*r,0,cx,cy,r);
     light.addColorStop(0,dark()?'#83c8df17':'#ffffffd9');
     light.addColorStop(.86,dark()?'#5d98ba0d':'#b4d4e338');
@@ -240,7 +270,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       let pen=false;
       for(let j=0;j<=180;j++){
         const t=j*Math.PI/90,u=Math.cos(t),v=Math.sin(t);
-        const p=rotate(line<0?{x:s*u,y:c,z:s*v}:{x:c*u,y:v,z:s*u});
+        const p=rotate(line<0?{x:s*u,y:c,z:s*v}:{x:c*u,y:v,z:s*u},gridYaw,gridPitch);
         if(p.z<0){pen=false;continue;}
         const x=cx+p.x*r,y=cy-p.y*r;
         if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);
@@ -268,17 +298,32 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     ctx.strokeStyle=wire;ctx.globalAlpha=power*.28;ctx.lineWidth=1;ctx.stroke();
     ctx.globalAlpha=1;
   }
-  const arrival=(/** @type {number} */ id)=>oldRadius[id]===0?((id*47)%97)/245:0;
+  const arrival=(/** @type {number} */ id)=>(transition?points[id].phase<1:!oldRadius[id])?((id*47)%97)/245:0;
   // Within-year order is only a visual stagger. Both ends grow toward each
   // other because the data cannot establish which way anyone travelled.
   /** @param {number} a @param {number} b @param {number} t */
   function reveal(a,b,t){
+    // Both endpoints must be present. Keeping this phase on the displayed
+    // points lets an interrupted expansion retract from its current length.
+    if(transition)t=Math.min(points[a].phase,points[b].phase);
+    if(t===1)return 1;
     const delay=Math.max(arrival(a),arrival(b),.4*((a*29+b*71)%89)/89);
     return ease(clamp((t-delay)/Math.min(.82,1-delay)));
   }
   /** @param {number} t */
   function project(t) {
-    const view=geometry();camera=view;
+    const view=geometry(),move=ease(t);
+    if(transition)transition.mix=transition.startMix+(Number(isWide())-transition.startMix)*t;
+    gridYaw=yaw;gridPitch=pitch;
+    if(transition && sphere()){
+      const origin=transition.camera;
+      gridYaw+=(transition.yaw-yaw)*(1-move);
+      gridPitch+=(transition.pitch-pitch)*(1-move);
+      view.cx+=(origin.cx-view.cx)*(1-move);
+      view.cy+=(origin.cy-view.cy)*(1-move);
+      view.factor+=(origin.factor-view.factor)*(1-move);
+    }
+    camera=view;
     const {cx,cy,factor,size}=view;
     range=style.radius*Math.min(228,width*.38,height*.46);
     for (const n of graph.nodes) {
@@ -286,15 +331,35 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       if(!n.people && !p.r && !oldRadius[i])continue;
       p.lastX=p.x;p.lastY=p.y;p.lastR=p.r;
       // Stagger arrivals inside a year only for display. Their order has no date meaning.
-      const delay=arrival(i);
-      const growth=ease(clamp((t-delay)/(oldRadius[i]?1:.56)));
-      p.r=p.baseRadius=(oldRadius[i]+(target[i]-oldRadius[i])*growth)*size;
-      if(trace?.nodes.has(i))p.r=p.baseRadius=Math.max(p.r,4*growth);
-      if (!p.r) continue;
+      const old=transition?.old[i];
+      const exit=old && !target[i];
+      p.phase=old?old.phase+(Number(!exit)-old.phase)*t:Number(!!target[i]);
+      const growth=exit?1-ease(clamp((1-t-arrival(i))/.56)):oldRadius[i]?move:ease(clamp((t-arrival(i))/.56));
+      const initial=old?old.r:oldRadius[i]*size;
+      p.r=initial+(target[i]*size-initial)*growth;
+      if(trace?.nodes.has(i))p.r=Math.max(p.r,4*growth);
+      p.baseRadius=p.r;
+      if (!p.r && !transition) continue;
       const pos=rotate(n);
       p.x=p.u=cx+pos.x*factor;
       p.y=p.v=cy-pos.y*factor;
       p.z=pos.z;
+      if(old?.r && transition){
+        const f=exit?0:move;
+        if(sphere()){
+          // Sample one point on the same great circle used to draw links.
+          const origin=transition.camera;
+          const start={u:cx+(old.u-origin.cx)*factor/origin.factor,v:cy+(old.v-origin.cy)*factor/origin.factor,
+            x:old.x,y:old.y,z:old.z};
+          if(exit){p.u=start.u;p.v=start.v;p.z=start.z;}
+          else surfaceArc(start,p,view,f,f,true,(x,y,_,z)=>{p.u=x;p.v=y;p.z=z;});
+          p.x=p.u+(old.x-old.u)*(1-f);p.y=p.v+(old.y-old.v)*(1-f);
+        }else{
+          p.x=p.u=old.x+(p.x-old.x)*f;
+          p.y=p.v=old.y+(p.y-old.y)*f;
+          p.z=old.z+(p.z-old.z)*f;
+        }
+      }
       p.inside=false;
       if (power>.001) {
         const dx=p.x-lensX,dy=p.y-lensY;
@@ -513,8 +578,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   // A single cached layer holds the full map's unwarped professional links.
   // During focus changes it fades as a unit behind live incident lines.
   // During playback and free lens exploration use the current endpoints.
-  /** @param {CanvasRenderingContext2D} ctx @param {number} t @param {number} pad */
-  function drawFaint(ctx,t,pad){
+  /** @param {CanvasRenderingContext2D} ctx @param {number} t @param {number} pad @param {Link[]} [links] */
+  function drawFaint(ctx,t,pad,links=faintLinks){
     const base=ctx.canvas===backgroundLines;
     /** @type {Map<string,Path2D>} */ const stripes=new Map();
     /** @type {Map<string,string[]>} */ const ramps=new Map();
@@ -530,10 +595,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     ctx.globalAlpha=(base?1:weights.get(-1)??0)*(dark()?.079:.051);
     ctx.lineWidth=style.edgeScale*.48*Math.min(2,Math.sqrt(scale));
     let count=0;
-    for (const {a,b} of faintLinks) {
+    for (const {a,b} of links) {
       if(!base && (weights.has(a) || weights.has(b)))continue;
       const p=points[a], q=points[b];
-      if(!p.r || !q.r)continue;
+      if(!base && (!p.r || !q.r))continue;
       const g=t===1 || oldEdges.has(a*graph.nodes.length+b)?1:reveal(a,b,t);
       if(!g)continue;
       const x=base?p.u:p.x,y=base?p.v:p.y,u=base?q.u:q.x,v=base?q.v:q.y;
@@ -568,6 +633,32 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     }
     strokeBatch();
   }
+  // In All, tens of thousands of thin links have two unassessed endpoints.
+  // Neither endpoint travels between fits. Fade these together, but redraw
+  // every link attached to a moving organization at its current position.
+  /** @param {number} t @param {Link[]} links */
+  function scopeBackground(t,links){
+    if(!transition || links.length<1500){
+      drawFaint(ctx,t,0,links);return;
+    }
+    if(!transition.layer){
+      /** @type {Link[]} */ const attached=[];
+      /** @type {Link[]} */ const fixed=[];
+      for(const e of links)(assessed(e.a)||assessed(e.b)?attached:fixed).push(e);
+      backgroundLines.width=canvas.width;backgroundLines.height=canvas.height;
+      const layer=backgroundLines.getContext('2d');
+      if(!layer)throw new Error('Cannot create the peripheral link layer.');
+      layer.setTransform(dpi,0,0,dpi,0,0);
+      drawFaint(layer,1,0,fixed);
+      transition.layer={camera,attached};
+    }
+    const {camera:base,attached}=transition.layer;
+    const k=sphere() || isWide()?camera.factor/base.factor:1;
+    ctx.globalAlpha=(weights.get(-1)??0)*ease(clamp((transition.mix-.22)/.78));
+    const fixed=!sphere() && !isWide();
+    ctx.drawImage(backgroundLines,fixed?0:camera.cx-base.cx*k,fixed?0:camera.cy-base.cy*k,backgroundLines.width*k/dpi,backgroundLines.height*k/dpi);
+    drawFaint(ctx,t,0,attached);
+  }
   /** @param {number} a @param {number} b */
   const wideOpacity=(a,b)=>peripheral(a,b)?.09:.25;
   /** @param {number} ambient @param {number} t */
@@ -576,6 +667,9 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     // On very dense 3D maps the background must be reprojected after every
     // turn. Defer only faint, unselected paths until the gesture ends.
     if(spatial() && pointers.size && dragged>4 && faintLinks.length>=1500)return false;
+    if(transition){
+      scopeBackground(t,faintLinks);return false;
+    }
     if(t<1 || (power && style.warp && weights.size===1) || faintLinks.length<1500){
       drawFaint(ctx,t,0);return false;
     }
@@ -608,10 +702,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   }
   /** @param {Link[]} links @param {number} t @param {number} focus @param {boolean} privateLayer
    * @param {Set<number>} neighbors */
-  function drawLinks(links,t,focus,privateLayer,neighbors) {
-    const wide=isWide();
+  function drawLinks(links,t,focus,privateLayer,neighbors,exiting=false) {
+    const wide=exiting?transition?.wide:isWide();
     const ambient=weights.get(-1)??0;
-    const batch=wide && !privateLayer && !trace;
+    const batch=wide && !privateLayer && !trace && !exiting;
     const cached=batch && backdrop(ambient,t);
     if(batch){
       /** @type {Set<Link>} */ const emphasized=new Set();
@@ -641,14 +735,16 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       if(wide && !incident && !emphasis && (!ambient || faint || cached))continue;
       const p=points[a],q=points[b];
       if (!p.r || !q.r) continue;
-      if (incident) neighbors.add(focus===a?b:a);
+      if (incident && !exiting) neighbors.add(focus===a?b:a);
       const value=prior?prior+(weight-prior)*amount:weight;
       ctx.strokeStyle=lineColor(a,b,privateLayer,privateLayer?personal:incident?colors[focus]:wire);
-      const normal=faint?(dark()?.079:.051):privateLayer?(wide && peripheral(a,b)?.38:.7):wide?wideOpacity(a,b):Math.min(.62,.22+.043*value);
+      const compact=Math.min(.62,.22+.043*value);
+      const blend=transition && !peripheral(a,b)?ease(transition.mix):wide?1:0;
+      const normal=faint?(dark()?.079:.051):privateLayer?(wide && peripheral(a,b)?.38:.7):compact+(wideOpacity(a,b)-compact)*blend;
       const depth=sphere() && (p.z<0 || q.z<0)?(p.z<0 && q.z<0?.33:.64):1;
       const background=(cached?0:ambient*normal)+(wide?0:.048)*(1-ambient-emphasis);
       ctx.globalAlpha=clamp(grow*(background*depth+emphasis*(wide?.58:.86)));
-      ctx.lineWidth=style.edgeScale*transform(value,style.edgeLaw)*(privateLayer?1.25:wide?.55+.4*emphasis:1.05+.41*emphasis);
+      ctx.lineWidth=style.edgeScale*transform(value,style.edgeLaw)*(privateLayer?1.25:1.05-.5*blend+(.41-.01*blend)*emphasis);
       connection(p,q,grow);
       if(amount<1 && !wide && !privateLayer){
         // A pair of short highlights also marks increases on existing lines.
@@ -675,7 +771,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       ctx.beginPath();ctx.arc(x,y,r+5,0,Math.PI*2);
       ctx.lineWidth=1.8;ctx.strokeStyle=color;ctx.stroke();
     }
-    const hollow=(style.size==='degree'||style.size==='strength') && !graph.nodes[i].degree;
+    const degree=transition && !target[i]?transition.old[i].degree:graph.nodes[i].degree;
+    const hollow=(style.size==='degree'||style.size==='strength') && !degree;
     ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
     ctx.fillStyle=hollow?paper:color;
     if (!primary && !active) ctx.globalAlpha*=.75;
@@ -719,12 +816,15 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     });
     const order=new Set([...(focus>=0?[focus]:[]),...(trace?.nodes??[]),...lens,
       ...priority.filter(i=>neighbors.has(i)),...(!trace && focus<0?priority:[])]);
+    // Thin the labels while the two fits cross, then restore detail.
+    const detail=transition && focus<0?ease(Math.abs(2*transition.mix-1)):1;
+    const limit=8+Math.round(((mobile?18:wide?32:38)-8)*detail);
     let painted=0;
     for (const i of order) {
       const local=points[i].inside || moving.has(i) || trace?.nodes.has(i);
       if(sphere() && points[i].z<0 && i!==focus && !local && !neighbors.has(i))continue;
       if (!style.labels && i!==focus && !local)continue;
-      if (painted>=(mobile?18:wide?32:38)) break;
+      if (painted>=limit) break;
       const {x,y,r}=points[i];
       if (!r || x<0 || y<0 || x>width || y>height)continue;
       const name=labelFor(graph.nodes[i]);
@@ -804,6 +904,11 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   function paint(now) {
     raf=0;
     const t=duration?clamp((now-start)/duration):style.animate?playhead:1;
+    const settled=t===1 && transition;
+    if(settled){
+      if(!faintLinks.length && settled.layer)backgroundLines.width=backgroundLines.height=0;
+      transition=null;
+    }
     const desired=style.animate && px>=0 && style.lens ? 1:0;
     const dt=now-lastPaint>120?16:Math.max(1,now-lastPaint);
     lastPaint=now;
@@ -817,6 +922,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       lensY=following?lensY+(py-lensY)*follow:py;
     }
     project(t);
+    if(settled)oldRadius=target;
     const reeling=reel(now,style.pull?held:null);
     const focus=hover>=0?hover:selection;
     const fading=fade(now,focus);
@@ -832,6 +938,11 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     ctx.clearRect(0,0,width,height);
     background();
     const neighbors=trace?.nodes??new Set();
+    if(transition){
+      if(transition.faint.length)scopeBackground(t,transition.faint);
+      if(transition.main.length)drawLinks(transition.main,t,focus,false,neighbors,true);
+      if(transition.private.length)drawLinks(transition.private,t,focus,true,neighbors,true);
+    }
     if(!trace) {
       drawLinks(graph.edges,t,focus,false,neighbors);
       if (paths.length)drawLinks(paths,t,focus,true,neighbors);
@@ -844,7 +955,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       ctx.lineWidth=Math.max(1.5,3.5*style.edgeScale);ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
     }
     // Batch small context dots, separating the far hemisphere on the sphere.
-    const batch=isWide() && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
+    const batch=(isWide() || transition?.wide) && style.color!=='age' && style.size!=='degree' && style.size!=='strength';
     if(batch) {
       // Keep paths short. Appending thousands of arcs to one Path2D can
       // dominate frame time, particularly with continuously changing radii.
@@ -864,18 +975,19 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       }
       ctx.globalAlpha=1;
     }
-    const depth=spatial()?priority.slice().sort((a,b)=>points[a].z-points[b].z):null;
+    const depth=spatial()?priority.concat(transition?.exits??[]).sort((a,b)=>points[a].z-points[b].z):null;
     for (let j=0;j<(depth?.length??points.length);j++) {
       const i=depth?depth[j]:points.length-j-1;
       if(batch && !assessed(i) && points[i].r<4 && !neighbors.has(i)) continue;
       if(i!==focus && !trace?.nodes.has(i))dot(i,assessed(i),false,!!trace || (!neighbors.has(i)&&!points[i].inside));
     }
     // A short expanding outline calls attention to newly documented core families.
-    if (t<1 && !isWide()) {
-      for (const id of priority) {
+    if (t<1 && !isWide() && !transition?.wide) {
+      for (const id of transition?priority.concat(transition.exits):priority) {
         const {x,y,r}=points[id];
-        if (oldRadius[id] || !r) continue;
-        const pulse=clamp((t-arrival(id))/.6);
+        const exit=transition && !target[id];
+        if ((oldRadius[id] && !exit) || !r) continue;
+        const pulse=clamp(((exit?1-t:t)-arrival(id))/.6);
         ctx.beginPath();ctx.arc(x,y,r+pulse*17,0,Math.PI*2);
         ctx.strokeStyle=colors[id];ctx.globalAlpha=Math.sin(pulse*Math.PI)*.5;ctx.lineWidth=1.7;ctx.stroke();
       }
