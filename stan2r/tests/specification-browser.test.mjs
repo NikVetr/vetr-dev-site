@@ -19,6 +19,8 @@ test('rendered model shares export equations, tracks changes and links source to
     assert.equal(await page.locator('#model-spec .katex-error').count(),0);
     assert.equal(await page.locator('#model-spec button math').count(),0,'math remains a semantic sibling of the navigation button');
     await page.locator('[data-equation="sigma"]').click();
+    // Graph layout completes asynchronously after the equation is selected.
+    await page.getByRole('slider',{name:'sigma SD',exact:true}).waitFor({state:'visible'});
     assert.equal(await page.getByRole('slider',{name:'sigma SD',exact:true}).isVisible(),true);
     assert.equal(await page.getByRole('slider',{name:'mu SD',exact:true}).count(),1,'previous node remains open');
     const sourceSelection = await page.locator('#source').evaluate(el=>{const t=/** @type {HTMLTextAreaElement} */(el);return t.value.slice(t.selectionStart,t.selectionEnd);});
