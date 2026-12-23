@@ -8546,4 +8546,6 @@
   urlSyncReady = true;
   writeUrlState();
   initializeBenchmarkHistory();
+  // The generated role pages share this entry point and its canonical asset directory.
+  if (location.protocol !== "file:") import("./tutorial.js");
 })();
