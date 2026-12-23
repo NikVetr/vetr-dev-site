@@ -592,6 +592,11 @@ input:focus-visible {
   vector-effect: non-scaling-stroke;
 }
 
+/* SVG groups have no CSS box for the tutorial outline. */
+#shape-layer[data-tour-target] .shape path {
+  stroke: #f4c36a;
+}
+
 .shape .selection-glow {
   fill: rgba(242, 184, 75, 0.14);
   stroke: rgba(23, 122, 140, 0.26);

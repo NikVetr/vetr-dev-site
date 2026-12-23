@@ -1,0 +1,26 @@
+import { tutorial } from '../shared/tutorial/tutorial.js';
+
+function showBraid() {
+  const braid = /** @type {HTMLInputElement} */ (document.querySelector('input[name="mode"][value="braid"]'));
+  if (!braid.checked) braid.click();
+}
+
+if (window.parent === window) tutorial({
+  app: 'name-tags', page: 'helix', guided: true,
+  steps: [
+    { target: 'label:has([name="mode"][value="braid"])', title: 'Weave a braid',
+      text: '<p>Choose <b>Braid</b> to twist coloured strands around one another. Switch back to <b>Helix</b> later to add DNA base pairs.</p>',
+      done: { on: 'click' }, reaction: 'Each strand has its own colour control.' },
+    { target: '#strand-count-range', prepare: showBraid, reveal: ['label:has(#strand-count-range)'], title: 'Choose the strand count',
+      text: '<p>Move the <b>Strands</b> slider. Try four or five to make the crossings easier to follow.</p>',
+      done: { on: 'input' }, reaction: 'The drawing updates as you move the slider.' },
+    { target: 'input[type="range"][data-path="braid.twists"]', prepare: showBraid, title: 'Reverse the twist',
+      text: '<p>Move <b>Twists</b> across zero. Negative and positive values wind the braid in opposite directions.</p>',
+      done: { on: 'input' }, reaction: 'The farther from zero, the tighter the twist.' },
+    { target: 'label:has([name="style"][value="outline"])', reveal: ['#preview'], title: 'Follow the edges',
+      text: '<p>Choose <b>Outline</b> and look at a crossing. The edges show where one strand disappears behind another.</p>',
+      done: { on: 'click' }, reaction: 'These are the paths in the cutting outline.' },
+    { target: '#export-outline', reveal: ['#export-strokes'], title: 'Pick a path',
+      text: '<p>Use <b>Outline SVG</b> for the visible edges or <b>Strokes SVG</b> for the centrelines a pen would follow.</p>' },
+  ],
+});
