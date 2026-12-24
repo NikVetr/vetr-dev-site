@@ -64,6 +64,7 @@ const setChoices = Object.entries(choiceOptions).map(([key, options]) => {
 const geoAttempts = new Map();
 const geoMessages = new Map();
 let current = null;
+let transferAttempt = 0;
 function readDraft() {
   const d = drafts[mode];
   for (const id of ids) d[id] = field(id).value;
@@ -80,6 +81,8 @@ function readDraft() {
   byId('result-count').textContent = String(d.results);
 }
 function refresh() {
+  transferAttempt++;
+  delete status.dataset.transfer;
   const d = drafts[mode];
   readDraft();
   d.photoCount = mode === 'menu' ? getPhotos().length : 0;
@@ -227,11 +230,17 @@ button('remove-location').addEventListener('click', () => {
 });
 button('copy').addEventListener('click', async () => {
   if (!current) return;
+  const attempt = ++transferAttempt;
+  delete status.dataset.transfer;
+  status.textContent = '';
   try {
     if (!navigator.clipboard?.writeText) throw new Error();
     await navigator.clipboard.writeText(promptBox.value);
+    if (attempt !== transferAttempt) return;
+    status.dataset.transfer = 'copied';
     status.textContent = 'Copied. Open your preferred assistant and paste the prompt.';
   } catch {
+    if (attempt !== transferAttempt) return;
     promptBox.focus();
     promptBox.select();
     status.textContent = 'Prompt selected. Use your device’s Copy command.';
@@ -239,18 +248,23 @@ button('copy').addEventListener('click', async () => {
 });
 button('share').addEventListener('click', async () => {
   if (!current) return;
+  const attempt = ++transferAttempt;
+  delete status.dataset.transfer;
+  status.textContent = '';
   const files = mode === 'menu' ? getPhotos() : [];
   try {
     await navigator.share(
       files.length ? { text: promptBox.value, files } : { text: promptBox.value }
     );
+    if (attempt !== transferAttempt) return;
+    status.dataset.transfer = 'shared';
     status.textContent = files.length
       ? 'Check that the receiving app included the text and every page.'
       : 'Share sheet closed.';
   } catch (e) {
-    if (e.name !== 'AbortError')
-      status.textContent =
-        'Sharing did not finish. Copy the prompt and attach any photos in your assistant.';
+    if (attempt !== transferAttempt) return;
+    status.textContent = e.name === 'AbortError' ? 'Sharing canceled.'
+      : 'Sharing did not finish. Copy the prompt and attach any photos in your assistant.';
   }
 });
 Object.assign(window, { TravelPrompt: { submit } });

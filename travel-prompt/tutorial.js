@@ -34,8 +34,12 @@ tutorial({
     {
       target: '#copy', title: 'Send it to your assistant',
       text: '<p>Click <b>Copy prompt</b> and paste the brief into ChatGPT, Claude, Gemini or another assistant. On a phone, <b>Share…</b> sends it straight to an app.</p>',
-      done: { on: 'click', at: '#copy, #share' },
-      reaction: 'Copied. Saved profiles, in Travelers & preferences, keep your preferences for next time.',
+      done: { on: 'click', at: '#copy, #share', watch: '#output-status',
+        when: () => Boolean(document.getElementById('output-status').dataset.transfer) },
+      get reaction() {
+        const result = document.getElementById('output-status').dataset.transfer === 'shared' ? 'Shared.' : 'Copied.';
+        return result + ' Saved profiles, in Travelers & preferences, keep your preferences for next time.';
+      },
     },
   ],
 });

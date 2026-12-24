@@ -145,8 +145,9 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a sett
     await page.locator('.tutorial-done', { hasText: 'Find a table is selected.' }).waitFor();
     assert.equal(await page.locator('[data-tour="next"]').evaluate((b) => b.classList.contains('primary')), true);
 
-    // Next with the arrow key; the step waits for a place.
-    await page.keyboard.press('ArrowRight');
+    // The previous step checks clicks on the next frame, including a click on Next itself.
+    await page.locator('[data-tour="next"]').click();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal((await state()).step, 1);
     assert.equal((await state()).done, false);
     assert.equal(await page.locator('.tutorial-done').innerText(), '');
@@ -176,6 +177,12 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a sett
     await page.locator('[data-tour="next"]').click();
     assert.equal(await page.locator('[data-tour="next"]').isDisabled(), true, 'no Next on the last step');
     assert.equal(await page.locator('[data-tour="end"]').innerText(), 'Done');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
+      value: { writeText: () => Promise.reject(new Error('Clipboard access denied')) } }));
+    await page.locator('#copy').click();
+    await page.locator('#output-status', { hasText: 'Prompt selected.' }).waitFor();
+    assert.equal((await state()).done, false);
+    await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
     await page.locator('#copy').click();
     await page.locator('.tutorial-done', { hasText: 'Copied.' }).waitFor();
 
@@ -195,6 +202,34 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a sett
     await page.locator('[data-tutorial-start]').click();
     await panel.waitFor({ state: 'visible' });
     assert.equal((await state()).step, 0);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('a restarted step ignores its queued completion, and only a successful share completes the final step', async () => {
+  const app = await openPage('travel-prompt/?tutorial', { engine });
+  const { page } = app;
+  try {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true,
+      value: async () => { throw new DOMException('Canceled', 'AbortError'); } }));
+    await page.reload();
+    await page.locator('.tutorial-panel').waitFor();
+    await page.evaluate(async () => {
+      const tour = /** @type {any} */ (window).vetrTutorial;
+      await tour.go(3);
+      document.querySelector('#results').dispatchEvent(new Event('input', { bubbles: true }));
+      await tour.start(3);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const done = () => page.locator('.tutorial-done').textContent();
+    assert.equal(await done(), '');
+    await page.evaluate(() => /** @type {any} */ (window).vetrTutorial.go(4));
+    await page.locator('#share').click();
+    await page.locator('#output-status', { hasText: 'Sharing canceled.' }).waitFor();
+    assert.equal(await done(), '');
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => {} }));
+    await page.locator('#share').click();
+    await page.locator('.tutorial-done', { hasText: 'Shared.' }).waitFor();
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });

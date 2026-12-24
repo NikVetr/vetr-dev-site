@@ -41,7 +41,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
   const doneLine = /** @type {HTMLElement} */ (panel.querySelector('.tutorial-done'));
 
   let index = 0, active = false;
-  const done = new Set();
+  const done = new Map();
   /** @type {Element | null} */
   let returnFocus = null;
   /** @type {(() => void)[]} */
@@ -185,7 +185,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
 
   function markDone() {
     if (!active || done.has(index)) return;
-    done.add(index);
+    done.set(index, steps[index].reaction ?? 'Done.');
     render();
     if (guided) arrange(true, true);
   }
@@ -235,7 +235,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     title.textContent = step.title ?? '';
     title.hidden = !step.title;
     text.innerHTML = step.text;
-    doneLine.innerHTML = done.has(index) ? `<span aria-hidden="true">✓ </span>${step.reaction ?? 'Done.'}` : '';
+    doneLine.innerHTML = done.has(index) ? `<span aria-hidden="true">✓ </span>${done.get(index)}` : '';
   }
 
   function next() {
