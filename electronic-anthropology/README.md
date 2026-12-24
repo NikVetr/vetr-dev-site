@@ -14,7 +14,7 @@ On a desktop the right-hand settings panel stays visible during inspection. In 3
 
 Hover for 125 ms to focus. Click to keep the lens, highlighted connections and pulled neighbors in place while reading the details. Click a connected line to lock it. Click it again or press Escape to return to the organization. Click empty space to unpin. Dragging or zooming keeps the pulled-in neighborhood together. Press Escape, close the inspector or click the pinned node again to release it and ease the neighbors back. With animations on, unrelated links fade over 750 ms. Clicks respond immediately. Adjust **Radius** to change the area of the hover lens, **Warp** to spread positions and **Zoom** to enlarge circles. Radius starts at 100%, Warp and Zoom at 10%. **Show bubble boundary** starts off. Solid lines blend endpoint colors. Dashed lines include pink at the center. To keep the full map responsive, single-person peripheral links in the background sample five color steps. Focused links use continuous gradients. Turn off **Blend endpoint colors** to use neutral professional lines and pink personal paths.
 
-While an organization is pinned, move near any other node to reveal nearby names without moving the pinned lens. This works with animations disabled and in **In lens only** mode.
+While an organization is pinned, moving the pointer reveals only names connected to the pin under the active filters. This also works with animations disabled and in **In lens only** mode.
 
 ## Research stories
 
@@ -27,6 +27,8 @@ Use the links beside the scope selector to open a study. The stories use the 22 
 - [Timing](https://vetr.dev/electronic-anthropology/#story/timing) follows pairs for three years from the selected year. **Compare similar pairs** accounts for both starting roster sizes and whether primary causes agree. It also shows how many pairs remain comparable when requiring exact sizes or similar research coverage. Dates can reflect documentation. The sources cannot establish recruitment or favoritism.
 
 To regenerate the small public study extract after updating the network or catalog, run `python3 stories.py --password-file ~/Downloads/electronic-anthropology-password.txt` from this directory with NumPy, cryptography, Python 3.10+ and Node 22+. Keep the password file outside the repository. The analysis uses the existing encrypted extract locally. Its output contains only group totals, catalog identifiers, and simulated distributions. Review the cohort, date coverage, historical examples and study text before publishing a different sample.
+
+The [Evidence section](https://vetr.dev/electronic-anthropology/#story/evidence) compares the archive with follow-up research checked on 24 December 2026. Choose a topic, then switch between samples or evidence requirements above the chart. These fixed exploratory comparisons use different denominators, including separate roster and tax filing samples. Context and institutional sources accompany each chart. The findings cannot establish favoritism or a community-wide transition rate.
 
 ## Choosing organizations
 

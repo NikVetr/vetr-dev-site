@@ -71,12 +71,34 @@ try{
   assert.match(await ui('.year-choice strong').textContent(),/2023/);
   assert.equal((await details())[1],'47.7%');
   assert.match(await ui('.study-table').textContent(),/53.8%/);
+  await ui('.evidence-link').click();
+  await ui('.evidence-row').first().waitFor();
+  const numbers=()=>ui('.evidence-row strong').allTextContents();
+  assert.deepEqual(await numbers(),['24 / 136','32 / 163']);
+  await ui('.story-choices button').nth(1).click();
+  assert.deepEqual(await numbers(),['18 / 119','19 / 144']);
+  await story('evidence');
+  await ui('.evidence-topics [href="#story/evidence/careers"][aria-current]').waitFor();
+  assert.deepEqual(await numbers(),['18 / 379','3 / 204','13 / 289']);
+  for(const topic of ['risk','starts','rosters','recruitment','funding','history','boards','filings']){
+    await ui('.evidence-topics [href="#story/evidence/'+topic+'"]').click();
+    await ui('.evidence-topics [href="#story/evidence/'+topic+'"][aria-current]').waitFor();
+    for(const button of await ui('.story-choices button').all()){
+      await button.click();
+      assert.ok((await numbers()).length>=2);
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+    }
+  }
+  const deepLink=page.url();
   await page.keyboard.press('Escape');
   assert.ok(await ui('#stories').isHidden());
   assert.equal(await ui('#core').getAttribute('aria-pressed'),'true');
+  await page.goto(deepLink,{waitUntil:'networkidle'});
+  await page.reload({waitUntil:'networkidle'});
+  assert.deepEqual(await numbers(),['0 / 6','0 / 6']);
   for(const [width,height] of [[320,640],[390,844],[844,390],[1280,800],[1581,900]]){
     await page.setViewportSize({width,height});
-    for(const key of ['paths','core-ties','timing','lineage','causes']){
+    for(const key of ['paths','core-ties','timing','lineage','evidence','causes']){
       await story(key);
       assert.ok(await page.evaluate(()=>{
         const panel=/** @type {HTMLElement} */(document.querySelector('#stories'));

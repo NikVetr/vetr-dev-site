@@ -4,6 +4,7 @@ import {ALL,submit} from './core/network.js';
 import {checkStudy,distribution,timingWindows,pathComparison} from './core/stories.js';
 import {pct,followThrough,weighting,strength,families,matching,pathEvidence} from './story-details.js';
 import {format,labelFor,palette} from './map.js';
+import {evidencePage} from './evidence.js';
 
 /** @typedef {import('./core/stories.js').Study} Study */
 /** @typedef {import('./core/network.js').Dataset} Dataset */
@@ -337,7 +338,9 @@ export function researchStories(data,field,pause,access){
   let version=0;
   async function show(){
     const ticket=++version;
-    const index=links.findIndex(link=>link.hash===location.hash);
+    const evidence=location.hash==='#story/evidence' || location.hash.startsWith('#story/evidence/');
+    const route=evidence?'#story/evidence':location.hash;
+    const index=links.findIndex(link=>link.hash===route);
     const open=index>0;
     links.forEach((a,i)=>{
       if(i===(open?index:0))a.setAttribute('aria-current','page');
@@ -354,15 +357,31 @@ export function researchStories(data,field,pause,access){
     try{
       const study=await load();
       if(ticket!==version)return;
+      if(evidence){
+        const topic=location.hash.split('/')[2]||'careers';
+        panel.replaceChildren(evidencePage(topic));
+        panel.scrollTop=0;
+        if(!nav.contains(document.activeElement))panel.focus({preventScroll:true});
+        return;
+      }
       const pages={'#story/causes':()=>causeStory(study),'#story/paths':()=>pathsStory(study,access),
         '#story/core-ties':()=>coreStory(study),'#story/lineage':()=>lineageStory(study,data),'#story/timing':()=>timingStory(data)};
       const page=pages[/** @type {keyof typeof pages} */(links[index].hash)]();
+      const related={
+        '#story/causes':['rosters','Whose records are missing?'],
+        '#story/paths':['careers','What did the career review find?'],
+        '#story/core-ties':['history','What if we combine related organizations?'],
+        '#story/lineage':['funding','Which came first, funding or staff overlap?'],
+        '#story/timing':['starts','Did hiring at AI organizations accelerate?']
+      };
+      const [topic,question]=related[/** @type {keyof typeof related} */(route)];
       const next=links[(index+1)%links.length];
       const article=el('article',{'aria-labelledby':'story-title'},[
         el('div',{class:'story-copy'},[
-          el('div',{class:'story-kicker'},['Study 0'+index+'  /  0'+(links.length-1)+'   ·   '+links[index].textContent]),
+          el('div',{class:'story-kicker'},['Study 0'+index+'  /  0'+Object.keys(pages).length+'   ·   '+links[index].textContent]),
           el('h2',{id:'story-title'},[page.title]),el('p',{class:'story-lead'},[page.lead]),
-          page.reading,el('div',{class:'story-controls'},page.controls),page.more.jump]),
+          page.reading,el('div',{class:'story-controls'},page.controls),page.more.jump,
+          el('a',{class:'evidence-link',href:'#story/evidence/'+topic},[question+' →'])]),
         el('figure',{},page.figure),
         page.more.section,
         el('div',{class:'story-bottom'},[
