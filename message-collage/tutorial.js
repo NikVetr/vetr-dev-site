@@ -1,4 +1,6 @@
-import { tutorial } from '../shared/tutorial/tutorial.js';
+import { generatedResult, tutorial } from '../shared/tutorial/tutorial.js';
+
+const output = generatedResult('#generate', '<p>The previous result is out of date. Check any flagged inputs and choose <b>Generate</b> again to continue.</p>');
 
 tutorial({
   app: 'message-collage', guided: true,
@@ -13,11 +15,11 @@ tutorial({
       done: { on: 'change' }, reaction: 'The swatches show the colours available for the text.' },
     { target: '#generate', reveal: ['#status'], title: 'Pack the card',
       text: '<p>Press <b>Generate</b>. The app tries several arrangements and keeps the one with the least empty space.</p>',
-      done: { on: 'click', watch: '#status', when: () => !!document.querySelector('#status')?.textContent.startsWith('Done') },
+      done: { on: 'click', watch: output.watch, when: output.when },
       reaction: 'Use New layout later to try another mix of fonts and sizes.' },
-    { target: '#preview', title: 'Read the card',
+    { target: '#preview', requires: output, title: 'Read the card',
       text: '<p>Check the longest lines and the smallest type. If the card feels crowded, try a larger size or reduce <b>Fill</b> and generate again.</p>' },
-    { target: '#export-pdf', reveal: ['#export-svg-text'], title: 'Print or share',
+    { target: '#export-pdf', requires: output, reveal: ['#export-svg-text'], title: 'Print or share',
       text: '<p><b>PDF</b> keeps the letter shapes for printing. Choose <b>SVG with selectable text</b> if readers need to copy the notes.</p>' },
   ],
 });

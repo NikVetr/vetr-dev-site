@@ -12,21 +12,33 @@ import { markOffered, offered, offersAllowed, tutorialChanges } from './settings
  * @property {string} [at] a selector for where `on` counts
  * @property {string} [watch] re-check `when` whenever this element changes (for results that arrive later); with
  *   `on`, only once the visitor has done that
- * @property {() => boolean} [when] the step is done when this is true; without `on` or `watch` it is checked at the
+ * @property {() => boolean} [when] the current goal. Without `on` it is checked at the
  *   start of the step and after every click, input and change
  *
  * @typedef {object} TutorialStep
  * @property {string | (() => Element | null)} [target] what the step is about; the guide peeks from the panel's edge
  *   facing it and looks at it
+ * @property {string} [result] show this result instead of the input once a guided step succeeds
  * @property {string[]} [reveal] selectors for anything else the step asks the reader to look at; the panel keeps
  *   clear of them and of the target, which are scrolled into view first
  * @property {string} [title]
  * @property {string} text the instruction, as HTML
  * @property {() => void} [prepare] expose this step's controls on entry, Back and Reset step
  * @property {() => void} [reset] optional, non-destructive reset before preparing the step again
+ * @property {{when: () => boolean, watch?: string, target: string | (() => Element | null), text: string, reveal?: string[]}} [requires] recovery when a prerequisite is missing
  * @property {TutorialDone} [done] omit for a step that only explains
  * @property {string} [reaction] said once the step is done (default "Done.")
  */
+
+/** Generators with a status line and an output marked data-stale after edits.
+ * @param {string} target @param {string} text @param {string} [output] */
+export function generatedResult(target, text, output = '#result') {
+  return {
+    target, text, watch: '#status, #stale',
+    when: () => !!document.querySelector(`${output}:not([hidden], [data-stale])`)
+      && !!document.getElementById('status')?.textContent?.startsWith('Done'),
+  };
+}
 
 const GUIDES = /** @type {const} */ ({ everyday: 'pipsqueak', academic: 'monte', art: 'carlo' });
 

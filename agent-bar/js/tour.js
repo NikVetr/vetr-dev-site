@@ -21,7 +21,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
   const inChats = () => ui.open === 'menu' && ui.view === 'conversations' && !ui.page;
   const winOf = (name) => sim.byKey(key(name))?.window;
 
-  let answerKey;
+  let answerKey, retryNote;
   const focusChat = name => sim.activate({ key: key(name), window: winOf(name) }, 'focus');
   const closeMenu = () => { if (ui.open) closeMenus({ restore: false }); };
 
@@ -32,7 +32,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
       cheer: 'That is every open chat, by project and window.' },
     { target: () => shortcut('tune'), before: closeMenu, text: 'These review buttons are chats that need you, one button per project, the longest waiting first. Click <b>✳ sampler-study</b>.',
       done: (k, d) => k === 'focused' && d.key === key('tune'), cheer: 'Its window came forward, maximized, with that exact chat showing, even though three chats share that window.' },
-    { target: () => inChats() ? q(`[data-can-return][data-key="${CSS.escape(key('tune'))}"]`) || q('[data-section="chats:sampler-study"][aria-expanded="false"]') : q('.tracker-bar-chats'),
+    { target: () => inChats() ? q(`[data-can-return][data-key="${CSS.escape(key('tune'))}"] .tracker-title`) || q('[data-section="chats:sampler-study"][aria-expanded="false"]') : q('.tracker-bar-chats'),
       text: 'Open the chat counts, then click the <b>Tune the step-size adaptation</b> row under <b>sampler-study</b> to return its window.',
       setup: () => focusChat('tune'), done: (k, d) => k === 'returned' && d.key === key('tune'), cheer: 'Back where it was. One click there, one click back.' },
     { target: () => [...screen.querySelectorAll('.tracker-quick-bubble')].find(visible), text: 'Several chats in one project share a button: its name opens the longest-waiting one, and each <b>numbered bubble</b> opens one chat. Try a bubble.',
@@ -49,27 +49,32 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
     { target: () => q('[data-part="queues"]'), text: 'Click the highlighted <b>Q</b> in the top bar to open <b>Queues</b>. The first number counts finished job queues. The second counts all tracked queues.',
       done: (k, d) => k === 'open' && d.view === 'queues', cheer: 'Queues and Cluster follow the optional ROTA job scheduler.' },
     { target: () => (ui.view === 'history' && q('.tracker-search')) || q('.tracker-popup [data-view="history"]') || q('.tracker-bar-chats'), before: () => { if (ui.open !== 'menu') openMenu('queues'); },
-      text: 'In <b>History</b>, search for words you or an agent wrote. Open History and type <b>warmup step</b> in the search box.',
-      done: (k, d) => k === 'search' && d.view === 'history' && d.query.trim().toLowerCase().split(/\s+/).join(' ') === 'warmup step', cheer: 'Every word has to start a word in the same message.' },
+      text: 'Which chat mentioned warmup? Open <b>History</b> and type <b>warmup step</b> in the search box to find the conversation.',
+      done: (k, d) => k === 'search' && d.view === 'history' && d.query.trim().toLowerCase().split(/\s+/).sort().join(' ') === 'step warmup', cheer: 'Every word has to start a word in the same message.' },
     { target: () => q('.tracker-popup [data-act="context"]'), text: 'Click <b>Show context</b> to read the conversation around a match.',
       setup: () => restoreHistory(false), done: (k) => k === 'context', already: () => !!q('.tracker-popup .tracker-context'), cheer: '' },
-    { target: () => q('.tracker-popup [data-act="hit"][data-step="1"]:not(:disabled)'), text: 'Use <b>›</b> to step to the next match, newest message first.',
-      setup: () => restoreHistory(true), done: (k, d) => k === 'hit' && d.step === 1, cheer: 'That is how you find which chat it was in.' },
-    { target: () => q(`[data-win="${CSS.escape(winOf('retry') ?? '')}"] .suggest.send`),
+    { target: () => q('.tracker-popup [data-act="hit"][data-step="1"]:not(:disabled)'), text: 'Use <b>›</b> to move to the next highlighted word. It can be in the same message.',
+      setup: () => restoreHistory(true), done: (k, d) => k === 'hit' && d.step === 1, cheer: 'Open takes you to a live chat. Resume reopens a closed chat in VS Code.' },
+    { target: () => q(`[data-win="${CSS.escape(winOf('retry') ?? '')}"] .suggest.send`), showLog: true,
       before: () => { if (ui.open) closeMenus({ restore: false }); const w = winOf('retry'); if (w) sim.focusWindow(w); },
       waiting: () => sim.byKey(key('retry'))?.turn?.steps.some(([, kind]) => kind === 'send'),
-      text: 'Chats can message each other. This Codex chat in a terminal waits for approval: click <b>Allow</b>. Wait for it to send its note to the QC chat in the other terminal.',
-      done: (k, d) => k === 'sent' && d.sender === key('retry') && d.recipient === key('qc'), cheer: 'The note is on its way. ✉ counts chats with mail waiting for their next turn.' },
-    { target: () => q(`[data-win="${CSS.escape(winOf('qc') ?? '')}"] .suggest`) || q(`[data-draft="${CSS.escape(key('qc'))}"]:not(:disabled)`),
+      text: 'Click <b>Allow</b> to prepare a retry queue. Wait for the terminal chat to send the QC chat a note.',
+      done: (k, d) => k === 'sent' && d.sender === key('retry') && d.recipient === key('qc'),
+      onDone: d => { retryNote = d; }, cheer: '✉ counts chats with unread mail. QC already had a note, so the count can stay the same.' },
+    { showLog: true, target: () => q(`[data-win="${CSS.escape(winOf('qc') ?? '')}"] .suggest`) || q(`[data-draft="${CSS.escape(key('qc'))}"]:not(:disabled)`),
       before: () => { const w = winOf('qc'); if (w) sim.focusWindow(w); },
       setup: () => {
         const retry = sim.byKey(key('retry'));
         sim.prompt(retry.key, 'Allow');
         while (retry.turn) sim.advance(1);
+        retryNote = sim.state.messages.filter(m => m.sender === retry.key && m.recipient === key('qc')).at(-1);
       },
-      text: 'The QC chat sees the note at its next turn. Start one: pick its suggestion. (Waking idle chats instead is an opt-in setting.)',
-      done: (k, d) => k === 'prompt' && d.key === key('qc'), cheer: 'At turn start the hook told it about the unread note, and it read it with agent-bar inbox.' },
-    { target: () => q('[data-part="quota"]'), text: 'That is the tour. Quota (here) shows limits and estimated costs at API prices; Tickets keeps work for later. Everything here is made up and runs in your browser. Agent Bar itself runs on GNOME 42 under X11, as in Ubuntu 22.04.',
+      text: 'Pick the suggestion in the QC terminal to start a turn. Watch for <b>agent-bar inbox</b> and wait for the note to appear.',
+      waiting: () => sim.byKey(key('qc'))?.turn?.steps.some(([, kind]) => kind === 'read'),
+      already: () => retryNote?.readAt != null,
+      done: (k, d) => k === 'read' && d.key === key('qc') && d.messages.includes(retryNote),
+      cheer: 'QC read the note. The retry queue still needs to be submitted.' },
+    { target: () => q('[data-part="quota"]'), text: 'After the tour, click the percentages beside the chat counts to explore <b>Quota</b> and estimated costs. <b>Tickets</b> keeps work for later. This simulated desktop runs in your browser.',
       done: () => false, last: true },
   ];
 
@@ -89,7 +94,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
   const guide = createTourGuide(/** @type {HTMLElement} */ (root.querySelector('.tour-unit')), {
     guide: 'monte', panel: /** @type {HTMLElement} */ (root.querySelector('.tour-bubble')),
     area: () => { const s = stage.getBoundingClientRect(); return { left: 0, top: 0, width: s.width, height: s.height }; },
-    onBack: () => go(index - 1), onNext: next, onEnd: () => stop(), onReplay: () => start(),
+    onBack: () => go(index - 1), onNext: next, onEnd: () => stop(), onReplay: () => { sim = resetDemo(); start(); },
     onGuideReady: replace, onMoved: replace,
   });
 
@@ -133,12 +138,13 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
     const target = visible(step.target());
     let text = step.text;
     if (!completed.has(index) && !step.last) {
-      if (target?.matches('.tracker-conversation[data-act="row"]')) text = 'Under <b>sampler-study</b>, click the outlined <b>Tune the step-size adaptation</b> row. This returns its window to where it was.';
+      if (target?.matches('[data-can-return] .tracker-title')) text = 'Under <b>sampler-study</b>, click the outlined <b>Tune the step-size adaptation</b> title. This returns its window to where it was.';
       else if (target?.matches('[data-section="chats:sampler-study"]')) text = 'Expand <b>sampler-study</b> to find the chat to return.';
       else if (target?.matches('.tracker-quick-more')) text = 'Open <b>+ more</b> to find the sampler-study chat.';
       else if (!target && !step.waiting?.()) text += ' Choose <b>Reset step</b> to restore the missing control.';
     }
-    const html = `<p>${text}</p>${completed.has(index) && step.cheer ? `<p class="tour-done">✓ ${step.cheer}</p>` : ''}`;
+    const cheer = completed.has(index) && step.cheer;
+    const html = (cheer && step.showLog ? '' : `<p>${text}</p>`) + (cheer ? `<p class="tour-done">✓ ${cheer}</p>` : '');
     if (guide.body.innerHTML !== html) guide.body.innerHTML = html;
     const action = step.last ? guide.panel.querySelector('[data-tour="end"]')
       : completed.has(index) ? guide.panel.querySelector('[data-tour="next"]')
@@ -155,21 +161,30 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
     const step = steps[index];
     if (!step) return;
     const target = refreshAction();
-    const targetId = target?.dataset.fid;
+    const targetId = target?.closest('[data-fid]')?.getAttribute('data-fid');
     const reveal = targetId !== previousTargetId;
     previousTargetId = targetId;
-    if ((navigate || reveal) && outlined === target && target?.closest('.tracker-scroll')) {
-      target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    const rect = target?.getBoundingClientRect();
+    if (navigate && ui.phone && target?.closest('.window')) {
+      // The dropdown can be taller than the desktop it replaces. Scroll the page,
+      // not the fixed-height simulated desktop, and leave space below for banners.
+      const desk = q('#desktop').getBoundingClientRect();
+      window.scrollBy({ top: desk.bottom - innerHeight + 88, behavior: 'instant' });
+    } else if ((navigate || reveal) && target && outlined === target && (target.closest('.tracker-scroll')
+      || (target.closest('#panel') && (rect.top < 0 || rect.bottom > innerHeight)))) {
+      target.scrollIntoView({ block: ui.phone && target.closest('.tracker-scroll') ? 'center' : 'nearest', inline: 'nearest', behavior: 'instant' });
     }
     const s = stage.getBoundingClientRect(), r = target?.getBoundingClientRect();
     const panel = guide.panel, w = panel.offsetWidth, h = panel.offsetHeight;
     const bounds = box(Math.max(0, s.left), Math.max(0, s.top), Math.min(innerWidth, s.right) - Math.max(0, s.left), Math.min(innerHeight, s.bottom) - Math.max(0, s.top));
     const { text, controls } = obstacles({ exclude: [root] });
     const blocked = [...text, ...controls], inside = panelContents(panel);
+    const log = step.showLog && q('.window.front .chat-log')?.getBoundingClientRect();
+    const keep = log ? [box(log.left, Math.max(log.top, log.bottom - 145), log.width, Math.min(log.height, 145))] : [];
     let p = home && box(home.x + s.left, home.y + s.top, w, h);
     // An explicit sub-action (e.g. opening Chats) can uncover a new control beneath the panel.
     if (!p || navigate || (reveal && r && outlined === target && (meets(p, r) || !meets(p, bounds)))) {
-      const arranged = arrangeBeside({ target: r, w, h, geometry: guide.geometry, blocked, inside, bounds });
+      const arranged = arrangeBeside({ target: r, reveal: keep, w, h, geometry: guide.geometry, blocked, inside, bounds });
       p = arranged.panel;
       home = { x: p.left - s.left, y: p.top - s.top, height: h };
     } else if (p.bottom > bounds.bottom && h !== home.height && bounds.bottom - bounds.top >= h + 16) {
@@ -186,7 +201,7 @@ export function createTour({ stage, screen, ui, sim, on, openMenu, closeMenus, r
       aim = new DOMRect(destination.left + aim.left - pr.left, destination.top + aim.top - pr.top, aim.width, aim.height);
     }
     const spot = guide.geometry && peekSpot({ geometry: guide.geometry, panel: destination,
-      target: aim, reveal: r && outlined !== target ? [r] : [], blocked, inside, bounds, prefer: navigate && !guide.pinned ? null : guide.spot });
+      target: aim, reveal: r && outlined !== target ? [...keep, r] : keep, blocked, inside, bounds, prefer: navigate && !guide.pinned ? null : guide.spot });
     guide.moveTo(home.x, home.y, { spot, glide: true, target: aim ? new DOMRect(aim.left - s.left, aim.top - s.top, aim.width, aim.height) : null });
   }
   /** For tests: the visible guide (past the panel's edge and over it), the panel and the step's target, on screen. */

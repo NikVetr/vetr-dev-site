@@ -219,10 +219,12 @@
 .phone .tracker-toolbar { padding: 0 6px; }
 .phone .tracker-scroll { padding: 0 4px; }
 .phone .tracker-project-heading { flex-wrap: wrap; row-gap: 2px; }
+.phone .tracker-project-heading .tracker-project-name { flex-basis: 9em; }
 .phone .tracker-conversation { padding: 10px 8px; align-items: flex-start; }
 .phone .tracker-row-provider { width: 52px; flex-direction: column; align-items: flex-start; gap: 2px; }
 .phone .tracker-row-heading { flex-wrap: wrap; }
-.phone .tracker-row-actions { flex-wrap: wrap; }
+.phone .tracker-row-heading .tracker-title-full { flex-basis: 100%; }
+.phone .tracker-row-actions { max-width: 100%; flex-wrap: wrap; }
 .phone .tracker-progress-line { flex-wrap: wrap; }
 .phone .tracker-cluster-grid { grid-template-columns: 12px max-content minmax(0, 1fr); }
 .phone .tracker-cluster-value { grid-column: 2 / -1; text-align: left; }

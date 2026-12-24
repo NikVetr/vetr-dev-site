@@ -317,8 +317,9 @@ export function createSim({ now: base = () => Date.now() / 1000 } = {}) {
       const [to, body] = text.split('|');
       send(row.key, KEY[to], body);
     } else if (kind === 'read') {
-      for (const m of unreadFor(row.key)) m.readAt = t;
-      const messages = state.messages.filter((m) => m.recipient === row.key && m.readAt === t);
+      const messages = unreadFor(row.key);
+      for (const m of messages) m.readAt = t;
+      emit('read', { key: row.key, messages });
       log(row, 'output', messages.map((m) => (m.sender === 'user' ? `Scheduled by your user: ${m.body}` : `From ${PROVIDERS[m.sender.split(':')[0]][0]} ${byKey(m.sender)?.title}: ${m.body}`)).join('\n'));
     } else if (kind === 'git') {
       Object.assign(state.repos.find((r) => r.name === text.repo), text.patch, { commitAt: t });

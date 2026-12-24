@@ -19,7 +19,7 @@ tutorial({
       reaction: 'The frame stays fixed when you release the playhead.',
     },
     {
-      target: '[data-turn="right"]', title: 'Move the camera',
+      target: '[data-turn="right"]', title: 'Move the camera', result: '#view',
       text: '<p>Under <b>View</b>, press the right arrow once or twice. Does that change the dimension?</p>',
       done: { on: 'click' },
       reaction: 'Only the viewing angle changes. The frame and its dimension stay the same.',

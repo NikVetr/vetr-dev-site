@@ -7,6 +7,25 @@ import { update }              from './controls.js';
 import { repaint }     from './canvas.js';
 import { el }          from '../../shared/dom.js';
 
+// A touch drag starts on the number so the rest of the legend stays scrollable.
+function moveEntry(from, row, below) {
+    let to = row + Number(below);
+    if (from < to) to--;
+    if (!Number.isInteger(from) || from < 0 || from >= state.rects.length || from === to) return;
+    history();
+    for (const items of [state.rects, state.aliases, state.colours]) {
+        const [entry] = items.splice(from, 1);
+        items.splice(to, 0, entry);
+    }
+    update();
+    syncURL();
+}
+
+function belowMiddle(row, y) {
+    const r = row.getBoundingClientRect();
+    return y > r.top + r.height / 2;
+}
+
 export function legend() {
     legendList.innerHTML = '';
     state.rects.forEach((R0, i) => {
@@ -14,7 +33,7 @@ export function legend() {
         const li = document.createElement('div');
         
         li.className = 'legend-item';
-        li.dataset.idx = i; // ← for dbl-click
+        li.dataset.idx = String(i); // ← for dbl-click
         li.draggable = true; // enable dragging
 
         // Names and colours can come from a shared link or an imported file, so they go in
@@ -34,7 +53,7 @@ export function legend() {
 
         // Drag events
         li.addEventListener('dragstart', e => {
-            e.dataTransfer.setData('text/plain', i);
+            e.dataTransfer.setData('text/plain', String(i));
             e.dataTransfer.effectAllowed = 'move';
             li.classList.add('dragging');
         });
@@ -49,10 +68,7 @@ export function legend() {
             // clear any previous hint classes
             li.classList.remove('dragover-above', 'dragover-below');
 
-            // cursor is past the mid-line ⇒ show the bar *below* the row
-            const mid = li.getBoundingClientRect().height / 2;
-            const cls = (e.offsetY > mid) ? 'dragover-below' : 'dragover-above';
-            li.classList.add(cls);
+            li.classList.add(belowMiddle(li, e.clientY) ? 'dragover-below' : 'dragover-above');
         });
 
         const clearHint = el =>
@@ -65,42 +81,32 @@ export function legend() {
         li.addEventListener('drop', e => {
             e.preventDefault();          // we handle the drop ourselves
 
-            const fromIdx = +e.dataTransfer.getData('text/plain');   // dragged row
-            const rowIdx  = +li.dataset.idx;                         // row under pointer
-
-            /* Decide whether the pointer is in the upper or lower half
-            of the hovered row → insert *above* or *below* that row. */
-            const pointerBelowMid =
-                e.offsetY > li.getBoundingClientRect().height / 2;   // boolean
-
-            /* Calculate final insertion slot (after removing the dragged row)
-            If we insert *after* a row that originally sat before us,
-            the target index needs to be decremented because the list shrank. */
-            let insertAt = rowIdx + (pointerBelowMid ? 1 : 0);
-            if (fromIdx < insertAt) insertAt--;
-
-            /* Nothing to do? */
-            if (fromIdx === insertAt) {
-                clearHint(li);
-                return;
-            }
-
-            history();
-
-            /* Move rectangle, alias and colour in lock-step ---------------*/
-            const [rect]   = state.rects  .splice(fromIdx, 1);
-            const [alias]  = state.aliases.splice(fromIdx, 1);
-            const [colour] = state.colours.splice(fromIdx, 1);
-
-            state.rects  .splice(insertAt, 0, rect);
-            state.aliases.splice(insertAt, 0, alias);
-            state.colours.splice(insertAt, 0, colour);
-
-            clearHint(li);      // remove the visual bar
-            update();
-            syncURL();
+            clearHint(li);
+            const source = legendList.querySelector('.dragging');
+            if (source) moveEntry(Number(source.getAttribute('data-idx')), i, belowMiddle(li, e.clientY));
         });
 
+        swatch.addEventListener('pointerdown', e => {
+            if (e.pointerType !== 'touch' || !e.isPrimary) return;
+            swatch.setPointerCapture(e.pointerId);
+            let target;
+            const move = event => {
+                if (target) clearHint(target);
+                target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.legend-item');
+                if (target) target.classList.add(belowMiddle(target, event.clientY) ? 'dragover-below' : 'dragover-above');
+            };
+            const finish = event => {
+                swatch.removeEventListener('pointermove', move);
+                swatch.removeEventListener('pointerup', finish);
+                swatch.removeEventListener('pointercancel', finish);
+                if (!target) return;
+                clearHint(target);
+                if (event.type === 'pointerup') moveEntry(i, Number(target.dataset.idx), belowMiddle(target, event.clientY));
+            };
+            swatch.addEventListener('pointermove', move);
+            swatch.addEventListener('pointerup', finish);
+            swatch.addEventListener('pointercancel', finish);
+        });
 
         legendList.append(li);
     });

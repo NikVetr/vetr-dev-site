@@ -38,7 +38,10 @@ flowchart LR
   it talks about. On phones it opens the relevant tab and keeps the command line, worker lease badge, or dashboard column in view. It travels with Monte (the site's guide rig, `shared/guide-rig/`) peeking from behind it, from
   the edge facing that window, and looking at it; his eyes follow the mouse. The panel has Back and
   Next, drags aside by pointer, touch or the arrow keys on its grip until Snap back, and folds to its
-  header. With motion off the panel appears there at once and Monte changes edge without moving.
+  header. Select a suggested command, then press Enter or Run. The guide checks the terminal result
+  before confirming an action and uses worker holds and interrupted jobs to choose a queue for recovery.
+  Replay keeps the current simulation. Reset starts with a fresh pool. With motion off the panel
+  appears in place and Monte changes edge without moving.
   `?tour=1` starts the tour and `?tour=0` leaves it out; otherwise, with the site's Tutorials setting
   on, a first visit gets the shared offer (`shared/tutorial/`): Monte peeks in from the edge of the
   screen and asks whether to start it.

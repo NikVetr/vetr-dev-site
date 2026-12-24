@@ -6,7 +6,7 @@
 // arrow keys on the panel's grip, or fold it to its header. The tour can be skipped, replayed and driven from the
 // keyboard.
 import { ANALYSIS } from '../core/scenario.js';
-import { latest, PILOT_SUBMIT, PREPARE, SUBMIT_A, SUBMIT_B, SUBMIT_C, ETA } from './commands.js';
+import { auditCommands, latest, PILOT_SUBMIT, PREPARE, SUBMIT_A, SUBMIT_B, SUBMIT_C, ETA } from './commands.js';
 import { lease } from '../core/sim.js';
 import { motionEnabled } from '../../shared/motion.js';
 import { createTourGuide } from '../../shared/tour-guide/tour-guide.js';
@@ -16,55 +16,75 @@ import { arrangeBeside, box, obstacles, panelContents, peekSpot } from '../../sh
 function steps(app) {
   const w = app.world;
   const batch = (run) => latest(w, run)?.batchDir;
-  const ran = (e, re, host = 'storage') => e.type === 'run' && e.host === host && re.test(e.text);
-  const submitted = (e, run) => e.type === 'run' && e.result.effects.some((x) => x.type === 'submitted' && w.sim.queues.find((q) => q.id === x.queue)?.runName === run);
-  const controlled = (e, action, run) => e.type === 'run' && e.result.effects.some((x) => x.type === 'control' && x.action === action && w.sim.queues.find((q) => q.id === x.queue)?.runName === run);
+  const ran = (e, re, host = 'storage') => e.type === 'run' && e.host === host && e.result.code === 0 && re.test(e.text);
+  const output = (e, re) => e.result.lines.some(l => !l.err && re.test(l.text));
+  const effect = (e, type, run, action = undefined) => ran(e, /./) && e.result.effects.find(x =>
+    x.type === type && x.action === action && x.queue === latest(w, run)?.id);
+  const submitted = (e, run) => !!effect(e, 'submitted', run);
+  const controlled = (e, action, run) => !!effect(e, 'control', run, action);
+  // The queue occupying worker at the cable pull depends on how fast the learner advances.
+  const analysis = () => ['A', 'B', 'C'].map(run => latest(w, run)).filter(Boolean);
+  const held = q => !!w.sim.holds.worker[q.id];
+  const affected = () => analysis().filter(q => held(q) || q.jobs.some(j => j.host === 'worker' && j.interrupted && !j.confirmed));
+  const audit = () => affected().find(held) ?? affected()[0] ?? analysis()[0];
+  let missing;
   return [
-    { target: '#win-storage-title', reveal: '#win-storage .term-input', title: 'Hello', text: "I'm Monte. This is a simulated ROTA pool: two machines, <b>storage</b> and <b>worker</b>, sharing a drive at /srv/cluster. Whatever you type runs against that simulation, in your browser, so nothing can break. I'll show you around; choose <b>End tour</b> if you'd rather poke at it yourself." },
-    { target: '#win-storage .term-input', title: 'An idle pool', text: 'The pool has already been started. Ask the scheduler what it knows about it.', commands: ['rota pool-status'], done: (e) => ran(e, /pool-status/),
-      reaction: 'state=ACTIVE, and no queues yet. live_cpu_units=12: storage lends the pool 4 CPU units, worker 8.' },
-    { target: '#win-monitor-title', reveal: '#dashboard', title: 'The dashboard', text: '<code>rota monitor</code> is this tmux dashboard. Each host has a CPU pane and a MEM pane; CLUSTER I/O shows the pool and the shared drive; QUEUE PROGRESS lists every queue. For now, both hosts are idle.' },
-    { target: '#win-storage .term-input', title: 'A first project', text: 'The first-job example makes a project with two jobs, one squaring 3 and one squaring 7.', commands: [PREPARE, 'cat "$project/queues/jobs.txt"'],
-      done: () => w.prepared > 0, reaction: 'Each line is a job ID, then the command a worker runs. ROTA appends a <code>--job_tag</code> to that command, so it can find the job\'s processes later.' },
+    { target: '#win-storage-title', reveal: '#win-storage .term-input', title: 'Hello', text: 'Try running jobs on two simulated machines, <b>storage</b> and <b>worker</b>. Select a suggested command to put it in the terminal, then press <b>Enter</b>. Replay keeps your queues. Use <b>Reset</b> for a fresh pool.' },
+    { target: '#win-storage .term-input', title: 'Inspect the pool', text: 'Select the command and press <b>Enter</b> in storage. Look for the state and available CPU units.', commands: ['rota pool-status'],
+      done: (e) => ran(e, /pool-status/) && output(e, /^state=/m),
+      reaction: () => `<code>state=${w.sim.pool.state}</code>. In a fresh pool, storage lends 4 CPU units and worker lends 8. Check <code>live_cpu_units</code> for current capacity.` },
+    { target: '#win-monitor-title', reveal: '#dashboard', title: 'The dashboard', text: 'Compare each host’s CPU and MEM in <code>rota monitor</code>. Find your queues under QUEUE PROGRESS.' },
+    { target: '#win-storage .term-input', title: 'A first project', text: 'Run both commands in order. The first quietly sets up a project. The second prints its two jobs, squaring 3 and 7.', commands: [PREPARE, 'cat "$project/queues/jobs.txt"'],
+      done: e => ran(e, /jobs\.txt/) && output(e, /^square3 /m) && output(e, /^square7 /m), reaction: 'Each line is a job ID, then the command a worker runs. ROTA appends a <code>--job_tag</code> to that command, so it can find the job\'s processes later.' },
     { target: '#win-storage .term-input', title: 'Submit it', text: 'Tell ROTA what one job needs: one CPU unit and 512 MiB, at most one worker at a time.', commands: [PILOT_SUBMIT],
-      done: (e) => submitted(e, 'pilot'), reaction: "Note the queue's <b>batch_dir</b>: every later command refers to the queue by it. With one worker allowed, the two jobs ran one after the other, each on whichever host would be least full afterward." },
-    { target: '#win-storage .term-input', title: 'Check the answers', text: 'See the queue finish, then read what the jobs wrote.', commands: () => [batch('pilot') ? `rota queue-status --batch_dir ${batch('pilot')}` : null, 'cat "$project/results/3.txt" "$project/results/7.txt"'],
-      done: (e) => ran(e, /results\/3\.txt/) && e.result.lines.some((l) => l.text === '9'), reaction: '9 and 49, as advertised. A <code>done/job_ID.done</code> marker per job is how ROTA knows each one succeeded.' },
+      done: (e) => submitted(e, 'pilot'), reaction: 'The queue has a <b>batch_dir</b> for checking its status. Submission admits the jobs. They run one at a time as slots open.' },
+    { target: '#win-storage .term-input', title: 'Check the answers', text: 'Wait for the pilot to finish, then read both results. If you see a missing file, let the clock run and try again.', commands: () => [batch('pilot') ? `rota queue-status --batch_dir ${batch('pilot')}` : null, 'cat "$project/results/3.txt" "$project/results/7.txt"'],
+      done: (e) => ran(e, /results\//) && output(e, /^9$/m) && output(e, /^49$/m), reaction: '9 and 49, as advertised. A <code>done/job_ID.done</code> marker per job is how ROTA knows each one succeeded.' },
     { target: '#win-storage .term-input', title: 'Something bigger', text: `A second project waits in ${ANALYSIS}: queue A has 48 jobs of three to six minutes each.`, commands: [SUBMIT_A],
       done: (e) => submitted(e, 'A'), reaction: 'Watch A spread over both hosts. New starts are paced: each host adds a slot every few seconds.' },
     { target: '#pool-view .queues .empty, #pool-view .queue-card:last-child h3', title: 'A second queue', text: 'Now queue B, at the same priority, 50. Nothing running gets stopped to make room.', commands: [SUBMIT_B],
-      done: (e) => submitted(e, 'B'), reaction: "As A's jobs finish, B takes the freed slots until the two run equal numbers. Equal priorities progress together." },
+      done: (e) => submitted(e, 'B'), reaction: "When both queues have work at the same priority, B can take freed slots until their running counts balance." },
     { target: '#win-monitor-title', detail: 'priority', title: 'Pick a favourite', text: "Say you want B's results first. Raise its priority; the higher number wins.", commands: () => [batch('B') && `rota set-priority --batch_dir ${batch('B')} --schedule_priority 90`],
-      done: (e) => controlled(e, 'set-priority', 'B'), reaction: "From now on B gets every slot that frees up, while A's running jobs carry on (priority decides who gets the next slot, never who keeps one). B's Priority column now reads 90 (#1)." },
+      done: (e) => controlled(e, 'set-priority', 'B') && latest(w, 'B').priority === 90, reaction: "Look for priority 90 in B’s row. B gets first choice of the next available slots. Jobs already running keep theirs." },
     { target: '#win-storage .term-input', title: 'Pause', text: 'Pausing stops new starts for a queue. Try it on A.', commands: () => [batch('A') && `rota pause --batch_dir ${batch('A')}`],
       done: (e) => controlled(e, 'pause', 'A'),
-      reaction: () => (latest(w, 'A')?.lifecycle === 'DRAINING'
-        ? 'A is DRAINING: its running jobs finish, and nothing new starts. Its Admission reads Paused.'
-        : "A has no jobs running just now (B took its slots), so it simply waits, PENDING, with Admission Paused.") },
+      reaction: 'Paused blocks new starts. On the next update, DRAINING means jobs are finishing. PENDING means the queue is waiting with none running.' },
     { target: '#win-storage .term-input', title: 'Resume', text: 'And let A start jobs again.', commands: () => [batch('A') && `rota resume --batch_dir ${batch('A')}`],
       done: (e) => controlled(e, 'resume', 'A'), reaction: 'Back in turn. Pause and resume, like priorities, affect future starts only.' },
     { target: '#win-storage .term-input', title: 'A dependency', text: 'Queue C summarizes B, so it should wait for B to succeed. <code>--after</code> holds it.', commands: () => [batch('B') && SUBMIT_C(w)],
-      done: (e) => submitted(e, 'C'), reaction: 'C shows Admission <b>Dependency</b>. It unlocks only when B is COMPLETED, every job with a done marker.' },
+      done: (e) => submitted(e, 'C'), reaction: 'While B is unfinished, C waits on <b>Dependency</b>. Check for B to complete with verified outputs before C can start.' },
     { target: '#cable-button', title: 'Lose a host', text: "Now some trouble. Pull the worker's network cable: it loses SSH and the shared drive together.", action: 'unplug',
       done: (e) => e.type === 'unplugged', reaction: "The coordinator can't reach worker any more, so it sends it no new plans." },
-    { target: '#win-worker .term-input', title: 'Still running', text: 'This window is a shell on the worker itself. Its jobs are still there.', commands: ['ps'], host: 'worker',
+    { target: '#win-worker .term-input', title: 'Still running', text: 'Run <b>ps</b> on worker itself. Are any jobs still running there?', commands: ['ps'], host: 'worker',
       done: (e) => ran(e, /^\s*(ps|pgrep)/, 'worker'), reaction: "A missed lease never kills a job. The coordinator keeps charging these slots, because from where it sits it can't tell whether they're still running." },
     { target: '#pool-view [aria-label="worker"] .badge', title: 'The lease runs out', text: "Each plan carries a lease of 20 seconds. Watch worker's run out.", auto: true,
       done: () => { const h = w.sim.hosts.find((x) => x.id === 'worker'); return !h.reachable && lease(w.sim, h).expired; },
       reaction: 'Expired. Without its share, the worker already started nothing new; the expired lease keeps it that way until the coordinator reaches it again. storage carries on.' },
     { target: '#cable-button', title: 'Back online', text: 'Plug the cable back in.', action: 'plug', done: (e) => e.type === 'reconnected',
       reaction: () => {
-        const a = latest(w, 'A');
-        const failed = a ? a.jobs.filter((j) => j.outcome === 'infrastructure_failed').length : 0;
-        return failed
-          ? `${failed} of A's jobs ended while the drive was gone and could not write a done marker, so A has a <b>failure hold</b> on worker. Jobs still running when the cable came back will finish, but their open files on the share were revoked.`
-          : "The jobs that ran across the outage will finish, but their open files on the share were revoked, so ROTA records each as a <b>share interruption</b> for you to check.";
+        const queues = affected();
+        const holds = queues.filter(held).map(q => q.runName);
+        if (!queues.length) return 'No worker interruptions or holds in A, B or C. You can still practise checking for missing jobs.';
+        return `Check <b>${queues.map(q => q.runName).join(', ')}</b> for interrupted jobs.${holds.length ? ' Failure hold on worker for ' + holds.join(', ') + '.' : ''} Verify outputs before accepting them.`;
       } },
-    { target: '#win-storage .term-input', title: 'Audit before retrying', text: "ROTA re-runs nothing by itself. Look at A's records, then compare its done markers with its queue.",
-      commands: () => [batch('A') && `rota queue-status --batch_dir ${batch('A')} | grep -E 'share_interrupted|failure_holds|lifecycle'`, `rota reconcile --model_dir ${ANALYSIS} --queue a.txt`],
-      done: (e) => ran(e, /reconcile/), reaction: 'reconcile wrote a retry queue of the missing jobs. While A is still running, missing includes jobs that haven\u2019t started yet, which is why <code>--rerun_missing</code> waits until A finishes. Clear a hold with <code>reset-failures</code>, accept checked outputs with <code>confirm-interrupted-jobs</code>, and once A finishes, <code>--rerun_missing</code> resubmits only what is missing. All are under <b>Commands</b>.' },
-    { target: '#win-monitor-title', detail: 'eta', title: 'When will it finish?', text: "The ETA/End column replays the scheduler's own allocation each time a job should finish, so when one queue ends, the next one's forecast moves earlier.", commands: [ETA],
-      done: (e) => ran(e, /monitor_pool_eta/), reaction: '<code>pool_eta_sec</code> counts capacity other queues will free; <code>allocation_eta_sec</code> keeps today\'s worker count.' },
+    { target: '#win-storage .term-input', title: 'Audit before retrying',
+      text: () => audit() ? `Check <b>${audit().runName}</b> with queue-status, then run reconcile to compare done markers with the queue. Use <b>Commands</b> to check other queues.`
+        : 'Use Back to submit queue A at step 7, or Reset to start fresh.',
+      commands: () => audit() ? auditCommands(audit()) : [],
+      done: e => {
+        const result = audit() && effect(e, 'reconciled', audit().runName);
+        if (!result) return false;
+        missing = result.missing;
+        return true;
+      },
+      reaction: () => missing
+        ? `${missing} missing. The retry list can include running and queued jobs. Recheck after the batch finishes and retires. Earlier <code>--rerun_missing</code> requests fail.`
+        : 'All jobs have done markers. No retry is needed. Check any interrupted outputs separately.' },
+    { target: '#win-monitor-title', detail: 'eta', title: 'When will it finish?', text: "Check ETA/End for each queue. The scheduler projects how slots will be shared as jobs finish.", commands: [ETA],
+      done: (e) => ran(e, /monitor_pool_eta/) && output(e, /pool_eta_sec|^\{\}$/),
+      reaction: () => w.sim.queues.some(q => !q.retired)
+        ? 'Blank ETA? Wait for a job to finish and check again. <code>pool_eta_sec</code> includes freed slots. <code>allocation_eta_sec</code> assumes the same worker count.'
+        : 'An empty result means no registered queues remain to forecast. Submit another queue to see estimates.' },
     { target: '#about-heading', title: "That's the tour", text: 'Keep typing, or open <b>Commands</b> for more. The real thing lives at <a href="https://github.com/NikVetr/rota">github.com/NikVetr/rota</a>, and the <a href="https://youtu.be/NRnLCDgYsQw">video</a> explains how it decides who runs.' },
   ];
 }
@@ -132,7 +152,18 @@ export function createTour(root, app, onActive) {
     const context = contextWindow()?.getBoundingClientRect();
     const reveal = context ? [moved(context)] : [];
     const detail = list[index].reveal && document.querySelector(list[index].reveal)?.getBoundingClientRect();
-    if (phoneView.matches && detail && target && detail.bottom + dy + bubble.offsetHeight + 20 <= innerHeight) reveal.push(moved(detail));
+    if (phoneView.matches && target && solved.has(index) && targetSelector().endsWith('.term-input')) {
+      reveal.push({ ...target, top: Math.max(target.top - 150, floor + bubble.offsetHeight + 24) });
+    }
+    if (phoneView.matches && target && list[index].detail) {
+      // A column heading needs the rows beneath it to make sense.
+      reveal.push({ ...target, bottom: target.bottom + 80 });
+    }
+    if (phoneView.matches && detail && target) {
+      // Reserve as many dashboard rows as fit above the panel, even on short phones.
+      const bottom = Math.min(detail.bottom + dy, innerHeight - bubble.offsetHeight - 18);
+      if (detail.top + dy < bottom) reveal.push({ ...moved(detail), bottom });
+    }
     const arranged = last = arrangeBeside({ target, reveal, w: bubble.offsetWidth, h: bubble.offsetHeight, geometry, blocked, inside, bounds, previous: last });
     const p = arranged.panel;
     // Dragged aside, the panel stays put; Monte peeks from wherever it is.
@@ -151,11 +182,15 @@ export function createTour(root, app, onActive) {
   function render(animate = true) {
     const s = list[index];
     guide.update({ index, total: list.length, ready: !s.done || solved.has(index) });
+    bubble.classList.toggle('answered', solved.has(index));
     root.querySelector('.bubble-title').textContent = s.title;
-    root.querySelector('.bubble-text').innerHTML = s.text;
+    root.querySelector('.bubble-text').innerHTML = typeof s.text === 'function' ? s.text() : s.text;
     const box = root.querySelector('.bubble-commands');
     box.replaceChildren();
     const commands = (typeof s.commands === 'function' ? s.commands() : s.commands ?? []).filter(Boolean);
+    if (s.commands && !commands.length && typeof s.text !== 'function') {
+      root.querySelector('.bubble-text').append(' Use Back to submit the required queue first, or Reset to start fresh.');
+    }
     for (const command of commands) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -242,7 +277,20 @@ export function createTour(root, app, onActive) {
       // second at most.
       if (event.type === 'tick' && performance.now() - lastCheck > 500 && !guide.pinned) { lastCheck = performance.now(); place(false); }
       const s = list[index];
-      if (!s.done || solved.has(index) || !s.done(event)) return;
+      if (!s.done) return;
+      const passed = s.done(event);
+      if (s.commands && event.type === 'run' && !passed) {
+        solved.delete(index);
+        bubble.classList.remove('answered');
+        guide.update({ index, total: list.length, ready: false });
+        const retired = event.result.lines.some(l => l.err && l.text.includes('registration is missing'));
+        root.querySelector('.bubble-reaction').textContent = retired
+          ? 'This batch is no longer registered. Submit a new queue with Commands or choose Reset for a fresh pool.'
+          : event.result.code !== 0 ? 'The command failed. Check the terminal message and try again.' : '';
+        place(false);
+        return;
+      }
+      if (!passed || (solved.has(index) && event.type !== 'run')) return;
       commandTarget = '';
       solved.add(index);
       fold(false);

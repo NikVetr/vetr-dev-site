@@ -88,6 +88,11 @@ body:has(> .tutorial-guided:not([hidden])) :is(button, input, select, textarea, 
 }
 .tutorial-guided .tutorial-panel { max-height: calc(100dvh - 24px); overflow: auto; }
 .tutorial-panel button[hidden] { display: none; }
+.tutorial-panel .tutorial-jump {
+  position: absolute; inset: 8px 10px auto; z-index: 1;
+  box-sizing: border-box; width: calc(100% - 20px); font-size: 13px;
+}
+.tutorial-panel .tutorial-jump:not(:focus) { transform: scale(0); pointer-events: none; }
 .tutorial-guided .tour-step-reset { font-size: 12px; min-height: 28px; padding: 3px 8px; }
 .tutorial-guided .tour-panel-nav button { font-size: 13px; padding-inline: 8px; }
 .tutorial-guided .tour-panel-nav:has([data-tour="replay"]:not([hidden])) [data-tour="next"] { display: none; }

@@ -11,7 +11,7 @@ export function redraw(figure) {
  * @returns {TutorialDone} */
 export function setPair(id, goal, figure) {
   return {
-    on: 'input', at: `#${id}-range, #${id}-number`, watch: figure,
+    watch: figure,
     when() {
       const field = /** @type {HTMLInputElement} */ (document.getElementById(`${id}-number`));
       return !field.matches('[aria-invalid="true"]') && goal(field.valueAsNumber)

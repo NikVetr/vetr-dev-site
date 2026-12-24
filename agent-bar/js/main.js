@@ -496,7 +496,7 @@ function notifyLocal(title, body) {
   if (!ui.banner) showNext();
 }
 function simChanged(kind, detail) {
-  if (kind === 'sent') told(kind, detail);
+  if (kind === 'sent' || kind === 'read') told(kind, detail);
   if (kind === 'notify') {
     // GNOME shows one banner at a time; the rest wait their turn (all stay listed under the clock).
     if (ui.bannerQueue.length < 3) ui.bannerQueue.push(detail);

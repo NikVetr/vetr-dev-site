@@ -11,7 +11,7 @@ const guide = navigator.onLine && await import('../shared/tutorial/tutorial.js')
 if (guide) guide.tutorial({
   app: 'stretch-snack', guided: true,
   steps: [
-    { target: '#time-options', prepare: showSettings, title: 'Plan a short break',
+    { target: '#time-options', reveal: ['#location'], prepare: showSettings, title: 'Plan a short break',
       text: '<p>Save any custom steps first. Check <b>Where are you now?</b> above, then choose <b>1 min</b>, <b>2 min</b> or <b>5 min</b> under <b>Time available</b>.</p>',
       done: { on: 'click', at: '#time-options button:not(:last-child)' },
       reaction: 'That sets the time budget for the routine.' },
@@ -23,7 +23,7 @@ if (guide) guide.tutorial({
       text: '<p>Choose a numbered movement in <b>Your routine</b> to see its demonstration. <b>Edit</b> lets you change the movement or its duration.</p>',
       done: { on: 'click', at: '#steps .step-picker' },
       reaction: 'The preview uses the selected movement. The session clock is still stopped.' },
-    { target: '#animate', reveal: ['#preview-canvas'], title: 'Study the demonstration',
+    { target: '#animate', reveal: ['#preview-canvas', '#preview-cue'], result: '#preview-cue', title: 'Study the demonstration',
       text: '<p>Use the play or pause button on the preview. Read the cue below the trainer.</p>',
       done: { on: 'click' },
       reaction: 'You can review each movement this way before starting.' },

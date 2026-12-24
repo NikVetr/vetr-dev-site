@@ -262,11 +262,17 @@
 .suggest.action { color: var(--alert); border-color: var(--alert); }
 .bubble-reaction { margin: 0.55rem 0 0; color: var(--ok); }
 .bubble-reaction:empty { display: none; }
+.bubble:not(.answered) .bubble-reaction { color: var(--alert); }
 
 /* ---------- Phones: one window at a time, behind tabs ---------- */
 
 @media (max-width: 759px) {
   .bubble { max-height: calc(100dvh - 9rem); overflow: auto; }
+  .bubble-commands { grid-template-columns: minmax(0, 1fr); }
+  .bubble-commands .suggest { overflow-wrap: anywhere; }
+  .bubble-commands .suggest code { overflow-wrap: anywhere; }
+  /* Leave room to read terminal output once the instruction has been followed. */
+  .bubble.answered :is(.bubble-text, .bubble-commands) { display: none; }
   .clock { min-width: 0; flex: 1 1 100%; }
   .desk { display: block; width: calc(100% - 16px); }
   .tabs { display: flex; gap: 4px; position: sticky; top: 0; z-index: 5; padding: 6px 0; background: var(--bg); overflow-x: auto; }

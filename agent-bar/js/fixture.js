@@ -129,7 +129,7 @@ export const CHATS = [
       ['agent', 'Six samples fail: four for low mapping rates, two for 3′ bias. The rest of the summary waits on the align-shards queue.'],
     ],
     prompts: ['Rerun QC when the shards are ready'],
-    next: [[3, 'agent', 'The alignment chat says the failed shards were retried with a memory cap. I will rerun QC on them once align-shards finishes and update qc/summary.md.']],
+    next: [[3, 'agent', 'Once you submit the retry queue and the shards finish, I will rerun QC on them and update qc/summary.md.']],
   },
   {
     name: 'picker', title: 'Fix the date picker', project: 'web-dashboard', window: 'terminal:4242',

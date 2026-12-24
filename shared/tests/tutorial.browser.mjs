@@ -1,4 +1,4 @@
-// node --test shared/tests/tutorial.browser.mjs   (BROWSER_ENGINE=webkit for WebKit; PLAYWRIGHT=<path>)
+// node --test shared/tests/tutorial.browser.mjs   (BROWSER_ENGINE=firefox or webkit, PLAYWRIGHT=<path>)
 // The site's tutorials (shared/tutorial/): the first-visit offer is shown once per app while Tutorials is on, retreats
 // when the visitor starts using the app, and returns when Tutorials is turned off and on again on the landing page;
 // nothing of the guide rigs loads until the offer or a tutorial shows; and Travel Prompt's tutorial runs end to end
@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
 
-const engine = /** @type {'chromium' | 'webkit'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
+const engine = /** @type {'chromium' | 'webkit' | 'firefox'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
 const offered = (/** @type {any} */ page) => page.evaluate(() => JSON.parse(localStorage.getItem('vetr:tutorials-offered') ?? '[]'));
 const rigLoaded = (/** @type {any} */ page) => page.evaluate(() => document.querySelectorAll('script[src*="/guide-rig/"]').length);
 
@@ -62,7 +62,7 @@ test('the offer: once per app while Tutorials is on, gone when the visitor gets 
 
     // No retreats; Yes starts the tutorial, from the keyboard too.
     await page.locator('.tutorial-offer [data-answer="no"]').focus();
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+' + app.buttonTab);
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-answer')), 'yes');
     await page.keyboard.press('Enter');
     // Sample the painted animal while its paw is moving the real panel.
@@ -145,8 +145,9 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a sett
     await page.locator('.tutorial-done', { hasText: 'Find a table is selected.' }).waitFor();
     assert.equal(await page.locator('[data-tour="next"]').evaluate((b) => b.classList.contains('primary')), true);
 
-    // Next with the arrow key; the step waits for a place.
-    await page.keyboard.press('ArrowRight');
+    // The previous step checks clicks on the next frame, including a click on Next itself.
+    await page.locator('[data-tour="next"]').click();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal((await state()).step, 1);
     assert.equal((await state()).done, false);
     assert.equal(await page.locator('.tutorial-done').innerText(), '');
@@ -176,6 +177,12 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a sett
     await page.locator('[data-tour="next"]').click();
     assert.equal(await page.locator('[data-tour="next"]').isDisabled(), true, 'no Next on the last step');
     assert.equal(await page.locator('[data-tour="end"]').innerText(), 'Done');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true,
+      value: { writeText: () => Promise.reject(new Error('Clipboard access denied')) } }));
+    await page.locator('#copy').click();
+    await page.locator('#output-status', { hasText: 'Prompt selected.' }).waitFor();
+    assert.equal((await state()).done, false);
+    await page.evaluate(() => { navigator.clipboard.writeText = async () => {}; });
     await page.locator('#copy').click();
     await page.locator('.tutorial-done', { hasText: 'Copied.' }).waitFor();
 
@@ -195,6 +202,34 @@ test('Travel Prompt tutorial: each task, Back and Next, the keyboard, and a sett
     await page.locator('[data-tutorial-start]').click();
     await panel.waitFor({ state: 'visible' });
     assert.equal((await state()).step, 0);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
+
+test('a restarted step ignores its queued completion, and only a successful share completes the final step', async () => {
+  const app = await openPage('travel-prompt/?tutorial', { engine });
+  const { page } = app;
+  try {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'share', { configurable: true,
+      value: async () => { throw new DOMException('Canceled', 'AbortError'); } }));
+    await page.reload();
+    await page.locator('.tutorial-panel').waitFor();
+    await page.evaluate(async () => {
+      const tour = /** @type {any} */ (window).vetrTutorial;
+      await tour.go(3);
+      document.querySelector('#results').dispatchEvent(new Event('input', { bubbles: true }));
+      await tour.start(3);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const done = () => page.locator('.tutorial-done').textContent();
+    assert.equal(await done(), '');
+    await page.evaluate(() => /** @type {any} */ (window).vetrTutorial.go(4));
+    await page.locator('#share').click();
+    await page.locator('#output-status', { hasText: 'Sharing canceled.' }).waitFor();
+    assert.equal(await done(), '');
+    await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => {} }));
+    await page.locator('#share').click();
+    await page.locator('.tutorial-done', { hasText: 'Shared.' }).waitFor();
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
@@ -331,7 +366,7 @@ test('restarting during the downward exit restores one usable panel', async () =
     assert.equal(await page.locator('.tour-departure, .tour-unit[inert]').count(), 0);
     assert.equal(await page.locator('.tour-unit:not([hidden])').count(), 1);
     await page.locator('[data-tour="next"]').click();
-    assert.equal(await page.locator('.bubble-title').innerText(), 'An idle pool');
+    assert.equal(await page.locator('.bubble-title').innerText(), 'Inspect the pool');
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });

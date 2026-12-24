@@ -3514,9 +3514,17 @@
       if ($('#merge-dialog').contains(document.activeElement)) document.activeElement.blur();
     });
     const menu = $('#export-menu');
+    function fitExportMenu() {
+      if (menu.hidden) return;
+      menu.style.right = '';
+      const left = menu.getBoundingClientRect().left;
+      if (left < 8) menu.style.right = `${left - 8}px`;
+    }
+    window.addEventListener('resize', fitExportMenu);
     $('#export-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       menu.hidden = !menu.hidden;
+      fitExportMenu();
     });
     document.addEventListener('click', () => { menu.hidden = true; });
     document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', () => runExport(b.dataset.export)));

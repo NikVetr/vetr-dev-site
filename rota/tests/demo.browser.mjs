@@ -12,8 +12,71 @@ const beside = (/** @type {any} */ page, /** @type {string} */ selector) => page
   return overlaps(80) && !overlaps(0);
 }, selector);
 
-const engine = process.env.BROWSER_ENGINE ?? 'chromium';
+const engine = /** @type {'chromium' | 'webkit' | 'firefox'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
 const SUBMIT_A = 'rota submit --model_dir /srv/cluster/projects/my-analysis --queue a.txt --project my-analysis --run_name A --cpu_units_per_job 1 --memory_mib_per_job 1024';
+
+test('the tour verifies both pilot results and audits the queue actually affected by a slow cable pull', async () => {
+  const app = await openPage('rota/?tour=1', { engine });
+  try {
+    const report = await app.page.evaluate(async () => {
+      const d = /** @type {any} */ (window).RotaDemo;
+      const c = await import(new URL('/rota/ui/commands.js', location.href).href);
+      d.setClock(false);
+      const reaction = () => document.querySelector('.bubble-reaction').textContent;
+      const run = (step, command) => {
+        d.tour.go(step - 1);
+        if (d.run(command).code !== 0) throw new Error(command);
+        return reaction();
+      };
+      const batch = name => c.latest(d.world, name).batchDir;
+      const prepared = run(4, c.PREPARE);
+      const printed = run(4, 'cat "$project/queues/jobs.txt"');
+      run(5, c.PILOT_SUBMIT);
+      d.advance(12);
+      const one = run(6, 'cat "$project/results/3.txt"');
+      const both = run(6, 'cat "$project/results/3.txt" "$project/results/7.txt"');
+      run(7, c.SUBMIT_A);
+      d.advance(100);
+      run(8, c.SUBMIT_B);
+      d.advance(100);
+      run(9, 'rota set-priority --batch_dir ' + batch('B') + ' --schedule_priority 90');
+      d.advance(100);
+      const paused = run(10, 'rota pause --batch_dir ' + batch('A'));
+      d.advance(100);
+      run(11, 'rota resume --batch_dir ' + batch('A'));
+      d.advance(100);
+      run(12, c.SUBMIT_C(d.world));
+      d.advance(100);
+      d.tour.go(12);
+      d.cable(false);
+      d.advance(54);
+      d.tour.go(15);
+      d.cable(true);
+      const affected = reaction();
+      d.tour.go(16);
+      const suggested = document.querySelector('.bubble-commands .suggest:last-child')?.textContent;
+      const attempt = command => [d.run(command).code, reaction()];
+      return { prepared, printed, one, both, paused, affected, suggested,
+        failed: attempt('rota reconcile'), wrong: attempt(suggested.replace('b.txt', 'a.txt')),
+        good: attempt(suggested), premature: attempt(suggested + ' --rerun_missing') };
+    });
+    assert.equal(report.prepared, '');
+    assert.match(report.printed, /job ID/);
+    assert.equal(report.one, '');
+    assert.match(report.both, /9 and 49/);
+    assert.match(report.paused, /DRAINING/);
+    assert.match(report.affected, /hold on worker for B/);
+    assert.match(report.suggested, /--queue b\.txt/);
+    assert.equal(report.failed[0], 1);
+    assert.doesNotMatch(report.failed[1], /✓/);
+    assert.doesNotMatch(report.wrong[1], /✓/);
+    assert.equal(report.good[0], 0);
+    assert.match(report.good[1], /✓ \d+ missing/);
+    assert.equal(report.premature[0], 1);
+    assert.doesNotMatch(report.premature[1], /✓/);
+    assert.deepEqual(app.errors, []);
+  } finally { await app.close(); }
+});
 
 test('keyboard only: type, complete, recall and use the Commands list', async () => {
   const app = await openPage('rota/?tour=0', { engine });
@@ -30,7 +93,7 @@ test('keyboard only: type, complete, recall and use the Commands list', async ()
     await page.keyboard.press('Control+k');
     await page.locator('#palette').waitFor({ state: 'visible' });
     await page.keyboard.type('Queue A');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(app.buttonTab);
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-shell]')?.getAttribute('data-shell')), 'storage');
     assert.equal(await page.locator('[data-shell="storage"] input').inputValue(), SUBMIT_A);
@@ -53,7 +116,7 @@ test('the tour moves to each target, reacts, and steps by Back, Next and keyboar
     assert.equal(await page.locator('[data-tour="back"]').isDisabled(), true, 'no Back on the first step');
     assert.ok(['top', 'right', 'bottom', 'left'].includes((await tour()).peek), 'Monte peeks from an edge of the panel');
     await page.locator('[data-tour="next"]').click();
-    assert.equal(await page.locator('.bubble-title').textContent(), 'An idle pool');
+    assert.equal(await page.locator('.bubble-title').textContent(), 'Inspect the pool');
     await page.locator('.bubble .suggest').click();
     await page.keyboard.press('Enter');
     await page.locator('.bubble-reaction', { hasText: 'state=ACTIVE' }).waitFor();
@@ -64,7 +127,7 @@ test('the tour moves to each target, reacts, and steps by Back, Next and keyboar
     await page.waitForFunction(() => !document.querySelector('.tour-unit').getAnimations({ subtree: true }).length);
     assert.ok(await beside(page, '#win-monitor'), 'the panel sits beside the dashboard window');
     await page.locator('[data-tour="back"]').click();
-    assert.equal(await page.locator('.bubble-title').textContent(), 'An idle pool');
+    assert.equal(await page.locator('.bubble-title').textContent(), 'Inspect the pool');
     // The last step: Next is off; Replay and Done take over.
     await page.evaluate(() => /** @type {any} */ (window).RotaDemo.tour.go(99));
     assert.equal(await page.locator('.bubble-title').textContent(), "That's the tour");
@@ -229,7 +292,7 @@ test('small phone tour keeps the suggested command and the resulting pool view a
   const { page } = app;
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.evaluate(() => window.RotaDemo.tour.go(7));
+    await page.evaluate(() => /** @type {any} */ (window).RotaDemo.tour.go(7));
     assert.equal(await page.locator('#tab-pool').getAttribute('aria-selected'), 'true');
     await page.locator('.bubble .suggest').click();
     const input = page.getByRole('textbox', { name: 'Command on storage' });

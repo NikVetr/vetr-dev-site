@@ -1,15 +1,13 @@
-// node --test shared/tests/guide-placement.browser.mjs   (BROWSER_ENGINE=webkit for WebKit; PLAYWRIGHT=<path>)
+// node --test shared/tests/guide-placement.browser.mjs   (BROWSER_ENGINE=firefox or webkit, PLAYWRIGHT=<path>)
 // For every step of the app tutorials and the Agent Bar and ROTA tours, at a desktop and a phone width: the guide,
 // peeking from behind the panel, covers no visible text, no control, not the step's target nor its reveal regions with
 // what shows past the panel's edge (text under the panel is hidden by it, so it does not count), and none of the
-// panel's own words and buttons with its paws; and the panel covers neither the target nor the reveal regions. Where
-// a phone leaves no way to keep the panel off the target, the step is named in EXCEPTIONS with the reason; a named
-// exception that does not happen in this browser is reported, so the list can be pruned.
+// panel's own words and buttons with its paws; and the panel covers neither the target nor the reveal regions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
 
-const engine = /** @type {'chromium' | 'webkit'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
+const engine = /** @type {'chromium' | 'webkit' | 'firefox'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
 const TOURS = [
   { name: 'travel-prompt', path: 'travel-prompt/?tutorial', layer: '.tutorial-layer', api: 'vetrTutorial' },
   { name: 'crossword', path: 'crossword/?tutorial', layer: '.tutorial-layer', api: 'vetrTutorial' },
@@ -18,11 +16,6 @@ const TOURS = [
   { name: 'rota', path: 'rota/?tour=1', layer: '#guide', api: 'RotaDemo.tour' },
 ];
 const SIZES = [{ width: 1280, height: 860 }, { width: 390, height: 844 }];
-
-/** Steps where the panel cannot keep off the target, by tour@width and step number, with the reason. */
-const EXCEPTIONS = {
-  'intuitions@390 step 2': 'the figure and the Mean difference slider below it are taller together than the screen above the panel',
-};
 
 for (const tour of TOURS) {
   for (const size of SIZES) {
@@ -77,10 +70,7 @@ for (const tour of TOURS) {
             return { out, edge: hosts[0]?.dataset.edge };
           }, /** @type {[string, string]} */ ([tour.api, tour.layer]));
           const key = `${tour.name}@${size.width} step ${i + 1}`;
-          const named = EXCEPTIONS[key];
-          if (found.out.length && !named) problems.push(`${key}: ${found.out.join(', ')}`);
-          if (!found.out.length && named) console.log(`# ${key}: named as an exception but fine in ${engine}`);
-          if (found.out.length && named) console.log(`# ${key}: ${found.out.join(', ')} (named: ${named})`);
+          if (found.out.length) problems.push(`${key}: ${found.out.join(', ')}`);
           if (found.edge) edges.add(found.edge);
           console.log(`# ${key}: guide ${found.edge ? 'peeks from the ' + found.edge + ' edge' : 'hidden'}`);
         }

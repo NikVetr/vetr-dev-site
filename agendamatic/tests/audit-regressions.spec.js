@@ -214,7 +214,10 @@ test('with browser storage blocked the agenda still loads and says it is not bei
     await page.goto('/agendamatic/');
     await expect(page.locator('.agenda-row').first()).toBeVisible();
     await expect(page.locator('.notification')).toContainText('not saved here');
+    const rows = page.locator('.agenda-row');
+    const initialCount = await rows.count();
     await page.locator('#btn-add-item').click();
-    await expect(page).toHaveURL(/[?&]s=/);
+    await expect(rows).toHaveCount(initialCount + 1);
+    expect(new URL(page.url()).searchParams.has('s')).toBe(false);
     expect(errors).toEqual([]);
 });

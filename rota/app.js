@@ -143,7 +143,8 @@ function show(selector, panelHeight = 0) {
     const r = el.getBoundingClientRect(), desk = document.getElementById('desk').getBoundingClientRect();
     const tabsHeight = document.querySelector('.tabs').getBoundingClientRect().height;
     let dy = win ? Math.min(r.top - tabsHeight - 8, Math.max(desk.top, r.bottom - innerHeight + 8)) : 0;
-    const above = r.top - dy - tabsHeight, below = innerHeight - r.bottom + dy;
+    const rows = el.matches('[data-column]') ? 80 : 0;
+    const above = r.top - dy - tabsHeight, below = innerHeight - r.bottom - rows + dy;
     if (Math.max(above, below) < panelHeight + 20) dy = r.top - tabsHeight - 8;
     window.scrollBy({ top: dy, behavior: 'instant' });
     return;

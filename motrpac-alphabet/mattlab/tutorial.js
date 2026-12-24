@@ -1,9 +1,5 @@
 import { tutorial } from '../../shared/tutorial/tutorial.js';
 
-// The canvas handles a stroke on pointerdown and captures the pointer until release.
-const colours = () => [...document.querySelectorAll('#artworkHost [data-face]')].map(piece => piece.getAttribute('fill')).join(',');
-let before = '';
-
 tutorial({
   app: 'motrpac-alphabet', page: 'mattlab', guided: true,
   steps: [
@@ -18,8 +14,7 @@ tutorial({
       done: { on: 'change' }, reaction: 'The numbers are guides for editing.' },
     { target: '#canvasViewport', title: 'Paint a piece',
       text: '<p>Tap a large piece to paint it. Drag across several pieces for a single stroke. <b>Undo</b> takes the stroke back.</p>',
-      prepare: () => { before = colours(); },
-      done: { watch: '#artworkHost', when: () => colours() !== before },
+      done: { on: 'input', at: '#artworkHost' },
       reaction: 'The numbered markers in the palette count linked pieces.' },
     { target: '#exportSvg', reveal: ['#exportPng'], title: 'Keep the design',
       text: '<p><b>Export SVG</b> saves this character as scalable artwork. <b>PNG · 2×</b> saves a bitmap. Use the download icon in the header to save the whole editable project.</p>' },
