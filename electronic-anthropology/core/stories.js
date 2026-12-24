@@ -110,23 +110,34 @@ export function lineageCounts(graph,ids){
   return groups;
 }
 
-/** Earliest usable year for each person's primary fields. Keep undated affiliations.
+/** Earliest usable year for each person's fields. Keep undated affiliations.
  * @param {Record<number,string>} fields
  * @param {Array<Array<[number,number,number,boolean,...unknown[]]>>} roles
- * @param {boolean} work
- * @param {number} [maxRole] */
-export function fieldYears(fields,roles,work,maxRole=3){
+ * @param {boolean} work */
+export function fieldYears(fields,roles,work){
+  return fieldRecords(fields,roles,work?1:3,work).people;
+}
+
+/** @param {Record<number,string>} fields @param {Parameters<typeof fieldYears>[1]} roles
+ * @param {number} maxRole @param {boolean} excludeIndexed @param {string} [first] */
+function fieldRecords(fields,roles,maxRole,excludeIndexed,first){
   /** @type {Map<number,Map<string,number>>} */
   const people=new Map();
+  /** @type {Map<number,string|null>} */
+  const sole=new Map();
   for(const [key,field] of Object.entries(fields)){
     for(const [person,role,year,indexed] of roles[Number(key)]){
-      if(role>maxRole || (work && (role>1 || indexed)))continue;
+      if(role>maxRole || (excludeIndexed && indexed))continue;
+      if(field===first){
+        const prior=sole.get(person);
+        sole.set(person,prior===undefined||prior===key?key:null);
+      }
       const record=people.get(person)??new Map();
       record.set(field,Math.min(year,record.get(field)??ALL));
       people.set(person,record);
     }
   }
-  return people;
+  return {people,sole};
 }
 
 /** @param {ReturnType<typeof fieldYears>} people @param {string} a @param {string} b */
@@ -159,9 +170,18 @@ export function pathComparison(tags,roles,a,b,sample,wider){
   }));
   const maxRole={all:3,board:2,staff:1,work:1}[sample];
   if(maxRole===undefined)throw new Error('Unknown role sample.');
-  const people=fieldYears(fields,roles,sample==='work',maxRole);
+  const {people,sole}=fieldRecords(fields,roles,maxRole,sample==='work',a);
   const {totals,matches}=fieldPair(people,a,b);
   const missingFirst=matches.filter(row=>row.x===ALL && row.y!==ALL).length;
   const missingSecond=matches.filter(row=>row.y===ALL && row.x!==ALL).length;
-  return {totals:{...totals,missingFirst,missingSecond},matches};
+  // Dropping an organization loses a shared person only if it is their sole
+  // qualifying affiliation on this side. The reversed comparison covers the other side.
+  /** @type {Map<string,number>} */
+  const losses=new Map();
+  for(const {person} of matches){
+    const id=sole.get(person);
+    if(id)losses.set(id,(losses.get(id)??0)+1);
+  }
+  const maxLoss=Math.max(0,...losses.values());
+  return {totals:{...totals,missingFirst,missingSecond,maxLoss},matches};
 }

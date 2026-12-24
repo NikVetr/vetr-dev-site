@@ -1,12 +1,13 @@
 import {el} from '../shared/dom.js';
 import {causes} from './core/catalog.js';
 import {ALL,submit} from './core/network.js';
-import {checkStudy,distribution,followUp,pathComparison} from './core/stories.js';
+import {checkStudy,distribution,timingWindows,pathComparison} from './core/stories.js';
+import {pct,followThrough,weighting,strength,families,matching,pathEvidence} from './story-details.js';
 import {format,labelFor,palette} from './map.js';
 
 /** @typedef {import('./core/stories.js').Study} Study */
 /** @typedef {import('./core/network.js').Dataset} Dataset */
-const pct=(/** @type {number} */ value)=>(100*value).toFixed(1)+'%';
+
 const note=(/** @type {string} */ text)=>el('p',{class:'story-note'},[text]);
 const live=()=>el('div',{class:'story-reading','aria-live':'polite','aria-atomic':'true'});
 const caption=(/** @type {string} */ text)=>el('figcaption',{},[text]);
@@ -39,6 +40,8 @@ function toggle(name,update,checked=false){
 
 /** @param {Study} study */
 function causeStory(study){
+  const more=followThrough('Compare counting rules','Do people with many affiliations drive the pattern?');
+  const samples=['All roles','Match type','Stricter roles','Dated only'];
   const reading=live(),explanation=note('');
   const names=['overall','animals','ai','health','community','priorities','risk','reasoning','climate'];
   const labels=['All causes','Animal welfare','AI','Health & development','EA community','Cause prioritization','Global risks','Reasoning & forecasting','Climate'];
@@ -58,6 +61,7 @@ function causeStory(study){
   });
   function update(){
     const values=models[mode].causes;
+    weighting(more,models[mode],samples[mode]);
     const v=values[names[selected]];
     const [low,high]=v.interval;
     rows.forEach(({row,observed,expected,plot},i)=>{
@@ -83,21 +87,23 @@ function causeStory(study){
       'Only records with usable dates through 2026. These can include observation dates.'
     ][mode];
   }
-  const controls=choices('Comparison sample',['All roles','Match type','Stricter roles','Dated only'],i=>{mode=i;update();});
+  const controls=choices('Comparison sample',samples,i=>{mode=i;update();});
   update();
   return {
-    title:'How often do people stay within a cause?',
+    more,title:'How often do affiliations share a cause?',
     lead:'Most overlaps cross fields. Yet people appear on two rosters in the same field far more often than the sizes of those rosters alone would suggest.',
     reading,controls:[controls,explanation],
     figure:[caption('Share of connections within the same primary cause'),
       el('div',{class:'cause-row cause-axis'},[el('span',{},['Primary cause']),el('div',{},[el('span',{},['0%']),el('b',{},['50%']),el('span',{},['100%'])]),el('span',{},['Actual']),el('span',{},['Sim.'])]),
       ...rows.map(r=>r.row),note('Select a row for counts. The colored dot marks the observed share. The hollow circle and band show the simulated mean and middle 95%.')],
-    method:['One shared person counts once per organization pair. In a field row, count from each end in that field. A link within animal welfare contributes twice to its row and once to the overall total. Primary cause is the first tag in the catalog. It describes the organization, without implying a personal motivation.',compareNote,rangeNote]
+    method:['One shared person counts once per organization pair. In a field row, count from each end in that field. A link within animal welfare contributes twice to its row and once to the overall total. Primary cause is the first tag in the catalog. It describes the organization, without implying a personal motivation.',
+      'Equal person weighting averages each person’s fraction of same-field pairs among people with at least two organizations. Equal pair weighting counts a linked pair once however many people it shares. We recompute each measure in each simulation.',compareNote,rangeNote]
   };
 }
 
 /** @param {Study} study */
 function coreStory(study){
+  const more=followThrough('Break down the overlap','Which pairs account for the difference?');
   const reading=live(),explanation=note('');
   const holdCause=toggle('Match primary cause',update,true),holdType=toggle('Match organization type',update,true);
   const narrow=toggle('Exclude the cross-cause comparison tier',update);
@@ -113,6 +119,7 @@ function coreStory(study){
     const model=holdCause.input.checked?(holdType.input.checked?study.both:study.field):(holdType.input.checked?study.type:study.base);
     const group=narrow.input.checked?'narrow':'core';
     const rows=model[group];
+    strength(more,model.strength[group],group==='core'?'Core':'Narrower Core');
     plots.forEach((plot,i)=>{
       const {mean,observed,low,high}=distribution(rows[i]);
       // Keep the horizontal scale fixed across both matching toggles for a given tier definition.
@@ -141,7 +148,7 @@ function coreStory(study){
   }
   update();
   return {
-    title:'Do the same organizations share people repeatedly?',
+    more,title:'Do the same organizations share people repeatedly?',
     lead:'Two organizations with three people in common make one linked pair and three shared-person counts. Compare those measures as you change which affiliations can be exchanged.',
     reading,controls:[holdCause.label,holdType.label,narrow.label,explanation],
     figure:[caption('Overlap within Core'),el('div',{class:'story-key'},[el('span',{class:'rule'},['Observed']),el('span',{class:'bars'},['500 simulations']),el('span',{class:'band'},['Middle 95%'])]),
@@ -207,9 +214,11 @@ function lineageStory(study,data){
     }));
   }
   select(points[0]);
+  const more=followThrough('Set the six aside','How much overlap remains without these six?');
+  families(more,g,points.map(p=>p.id),study);
   const remaining=distribution(study.omit.core[2]);
   return {
-    title:'One institution can leave several names on the map',
+    more,title:'One institution can leave several names on the map',
     lead:'The four largest overlaps in Core connect six organizations. Some shared a host. Others grew out of the same project. Select an organization to see its history.',
     reading,controls:[detail],
     figure:[caption('Six organizations with shared histories'),
@@ -221,6 +230,7 @@ function lineageStory(study,data){
 
 /** @param {Dataset} data */
 function timingStory(data){
+  const comparison=followThrough('Compare similar pairs','What happens when we match roster sizes?');
   const reading=live(),subtitle=note('');
   const more=toggle('At least five people on each roster',recalculate);
   const same=toggle('Same primary cause only',recalculate);
@@ -247,9 +257,9 @@ function timingStory(data){
     return mark;
   });
   chart.append(...grid,plot,cursor,...buttons);
-  /** @type {ReturnType<typeof followUp>} */ let values;
+  /** @type {ReturnType<typeof timingWindows>} */ let values;
   function recalculate(){
-    values=followUp(data,{minimum:more.input.checked?5:1,sameCause:same.input.checked});
+    values=timingWindows(data,{minimum:more.input.checked?5:1,sameCause:same.input.checked});
     table.replaceChildren(el('thead',{},[el('tr',{},['Start','Linked','Unlinked'].map(t=>el('th',{},[t])))]));
     const body=el('tbody');
     values.forEach(row=>{
@@ -276,6 +286,7 @@ function timingStory(data){
   function update(){
     const idx=Number(range.value)-2014;
     const {year,linked,unlinked,organizations}=values[idx];
+    matching(comparison,values[idx]);
     yearLabel.textContent=year+' → '+(year+3);
     cursor.style.left=100*idx/9+'%';
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
@@ -288,7 +299,7 @@ function timingStory(data){
   }
   recalculate();
   return {
-    title:'Does earlier overlap predict more overlap?',
+    more:comparison,title:'Does earlier overlap predict more overlap?',
     lead:'Start with organizations already in the dated record. Group each pair by whether it shared anyone then. Three years later, how many pairs have added a shared person?',
     reading,controls:[more.label,same.label,subtitle],
     figure:[caption('Pairs gaining a shared person in the next three years'),
@@ -297,6 +308,7 @@ function timingStory(data){
       note('The horizontal axis shows the starting year. Each window overlaps the next.'),
       el('details',{},[el('summary',{},['See the underlying counts']),table])],
     method:['Only dated affiliations enter this comparison. A pair gains a shared person when its distinct overlap count rises. Dates can refer to a documented role, an observation or the end of a reporting period. The data cannot distinguish hiring from later documentation.',
+      'Classify the smaller and larger starting rosters using bands of 1, 2–4, 5–9, 10–19, 20–49 or 50+ recorded people. Separate pairs with the same primary cause from pairs with different causes. For groups containing both linked and unlinked pairs, average the unlinked rates weighted by the number of linked pairs in each group. The alternatives use exact sizes or additionally match the number of extensively researched organizations.',
       'Roster size, shared hosts, geography and research effort can all affect the rates. Try both restrictions together. Small groups can fluctuate sharply. Of the 2,134 links across all years, only 709 have usable dates at both ends. A prospective hiring study would need applicant pools and appointment dates.']
   };
 }
@@ -350,8 +362,9 @@ export function researchStories(data,field,pause,access){
         el('div',{class:'story-copy'},[
           el('div',{class:'story-kicker'},['Study 0'+index+'  /  0'+(links.length-1)+'   ·   '+links[index].textContent]),
           el('h2',{id:'story-title'},[page.title]),el('p',{class:'story-lead'},[page.lead]),
-          page.reading,el('div',{class:'story-controls'},page.controls)]),
+          page.reading,el('div',{class:'story-controls'},page.controls),page.more.jump]),
         el('figure',{},page.figure),
+        page.more.section,
         el('div',{class:'story-bottom'},[
           el('details',{},[el('summary',{},['Methods & limitations']),
             ...page.method.map(p=>el('p',{},[p])),
@@ -374,6 +387,10 @@ export function researchStories(data,field,pause,access){
 
 /** @param {Study} study @param {PrivateView} access */
 function pathsStory(study,access){
+  const more=followThrough('Compare roles and cause tags','How much depends on the definition?');
+  let wider=false;
+  const rule=choices('Cause tags',['Primary cause','Any tag'],i=>{wider=i===1;update();});
+  const tagNote=note('');
   const reading=live(),summary=caption(''),noteBox=note('');
   const labels=/** @type {Record<string,string>} */({...causes,ai:'AI'});
   const keys=Object.keys(study.paths.all);
@@ -389,7 +406,10 @@ function pathsStory(study,access){
   function update(){
     for(const menu of [a,b])for(const opt of menu.options)opt.disabled=opt.value===(menu===a?b:a).value;
     const x=a.value,y=b.value;
-    const dataset=work.input.checked?study.paths.work:study.paths.all;
+    const sample=work.input.checked?'work':'all';
+    const dataset=(wider?study.wider:study.paths)[sample];
+    pathEvidence(more,study,x,y,labels,wider,sample);
+    tagNote.textContent=wider?'Each comparison excludes organizations tagged with both fields.':'Each organization counts in its primary field only.';
     const t=dataset[x][y];
     const total=t.first+t.second+t.tied+t.undated;
     const names=[labels[x]+' earlier',labels[y]+' earlier','Same year','Missing date'];
@@ -408,7 +428,10 @@ function pathsStory(study,access){
       strip.append(el('i',{class:'path-'+i,style:'width:'+100*n/Math.max(total,1)+'%'}));
       legend.append(el('span',{},[el('i',{class:'path-'+i}),names[i],el('strong',{},[n])]));
     });
-    table.replaceChildren(strip,legend,el('h3',{},['Overlap with '+labels[y]]),
+    table.replaceChildren(strip,legend);
+    if(t.undated)table.append(note('Years missing for '+labels[x]+' alone ('+t.missingFirst+
+      '), '+labels[y]+' alone ('+t.missingSecond+') or both fields ('+(t.undated-t.missingFirst-t.missingSecond)+').'));
+    table.append(el('h3',{},['Overlap with '+labels[y]]),
       note('Share of each field’s recorded people who also appear in '+labels[y]+'. Select a row to compare dates.'));
     const rows=keys.filter(k=>k!==y).map(k=>{
       const v=dataset[k][y],n=v.first+v.second+v.tied+v.undated;
@@ -431,7 +454,7 @@ function pathsStory(study,access){
       people.append(note('Unlock People in Explore settings to inspect individual records here.'));
       return;
     }
-    const {matches,totals}=pathComparison(study.tags,records.roles,x,y,work.input.checked?'work':'all',false);
+    const {matches,totals}=pathComparison(study.tags,records.roles,x,y,sample,wider);
     if(JSON.stringify(totals)!==JSON.stringify(t))throw new Error('The private records do not match this story.');
     if(!matches.length)return;
     const list=el('details',{},[el('summary',{},['Inspect '+matches.length+' shared people'])]);
@@ -446,11 +469,12 @@ function pathsStory(study,access){
   }
   update();
   return {
-    title:'Which field appears first?',
+    more,title:'Which field appears first?',
     lead:'The proposed shift from animal welfare to AI is one example. Compare any two fields to see how often the records establish an order.',
-    reading,controls:[controls,work.label,noteBox,people],
+    reading,controls:[controls,rule,tagNote,work.label,noteBox,people],
     figure:[summary,table,note('People can appear in several comparisons. Small rosters can give unstable percentages.')],
-    method:['Each person counts once per field. Only the primary cause of each organization counts. This prevents one multi-cause organization from putting everyone on its roster in both groups. Work on AI or animals inside a broad funder can be missed.',
+    method:['Each person counts once per field. Primary cause uses the first tag of each organization. Any tag uses primary and secondary tags, setting aside organizations carrying both selected tags before calculating dates and denominators. The excluded set can differ by row. AI covers the broader field, including work outside AI safety.',
+      'The sensitivity check omits each organization in turn and reports the largest decrease in the number of shared people for each side separately. The two decreases can involve the same people. For animal welfare and AI we also checked the earliest years against archived role dates. The staff or leadership case with explicit start dates draws on one document. Individual evidence remains available after unlocking in Explore.',
       'The earliest dated record in each field can reflect an observation or a reporting period. An earlier undated affiliation could reverse the apparent order. A shared name establishes neither a career change nor a recruitment channel. The archive follows affiliations and has uneven coverage by cause and year.']
   };
 }

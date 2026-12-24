@@ -349,6 +349,7 @@ test('the stories count unique people, preserve missing dates and use distinct p
       assert.equal(row.undated,tab[b][a].undated);
       assert.equal(row.missingFirst,tab[b][a].missingSecond);
       assert.ok(row.missingFirst+row.missingSecond<=row.undated);
+      assert.ok(row.maxLoss>=0 && row.maxLoss<=row.first+row.second+row.tied+row.undated);
       assert.ok(row.first+row.second+row.tied+row.undated<=row.people);
     }
   }
@@ -360,7 +361,8 @@ test('wider comparisons remove dual-tag organizations before counting roles and 
     [[1,0,2015,false],[2,0,2012,false]],[[1,0,2018,false],[3,2,ALL,false]],[[1,1,2020,true],[3,1,2022,false]]]);
   const tags={0:['animals','ai'],1:['health','animals'],2:['ai']};
   assert.deepEqual(pathComparison(tags,roles,'animals','ai','board',true).totals,
-    {people:2,first:1,second:0,tied:0,undated:1,missingFirst:1,missingSecond:0});
+    {people:2,first:1,second:0,tied:0,undated:1,missingFirst:1,missingSecond:0,maxLoss:2});
+  assert.equal(pathComparison({...tags,0:['animals']},roles,'animals','ai','board',true).totals.maxLoss,1);
   assert.equal(pathComparison(tags,roles,'animals','ai','work',true).matches.length,0);
   assert.equal(pathComparison(tags,roles,'animals','ai','staff',true).matches.length,1);
   assert.equal(pathComparison(tags,roles,'animals','ai','all',false).totals.people,2);
