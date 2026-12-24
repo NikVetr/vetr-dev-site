@@ -5,24 +5,24 @@ import { tutorial } from '../shared/tutorial/tutorial.js';
 const filled = (/** @type {string} */ id) => /** @type {HTMLInputElement} */ (document.getElementById(id)).value.trim() !== '';
 
 tutorial({
-  app: 'travel-prompt',
+  app: 'travel-prompt', guided: true,
   steps: [
     {
       target: '.modes [data-mode="restaurant"]', title: 'Choose a request',
-      text: '<p>Travel Prompt writes a brief for your AI assistant. Choose what you need: a table, a menu, lodging or an outing. This tutorial uses <b>Find a table</b>.</p>',
+      text: '<p>Travel Prompt writes a brief for your AI assistant. Choose <b>Find a table</b> to make a restaurant request. You can explore the other tasks after the tour.</p>',
       done: { when: () => document.querySelector('.modes [data-mode="restaurant"]')?.getAttribute('aria-current') === 'page' },
       reaction: 'Find a table is selected.',
     },
     {
       target: '#place', title: 'Where?',
       text: '<p>Type a city, neighbourhood, landmark or address, for example <b>Lisbon, Alfama</b>.</p>',
-      done: { on: 'input', when: () => filled('place') },
+      done: { when: () => filled('place') },
       reaction: 'The place is in your brief.',
     },
     {
       target: '#budget', title: 'Add a preference',
       text: '<p>Give a budget per person, such as <b>30 EUR</b>. The other fields work the same way: fill in only what matters to you.</p>',
-      done: { on: 'input', when: () => filled('budget') },
+      done: { when: () => filled('budget') },
       reaction: 'Added.',
     },
     {
@@ -33,7 +33,7 @@ tutorial({
     },
     {
       target: '#copy', title: 'Send it to your assistant',
-      text: '<p>Click <b>Copy prompt</b> and paste the brief into ChatGPT, Claude, Gemini or another assistant. On a phone, <b>Share…</b> sends it straight to an app.</p>',
+      text: '<p>Click <b>Copy prompt</b> and paste the brief into ChatGPT, Claude, Gemini or another assistant. If the browser selects the text instead, use your device’s Copy command.</p>',
       done: { on: 'click', at: '#copy, #share', watch: '#output-status',
         when: () => Boolean(document.getElementById('output-status').dataset.transfer) },
       get reaction() {

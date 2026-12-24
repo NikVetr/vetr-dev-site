@@ -42,6 +42,9 @@ test('a guided step requires the app action, waits for Next, and can be retried 
     assert.equal(await panel.locator('.tour-panel-step').innerText(), 'Step 1 of 3');
     await next.tap();
     const input = page.locator('.board-search-input');
+    await input.fill('zzzxnope');
+    await page.locator('#board-grid.board-grid-results').waitFor({ state: 'attached' });
+    assert.ok(await next.isDisabled());
     await input.fill('hello');
     await panel.locator('[data-tour="next"][data-tour-target]').waitFor();
     await panel.locator('.tour-step-reset').tap();
@@ -49,6 +52,13 @@ test('a guided step requires the app action, waits for Next, and can be retried 
     assert.equal(await input.inputValue(), 'hello');
     await input.fill('water');
     await next.tap();
+    const phrase = page.locator('.board-cell[data-tour-target]');
+    await phrase.waitFor();
+    await page.waitForFunction(() => {
+      const el = document.querySelector('.board-cell[data-tour-target]');
+      const rect = el?.getBoundingClientRect();
+      return rect && el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    });
     await panel.locator('[data-tour="back"]').tap();
     assert.ok(await next.isEnabled());
     await panel.press('Escape');

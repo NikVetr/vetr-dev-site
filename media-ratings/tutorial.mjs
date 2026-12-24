@@ -109,7 +109,7 @@ async function createTour() {
     }
     return {
       target: row, context: row.closest('.board').querySelector('.board-head'),
-      text: 'Select the highlighted <b>title</b> to inspect a recommendation. The number beside it is your predicted score.',
+      text: 'Select the highlighted <b>title</b> to inspect a recommendation. The number on the left is its rank. The value on the right is your predicted score.',
       success: picked && 'Your pick is ready to inspect.',
     };
   }
@@ -121,7 +121,7 @@ async function createTour() {
     return {
       target: summary, context: details.open ? details : q('#distribution .chart'),
       text: details.open ? '' : 'Open <b>View probabilities</b> to see how likely each rating is.',
-      success: details.open && 'Compare the catalog and personal forecasts for each rating.',
+      success: details.open && 'Which rating is most likely for you? Compare it with the catalog forecast.',
     };
   }
 

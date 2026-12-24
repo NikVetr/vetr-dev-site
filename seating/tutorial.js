@@ -1,13 +1,24 @@
 import { tutorial } from '../shared/tutorial/tutorial.js';
 
+const rounds = () => !!document.querySelector('#planning-mode option[value="rounds"]:checked');
+const incompatible = () => rounds() && document.querySelector('.kind option[value="cost"]:checked');
+const ready = () => !!document.querySelector('#result:not([hidden], [data-stale])') && !!document.getElementById('status')?.textContent?.startsWith('Found in');
+
 tutorial({
   app: 'seating', guided: true,
   steps: [
     { target: '#planning-mode', reveal: ['#guest-count'], title: 'Start with your guests',
-      text: '<p>Keep <b>Single seating chart</b> for one meal or choose <b>Icebreaker rounds</b> to rotate guests. The example list is ready to use. Categories give the planner groups to balance.</p>' },
-    { target: '#run', reveal: ['#status'], title: 'Search for a plan',
-      text: '<p>Choose <b>Find a seating</b> or <b>Plan rounds</b>. The planner tries changes and keeps the best result it finds. Fix any highlighted inputs and try again if needed.</p>',
-      done: { on: 'click', watch: '#status', when: () => !!document.getElementById('status')?.textContent?.startsWith('Found in') },
+      text: '<p>The sample is for a <b>Single seating chart</b>. For rotating groups, try <b>Load rounds example</b>. It replaces the current guests and settings and runs a plan. Undo restores your work.</p>' },
+    { target: () => document.querySelector(incompatible() ? '#load-round-example' : '#run'), title: 'Search for a plan',
+      get text() {
+        if (incompatible()) return '<p>Room costs apply only to a single chart. <b>Load rounds example</b> replaces guests and settings and plans rounds. To keep your list, remove the Room cost rows or use Single seating chart.</p>';
+        if (rounds() && ready()) return '<p>Review the guest assignments. Run the search again after any change.</p>';
+        return '<p>Choose <b>Find a seating</b> or <b>Plan rounds</b>. Fix any flagged inputs and try again.</p>';
+      },
+      get done() {
+        // Loading the rounds example already starts a search. Do not ask for it twice.
+        return { on: rounds() ? undefined : /** @type {const} */ ('click'), at: '#run, #load-example, #load-round-example', watch: '#status, #stale', when: ready };
+      },
       reaction: 'The search is complete. Check any broken constraints before using the plan.' },
     { target: '#arrangement', title: 'Lay out the chart',
       text: '<p>Change <b>Tables in the chart</b>. Choose <b>In rows</b> for a compact view or <b>As in the room</b> to see table positions.</p>',

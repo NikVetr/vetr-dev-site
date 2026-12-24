@@ -8,6 +8,7 @@ const page = APPS.find(a => a.key === app)?.pages?.find(p => p.path === location
 const find = selector => /** @type {HTMLElement | null} */ (document.querySelector(selector));
 /** @param {string} id */
 const expand = id => () => find('[aria-controls="' + id + '"][aria-expanded="false"]')?.click();
+const match = () => find('#board-grid.board-grid-results .board-cell:has(mark)');
 const showSearch = () => { if (!find('.board-search-input')) find('#board-search')?.click(); };
 /** @param {string} part */
 const selectedCard = part => () => {
@@ -41,7 +42,7 @@ const tours = {
     },
     {
       title: 'Read a sample', target: selectedCard('.card-preview'),
-      text: '<p>Select the preview for a closer look. Look for situations you expect to encounter, like ordering food or asking for directions.</p>',
+      text: '<p>Select the preview for a closer look. Find a phrase for ordering food or asking for directions. Close the preview to return here.</p>',
     },
     {
       title: 'Use it on your trip', target: selectedCard('.card-actions'),
@@ -67,7 +68,7 @@ const tours = {
     sizeStep('#controls'),
     {
       title: 'Choose your vocabulary', target: '#preset',
-      text: '<p>Use a preset to narrow the guide to a trip or activity. A shorter list leaves more room for each line. Check the preview for the smallest text you can comfortably read.</p>',
+      text: '<p>In <b>What to include</b>, try <b>Just the essentials</b>. A shorter list leaves more room per line. Scroll to the preview to check the type size.</p>',
     },
     {
       title: 'Print at the intended size', target: '#pdf', reveal: ['#paper'],
@@ -85,14 +86,14 @@ const tours = {
       done: { watch: '.board-header', when: () => !!find('.board-search-input') }, reaction: 'Search is open.',
     },
     {
-      title: 'Try a greeting', target: '.board-search-input', prepare: showSearch,
-      text: '<p>Type a word in your language, such as <b>hello</b> in English. The board narrows to matching buttons.</p>',
-      done: { on: 'input', when: () => !!(/** @type {HTMLInputElement | null} */ (find('.board-search-input')))?.value.trim() },
-      reaction: 'Try a shorter word if nothing matches.',
+      title: 'Try a greeting', target: () => find('.board-search-input') || find('#board-search'), prepare: showSearch,
+      text: '<p>Search for a greeting in your language, such as <b>hello</b> in English. If there are no matches, try a shorter word.</p>',
+      done: { on: 'input', at: '.board-search-input', watch: '#board-grid', when: () => !!match() },
+      reaction: 'A matching phrase is ready to show.',
     },
     {
-      title: 'Show the translation', target: '.board-search-close', prepare: showSearch,
-      text: '<p>Choose a matching phrase to show it to the other person. Use the highlighted × to leave search and browse the board again.</p>',
+      title: 'Show the translation', target: () => match() || find('.board-search-input') || find('#board-search'), prepare: showSearch,
+      text: '<p>Tap a matching phrase to show its translation to the other person. When you return to the board, use × to leave search.</p>',
     },
   ],
   quiz: [
@@ -112,21 +113,25 @@ const tours = {
     },
     {
       title: 'Play a round', target: quizTarget('.drill-setup .primary'),
-      text: '<p>Set the number of questions before pressing <b>Start</b>. Keep the seed if you want to repeat the same draw with the same settings.</p>',
+      get text() { return find('.drill-setup')
+        ? '<p>Choose the number of questions and press <b>Start</b>. Keep the seed to repeat the same draw with the same settings.</p>'
+        : '<p>Finish the tour to give your answers more room. In Matching, pair each row with its translation and choose <b>Check</b>.</p>'; },
+      done: { on: 'click', at: '.drill-setup .primary', when: () => !!find('.drill-head') },
+      reaction: 'The round has started.',
     },
   ],
   signal: [
     {
       title: 'Write in Morse', target: '#signal-text', reveal: ['#signal-code'],
-      text: '<p>Type <b>HI</b> or another short message. Watch the letters turn into dots and dashes below the box.</p>',
-      done: { on: 'input', when: () => !!find('#signal-code')?.textContent.trim() },
+      text: '<p>Type <b>HI</b>. Watch the letters turn into dots and dashes below the box.</p>',
+      done: { when: () => find('#signal-code')?.textContent.trim() === '.... ..' },
       reaction: 'H is four dots and I is two.',
     },
     {
       title: 'Read a reply', target: '#signal-received', reveal: ['#signal-decoded'],
       text: '<p>Enter <code>.... ..</code> to decode HI. Separate letters with spaces and words with a slash.</p>',
-      done: { on: 'input', when: () => !!find('#signal-decoded')?.textContent.trim() },
-      reaction: 'The decoded message appears below the box.',
+      done: { when: () => find('#signal-decoded')?.textContent.trim().toUpperCase() === 'HI' },
+      reaction: 'The space separates H from I.',
     },
     {
       title: 'Check the speed', target: '#signal-speed',

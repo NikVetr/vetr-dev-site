@@ -16,9 +16,9 @@ tutorial({
       text: '<p>Move <b>Text size (px)</b> to scale the labels, nodes and ribbons together. Undo reverses the change.</p>',
       done: { on: 'input' },
       reaction: 'The flow values stay the same.' },
-    { target: '#export-btn', title: 'Keep an editable copy',
+    { target: '#export-btn', result: '#export-menu [data-export="project"]', title: 'Keep an editable copy',
       text: '<p>Open <b>Export</b> to find <b>Project file</b>. Load its JSON later with <b>Open files</b>. SVG and PNG capture the visible diagram.</p>',
       done: { on: 'click', when: () => !!document.querySelector('#export-menu:not([hidden])') },
-      reaction: 'The R bundle includes the data and a script to redraw it.' },
+      reaction: 'Choose Project file to keep the diagram editable.' },
   ],
 });
