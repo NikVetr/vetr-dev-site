@@ -24,6 +24,24 @@ function close(actual, expected, tolerance = 1e-10) {
 /** @param {number[]} values */
 const sum = values => values.reduce((a, b) => a + b, 0);
 
+test('double centering reconstructs each site and treatment and preserves four-corner changes', () => {
+  for (const cell of Object.keys(models.margins.controls.cell.options)) {
+    for (const pattern of ['single', 'balanced']) {
+      const r = run('margins', { cell, change: -7, pattern });
+      close(r.cells[r.row][r.column], -7);
+      close(r.interaction[r.row][r.column], pattern === 'single' ? -7 / 3 : -7);
+      for (const [i, row] of r.interaction.entries()) {
+        close(sum(row), 0);
+        for (const [j, v] of row.entries()) {
+          close(r.grand + r.rows[i] + r.columns[j] + v, r.cells[i][j]);
+          close(sum(r.interaction.map(row => row[j])), 0);
+          if (pattern === 'balanced') close(v, r.cells[i][j]);
+        }
+      }
+    }
+  }
+});
+
 test('a sixth setting inherits only the population part of the row contrast', () => {
   const r = run('row-split');
   close(r.mean, 0.684, 0.0005);

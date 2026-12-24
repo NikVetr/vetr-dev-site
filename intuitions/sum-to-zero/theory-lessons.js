@@ -4,6 +4,49 @@ import * as figures from './theory-figures.js';
 /** @type {import('./lesson.js').Lesson[]} */
 export const lessons = [
   {
+    id: 'margins',
+    title: 'Finding the interaction',
+    source: 'Paper 2 · Fig. 1c, Notes 1.1–1.2 and 4.1',
+    question: 'If one cell changes, how much is interaction?',
+    intro: 'Two treatments, A and B, are tested at three sites. Suppose the score for A at site 1 rises by six points. That also raises the average for A, the average for site 1 and the overall average. How much of the six is unique to their pairing?',
+    tryIt: 'Move the change to another cell. Then choose Four corners. Watch the row and column averages as you vary the score.',
+    figure: figures.margins,
+    caption(p, r) {
+      const v = r.interaction[r.row][r.column];
+      if (!p.change) return 'All scores are unchanged. Choose a nonzero change to see which parts of the table move.';
+      const message = p.pattern === 'single'
+        ? 'Only a third of the change remains in that cell after removing the averages. The other five interaction entries move too.'
+        : 'Opposite changes at the other corners cancel each row and column average. The entire change is interaction.';
+      return 'In cell <strong>' + p.cell + '</strong> the interaction changes by <strong>' + fmt(v) + '</strong>. '
+        + message + ' The outlined cells show the same treatment and site in both tables.';
+    },
+    body: String.raw`
+      <h3>Rebuild one cell</h3>
+      <p>Each number in the left table is a change from an earlier score. At the initial settings the row average for A increases by $6/3=2$, the average for site 1 by $6/2=3$ and the grand mean by $6/6=1$. Measure each main effect relative to that grand mean. The row contributes $2-1=1$, the site contributes $3-1=2$, and the remaining $6-1-1-2=2$ is the interaction.</p>
+      <p>Now look at B at site 1. Its score never moved. The additive prediction for its change is $1+(-1)+2=2$. Its interaction must contribute $-2$ to keep the total at zero. That is how a change in one cell can affect a whole table of interactions.</p>
+      <h3>Subtract each margin once</h3>
+      <p>For an $R$ by $C$ matrix $Y$ of fitted means, put $g=\bar Y_{\cdot\cdot}$. Let $a_i=\bar Y_{i\cdot}-g$ and $b_j=\bar Y_{\cdot j}-g$. The residual after subtracting these additive terms is</p>
+      $$\begin{aligned}
+        D_{ij}&=Y_{ij}-g-a_i-b_j\\
+              &=Y_{ij}-\bar Y_{i\cdot}-\bar Y_{\cdot j}+g.
+      \end{aligned}$$
+      <p>The last $+g$ restores the mean subtracted twice. Averaging over any row or column gives zero. Because the operation is linear, it works just as well on changes in scores. Every average here gives equal weight to each level, even if some cells have more observations.</p>
+      <details><summary>Why this is an orthogonal projection</summary>
+        <p>Write $P_k=I_k-\mathbf1\mathbf1^\top/k$. Multiplying on the left subtracts the mean of each column, and multiplying on the right subtracts the mean of each row. Thus $D=P_R Y P_C$. Both factors are symmetric and idempotent. Repeating the operation leaves $D$ unchanged.</p>
+        <p>The inner product of $D$ with any additive table is zero. Group the products first by row and then by column.</p>
+        $$\sum_{ij}D_{ij}(u_i+v_j)
+          =\sum_i u_i\sum_jD_{ij}+\sum_j v_j\sum_iD_{ij}=0.$$
+        <p>For a change $h$ in a single cell the projected change at that cell is $h(1-1/R)(1-1/C)$. In our table that is $h/3$. There are only $(R-1)(C-1)=2$ independent interaction coordinates among six entries.</p>
+      </details>
+      <h3>Make an interaction without moving any averages</h3>
+      <p>Four corners adds $h$ to the selected cell and subtracts $h$ from the other treatment at the same site. The next site, wrapping from 3 to 1, takes the opposite pair. Both sets of margins stay fixed. This is the two-dimensional version of the <a href="#signals">alternating cube</a>.</p>
+      <p>The table tells us exactly how to decompose the fitted grid. A separate question remains. Would A still outperform B at a <a href="#row-split">new site</a>?</p>`,
+    check: [
+      'If A improves by the same six points at every site and B stays put, how much interaction is left?',
+      'None. The grand mean rises by three, the row effects move by plus and minus three, and the site effects stay fixed. Together these reproduce every change.',
+    ],
+  },
+  {
     id: 'row-split',
     title: 'A new setting',
     source: 'Paper 2 · Fig. 1c, Note 1.1',
@@ -230,7 +273,7 @@ export const lessons = [
   {
     id: 'independent-cells',
     title: 'Independent population cells',
-    source: 'Paper 2 · Note 1.10, Supplementary Figs. 11 and 15',
+    source: 'Paper 2 · Notes 1.10 and 2.8, Supplementary Figs. 11 and 15',
     question: 'Why can one zero count give every projected cell infinite variance?',
     intro: 'Give independent population cells a shape-two generalized double Pareto prior at a shared scale. In this example one cell has logit −t, the other exponentials sum to one, and ten observations are distributed across the table. Examine the contribution of its negative tail to the second moment.',
     tryIt: 'Follow the dot farther into the tail with zero counts, then give the cell a single observation.',
@@ -247,6 +290,12 @@ export const lessons = [
       $$L(t)\,\frac{t^3}{(2s+t)^3}.$$
       <p>For an ordinary multinomial sampling zero the same argument holds up to a positive constant. Every entry of the three-way projector $P_3\otimes P_2\otimes P_1$ is nonzero because each $P_j=I-\mathbf1\mathbf1^\top/n_j$ has no zero entries. Conditional on all other cells, every projected cell therefore inherits this infinite second moment.</p>
       <p>Of 800 tables, 760 had a zero, including 556 of 596 passing pairs in the comparison. Rank diagnostics, quantiles and sign probabilities remain useful. The usual Monte Carlo standard error for a posterior mean relies on finite variance. The <a href="#sparse-cells">restricted prior</a> has finite second moments, preserved by a bounded likelihood.</p>
+      <h3>When the population fit wins</h3>
+      <p>One can integrate out the local scales and shift the remaining logits to reduce dependence on the global scale. In a small follow-up at five counts per cell, this POP implementation gave more effective samples per second and per leapfrog on <strong>all eight passing pairs</strong>. The earlier S2Z lead with 96 active cells disappeared.</p>
+      <p>The priors also changed. POP used independent population cells, while S2Z used restricted GDP. These comparisons show the value of trying a different implementation. They cannot tell us how much of the speed difference comes from the constraint alone.</p>
+      <details><summary>Read the eight paired comparisons</summary>
+        <p>Of six tables at each signal density, three pairs passed with 16 active cells and five with 96. For the minimum bulk ESS rate across sampled parameters and projected interactions, the geometric mean S2Z/POP ratios were 0.124 and 0.294 per chain-second, respectively. Per retained leapfrog they were 0.091 and 0.200. All three sparse pairs ran POP first. The clock included regenerating POP local scales within Stan and excluded later S2Z margin recovery.</p>
+      </details>
       <details><summary>Remove redundant directions at fixed local scales</summary>
       <p>Given local scales, write $b\sim N(0,D)$ with diagonal $D$, independent of population lower orders. The fitted lower coordinates $a=a_{\rm pop}+L^\top b$ and top coordinates $q=U^\top b$ have cross-covariance $L^\top DU$, generally nonzero. A reduction must preserve it.</p>
       <p>Write logits as $D^{1/2}v+Gw$ with independent standard Normals and $G$ the scaled lower-order design. A Householder reflection aligns one axis of $v$ with $D^{-1/2}\mathbf1$, which produces only a common shift. Let $H_*$ contain the remaining columns. Choose</p>

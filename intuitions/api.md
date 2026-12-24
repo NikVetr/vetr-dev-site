@@ -17,7 +17,7 @@ The entries are:
 - [`samplers`](#samplers): Markov chain Monte Carlo on two-dimensional targets, every state, proposal and HMC trajectory returned for playback, in three views: Neal's funnel sampled in centred, non-centred or quantile coordinates by HMC or random-walk Metropolis; a multiplier move whose Hastings ratio is included, left out or reversed, against the targets those chains actually sample; and a correlated normal (with Gibbs) and an evil smiley; with acceptance, divergences, bulk ESS and KS distances to the exact marginals.
 - [`jacobian-adjustment`](#jacobian-adjustment): priors on transformed parameters, in two views: a sum, a sum and a difference, a square and two products, with the Jacobian term included or left out, giving the density over the sampled parameters and each quantity's distribution against the prior stated for it in closed form (or no distribution at all); and two marginal statements against one joint statement, what each makes of the third variable, and its posterior when one variable is data.
 - [`probability-puzzles`](#probability-puzzles): four puzzles with seeded play-throughs, exact answers and seeded simulations: the Kruskal count, hiring the best applicant by a cutoff on ranks or a threshold on known qualities, the 100 prisoners following loops or opening boxes at random, and a coin drawn from fair and two-headed ones that has shown *k* heads.
-- [`sum-to-zero`](#sum-to-zero) explores population effects and Bayesian interactions across 32 lessons.
+- [`sum-to-zero`](#sum-to-zero) explores population effects and Bayesian interactions across 36 lessons.
 
 The gallery also links to [Hypercube rotation](../hypercube/) and [Forecast Calibration](../forecast-calibration/). These retain their standalone URLs and APIs: see [Hypercube API](../hypercube/api.md) and [Forecast Calibration API](../forecast-calibration/api.md). They are not entry names accepted by `Intuitions.submit()`.
 
@@ -788,7 +788,7 @@ Result: `fair`, `twoHeaded`, `heads`; `exact`, `{prior, evidence, posterior, nex
 
 ## sum-to-zero
 
-The [32 lessons](sum-to-zero/) cover two December 2026 working manuscripts. Paper 1 develops the distinction between a population mean and the mean of a finite set of groups. Paper 2 extends it to interactions, then examines calibration, computation, discovery and prediction. In **All lessons & papers**, search for a term, an appendix (e.g. `Appendix F`) or a section (e.g. `Note 2.7`). Each lesson has a stable URL fragment.
+The [36 lessons](sum-to-zero/) cover two December 2026 working manuscripts. Paper 1 develops the distinction between a population mean and the mean of a finite set of groups. Paper 2 extends it to interactions, then examines calibration, computation, discovery and prediction. In **All lessons & papers**, search for a term, an appendix (e.g. `Appendix F`) or a section (e.g. `Note 2.7`). Each lesson has a stable URL fragment. The [15-lesson core route](sum-to-zero/#core/sweep) shortens the sequence without changing the API or the calculations.
 
 Set `params.lesson` to a lesson ID from the table. It defaults to `sweep`. Omit any controls to use their starting values. A successful request returns the resolved controls in `params` and the quantities used by the figure in `result`. An unknown control, including a control from another lesson, raises a validation error.
 
@@ -816,12 +816,15 @@ The examples compute small models or illustrate the papers’ designs. Tables of
 | Lesson and ID | Manuscript references | Controls | Result fields |
 | --- | --- | --- | --- |
 | [Two meanings of the intercept](sum-to-zero/#sweep) `sweep` | Paper 1 · §§1.1, 2–5 | `shift`, `pupils` | `counts`, `scores`, `theta`, `alpha`, `effects`, `contrasts`, `pupilMean` |
-| [Symmetric contrasts](sum-to-zero/#contrasts) `contrasts` | Paper 1 · §1.2, Appendices A.1 and B.1–B.2 | `basis`, `groups`, `shape`, `law` | `Q`, `covariance`, `dimension`, plus `R`, `X`, `interaction` for `tensor` |
+| [Why sampling slows down](sum-to-zero/#ridge) `ridge` | Paper 1 · §1.1 and Appendix F.1 · Paper 2 · Notes 1.4 and 3.6 | `pupils`, `steps` | `pop`, `s2z`, `ridgeOffset` |
+| [Symmetric contrasts](sum-to-zero/#contrasts) `contrasts` | Paper 1 · §1.2, Appendices A.1 and B.1–B.2 | `basis`, `groups`, `shape`, `law` | `Q`, `covariance`, `dimension` plus `R`, `X`, `interaction` for `tensor` |
 | [Recovering the population](sum-to-zero/#recover) `recover` | Paper 1 · §§2–4, Appendix A.2, Theorem A.1 | `groups`, `prior`, `theta`, `z` | `tau`, `shiftVariance`, `grandVariance`, `weight`, `conditionalMean`, `conditionalSD`, `shift`, `alpha`, `newMean`, `newGroupVariance` |
+| [Two fits, one posterior](sum-to-zero/#school-fit) `school-fit` | Paper 1 · §§2–4 and Appendix A.2, Theorem A.1 | `pupils`, `groups`, `tau`, `prior`, `view` | `observed`, `baseline`, `error`, `shift`, `direct`, `fitted`, `plugIn`, `conditional`, `recovered`, `samples` |
 | [Joint shifts and slopes](sum-to-zero/#together) `together` | Paper 1 · §5, Appendices C.1–C.2 and D.1–D.2 | `theta`, `innovation`, `xbar`, `rho` | `H`, `S`, `W`, `target`, `priorTotal`, `priorBeta`, `priorMeans`, `beta`, `means`, `conditionalMean`, `covariance` |
 | [Unequal scales and heavy tails](sum-to-zero/#scales) `scales` | Paper 1 · §5, Appendices E.1–E.3 and F.2 | `precision`, `contrast`, `prior` | `theta`, `contrasts`, `q`, `P`, `conditionalMean`, `conditionalSD`, `fisher`, `commonInformation`, `probability` |
 | [What sweeping removes](sum-to-zero/#information) `information` | Paper 1 · §5 and Appendix F.1 | `first`, `second`, `prior`, `tau` | `conventional`, `swept`, `cross`, `gap`, `A`, `inducedA`, `conventionalR2`, `sweptR2` |
 | [How to scale a contrast](sum-to-zero/#centering) `centering` | Paper 1 · §5, Appendix F.3 and Table 1 | `mode`, `tau`, `weak`, `strong` | `weights`, `fractions`, `raw`, `d`, `scaled`, `contrasts`, `logScale`, `logJacobian`, `logPrior`, `physicalPrecision`, `unitPrecision` |
+| [Finding the interaction](sum-to-zero/#margins) `margins` | Paper 2 · Fig. 1c, Notes 1.1–1.2 and 4.1 | `cell`, `change`, `pattern` | `row`, `column`, `cells`, `grand`, `rowMeans`, `columnMeans`, `rows`, `columns`, `interaction` |
 | [A new setting](sum-to-zero/#row-split) `row-split` | Paper 2 · Fig. 1c, Note 1.1 | `columns`, `rowVariance`, `cellVariance`, `z` | `d`, `fraction`, `mean`, `variance`, `row`, `interaction`, `predictiveVariance`, `probabilityPositive` |
 | [Sources of a contrast](sum-to-zero/#tensor) `tensor` | Paper 2 · Eqs. 1–3, Notes 1.2–1.3, 1.5 and 2.1, Table S1 | `block`, `interaction`, `q`, `draw` | `dimensions`, `omega`, `discrepancy`, `contributions`, `covariance` |
 | [The common logit shift](sum-to-zero/#softmax-shift) `softmax-shift` | Paper 2 · Online Methods, Notes 1.6 and 2.1 | `contrast`, `shift`, `first`, `second` | `logits`, `probability`, `variance`, `covariance`, `conditionalMean`, `conditionalVariance` |
@@ -829,7 +832,7 @@ The examples compute small models or illustrate the papers’ designs. Tables of
 | [Elliptical priors](sum-to-zero/#elliptical) `elliptical` | Paper 2 · Online Methods and Note 1.7 | `law`, `fitted`, `direction` | `density`, `radius`, `residual`, `radius90` |
 | [Shrinkage on cells](sum-to-zero/#sparse-cells) `sparse-cells` | Paper 2 · Fig. 2a,b, Eqs. 4–5 and Note 1.8 | `angle`, `amplitude`, `rotation` | `x`, `y`, `length`, `densityRatio`, `coefficientRatio` |
 | [A matching population model](sum-to-zero/#completion) `completion` | Paper 2 · Fig. 2c–e, Online Methods and Note 1.9 | `contrast`, `h`, `shift`, `scale` | `lower`, `populationLower`, `gamma`, `cells`, `logits`, `populationLogits`, `probabilities`, `cellVariance`, `recovered` |
-| [Independent population cells](sum-to-zero/#independent-cells) `independent-cells` | Paper 2 · Note 1.10, Supplementary Figs. 11 and 15 | `count`, `scale`, `distance` | `logistic`, `weight`, `limit`, `scaleRate` |
+| [Independent population cells](sum-to-zero/#independent-cells) `independent-cells` | Paper 2 · Notes 1.10 and 2.8, Supplementary Figs. 11 and 15 | `count`, `scale`, `distance` | `logistic`, `weight`, `limit`, `scaleRate` |
 | [Partial centering](sum-to-zero/#partial-scaling) `partial-scaling` | Paper 2 · Notes 2.1–2.3 and Supplementary Fig. 1 | `tau`, `n`, `pilot` | `information`, `multipliers`, `weights`, `groupMatrix`, `groupJacobian`, `contrastJacobian`, `rawSd` |
 | [Testing a joint draw](sum-to-zero/#check-draw) `check-draw` | Paper 2 · Fig. 1, Fig. 2c–e, Notes 2.4 and 2.8, Table S3 | `mode`, `variance`, `seed` | `points`, `means`, `variance`, `covariance`, `sumSD` |
 | [Calibration by ranks](sum-to-zero/#ranks) `ranks` | Paper 2 · Fig. 1, Note 2.5, Supplementary Figs. 10 and 14 | `sampler`, `statistic`, `seed` | `counts`, `distance`, `probability` |
@@ -842,11 +845,20 @@ The examples compute small models or illustrate the papers’ designs. Tables of
 | [Planting a pure interaction](sum-to-zero/#signals) `signals` | Paper 2 · Figs. 2 and 5, Note 4.1–4.2 and 4.6, Table S9 | `pattern`, `counts` | `slices`, `active`, `reference`, `medianSE`, `sampleSize`, `reported` |
 | [Which signs would you report?](sum-to-zero/#calls) `calls` | Paper 2 · Fig. 5a,b, Note 4.3, Table S7, Supplementary Figs. 14–15 | `threshold`, `budget` | `ranked`, `count`, `expectedFDP` |
 | [Screening with likelihood ratios](sum-to-zero/#screening) `screening` | Paper 2 · Fig. 5a, Note 4.3 and 4.5, Extended Data Fig. 7, Supplementary Fig. 13 | `count`, `target` | `adjusted`, `estimate`, `profile`, `nullScore`, `curve` |
+| [Power and false discoveries](sum-to-zero/#power) `power` | Paper 2 · Fig. 5a, Note 4.3, Table S7, Extended Data Fig. 7a | `target`, `method` | `limit`, `rows`, `selected` |
 | [Whose intervals cover?](sum-to-zero/#coverage) `coverage` | Paper 2 · Fig. 5c–f, Note 4.4 and 4.6, Table S8 | `selection` | `rows` |
 | [A fourth laboratory](sum-to-zero/#laboratory) `laboratory` | Paper 2 · Fig. 6a–c, Note 5.1, Tables S10–11, Supplementary Fig. 9 | `difference`, `labs`, `heterogeneity`, `population` | `mean`, `weight`, `populationMean`, `newLab` |
 | [Predicting drug response](sum-to-zero/#prism) `prism` | Paper 2 · Fig. 6d–f, Notes 5.2 and 5.5, Table S10 | `replicates`, `between`, `noise` | `weight`, `mean`, `raw`, `pooled` |
 | [A gap in household finances](sum-to-zero/#shed) `shed` | Paper 2 · Fig. 6g–i, Note 5.3, Table S10, Supplementary Fig. 8 | `shift`, `interaction`, `respondents` | `groups`, `gap`, `sd` |
 | [Comparing blood pressure gradients](sum-to-zero/#nhanes) `nhanes` | Paper 2 · Fig. 6j–l, Note 5.4, Table S10, Extended Data Fig. 9 | `older`, `change` | `means`, `women`, `men`, `contrast` |
+
+### Comparing sampling and inference
+
+In `ridge`, `pop` and `s2z` each include the two-dimensional precision matrix, its eigenvalues, the leapfrog step size and the positions along a single trajectory starting at the posterior mode. The frequency ratio is the square root of the eigenvalue ratio. These positions illustrate dynamics and are dependent.
+
+In `school-fit`, `direct` and `recovered` target the population mean. `fitted` describes the mean in the observed schools. `plugIn` omits the conditional variance. Set `view` to `draws` for 2,000 reproducible independent Gaussian simulations (`pop`, `theta`, `shift`, `recovered` per row). In `intervals` mode, `samples` is empty. The [Stan program](sum-to-zero/schools.stan) and [data](sum-to-zero/schools.json) reproduce the model at the default settings with fixed scales. Run them separately in CmdStan.
+
+In `power`, select `target` as `five` or `ten` and pass a procedure label such as `Mixture EB` for `method`. The reported `power` and `meanFDP` values are percentages. Only the 10% target has reported counts by magnitude, so the 5% rows have `counts: null`. The `selected` index is zero-based.
 
 ## Errors
 

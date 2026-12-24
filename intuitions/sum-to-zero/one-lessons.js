@@ -1,6 +1,6 @@
 import { fmt } from './figure.js';
 import {
-  sweepFigure, contrastsFigure, recoverFigure, togetherFigure,
+  sweepFigure, ridgeFigure, contrastsFigure, recoverFigure, schoolFitFigure, togetherFigure,
   scalesFigure, informationFigure, centeringFigure,
 } from './one-figures.js';
 
@@ -26,6 +26,9 @@ export const lessons = [
       $$y_{ij}\sim N(\mu_j,\sigma^2),\qquad \mu_j=\alpha+a_j.$$
       <p>School A’s mean of 58 could come from a population mean $\alpha=66$ and a school effect $a_A=-8$. It could equally come from $73-15$. Add 7 to the baseline and subtract 7 from <em>every</em> effect. Every pupil keeps exactly the same likelihood.</p>
       <p>This flat direction is a <strong>shift ridge</strong>. With observations in each school the likelihood identifies the school means, up to sampling uncertainty. Even infinite data within those schools would leave the split between $\alpha$ and the $a_j$ unresolved.</p>
+      <h3>Three possible baselines</h3>
+      <p>In a classical one-way regression, <strong>reference coding</strong> sets school A’s coefficient to zero. The intercept would be 58 and the effect of B would be $67-58=9$. With <strong>effects coding</strong> the deviations sum to zero. The intercept becomes 73 and the effect of B is $67-73=-6$. The same fitted score has two descriptions.</p>
+      <p>In a Bayesian hierarchy, the <strong>population mean</strong> has a further job. It predicts the center of a new school’s distribution. A proper prior can identify a posterior for this baseline even when the likelihood is flat along the shift. Forcing the realized deviations around it to sum to zero would change the model. Can we use effects coding for the fit and still learn the population mean?</p>
       <h3>Give the intercept a concrete job</h3>
       <p>Average the realized effects over the $J$ schools. Call this shift $m$. Move it into the intercept and measure each effect from the new baseline.</p>
       $$m=\frac{1}{J}\sum_j a_j,\quad \theta=\alpha+m,\quad c_j=a_j-m.$$
@@ -43,12 +46,54 @@ export const lessons = [
     ],
   },
   {
+    id: 'ridge',
+    title: 'Why sampling slows down',
+    question: 'How can clearer data make a sampler work harder?',
+    source: 'Paper 1 · §1.1 and Appendix F.1 · Paper 2 · Notes 1.4 and 3.6',
+    intro: 'Suppose every school now has the same number of pupils. The dashed line shows splits of 73 into a population mean and an average school deviation. The likelihood is flat along the line. The priors determine how far along it we can plausibly go.',
+    tryIt: 'Start with one pupil per school. Raise that number to 200, then step through the orange paths. How far does each one travel along the broad direction?',
+    figure: ridgeFigure,
+    caption(p, r) {
+      return 'Blue contours show the posterior around its center, at radii one and two in standardized coordinates. Each panel has its own zoom. The fastest oscillation is <strong>'
+        + fmt(r.pop.frequencyRatio) + ' times</strong> as fast as the slowest in POP and <strong>'
+        + fmt(r.s2z.frequencyRatio) + ' times</strong> in S2Z. Orange traces ' + p.steps
+        + (p.steps === 1 ? ' step' : ' steps') + ' from the black dot. Each path is one numerical trajectory.';
+    },
+    body: String.raw`
+      <h3>Why the left ellipse becomes a long strip</h3>
+      <p>We observe five school averages with mean 73. Give the population mean $\alpha$ a prior with center 70 and SD 4. School deviations have SD 6. Individual scores have residual SD 12. Use independent Gaussian terms throughout.</p>
+      <p>For $n$ pupils in each school, the variance of the average deviation $m$ is $v=6^2/5$. The measurement variance of the observed average is $e=12^2/(5n)$. Twice the negative log posterior, up to a constant, is</p>
+      $$\frac{(\alpha-70)^2}{16}+\frac{m^2}{v}
+        +\frac{(73-\alpha-m)^2}{e}.$$
+      <p>Moving one point right and one down leaves the last term fixed. Moving up and right changes it quickly when $e$ is small. More pupils squeeze the cloud across the ridge. Only the prior penalizes motion along it.</p>
+      <h3>Which directions does a sampler have to cross?</h3>
+      <p><a href="../samplers/">Hamiltonian Monte Carlo</a> gives the parameters an initial push and follows a path through the posterior. The negative log density acts like a potential. In a Gaussian distribution each principal direction behaves like a spring. The narrow direction oscillates rapidly and limits the step size. Moving across the broad direction then takes many small steps.</p>
+      <p>The right panel integrates out the uncertain split. We keep $\theta=\alpha+m$ and display one measured contrast $(a_B-a_A)/\sqrt{10}$ on the vertical axis. This scaling gives the contrast the same measurement variance $e$ as the average. The two measurements are independent. As more pupils arrive the ellipse shrinks in both directions together.</p>
+      <details><summary>Reproduce the contours and the leapfrog steps</summary>
+        <p>Differentiate the quadratic above twice, remembering the factor of one half. On the right, the two independent prior variances are $16+v$ and $v$. The posterior precision matrices are</p>
+        $$P_\mathrm{POP}=\begin{pmatrix}
+        1/16+1/e&1/e\\1/e&1/v+1/e\end{pmatrix},$$
+        $$P_\mathrm{S2Z}=\operatorname{diag}\left(
+        \frac1{16+v}+\frac1e,\frac1v+\frac1e\right).$$
+        <p>Write $q$ for an offset from the posterior mode. The contours satisfy $q^\top Pq=1$ and $4$. With unit mass, $\ddot q=-Pq$, so the frequency ratio shown is $\sqrt{\lambda_{\max}/\lambda_{\min}}$. In each panel use a fixed step $h=0.75/\sqrt{\lambda_{\max}}$ and initial momentum $p=(1.5,-0.45)$. Each leapfrog step is</p>
+        $$\begin{aligned}
+          p&\leftarrow p-hPq/2,\\
+          q&\leftarrow q+hp,\\
+          p&\leftarrow p-hPq/2.
+        \end{aligned}$$
+        <p>We start at the mode to compare motion. These points are dependent steps along a path. An HMC chain also refreshes momenta and accepts or rejects proposals. The <a href="#metric">metric lesson</a> shows why changing the mass matrix can change the comparison.</p>
+      </details>
+      <h3>Where did the population mean go?</h3>
+      <p>The right panel describes the measured quantities. The omitted split still has uncertainty. We will <a href="#recover">draw it conditionally</a> and then <a href="#school-fit">compare the recovered distribution</a> with the direct fit. This is why we can remove a difficult sampling direction without giving up population inference.</p>`,
+    check: ['Would removing the prior leave a finite ellipse on the left?', 'No. Without either prior the likelihood still allows every shift along the line. More pupils can tighten the strip but never close its ends.'],
+  },
+  {
     id: 'contrasts',
     title: 'Symmetric contrasts',
     question: 'Does a sum of zero treat every group equally?',
     source: 'Paper 1 · §1.2, Appendices A.1 and B.1–B.2',
-    intro: 'With four groups we can pick three numbers freely. The fourth has to cancel their sum. That construction quietly gives the last group a different prior. Try two ways to restore symmetry.',
-    tryIt: 'Start with Negative sum. Compare the covariance diagonal under Helmert and Householder. Then add a second factor.',
+    intro: 'Look straight down the shared mean direction at the plane where three deviations sum to zero. The two orange arrows map a pair of free numbers into that plane. The blue outline traces all pairs of length one.',
+    tryIt: 'Switch to Negative sum. Which group gets more variance as the circle stretches? Compare Helmert and Householder, then add a second factor.',
     figure: contrastsFigure,
     caption(p, r) {
       const last = r.covariance.at(-1).at(-1);
@@ -60,7 +105,8 @@ export const lessons = [
         + fmt(r.covariance[0][0]) + ' and ' + fmt(last) + '</strong>. ' + scale;
     },
     body: String.raw`
-      <h3>The last group pays for the constraint</h3>
+      <h3>Why the last group can get more variance</h3>
+      <p>For three groups the shared direction is $(1,1,1)$. A point in the plane has the form $(a,b,-a-b)$. The dotted rays point toward increasing A, B and C. Under Negative sum the two input axes become $(1,0,-1)$ and $(0,1,-1)$. Each has length $\sqrt2$ and they share a positive inner product. Moving along both at once stretches the last component most.</p>
       <p>Take $J-1$ independent variables $u_k$ of variance one. Append $-\sum_k u_k$ and the last variance is $J-1$. Its covariance with each earlier entry is $-1$, while earlier pairs have covariance zero. With three independent uniforms on $[-1,1]$, even the shape changes. Their negative sum is concentrated near zero and ranges from $-3$ to $3$.</p>
       <h3>Preserve lengths instead</h3>
       <p>Picture the plane $c_1+c_2+c_3=0$. Choose two mutually perpendicular unit arrows in the plane. In general stack $J-1$ such arrows into a matrix $Q$. Then $c=Qu$ and</p>
@@ -99,7 +145,7 @@ export const lessons = [
     title: 'Recovering the population',
     question: 'How do we put back a shift we never fitted?',
     source: 'Paper 1 · §§2–4, Appendix A.2, Theorem A.1',
-    intro: 'Imagine one posterior draw with grand mean $\\theta$. We still need to split it into population mean $\\alpha$ and realized shift $m$. Here the population prior is centered at zero and the group SD is two.',
+    intro: 'Imagine one posterior draw with grand mean $\\theta$. We still need to split it into population mean $\\alpha$ and realized shift $m$. For the algebra, measure scores relative to the center of the population prior. This puts that center at zero. The group SD here is two.',
     tryIt: 'Widen the population prior, then add groups. Compare the two ways the conditional mean can approach zero.',
     figure: recoverFigure,
     caption(p, r) {
@@ -136,6 +182,93 @@ export const lessons = [
     check: [
       'Would separate draws of the shift for the intercept and the effects give the right answer?',
       'No. Each fitted mean would pick up the difference between two draws. A common shift cancels exactly and preserves the joint distribution.',
+    ],
+  },
+  {
+    id: 'school-fit',
+    title: 'Two fits, one posterior',
+    question: 'Can more pupils tell us what more schools would?',
+    source: 'Paper 1 · §§2–4 and Appendix A.2, Theorem A.1',
+    intro: 'Return to the five schools. This time 73 is the observed average, so the true means are uncertain. Every school has the same number of pupils. Fit the population mean directly, then reconstruct it from a sum-to-zero fit. The first two rows should agree for any settings.',
+    tryIt: 'Raise pupils per school to 200, then add schools. Which interval narrows most? Switch to Draws to compare both routes to the population mean.',
+    figure: schoolFitFigure,
+    caption(p, r) {
+      if (p.view === 'draws') {
+        return 'Each curve gives the fraction of 2,000 simulated population means at or below each score. The labels show sample medians. Blue draws come directly from the posterior. Orange draws start with fitted means and put back the missing shift. Both target a mean of <strong>' + fmt(r.direct.mean) + '</strong>. The small gaps are Monte Carlo noise.';
+      }
+      return 'Both routes give a population mean of <strong>' + fmt(r.direct.mean) + '</strong> with SD <strong>'
+        + fmt(Math.sqrt(r.direct.variance)) + '</strong>. Keeping only the conditional means gives the same center with SD '
+        + fmt(Math.sqrt(r.plugIn.variance)) + '. The last row estimates a different quantity, the average true score of these '
+        + p.groups + ' schools. Its posterior mean is ' + fmt(r.fitted.mean) + '.';
+    },
+    body: String.raw`
+      <h3>Reduce the data to one number</h3>
+      <p>In this worked example the prior for the population mean is $N(70,s^2)$. Each school adds an independent deviation with SD $\tau$. Each pupil adds independent noise with SD 12. Hold these scales fixed. We vary the design while keeping the observed average at 73.</p>
+      <p>With $J$ schools and $n$ pupils in each, the school deviations average to $m$ and the pupil errors to $\bar\epsilon$. These averages are independent. Write</p>
+      $$\bar y=\underbrace{\alpha+m}_{\theta}+\bar\epsilon,\qquad
+        v=\frac{\tau^2}{J},\quad e=\frac{12^2}{Jn}.$$
+      <p>Here $v$ is the variance of $m$ and $e$ is the variance of $\bar\epsilon$. Equal enrollment makes the remaining contrasts independent of the grand mean under this Gaussian model. With unequal enrollments, the unweighted average alone would generally lose information.</p>
+      <h3>Route 1 · Fit the population mean</h3>
+      <p>Viewed from $\alpha$, both $m$ and $\bar\epsilon$ are noise. Their sum has variance $v+e$. Updating the prior with this one measurement gives the first row.</p>
+      $$\begin{aligned}
+       E(\alpha\mid y)&=70+\frac{s^2(73-70)}{s^2+v+e},\\
+       V(\alpha\mid y)&=\frac{s^2(v+e)}{s^2+v+e}.
+      \end{aligned}$$
+      <h3>Route 2 · Fit the schools, then recover</h3>
+      <p>Viewed from $\theta$, only the pupil noise remains. Put $W=s^2+v$. The last row updates the induced prior $N(70,W)$ with measurement variance $e$.</p>
+      $$\begin{aligned}
+       E(\theta\mid y)&=70+\frac{W(73-70)}{W+e},\\
+       V(\theta\mid y)&=\frac{We}{W+e}.
+      \end{aligned}$$
+      <p>Put $b=s^2/W$. By <a href="#recover">conditional recovery</a>, the expected population mean given $\theta$ is $70+b(\theta-70)$. Substituting the fitted posterior mean gives the center from Route 1. For uncertainty, apply the law of total variance.</p>
+      $$V(\alpha\mid y)=
+        \underbrace{b^2V(\theta\mid y)}_{\text{across draws}}
+        +\underbrace{bv}_{\text{within a draw}}.$$
+      <p>The blue segment tracks variation in the conditional mean across draws of $\theta$. Orange accounts for uncertainty about the split within each draw. The third row discards orange. You can keep both terms by calculation here or by sampling a common shift for each draw.</p>
+      <details><summary>Check that the variances match</summary>
+        <p>Substitute the expression for $V(\theta\mid y)$ and collect the two terms over one denominator.</p>
+        $$\begin{aligned}
+          b^2\frac{We}{W+e}+bv
+          &=\frac{s^2}{W}\frac{s^2e+v(W+e)}{W+e}\\
+          &=\frac{s^2(v+e)}{W+e}.
+        \end{aligned}$$
+        <p>Both posteriors are Gaussian, so matching means and variances proves equality for this target. The general proof in the previous lesson also covers the joint draw of all effects.</p>
+      </details>
+      <h3>Which sample size matters?</h3>
+      <p>Taking more pupils in the same schools drives $e$ toward zero. We then know $\theta$ almost exactly and still have variance $bv$ about $\alpha$. Adding independent schools drives both $e$ and $v$ down. That distinction is why the two intervals behave differently.</p>
+      <h3>Fit, recover and predict in Stan</h3>
+      <p>The Draws view uses independent Gaussian samples from the formulas above. To try the same model with HMC, download the <a href="schools.stan" download>Stan program</a> and its <a href="schools.json" download>five-school data</a>. The files use the initial settings, including ten observations per school. The five observed school averages are 58, 67, 73, 81 and 86.</p>
+      <details><summary>Read the model and run it with CmdStan</summary>
+        <p>Declare an unconstrained grand mean and a zero-sum vector of standardized deviations. The data supply $\tau$ and $s$. The program computes $v=\tau^2/J$ and $W=s^2+v$ in transformed data.</p>
+        <pre><code>parameters {
+  real theta;
+  sum_to_zero_vector[J] z;
+}
+transformed parameters {
+  vector[J] c = tau * z;
+}
+model {
+  z ~ std_normal();
+  theta ~ normal(mu0, sqrt(W));
+  ybar ~ normal(theta + c, sigma / sqrt(n));
+}</code></pre>
+        <p>The free coordinates of $z$ have unit scale. The group SD belongs in the transformation to $c$. This also avoids counting an extra normalizing factor if $\tau$ becomes a parameter. The scale in the prior for <code>theta</code> depends on inputs, so a pedantic compiler check may flag that prior as missing.</p>
+        <p>In generated quantities draw one shared shift, undo the sweep, then simulate a school and a pupil in that school.</p>
+        <pre><code>real m = normal_rng(v / W * (theta - mu0),
+                    s * sqrt(v / W));
+real alpha = theta - m;
+vector[J] a = c + m;
+real new_school = normal_rng(alpha, tau);
+real new_pupil = normal_rng(new_school, sigma);</code></pre>
+        <p>Create <code>examples/schools/</code> inside your CmdStan directory and put both files there. From the CmdStan directory run the following commands. The example was tested with CmdStan 2.38.</p>
+        <pre><code>make examples/schools/schools
+cd examples/schools
+./schools sample data file=schools.json</code></pre>
+        <p>Check $\alpha+a_j=\theta+c_j$ within each draw. Across draws, compare the mean and SD of <code>alpha</code> to the direct calculation at the initial settings. Agreement in one short run is a check of the recipe. Use multiple chains and inspect diagnostics for inference.</p>
+      </details>`,
+    check: [
+      'If you can measure all pupils perfectly, will the reported population interval have zero width?',
+      'No. We would know this set of schools exactly. Their average deviation from the population is still unknown. A sample of new schools provides information about that difference.',
     ],
   },
   {
@@ -320,9 +453,10 @@ export const lessons = [
     body: String.raw`
       <h3>Separate the two decisions</h3>
       <p>Sweeping removes the average effect. Scaling chooses how the remaining effects move when $\tau$ changes. Suppose observed group averages have precisions $w_j$ and set $W=\operatorname{diag}(w)$. Consider the same physical contrast in two coordinate systems.</p>
-      <p><strong>Physical.</strong> Write $c=Qh$ with $h\sim N(0,\tau^2 I)$. The likelihood contributes $Q^\top W Q$ to precision, the prior adds $\tau^{-2}I$. As $\tau$ approaches zero the allowed range of $h$ collapses. A sampler moving between wide and narrow regions encounters a funnel.</p>
+      <p><strong>Physical.</strong> Write $c=Qh$ with $h\sim N(0,\tau^2 I)$. The likelihood contributes $Q^\top W Q$ to precision, the prior adds $\tau^{-2}I$. As $\tau$ approaches zero the allowed range of $h$ collapses. A sampler moving between wide and narrow regions encounters a <a href="../samplers/#funnel">funnel</a>.</p>
       <p><strong>Standardized.</strong> Write $c=\tau Qz$ with $z\sim N(0,I)$. The precision becomes $I+\tau^2Q^\top WQ$. With weak data it stays near one in each direction. With strong data the product $\tau(Qz)_j$ is pinned near $\bar y_j-\theta$. Increasing $\tau$ forces a compensating decrease in magnitude, tracing a curved path.</p>
-      <p>For $\eta=\log\tau$ the likelihood Fisher cross term is $\tau^2 z^\top Q^\top WQ$. Its prior average vanishes by symmetry even when it is large at individual draws. This helps explain why physical coordinates may suit strong data. Bounded total log-scale curvature near zero also requires bounded log-scale prior curvature.</p>
+      <p>For $\eta=\log\tau$ the likelihood Fisher cross term is $\tau^2 z^\top Q^\top WQ$. Its prior average vanishes by symmetry even when it is large at individual draws. This helps explain why physical coordinates may suit strong data.</p>
+      <p>There is another direction to check. How sharply does the density bend as we change $\eta$ itself? With standardized effects, changing $\eta$ moves the predictor at rate $\tau Qz$. The resulting information goes to zero like $\tau^2$ for fixed $z$ and design. This removes one source of steep curvature near zero. The prior on $\eta$ still contributes its own curvature and can be steep there.</p>
       <details><summary>Derive all six location and scale blocks</summary>
       <p>Cross three choices of group coordinates with keeping or sweeping the shift. In each case the location precision is design transpose times $W$ times design, plus prior precision. Put $q=\tau^{-2}$, $s$ the population prior SD, $V=s^2+\tau^2/J$, and $P=QQ^\top$.</p>
       <p><strong>Centered group means.</strong> Keep $\alpha$ and the actual means $\mu$. The prior penalty $\|\mu-\alpha\mathbf1\|^2/(2\tau^2)$ gives blocks $s^{-2}+Jq$, $-q\mathbf1^\top$, $W+qI$. After integrating the intercept, the mean component of $\mu$ has variance $V$ for its ordinary average. Its precision matrix becomes</p>

@@ -28,11 +28,11 @@ test('follow the gallery, change the example, search the papers and return', asy
   await expect(page.getByRole('dialog').getByRole('img')).toBeVisible();
   await page.keyboard.press('Escape');
   await page.locator('#open-guide').click();
-  await expect(page.locator('#contents a')).toHaveCount(32);
+  await expect(page.locator('#contents a')).toHaveCount(36);
   await page.locator('#search').fill('Note 2.7');
   await expect(page.locator('#contents a')).toHaveAttribute('href', '#agreement');
   await page.locator('#search').fill('Appendix F');
-  await expect(page.locator('#contents a')).toHaveCount(3);
+  await expect(page.locator('#contents a')).toHaveCount(4);
   await page.locator('#search').fill('F.2');
   await page.locator('#contents [href="#scales"]').click();
   await expect(page.locator('#guide')).toBeHidden();
@@ -41,10 +41,39 @@ test('follow the gallery, change the example, search the papers and return', asy
   await page.goBack();
   await expect(input).toHaveValue('0');
   await page.locator('#adjacent [rel="next"]').click();
-  await expect(page).toHaveURL(/#contrasts$/);
+  await expect(page).toHaveURL(/#ridge$/);
   await expect(page.locator('#answer')).not.toHaveAttribute('open', '');
   await page.locator('#answer summary').click();
   await expect(page.locator('#answer p')).toBeVisible();
+});
+
+test('the core route keeps the experiment, skips reference chapters and supports Back', async ({ page }) => {
+  await page.goto('sum-to-zero/#sweep');
+  await page.locator('#param-shift-number').fill('3');
+  await page.locator('#arrows .route').click();
+  await expect(page).toHaveURL(/#core\/sweep$/);
+  await expect(page.locator('#param-shift-number')).toHaveValue('3');
+  await expect(page.locator('#chapters a')).toHaveCount(15);
+  const next = page.locator('#adjacent [rel=next]');
+  for (const id of ['ridge', 'contrasts', 'recover', 'school-fit']) {
+    await next.click();
+    await expect(page.locator('#chapters [aria-current]')).toHaveAttribute('href', '#core/' + id);
+  }
+  await page.getByText('Draws', { exact: true }).click();
+  await expect(page.locator('#caption')).toContainText('2,000');
+  await page.getByText('Read the model and run it with CmdStan').click();
+  await expect(page.locator('#reasoning pre').first()).toContainText('sum_to_zero_vector');
+  await next.click();
+  await expect(page).toHaveURL(/#core\/margins$/);
+  await page.locator('#arrows .route').click();
+  await expect(page.locator('#chapters a')).toHaveCount(36);
+  await page.goBack();
+  await expect(page.locator('#counter')).toContainText('Core route');
+  await page.goBack();
+  await expect(page.locator('#caption')).toContainText('2,000');
+  await page.goto('sum-to-zero/#core/laboratory');
+  await expect(page.locator('#counter')).toContainText('15 / 15');
+  await expect(page.locator('#adjacent a').last()).toHaveAttribute('href', '#prism');
 });
 
 test('the tour follows the experiment and keeps its question readable on a phone', async ({ page }) => {
@@ -106,12 +135,16 @@ test('every lesson renders equations, examples and answers on small screens', as
     expect(result.width, lesson).toBeGreaterThan(300);
     const control = page.locator('#controls input[type=range], #controls select, #controls input[type=radio]:checked').first();
     const original = await page.locator('#diagram .sum-diagram').innerHTML();
-    const end = await control.evaluate(el => el instanceof HTMLInputElement && el.type === 'radio'
-      ? el === el.closest('fieldset')?.querySelector('input')
-      : el instanceof HTMLSelectElement ? el.selectedIndex < el.options.length - 1
-      : el instanceof HTMLInputElement && el.value !== el.max);
-    const toggle = await control.getAttribute('type') === 'radio';
-    await control.press(toggle ? 'ArrowRight' : end ? 'End' : 'Home');
+    // Home and End do not select an option in a closed macOS menu.
+    const selected = await control.evaluate(el => el instanceof HTMLSelectElement ? el.selectedIndex : null);
+    if (selected !== null) {
+      await control.selectOption({ index: selected === 0 ? 1 : 0 });
+    } else if (await control.getAttribute('type') === 'radio') {
+      await control.press('ArrowRight');
+    } else {
+      const atMax = await control.evaluate(el => el instanceof HTMLInputElement && el.value === el.max);
+      await control.press(atMax ? 'Home' : 'End');
+    }
     expect(await page.locator('#diagram .sum-diagram').innerHTML(), lesson).not.toEqual(original);
   }
   expect(errors).toEqual([]);

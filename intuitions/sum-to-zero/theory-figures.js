@@ -13,6 +13,46 @@ const ring = (cx, cy, r, stroke, fill = 'none', dash = '') =>
 /** @param {(t: number) => [number, number]} point */
 const curve = (point, n = 150) => linePath(Array.from({ length: n + 1 }, (_, i) => point(i / n)));
 
+/** @param {Parameters<Runs['margins']>[0]} p @param {ReturnType<Runs['margins']>} r */
+export function margins(p, r) {
+  /** @param {number} v */
+  const value = v => fmt(v, 2).replace(/\.00$/, '');
+  let marks = '';
+  for (const [panel, matrix] of [r.cells, r.interaction].entries()) {
+    const left = 26 + 244 * panel;
+    marks += heading(left + 80, 20, panel ? 'Interaction' : 'Score changes', 'middle')
+      + text(left + 183, 48, 'Avg', 'middle', muted)
+      + text(left - 12, 171, 'Avg', 'middle', muted);
+    for (const [i, row] of matrix.entries()) {
+      const y = 79 + i * 47;
+      marks += heading(left - 12, y + 5, 'AB'[i], 'middle')
+        + text(left + 183, y + 5, value(row.reduce((a, b) => a + b) / 3), 'middle', muted);
+      for (const [j, v] of row.entries()) {
+        const x = left + 26 + j * 52;
+        if (i === 0) {
+          marks += heading(x, 48, String(j + 1), 'middle')
+            + text(x, 171, value((v + matrix[1][j]) / 2), 'middle', muted);
+        }
+        const selected = i === r.row && j === r.column;
+        if (selected) marks += el('rect', { x: x - 24, y: y - 21, width: 48, height: 42,
+          rx: 5, fill: 'none', stroke: ink, 'stroke-width': 2 });
+        marks += rect(x - 23, y - 20, 46, 40, Math.abs(v) < 1e-9 ? 'var(--surface-2)' : v > 0 ? cool : warm, 3)
+          + text(x, y + 5, value(v), 'middle', ink, 15, selected ? 700 : 500);
+      }
+    }
+  }
+  const selected = r.interaction[r.row][r.column];
+  marks += line(240, 6, 240, 181, border) + line(8, 194, 472, 194, border);
+  const terms = [p.change, r.grand, r.rows[r.row], r.columns[r.column], selected];
+  const labels = ['Cell ' + p.cell, 'Grand', 'Row ' + p.cell[0], 'Site ' + p.cell[1], 'Interaction'];
+  for (const [i, x] of [39, 130, 220, 311, 424].entries()) {
+    marks += text(x, 223, labels[i], 'middle', muted) + text(x, 253, value(terms[i]), 'middle', ink, 18, 650);
+    if (i) marks += text([0, 84, 175, 265, 360][i], 253, i === 1 ? '=' : '+', 'middle', muted, 18);
+  }
+  return svg(270, 'Score changes and double-centered values. Cell ' + p.cell + ' changes by '
+    + value(p.change) + '. Its interaction is ' + value(selected) + '. Interaction margins average to zero.', marks);
+}
+
 /** @param {Parameters<Runs['row-split']>[0]} p @param {ReturnType<Runs['row-split']>} r */
 export function rowSplit(p, r) {
   const sd = Math.sqrt(r.variance), predictive = Math.sqrt(r.predictiveVariance);

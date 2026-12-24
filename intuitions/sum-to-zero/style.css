@@ -28,6 +28,8 @@ summary { cursor: pointer; }
 #arrows { gap: 0.35rem; }
 #arrows a { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; font-size: 1.3rem; border: 1px solid var(--border); border-radius: 50%; color: var(--text); text-decoration: none; }
 #arrows a:hover { color: var(--primary); border-color: currentColor; }
+#arrows .route { width: auto; color: var(--primary); font-size: 0.84rem; font-weight: 600; border: 0; padding-inline: 0.45rem; }
+#arrows .route:hover { text-decoration: underline; }
 #question { font-size: clamp(2rem, 1.5rem + 1.5vw, 2.9rem); line-height: 1.1; margin: 0.65rem 0 1rem; text-wrap: balance; letter-spacing: -0.02em; outline: none; }
 .reading { max-width: var(--prose-width); margin: 0; font: 1.15rem/1.57 var(--serif); }
 #intro { text-wrap: pretty; }
@@ -59,6 +61,8 @@ summary { cursor: pointer; }
 #issues { margin-bottom: 0; color: var(--alert); font-size: 0.87rem; }
 .text h3 { font-size: 1.55rem; margin: 1.8rem 0 0.7rem; text-wrap: balance; }
 .text p { margin: 0.7rem 0; }
+.text pre { background: var(--surface); padding: 1rem; border: 1px solid var(--border); border-radius: 6px; overflow: auto; font: 0.92rem/1.5 monospace; }
+.text p code { font-size: 0.9em; overflow-wrap: anywhere; }
 .text details:not(#answer) { padding: 0.8rem 0; border-block: 1px solid var(--border); }
 .text details + details { border-block-start: 0; }
 .text summary, .key summary { color: var(--primary); font: 550 0.98rem/1.5 var(--sans); }
@@ -116,6 +120,8 @@ summary { cursor: pointer; }
   .reading { font-size: 1.09rem; }
   .text h3 { font-size: 1.35rem; }
   #counter { max-width: 62%; letter-spacing: 0.05em; }
+  #arrows { flex-shrink: 0; }
+  #arrows .route { font-size: 0.78rem; padding-inline: 0.15rem; }
   #question { font-size: 1.95rem; }
   #open-guide { font-size: 0.8rem; padding-inline: 0.6rem; }
   #arrows a, .entry-head button, .toggle label { min-height: 44px; }

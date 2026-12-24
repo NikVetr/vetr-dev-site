@@ -35,8 +35,50 @@ export function sweepFigure(p, r) {
       + text(x(score), y + 5, String(score), 'middle', 'var(--surface)', 14, 650)
       + text(474, y + 5, signed(r.effects[i]), 'end', b, 16, 600);
   });
-  return svg(302, 'Fixed school scores and deviations from population mean ' + fmt(r.alpha, 1)
-    + '. School average 73. Pupil counts at left.', marks);
+  const pupil = x(r.pupilMean);
+  marks += line(82, 314, 394, 314, grid) + line(grand, 306, grand, 322, a, 2)
+    + line(grand, 314, pupil, 314, c, 3) + dot(pupil, 314, 6, c)
+    + text(pupil, 341, 'Pupil average  ' + fmt(r.pupilMean, 1), 'middle', ink, 16, 650);
+  return svg(351, 'Fixed school scores and deviations from population mean ' + fmt(r.alpha, 1)
+    + '. School average 73. Pupil average ' + fmt(r.pupilMean, 1) + '. Pupil counts at left.', marks);
+}
+
+/** @param {any} p @param {ReturnType<typeof models.ridge.run>} r */
+export function ridgeFigure(p, r) {
+  let marks = '';
+  for (const [i, t] of [r.pop, r.s2z].entries()) {
+    const cx = i ? 361 : 119, cy = 157;
+    const extent = 2.4 / Math.sqrt(t.slow), scale = 100 / extent;
+    const cos = Math.cos(t.angle), sin = Math.sin(t.angle);
+    marks += text(cx, 17, i ? 'S2Z' : 'POP', 'middle', ink, 16, 650)
+      + text(cx, 39, i ? 'Scaled contrast' : 'Mean deviation', 'middle', muted)
+      + line(cx - 101, cy, cx + 101, cy, grid) + line(cx, cy - 101, cx, cy + 101, grid);
+    for (const radius of [2, 1]) {
+      /** @type {[number,number][]} */
+      const curve = Array.from({ length: 121 }, (_, k) => {
+        const phase = k * Math.PI / 60;
+        const v = scale * radius * Math.cos(phase) / Math.sqrt(t.fast);
+        const w = scale * radius * Math.sin(phase) / Math.sqrt(t.slow);
+        return [cx + v * cos - w * sin, cy - v * sin - w * cos];
+      });
+      marks += path(linePath(curve), a, 1.5, 'var(--a-soft)');
+    }
+    if (!i) {
+      const shift = scale * r.ridgeOffset;
+      marks += line(cx - 100 + shift, cy - 100, cx + 100, cy + 100 - shift, muted, 1.6, '5 4');
+    }
+    /** @type {[number,number][]} */
+    const points = t.points.map(([x, y]) => [cx + scale * x, cy - scale * y]);
+    const [x, y] = points[points.length - 1];
+    marks += path(linePath(points), b, 2.5) + dot(cx, cy, 3.8, ink)
+      + dot(x, y, 6.5, 'var(--surface)') + dot(x, y, 5, b)
+      + text(cx, 275, i ? 'Fitted mean' : 'Population mean', 'middle', ink, 15, 600)
+      + text(cx, 296, 'Both axes ±' + fmt(extent, 1) + ' points', 'middle', muted)
+      + text(cx, 325, 'Frequency ratio  ' + fmt(t.frequencyRatio, 2), 'middle', ink, 16, 650);
+  }
+  return svg(339, 'Posterior contours around the modes. The dashed line marks equal predictions. After '
+    + p.steps + ' leapfrog steps, the fast to slow frequency ratios are ' + fmt(r.pop.frequencyRatio)
+    + ' for POP and ' + fmt(r.s2z.frequencyRatio) + ' for S2Z.', marks + line(240, 3, 240, 330, grid));
 }
 
 /** @param {number} x @param {number} y @param {number[][]} matrix @param {number} size */
@@ -56,15 +98,48 @@ function matrixGrid(x, y, matrix, size) {
   return marks;
 }
 
+// Look straight down the (1,1,1) direction. Use one fixed orthonormal frame
+// for all three maps so that changing a basis cannot turn a circle by scaling.
+/** @param {number[][]} Q @param {boolean} isometric */
+function contrastPlane(Q, isometric) {
+  /** @param {number[]} v @returns {[number, number]} */
+  const project = v => [121 + 49 * (v[0] - v[1]) / Math.sqrt(2),
+    108 - 49 * (v[0] + v[1] - 2 * v[2]) / Math.sqrt(6)];
+  /** @type {[number, number][]} */
+  const boundary = Array.from({ length: 121 }, (_, i) => {
+    const angle = i * Math.PI / 60;
+    return project(Q.map(([v, w]) => v * Math.cos(angle) + w * Math.sin(angle)));
+  });
+  let marks = path(linePath(boundary), a, 2, 'var(--a-soft)');
+  for (const [i, label] of ['A', 'B', 'C'].entries()) {
+    const [x, y] = project([0, 1, 2].map(j => j === i ? 2.5 : 0));
+    marks += line(121, 108, x, y, muted, 1, '3 4') + text(x, y + 5, label, 'middle', ink, 15, 650);
+  }
+  for (const k of [0, 1]) {
+    const [x, y] = project(Q.map(row => row[k]));
+    marks += line(121, 108, x, y, b, 3) + dot(x, y, 4, b);
+  }
+  return marks + dot(121, 108, 3, ink)
+    + text(239, 46, 'The zero-sum plane', 'start', ink, 16, 600)
+    + text(239, 74, 'A + B + C = 0', 'start', muted)
+    + line(240, 104, 258, 104, b, 3) + text(269, 109, 'Two basis vectors')
+    + line(240, 131, 258, 131, a, 3) + text(269, 136, 'Image of a unit circle')
+    + text(239, 174, isometric ? 'Lengths stay the same.' : 'The circle stretches.', 'start', ink, 15, 600)
+    + line(7, 225, 473, 225, grid);
+}
+
 /** @param {any} p @param {ReturnType<typeof models.contrasts.run>} r */
 export function contrastsFigure(p, r) {
   const left = r.interaction ?? r.Q;
-  const height = 50 + p.groups * 46;
+  const plane = !r.interaction && p.groups === 3;
+  const top = plane ? 234 : 0;
+  const height = top + 50 + p.groups * 46;
   const titles = r.interaction ? ['Interaction', 'Cov. with last cell'] : ['Map into groups', 'Group covariance'];
-  return svg(height, titles.join(' and ') + '. Blue values are positive and orange values are negative.',
-    text(117, 23, titles[0], 'middle', ink, 16, 600)
-    + text(359, 23, titles[1], 'middle', ink, 16, 600)
-    + matrixGrid(117, 37, left, 46) + matrixGrid(359, 37, r.covariance, 46));
+  return svg(height, (plane ? 'The zero-sum plane viewed along the shared mean. ' : '') +
+    titles.join(' and ') + '. In the matrices blue values are positive and orange values are negative.',
+    (plane ? contrastPlane(r.Q, p.basis !== 'negative') : '') + text(117, top + 23, titles[0], 'middle', ink, 16, 600)
+    + text(359, top + 23, titles[1], 'middle', ink, 16, 600)
+    + matrixGrid(117, top + 37, left, 46) + matrixGrid(359, top + 37, r.covariance, 46));
 }
 
 /** @param {number} lo @param {number} hi @param {number} height
@@ -114,6 +189,70 @@ export function recoverFigure(p, r) {
       { m: r.conditionalMean, sd: r.conditionalSD, color: a, dashed: false },
     ], 480, r.shift)
     + text(240, 273, 'Mean deviation across groups', 'middle', muted));
+}
+
+/** @param {any} p @param {ReturnType<typeof models['school-fit']['run']>} r */
+export function schoolFitFigure(p, r) {
+  if (r.samples.length) {
+    const sd = Math.sqrt(r.direct.variance);
+    const x = scaleLinear([-3.5, 3.5], [33, 458]), y = scaleLinear([0, 1], [239, 44]);
+    let marks = line(x(-3.5), y(0), x(3.5), y(0), muted);
+    for (const t of [0, 0.5, 1]) {
+      marks += line(33, y(t), 458, y(t), grid) + text(25, y(t) + 5, fmt(t, 1), 'end', muted);
+    }
+    for (const z of [-3, -1.5, 0, 1.5, 3]) {
+      marks += text(x(z), 263, fmt(r.direct.mean + sd * z), 'middle', muted);
+    }
+    for (const key of /** @type {const} */ (['pop', 'recovered'])) {
+      const values = r.samples.map(s => s[key]).sort((u, v) => u - v);
+      const pop = key === 'pop', color = pop ? a : b, left = pop ? 48 : 242;
+      const median = values[values.length / 2];
+      const dash = pop ? '' : '6 4';
+      marks += line(left, 19, left + 25, 19, color, 3, dash)
+        + text(left + 34, 24, (pop ? 'POP' : 'Recovered') + '   ' + fmt(median), 'start', ink, 15, 600);
+      const below = values.filter(v => v < r.direct.mean - 3.5 * sd).length;
+      let d = 'M' + x(-3.5) + ' ' + y(below / values.length);
+      values.forEach((v, i) => {
+        const z = (v - r.direct.mean) / sd;
+        if (Math.abs(z) <= 3.5) d += 'H' + x(z).toFixed(2) + 'V' + y((i + 1) / values.length).toFixed(2);
+      });
+      marks += path(d + 'H' + x(3.5), color, pop ? 3.5 : 2.5, 'none', dash);
+    }
+    return svg(317, 'Empirical cumulative distributions for direct and reconstructed population means. Both use 2,000 independent draws.',
+      marks + text(240, 299, 'Population mean in points', 'middle', ink, 16, 550));
+  }
+  const rows = [
+    { name: 'Direct POP', fit: r.direct, color: ink },
+    { name: 'Recovered POP', fit: r.recovered, color: a },
+    { name: 'Mean only', fit: r.plugIn, color: b },
+    { name: 'Fitted schools', fit: r.fitted, color: c },
+  ];
+  const half = Math.max(4, ...rows.map(({ fit }) =>
+    Math.ceil(Math.abs(fit.mean - 72) + 2 * Math.sqrt(fit.variance))));
+  const x = scaleLinear([72 - half, 72 + half], [146, 412]);
+  let marks = text(8, 22, 'Estimate', 'start', muted)
+    + text(279, 22, 'Mean and 95% interval', 'middle', muted)
+    + text(469, 22, 'SD', 'end', muted);
+  for (const t of niceTicks(72 - half, 72 + half, 6)) {
+    marks += line(x(t), 33, x(t), 208, grid) + text(x(t), 228, t, 'middle', muted);
+  }
+  for (const [i, { name, fit, color }] of rows.entries()) {
+    const y = 52 + 46 * i, sd = Math.sqrt(fit.variance);
+    marks += text(8, y + 5, name, 'start', ink, 15, 550)
+      + line(x(fit.mean - 1.96 * sd), y, x(fit.mean + 1.96 * sd), y, color, 5)
+      + dot(x(fit.mean), y, 7, 'var(--surface)') + dot(x(fit.mean), y, 5, color)
+      + text(469, y + 5, fmt(sd), 'end');
+  }
+  const retained = r.plugIn.variance / r.recovered.variance;
+  marks += line(8, 245, 472, 245, grid)
+    + text(8, 271, 'Variance of the mean', 'start', ink, 15, 600)
+    + text(470, 271, fmt(100 * (1 - retained), 1) + '% lost with mean only', 'end', ink, 15, 600)
+    + rect(9, 284, 462 * retained, 13, a)
+    + rect(9 + 462 * retained, 284, 462 * (1 - retained), 13, b)
+    + text(9, 320, 'From fitted means', 'start', ink) + text(470, 320, 'From recovery', 'end', ink);
+  return svg(333, 'Direct and recovered intervals coincide at a mean of ' + fmt(r.direct.mean)
+    + '. The conditional mean alone has SD ' + fmt(Math.sqrt(r.plugIn.variance))
+    + ' instead of ' + fmt(Math.sqrt(r.direct.variance)) + '.', marks);
 }
 
 /** @param {any} p @param {ReturnType<typeof models.together.run>} r */

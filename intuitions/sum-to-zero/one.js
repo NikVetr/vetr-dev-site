@@ -1,5 +1,7 @@
 // Deterministic examples. Innovation controls stand in for individual draws.
 import { addScaled, dot, matVec, solve } from '../lib/linalg.js';
+import { mulberry32 } from '../../shared/rng.js';
+import { standardNormal } from '../lib/normal.js';
 
 /** @param {number[]} values */
 const sum = values => values.reduce((a, b) => a + b, 0);
@@ -70,6 +72,76 @@ function recover({ groups, prior, theta, z }) {
     shift, alpha: theta - shift, newMean: theta - conditionalMean,
     newGroupVariance: conditionalSD ** 2 + tau ** 2,
   };
+}
+
+// Unit-mass leapfrog in two posterior coordinates, starting at the mode.
+// The modal coordinates are subtracted so the gradient is just P times q.
+/** @param {number} a @param {number} cross @param {number} b @param {number} steps */
+function trajectory(a, cross, b, steps) {
+  const gap = Math.hypot(a - b, 2 * cross);
+  const fast = (a + b + gap) / 2, slow = (a + b - gap) / 2;
+  const angle = Math.atan2(2 * cross, a - b) / 2;
+  const h = 0.75 / Math.sqrt(fast);
+  let x = 0, y = 0, px = 1.5, py = -0.45;
+  const points = [[x, y]];
+  for (let i = 0; i < steps; i++) {
+    px -= h / 2 * (a * x + cross * y);
+    py -= h / 2 * (cross * x + b * y);
+    x += h * px;
+    y += h * py;
+    px -= h / 2 * (a * x + cross * y);
+    py -= h / 2 * (cross * x + b * y);
+    points.push([x, y]);
+  }
+  return { precision: [[a, cross], [cross, b]], fast, slow, angle, h, points,
+    frequencyRatio: Math.sqrt(fast / slow) };
+}
+
+/** @param {{pupils:number, steps:number}} params */
+function ridge({ pupils, steps }) {
+  const fit = schoolFit({ pupils, groups: 5, prior: 4, tau: 6 });
+  const c = 1 / fit.error;
+  // The second S2Z axis is a unit school contrast divided by sqrt(J).
+  // It then has the same measurement variance as the ordinary mean.
+  return {
+    pop: trajectory(1 / 16 + c, c, 1 / fit.shift + c, steps),
+    s2z: trajectory(1 / (16 + fit.shift) + c, 0, 1 / fit.shift + c, steps),
+    ridgeOffset: fit.observed - fit.fitted.mean,
+  };
+}
+
+// A balanced normal fit. Contrasts are independent of the sample grand mean
+// given these scales. Compute both routes separately so we can check equality.
+/** @param {{groups:number, pupils:number, prior:number, tau:number, view?:string}} params */
+function schoolFit({ groups, pupils, prior, tau, view }) {
+  const observed = 73, baseline = 70;
+  const error = 12 ** 2 / (groups * pupils);
+  const shift = tau ** 2 / groups;
+  const priorVariance = prior ** 2;
+  /** @param {number} variance @param {number} noise */
+  function update(variance, noise) {
+    const weight = variance / (variance + noise);
+    return { mean: baseline + weight * (observed - baseline), variance: weight * noise };
+  }
+  const direct = update(priorVariance, error + shift);
+  const fitted = update(priorVariance + shift, error);
+  const fraction = priorVariance / (priorVariance + shift);
+  const conditional = fraction * shift;
+  const plugIn = {
+    mean: baseline + fraction * (fitted.mean - baseline),
+    variance: fraction ** 2 * fitted.variance,
+  };
+  const recovered = { mean: plugIn.mean, variance: plugIn.variance + conditional };
+  const result = { observed, baseline, error, shift, direct, fitted, plugIn, conditional, recovered };
+  if (view !== 'draws') return { ...result, samples: [] };
+  const rng = mulberry32(421);
+  const samples = Array.from({ length: 2000 }, () => {
+    const pop = direct.mean + Math.sqrt(direct.variance) * standardNormal(rng);
+    const theta = fitted.mean + Math.sqrt(fitted.variance) * standardNormal(rng);
+    const m = (1 - fraction) * (theta - baseline) + Math.sqrt(conditional) * standardNormal(rng);
+    return { pop, theta, shift: m, recovered: theta - m };
+  });
+  return { ...result, samples };
 }
 
 // One varying intercept A and a correlated (intercept, slope) pair B.
@@ -161,10 +233,17 @@ export const models = {
     },
     run: sweep,
   },
+  ridge: {
+    controls: {
+      pupils: { label: 'Pupils per school', min: 1, max: 200, step: 1, value: 40 },
+      steps: { label: 'Leapfrog steps', min: 1, max: 40, step: 1, value: 8 },
+    },
+    run: ridge,
+  },
   contrasts: {
     controls: {
       basis: { label: 'Construction', options: { negative: 'Negative sum', helmert: 'Helmert', reflection: 'Householder' }, value: 'helmert' },
-      groups: { label: 'Levels', min: 3, max: 5, step: 1, value: 4 },
+      groups: { label: 'Levels', min: 3, max: 5, step: 1, value: 3 },
       shape: { label: 'Shape', options: { vector: 'One factor', tensor: 'Two factors' }, value: 'vector' },
       law: { label: 'Free prior', options: { gaussian: 'Gaussian', student: 'Student t₄' }, value: 'gaussian' },
     },
@@ -178,6 +257,16 @@ export const models = {
       z: { label: 'Standard normal draw', min: -2, max: 2, step: 0.1, value: 0.5 },
     },
     run: recover,
+  },
+  'school-fit': {
+    controls: {
+      pupils: { label: 'Pupils per school', min: 1, max: 200, step: 1, value: 10 },
+      groups: { label: 'Schools', min: 2, max: 50, step: 1, value: 5 },
+      tau: { label: 'School SD', min: 0.5, max: 12, step: 0.5, value: 6 },
+      prior: { label: 'Population prior SD', min: 0.5, max: 12, step: 0.5, value: 4 },
+      view: { label: 'Compare', options: { intervals: 'Intervals', draws: 'Draws' }, value: 'intervals' },
+    },
+    run: schoolFit,
   },
   together: {
     controls: {

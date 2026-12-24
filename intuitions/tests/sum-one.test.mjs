@@ -23,6 +23,35 @@ test('each school mean survives a shift and the pupil mean changes with enrollme
   });
 });
 
+test('replication stiffens the POP ridge but leaves measured directions comparably scaled', () => {
+  const start = models.ridge.run({ pupils: 1, steps: 1 });
+  const end = models.ridge.run({ pupils: 200, steps: 40 });
+  // Moving along (1,-1) costs only prior precision. In the orthogonal
+  // direction another 199 pupils per school add 4 * 199 * 5 / 144.
+  const along = [1, -1], across = [1, 1];
+  for (const { pop } of [start, end]) {
+    close(dot(along, matVec(pop.precision, along)), 1 / 16 + 5 / 36);
+  }
+  close(dot(across, matVec(end.pop.precision, across))
+    - dot(across, matVec(start.pop.precision, across)), 4 * 199 * 5 / 144);
+  close(end.pop.frequencyRatio, 11.793097486845113);
+  assert.ok(end.s2z.frequencyRatio < 1.01);
+  for (const t of [end.pop, end.s2z]) {
+    const P = t.precision;
+    close(t.fast * t.slow, P[0][0] * P[1][1] - P[0][1] ** 2);
+    close(t.h * Math.sqrt(t.fast), 0.75);
+    assert.equal(t.points.length, 41);
+    close(t.points[1][0], 1.5 * t.h);
+    close(t.points[1][1], -0.45 * t.h);
+    // Eliminate momentum to check the position recurrence independently.
+    for (let k = 1; k < t.points.length - 1; k++) {
+      const acceleration = matVec(P, t.points[k]);
+      acceleration.forEach((a, i) => close(
+        t.points[k + 1][i] - 2 * t.points[k][i] + t.points[k - 1][i], -(t.h ** 2) * a));
+    }
+  }
+});
+
 test('orthonormal bases agree on projected covariance and all margins vanish', () => {
   for (const basis of ['helmert', 'reflection', 'negative']) {
     const params = { basis, groups: 5, law: 'student' };
@@ -49,6 +78,33 @@ test('Gaussian recovery agrees with completing the square and predicts a fresh g
   close(r.conditionalMean, p.theta * variance / p.prior ** 2);
   close(r.alpha + r.shift, p.theta);
   close(r.newGroupVariance, variance + r.tau ** 2);
+});
+
+test('direct and recovered school posteriors agree, including uncertainty within a draw', () => {
+  for (const groups of [2, 5, 50]) for (const pupils of [1, 10, 200]) {
+    for (const prior of [0.5, 12]) for (const tau of [0.5, 12]) {
+      const r = models['school-fit'].run({ groups, pupils, prior, tau });
+      const precision = groups / (tau ** 2 + 144 / pupils);
+      const variance = 1 / (1 / prior ** 2 + precision);
+      close(r.direct.mean, variance * (70 / prior ** 2 + 73 * precision));
+      close(r.direct.variance, variance);
+      close(r.recovered.mean, r.direct.mean);
+      close(r.recovered.variance, variance);
+      close(r.recovered.variance - r.plugIn.variance, 1 / (1 / prior ** 2 + groups / tau ** 2));
+    }
+  }
+});
+
+test('the empirical comparison samples one common shift per fitted mean', () => {
+  const fit = models['school-fit'].run({ groups: 5, pupils: 10, tau: 6, prior: 4, view: 'draws' });
+  assert.equal(fit.samples.length, 2000);
+  fit.samples.forEach(s => close(s.shift + s.recovered, s.theta));
+  for (const key of /** @type {const} */ (['pop', 'recovered'])) {
+    const mean = sum(fit.samples.map(s => s[key])) / fit.samples.length;
+    const variance = sum(fit.samples.map(s => (s[key] - mean) ** 2)) / (fit.samples.length - 1);
+    assert.ok(Math.abs(mean - fit.direct.mean) < 4 * Math.sqrt(fit.direct.variance / fit.samples.length));
+    assert.ok(Math.abs(variance / fit.direct.variance - 1) < 4 * Math.sqrt(2 / (fit.samples.length - 1)));
+  }
 });
 
 test('Matheron correction matches both centered design columns and conditional precision', () => {

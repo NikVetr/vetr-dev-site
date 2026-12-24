@@ -23,7 +23,7 @@ const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-10, x + ' ≠ ' + y);
 test('each lesson and control endpoint returns valid JSON and a labeled figure', () => {
   const lessons = [...one, ...theory, ...computing, ...evidence];
   assert.deepEqual(lessons.map(l => l.id), Object.keys(models));
-  assert.equal(lessons.length, 32);
+  assert.equal(lessons.length, 36);
   for (const lesson of lessons) {
     const cases = [{}];
     for (const [key, spec] of Object.entries(models[lesson.id].controls)) {

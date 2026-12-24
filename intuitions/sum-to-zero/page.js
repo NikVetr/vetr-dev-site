@@ -15,19 +15,28 @@ const sections = [
   { name: 'Interactions', lessons: theory },
   { name: 'Checking recovery', lessons: computing.slice(0, 3) },
   { name: 'Sampling efficiency', lessons: computing.slice(3) },
-  { name: 'Detecting effects', lessons: evidence.slice(0, 4) },
-  { name: 'Applications', lessons: evidence.slice(4) },
+  { name: 'Detecting effects', lessons: evidence.slice(0, 5) },
+  { name: 'Applications', lessons: evidence.slice(5) },
 ];
 const lessons = sections.flatMap(s => s.lessons);
 const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
+const core = [
+  'sweep', 'ridge', 'contrasts', 'recover', 'school-fit', 'margins', 'row-split', 'tensor',
+  'conditioning', 'sparse-cells', 'check-draw', 'benchmarks', 'calls', 'power', 'laboratory',
+].map(id => byId.get(id));
 const saved = new Map();
 const get = (/** @type {string} */ id) => document.getElementById(id);
 const guide = /** @type {HTMLDialogElement} */ (get('guide'));
 const larger = /** @type {HTMLDialogElement} */ (get('larger'));
 const search = /** @type {HTMLInputElement} */ (get('search'));
+/** @param {Lesson} lesson @param {Lesson[]} sequence */
+const number = (lesson, sequence) => String(sequence.indexOf(lesson) + 1).padStart(2, '0');
+/** @param {string} hash */
+const linkedLesson = hash => byId.get(hash.replace(/^#(core\/)?/, ''));
+const here = () => linkedLesson(location.hash) || lessons[0];
+const inCore = () => location.hash.startsWith('#core/') && core.includes(here());
 /** @param {Lesson} lesson */
-const number = lesson => String(lessons.indexOf(lesson) + 1).padStart(2, '0');
-const here = () => byId.get(location.hash.slice(1)) || lessons[0];
+const address = lesson => (inCore() && core.includes(lesson) ? '#core/' : '#') + lesson.id;
 /** @type {Lesson} */
 let current;
 /** @type {Params} */
@@ -49,8 +58,10 @@ function typeset(html) {
 /** @param {Lesson} lesson */
 function lessonLink(lesson, detailed = false) {
   const active = lesson === current ? ' aria-current="page"' : '';
-  return `<a href="#${lesson.id}"${active}><span>${number(lesson)}</span><span>${escapeXml(lesson.title)}
-    ${detailed ? `<small>${escapeXml(lesson.source)}</small>` : ''}</span></a>`;
+  const sequence = !detailed && inCore() ? core : lessons;
+  const kind = core.includes(lesson) ? 'Core' : 'Reference';
+  return `<a href="${address(lesson)}"${active}><span>${number(lesson, sequence)}</span><span>${escapeXml(lesson.title)}
+    ${detailed ? `<small>${kind} · ${escapeXml(lesson.source)}</small>` : ''}</span></a>`;
 }
 
 // Find individual sections inside citations such as B.1–B.2 or Notes 2.6–2.8.
@@ -59,8 +70,10 @@ function matches(lesson, query) {
   const section = /^(appendix |notes? )?([a-f1-5])(?:\.(\d+))?$/.exec(query);
   if (section) {
     const [, kind, prefix, part] = section;
-    if (kind && !lesson.source.startsWith(kind === 'appendix ' ? 'Paper 1' : 'Paper 2')) return false;
-    for (const [, group, start, end = start] of lesson.source.toLowerCase().matchAll(/\b([a-f1-5])\.(\d+)(?:–\1\.(\d+))?/g)) {
+    const papers = lesson.source.split(/ · (?=Paper )/);
+    const source = kind ? papers.find(p => p.startsWith(kind === 'appendix ' ? 'Paper 1' : 'Paper 2')) : lesson.source;
+    if (!source) return false;
+    for (const [, group, start, end = start] of source.toLowerCase().matchAll(/\b([a-f1-5])\.(\d+)(?:–\1\.(\d+))?/g)) {
       if (prefix === group && (!part || (+start <= +part && +part <= +end))) return true;
     }
     return false;
@@ -79,17 +92,28 @@ function renderContents() {
 }
 
 function navigation() {
-  const index = lessons.indexOf(current);
+  const sequence = inCore() ? core : lessons;
+  const index = sequence.indexOf(current);
   const section = sections.find(s => s.lessons.includes(current));
   get('chapters').innerHTML = sections.map(s =>
     `<details ${s === section ? 'open' : ''}><summary>${s.name}</summary>
-      ${s.lessons.map(l => lessonLink(l)).join('')}</details>`).join('');
-  get('counter').innerHTML = `<span>${number(current)} / ${lessons.length}</span> ${section.name}`;
-  const previous = lessons[index - 1], next = lessons[index + 1];
-  get('arrows').innerHTML = (previous ? `<a href="#${previous.id}" aria-label="Previous lesson" title="${escapeXml(previous.title)}">←</a>` : '') +
-    (next ? `<a href="#${next.id}" aria-label="Next lesson" title="${escapeXml(next.title)}">→</a>` : '');
-  get('adjacent').innerHTML = (previous ? `<a href="#${previous.id}"><small>← Previous</small>${escapeXml(previous.title)}</a>` : '') +
-    (next ? `<a rel="next" href="#${next.id}"><small>Next →</small>${escapeXml(next.title)}</a>` : '<a href="#sweep">Back to the first lesson ↑</a>');
+      ${s.lessons.filter(l => sequence.includes(l)).map(l => lessonLink(l)).join('')}</details>`).join('');
+  get('counter').innerHTML = `<span>${number(current, sequence)} / ${sequence.length}</span> ${inCore() ? 'Core route' : section.name}`;
+  const previous = sequence[index - 1], next = sequence[index + 1];
+  const route = inCore() ? `<a class="route" href="#${current.id}">Full series</a>`
+    : index === 0 ? `<a class="route" href="#core/sweep">Core route · ${core.length}</a>` : '';
+  get('arrows').innerHTML = route + (previous ? `<a href="${address(previous)}" aria-label="Previous lesson" title="${escapeXml(previous.title)}">←</a>` : '') +
+    (next ? `<a href="${address(next)}" aria-label="Next lesson" title="${escapeXml(next.title)}">→</a>` : '');
+  get('adjacent').innerHTML = (previous ? `<a href="${address(previous)}"><small>← Previous</small>${escapeXml(previous.title)}</a>` : '') +
+    (next ? `<a rel="next" href="${address(next)}"><small>Next →</small>${escapeXml(next.title)}</a>`
+      : inCore() ? '<a href="#prism">Explore the other applications →</a>' : '<a href="#sweep">Back to the first lesson ↑</a>');
+  for (const link of get('reasoning').querySelectorAll('a[href^="#"]')) {
+    const target = linkedLesson(link.getAttribute('href'));
+    if (target) link.setAttribute('href', address(target));
+  }
+}
+
+function reading() {
   document.title = current.title + ' · Sum-to-zero constraints · Statistical Intuitions';
   get('question').textContent = current.question;
   get('intro').innerHTML = typeset(current.intro);
@@ -161,7 +185,8 @@ function load(resolved, result) {
   params = resolved;
   if (current !== lesson) {
     current = lesson;
-    if (here() !== current) history.replaceState(null, '', '#' + current.id);
+    if (here() !== current) history.replaceState(null, '', address(current));
+    reading();
     navigation();
   }
   controls();
@@ -201,16 +226,17 @@ get('diagram').addEventListener('click', () => {
 document.addEventListener('click', event => {
   if (!(event.target instanceof Element)) return;
   const link = event.target.closest('a[href^="#"]');
-  if (link && byId.has(link.getAttribute('href').slice(1)) && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+  if (link && linkedLesson(link.getAttribute('href')) && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
     if (guide.open) guide.close();
-    if (link.getAttribute('href') === '#' + current.id) {
+    if (linkedLesson(link.getAttribute('href')) === current) {
       get('question').focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
   }
 });
 window.addEventListener('hashchange', () => {
-  if (location.hash && !byId.has(location.hash.slice(1))) return;
+  if (location.hash && !linkedLesson(location.hash)) return;
   const lesson = here().id;
   if (lesson !== current.id) api.submit({ entry: ENTRY, params: saved.get(lesson) || { lesson } });
+  else navigation();
 });

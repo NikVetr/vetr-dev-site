@@ -5,6 +5,22 @@ import { models } from '../sum-to-zero/evidence.js';
 /** @param {number} a @param {number} b */
 const near = (a, b, tolerance = 1e-10) => assert.ok(Math.abs(a - b) < tolerance, a + ' versus ' + b);
 
+test('Table S7 distinguishes signed power, table mean FDP and pooled errors', () => {
+  const ten = models.power.run({ target: 'ten', method: 'Mixture EB' });
+  const five = models.power.run({ target: 'five', method: 'Mixture EB' });
+  assert.equal(ten.rows.length, 7);
+  for (const [i, row] of ten.rows.entries()) {
+    const { weak, strong, errors, calls } = row.counts;
+    assert.equal(weak + strong + errors, calls);
+    near((weak + strong) / 16, row.power, 0.051);
+    assert.equal(five.rows[i].counts, null);
+    assert.ok(five.rows[i].power <= row.power);
+  }
+  const { meanFDP, counts } = ten.rows[ten.selected];
+  assert.equal(meanFDP, 5.8);
+  near(100 * counts.errors / counts.calls, 79.7, 0.05);
+});
+
 test('alternating cubes preserve every margin and use the five-count scale at both densities', () => {
   for (const pattern of /** @type {const} */ (['sparse', 'dense'])) {
     const example = models.signals.run({ pattern, counts: 'two' });

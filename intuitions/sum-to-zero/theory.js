@@ -9,6 +9,22 @@ const sum = values => values.reduce((a, b) => a + b, 0);
 const axes = ['1', '2', '3'];
 const blocks = ['', '1', '2', '3', '12', '13', '23', '123'];
 
+/** @param {{cell:string, change:number, pattern:string}} params */
+function margins({ cell, change, pattern }) {
+  const row = cell[0] === 'A' ? 0 : 1, column = Number(cell[1]) - 1;
+  const cells = Array.from({ length: 2 }, (_, i) => [0, 1, 2].map(j => {
+    if (pattern === 'single') return i === row && j === column ? change : 0;
+    const sign = j === column ? 1 : j === (column + 1) % 3 ? -1 : 0;
+    return (i === row ? change : -change) * sign;
+  }));
+  const rowMeans = cells.map(values => sum(values) / 3);
+  const columnMeans = cells[0].map((v, j) => (v + cells[1][j]) / 2);
+  const grand = sum(rowMeans) / 2;
+  const rows = rowMeans.map(m => m - grand), columns = columnMeans.map(m => m - grand);
+  const interaction = cells.map((values, i) => values.map((v, j) => v - grand - rows[i] - columns[j]));
+  return { row, column, cells, grand, rowMeans, columnMeans, rows, columns, interaction };
+}
+
 /** @param {{block:string, interaction:number, q:number, draw:number}} params */
 function allocate({ block, interaction, q, draw }) {
   const subset = block === 'mean' ? '' : block;
@@ -121,6 +137,14 @@ function scaling({ tau, n, pilot }) {
 }
 
 export const models = {
+  margins: {
+    controls: {
+      cell: { label: 'Selected cell', options: { A1: 'A1', A2: 'A2', A3: 'A3', B1: 'B1', B2: 'B2', B3: 'B3' }, value: 'A1' },
+      change: { label: 'Change in score', min: -12, max: 12, step: 1, value: 6 },
+      pattern: { label: 'Where to change scores', options: { single: 'One cell', balanced: 'Four corners' }, value: 'single' },
+    },
+    run: margins,
+  },
   'row-split': {
     controls: {
       columns: { label: 'Observed settings', min: 1, max: 30, step: 1, value: 5 },

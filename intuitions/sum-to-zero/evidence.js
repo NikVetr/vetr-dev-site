@@ -96,6 +96,29 @@ function profile({ count, target }) {
     curve: Array.from({length: 101}, (_, i) => at(i / 50 - 1)) };
 }
 
+// Table S7. Each row gives signed power and mean FDP at the 5% and 10%
+// targets, then correct weak/strong signs and false/total calls at 10%.
+/** @type {[string, number, number, number, number, number, number, number, number][]} */
+const decisions = [
+  ['Restricted GDP', 48.4, 2.1, 51.9, 7.3, 90, 740, 79, 909],
+  ['Horseshoe', 37.6, 4.3, 39.0, 7.0, 24, 600, 57, 681],
+  ['Mixed-model EB', 31.5, 2.8, 36.3, 8.4, 73, 508, 73, 654],
+  ['Normal', 30.8, 3.3, 34.0, 8.4, 67, 477, 74, 618],
+  ['Screened LR', 26.1, 0.8, 30.4, 7.7, 42, 445, 44, 531],
+  ['Joint EB', 20.3, 1.6, 28.4, 9.5, 45, 409, 70, 524],
+  ['Mixture EB', 25.5, 5.0, 26.6, 5.8, 60, 365, 1669, 2094],
+];
+
+/** @param {{target:string, method:string}} params */
+function power({ target, method }) {
+  const limit = target === 'five' ? 5 : 10;
+  const rows = decisions.map(([name, p5, f5, p10, f10, weak, strong, errors, calls]) => ({
+    name, power: limit === 5 ? p5 : p10, meanFDP: limit === 5 ? f5 : f10,
+    counts: limit === 10 ? { weak, strong, errors, calls } : null,
+  }));
+  return { limit, rows, selected: rows.findIndex(r => r.name === method) };
+}
+
 // Table S8. Numerator and denominator count strong planted effects.
 /** @type {[string,number[],number[],number[]][]} */
 const strong = [
@@ -191,6 +214,13 @@ export const models = {
       target: { label: 'Hypothesized interaction', min: -1, max: 1, step: 0.02, value: 0 },
     },
     run: profile,
+  },
+  power: {
+    controls: {
+      target: { label: 'Target FDR', options: { five: '5%', ten: '10%' }, value: 'ten' },
+      method: { label: 'Inspect a method', options: Object.fromEntries(decisions.map(([name]) => [name, name])), value: 'Restricted GDP' },
+    },
+    run: power,
   },
   coverage: {
     controls: {
