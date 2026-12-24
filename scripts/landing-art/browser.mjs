@@ -63,6 +63,8 @@ export async function openPage(path, { width = 1440, height = 900, scheme = 'lig
   return {
     page,
     errors,
+    // With macOS's default keyboard settings, WebKit uses Option+Tab to include buttons.
+    buttonTab: process.platform === 'darwin' && engine === 'webkit' ? 'Alt+Tab' : 'Tab',
     stopServing,
     close: async () => { await browser.close(); stopServing(); },
   };

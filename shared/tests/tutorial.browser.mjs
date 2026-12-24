@@ -62,7 +62,7 @@ test('the offer: once per app while Tutorials is on, gone when the visitor gets 
 
     // No retreats; Yes starts the tutorial, from the keyboard too.
     await page.locator('.tutorial-offer [data-answer="no"]').focus();
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+' + app.buttonTab);
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-answer')), 'yes');
     await page.keyboard.press('Enter');
     // Sample the painted animal while its paw is moving the real panel.

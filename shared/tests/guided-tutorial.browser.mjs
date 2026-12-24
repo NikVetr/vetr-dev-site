@@ -108,7 +108,7 @@ test(`${touch ? 'touch' : 'mouse'} users can draw and reorder two plots without 
 });
 
 test('a guided step requires the app action, waits for Next, and can be retried without losing input', async () => {
-  const { page, errors, close } = await openPage('pocket-language-guide/conversation.html?tutorial',
+  const { page, errors, close, buttonTab } = await openPage('pocket-language-guide/conversation.html?tutorial',
     { engine, width: 390, height: 844, touch: true });
   try {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -116,7 +116,7 @@ test('a guided step requires the app action, waits for Next, and can be retried 
     const next = panel.locator('[data-tour="next"]');
     await panel.press('ArrowRight');
     assert.ok(await next.isDisabled());
-    await panel.press('Tab');
+    await panel.press(buttonTab);
     await panel.locator('.tutorial-jump:focus').waitFor();
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#board-search[data-tour-target]:focus').count(), 1);

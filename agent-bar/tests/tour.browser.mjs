@@ -46,6 +46,8 @@ for (const resetEachStep of [false, true]) {
         switch (i) {
           case 0: {
             const position = () => page.locator('.tour-unit').evaluate(el => getComputedStyle(el).transform);
+            // Reset places the panel on the next animation frame. Measure its new home.
+            if (resetEachStep) await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
             const from = await position();
             await click(chats);
             await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tick(2));
@@ -119,7 +121,7 @@ test('a delayed tour explains the highlighted counts as the simulation advances'
 });
 
 test('inviting Monte out on a small phone leaves History search clear', async () => {
-  const app = await openPage('agent-bar/?tour', { engine, width: 320, height: 568, touch: true });
+  const app = await openPage('agent-bar/?tour', { engine, width: 320, height: 530, touch: true });
   const { page } = app;
   page.setDefaultTimeout(5000);
   try {
@@ -130,11 +132,12 @@ test('inviting Monte out on a small phone leaves History search clear', async ()
       demo.tour.go(6);
       demo.tour.reset();
       demo.open('history');
-      // Focus scrolls to different positions across browsers. Center the field
-      // so the panel has space for a peek, but not a full hanging pose.
+      // Leave room above the field for a bottom peek, but not a full hang.
+      // Centering it can put Monte on the opposite edge with macOS system fonts.
       const input = /** @type {HTMLInputElement} */ (document.querySelector('.tracker-search'));
       input.focus();
-      input.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const panelHeight = document.querySelector('.tour-bubble').getBoundingClientRect().height;
+      window.scrollBy({ top: input.getBoundingClientRect().top - panelHeight - 70, behavior: 'instant' });
     });
     const search = page.locator('.tracker-search[data-tour-target]');
     await page.locator('.tour-peek[data-edge="bottom"]:not([hidden])').waitFor();

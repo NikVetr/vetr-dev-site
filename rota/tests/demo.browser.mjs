@@ -93,7 +93,7 @@ test('keyboard only: type, complete, recall and use the Commands list', async ()
     await page.keyboard.press('Control+k');
     await page.locator('#palette').waitFor({ state: 'visible' });
     await page.keyboard.type('Queue A');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(app.buttonTab);
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-shell]')?.getAttribute('data-shell')), 'storage');
     assert.equal(await page.locator('[data-shell="storage"] input').inputValue(), SUBMIT_A);
