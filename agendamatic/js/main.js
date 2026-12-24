@@ -213,7 +213,7 @@ function init() {
     // Initialize state first
     initializeState();
     if (!isSavedInBrowser()) {
-        showNotification('This browser is blocking site storage, so the agenda is not saved here. Copy the link or export JSON to keep it.', 'warning', 12000);
+        showNotification('This browser is blocking site storage, so the agenda is not saved here. Export JSON to keep a full backup.', 'warning', 12000);
     }
 
     // Initialize tooltip system
@@ -311,6 +311,19 @@ function setupUndoRedoShortcuts() {
 function syncControlsFromState(state, elements) {
     const settings = state.settings || {};
     const exportOptions = state.exportOptions || {};
+    const linkFields = [
+        ['includeHeader', 'the meeting header (title, date, location, URL, attendee names, groups and attendance)'],
+        ['includeNotes', 'notes'], ['includePrep', 'prep'], ['includeContext', 'context'],
+        ['includeActionItems', 'action items']
+    ].filter(([key]) => exportOptions[key]).map(([, label]) => label);
+    const description = 'The link includes active and staged item names, leads, timing, colors and settings'
+        + (linkFields.length ? ', plus ' + new Intl.ListFormat('en').format(linkFields) : '')
+        + '. Choose optional fields under Import / Export.';
+    if (elements.shareIncludes.textContent !== description) {
+        elements.shareIncludes.textContent = description;
+        elements.manualShareLink.hidden = true;
+        elements.manualShareLink.value = '';
+    }
     const checkboxValues = [
         [elements.darkModeCheckbox, settings.darkMode],
         [elements.soundEffectsCheckbox, settings.soundEffects],
@@ -394,6 +407,8 @@ function getElements() {
         importInlineBtn: document.getElementById('btn-import-inline'),
         importFileInput: document.getElementById('import-file-input'),
         copyLinkBtn: document.getElementById('btn-copy-link'),
+        shareIncludes: document.getElementById('share-includes'),
+        manualShareLink: document.getElementById('manual-share-link'),
 
         // Export options
         includeHeaderCheckbox: document.getElementById('include-header'),

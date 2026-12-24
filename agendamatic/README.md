@@ -11,14 +11,14 @@ A real-time meeting agenda tracker with visual timeline, state persistence, and 
 - **Smart Time Adjustment**: Unlocked items proportionally resize when running behind/ahead
 - **Locked Items**: Lock specific items to prevent their duration from being adjusted
 - **Clear Status Monitors**: Agenda variance is labeled ahead/behind/on time, while the current-item panel names exactly what its timer measures
-- **State Persistence**: Ordinary work persists in the URL and localStorage; opened share links, including legacy unmarked links, use isolated tab storage
+- **State Persistence**: Ordinary work saves to this browser. Opened share links, including legacy unmarked links, use isolated tab storage
 - **Undo/Redo**: Use Ctrl/Cmd-Z and Ctrl/Cmd-Shift-Z outside text editors
 - **Panel Layouts**: Drag panel headers to swap slots; occupancy-aware split limits keep each destination usable, while narrow or short workspaces stack
 - **Bulk Editing**: Edit Item, Lead, Color, Duration, Locked, or Notes as lists, or edit all nine CSV columns with stable IDs; former six-column CSV remains import-compatible
 - **Item Colors**: An arbitrary fixed-lightness HSL picker, eight compatible preset values, readable light/dark tokens, staging-safe color identity, and optional adjacent-color separation
 - **Configurable Alerts**: Multiple warning offsets, sound/visual styles, previews, overtime pulses, and optional desktop notifications
 - **Meeting Metadata**: Persist title, local date, location, safe meeting URL, multiple attendee groups, attendance, and structured action items
-- **Shareable Links**: Copy a versioned URL containing the complete agenda configuration and metadata
+- **Shareable Links**: Review the included fields in Settings → Data, then copy a snapshot using the Import / Export choices
 - **Export Options**: Export to Markdown, text, Word-compatible HTML, or JSON; completed runs export as minutes
 - **Import/Export**: Full JSON import/export for backup and transfer
 - **Responsive Layout**: Panels compact and reflow before the outer stage scrolls; notes and the accessible Settings drawer retain deliberate local scrolling
@@ -114,7 +114,7 @@ agendamatic/
 - **.md/.txt/.doc**: Download an agenda before a run or minutes after tracking starts
 - **.json**: Download full state as JSON
 - **Import**: Load a previously exported JSON file
-- **Share Link**: Copy a versioned URL with agenda items, staging, metadata, export choices, and settings; opening that link creates an isolated tab session, while live run state and personal panel layout stay local
+- **Share Link**: Copy a snapshot of active and staged items and settings. The inclusion summary lists the optional fields selected under Import / Export
 
 ### Settings
 
@@ -131,11 +131,11 @@ agendamatic/
 
 autoCHAIR preserves or transfers your agenda in three ways:
 
-1. **URL Parameters**: Portable configuration is compressed and encoded in the URL query string
-2. **Browser Storage**: Ordinary work is saved in localStorage; explicit share links and unmarked legacy payloads that differ from the remembered local URL use isolated sessionStorage so they cannot replace that browser's local workspace; when the browser blocks storage, the page says the agenda is not saved there and keeps working from the URL
-3. **JSON Export**: Manual backup/restore via JSON files
+1. **Browser storage** saves ordinary edits in localStorage. If storage is blocked, the app warns you to export JSON for a full backup.
+2. **Share Link** generates a URL when you press the button. Anyone with it can read item names, leads, timing, colors, settings and the selected optional fields. Header includes the meeting title, date, location, meeting URL, attendee groups and attendance. Notes, prep, context and action items each have their own switch.
+3. **JSON export** saves the full agenda for backup and restore, including fields excluded from sharing.
 
-The URL is automatically updated as you edit. Share links omit live tracker anchors and local layout preferences; the recipient can edit and reload the shared agenda in its tab without overwriting the browser's ordinary working copy.
+Opening a share link creates an isolated working copy in that tab. Reloading resumes its edits. The original link continues to open its original snapshot for other recipients. Live tracker state and personal panel layout stay local. Older agenda links still open.
 
 ## Tests
 

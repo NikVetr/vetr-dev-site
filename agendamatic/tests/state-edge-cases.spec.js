@@ -114,7 +114,9 @@ test('explicit and legacy share URLs isolate while ordinary reload resumes', asy
                 activeStartedAt: '2026-09-03T16:00:00.000Z'
             }
         }));
-        return location.href;
+        const url = new URL(location.href);
+        url.searchParams.set('s', state.encodeStateToURL());
+        return url.href;
     });
 
     await page.reload();
@@ -195,7 +197,7 @@ test('explicit and legacy share URLs isolate while ordinary reload resumes', asy
         };
     });
     expect(legacyReceived).toMatchObject({
-        title: 'Recipient copy',
+        title: 'Shared cleanly',
         tracker: {
             isRunning: false,
             startedAt: null,
@@ -538,4 +540,23 @@ test('completed timing uses tenth-minute precision and rewind keeps variance con
     expect(result.immediatelyRewound).toEqual({ diff: 5, overall: 5, signed: 5 });
     expect(result.oneMinuteLater).toBe(6);
     expect(result.afterReadvance).toEqual({ diff: 6, overall: 6, activeId: 'b' });
+});
+
+test('upgrading a matching local workspace URL keeps its full backup and removes only the agenda payload', async ({ page }) => {
+    await loadFresh(page);
+    await page.evaluate(async () => {
+        const state = await import('/agendamatic/js/state.js');
+        const url = new URL(location.href);
+        url.searchParams.set('s', state.encodeStateToURL());
+        localStorage.setItem('agendamatic_last_url_state', url.searchParams.get('s'));
+        url.searchParams.set('theme', 'dark');
+        url.hash = 'agenda';
+        history.replaceState(null, '', url);
+        state.updateMetadata({ title: 'Full local agenda' });
+    });
+    await page.reload();
+    expect(new URL(page.url()).search).toBe('?theme=dark');
+    expect(new URL(page.url()).hash).toBe('#agenda');
+    const title = await page.evaluate(async () => (await import('/agendamatic/js/state.js')).getState().metadata.title);
+    expect(title).toBe('Full local agenda');
 });

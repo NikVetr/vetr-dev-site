@@ -204,6 +204,7 @@ test('duration formatting is stable and share-copy fallbacks report their real r
             value: () => false
         });
         const rejectedApiSucceeded = await copyShareLink();
+        const manualLink = document.getElementById('manual-share-link').value;
 
         const formatted = [
             formatDuration(0.1 + 0.2),
@@ -245,7 +246,7 @@ test('duration formatting is stable and share-copy fallbacks report their real r
             fractionalRedistribution: state.getState().items.map(item => item.duration),
             missingApiSucceeded,
             rejectedApiSucceeded,
-            copiedValue,
+            manualLink, copiedValue,
             failureText: document.querySelector('.notification')?.textContent,
             failureClass: document.querySelector('.notification')?.className
         };
@@ -260,6 +261,7 @@ test('duration formatting is stable and share-copy fallbacks report their real r
     const copiedUrl = new URL(result.copiedValue);
     expect(copiedUrl.searchParams.get('share')).toBe('1');
     expect(copiedUrl.searchParams.get('s')).toBeTruthy();
+    expect(result.manualLink).toBe(result.copiedValue);
     expect(result.failureText).toContain('Unable to copy link');
     expect(result.failureClass).toContain('warning');
 });

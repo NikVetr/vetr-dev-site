@@ -485,8 +485,10 @@
             <h4>Data</h4>
             <div class="json-buttons">
                 <button id="btn-import-json" data-tooltip="Import agenda from JSON file">Import</button>
-                <button id="btn-copy-link" data-tooltip="Copy shareable link to clipboard">Share Link</button>
+                <button id="btn-copy-link" aria-describedby="share-includes" data-tooltip="Copy shareable link to clipboard">Share Link</button>
             </div>
+            <p id="share-includes"></p>
+            <input id="manual-share-link" aria-label="Share link for manual copying" readonly hidden>
             <input type="file" id="import-file-input" class="hidden-input" accept=".json">
             <div class="json-buttons" style="margin-top: 8px;">
                 <button id="btn-reset" data-tooltip="Reset all items and settings to defaults">Reset All</button>

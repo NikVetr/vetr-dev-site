@@ -4,7 +4,7 @@ async function loadFresh(page) {
     await page.goto('/agendamatic/');
 }
 
-test('versioned links round-trip complete Unicode state and reject broken links safely', async ({ page, browser }) => {
+test('versioned links round-trip selected Unicode fields and reject broken links safely', async ({ page, browser }) => {
     await loadFresh(page);
     const result = await page.evaluate(async () => {
         const state = await import('/agendamatic/js/state.js?test=links');
@@ -24,7 +24,7 @@ test('versioned links round-trip complete Unicode state and reject broken links 
         const encoded = state.encodeStateToURL();
         const decoded = state.decodeStateFromURL(encoded);
         return {
-            imported,
+            imported, encoded,
             decoded
         };
     });
@@ -37,9 +37,13 @@ test('versioned links round-trip complete Unicode state and reject broken links 
     expect(result.decoded.metadata.actionItems[0]).toMatchObject({ text: 'Ship it', owner: 'Ada' });
     expect(result.decoded.tracker.startedAt).toBeNull();
 
-    const sharedUrl = page.url();
+    const sharedUrl = new URL(page.url());
+    expect(sharedUrl.searchParams.has('s')).toBe(false);
+    expect(result.decoded.items[0].notes).toBe('');
+    sharedUrl.searchParams.set('s', result.encoded);
+    sharedUrl.searchParams.set('share', '1');
     const recipient = await browser.newPage();
-    await recipient.goto(sharedUrl);
+    await recipient.goto(sharedUrl.href);
     const received = await recipient.evaluate(async () => {
         const { getState } = await import('/agendamatic/js/state.js');
         return getState();
@@ -298,4 +302,65 @@ test('tracker finishes, rewinds, and excludes pauses', async ({ page }) => {
         activeStartedAt: '2026-01-02T10:10:00.000Z',
         accumulatedPauseMs: 600000
     });
+});
+
+test('Share Link includes only the selected fields while autosave and backup keep every field', async ({ page }) => {
+    await loadFresh(page);
+    await page.evaluate(async () => {
+        const state = await import('/agendamatic/js/state.js');
+        const item = id => ({ id, name: id, notes: id + ' notes', prep: id + ' prep', context: id + ' context' });
+        state.importFromJSON(JSON.stringify({
+            items: [item('active')], stagedItems: [item('staged')],
+            metadata: { title: 'Meeting A', location: 'Room A', date: '2026-09-03', url: 'https://example.com/meeting',
+                attendeeGroups: [{ name: 'Team A', attendees: [{ name: 'Guest A', present: true }] }],
+                actionItems: [{ text: 'Action A', owner: 'Guest A' }] }
+        }));
+    });
+    await page.reload();
+    expect(new URL(page.url()).searchParams.has('s')).toBe(false);
+    const backup = await page.evaluate(async () => JSON.parse((await import('/agendamatic/js/state.js')).exportToJSON()));
+    expect(backup.stagedItems[0].notes).toBe('staged notes');
+    expect(backup.metadata.attendeeGroups[0].attendees[0].name).toBe('Guest A');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { writeText: async url => { window.copiedLink = url; } }
+    }));
+    for (const selected of [false, true]) {
+        for (const field of ['header', 'notes', 'context', 'prep', 'action-items'])
+            await page.locator('#include-' + field).setChecked(selected);
+        const preview = page.locator('#share-includes');
+        await expect(preview).toBeVisible();
+        expect(await preview.innerText()).toContain('active and staged');
+        expect((await preview.innerText()).includes('attendance')).toBe(selected);
+        await page.locator('#btn-copy-link').click();
+        const snapshot = await page.evaluate(async () => {
+            const state = await import('/agendamatic/js/state.js');
+            const url = new URL(window.copiedLink);
+            return state.decodeStateFromURL(url.searchParams.get('s'));
+        });
+        for (const list of ['items', 'stagedItems']) {
+            for (const field of ['notes', 'prep', 'context'])
+                expect(snapshot[list][0][field] || '').toBe(selected ? backup[list][0][field] : '');
+        }
+        for (const field of ['title', 'date', 'location', 'url', 'attendeeGroups', 'actionItems']) {
+            if (selected) expect(snapshot.metadata[field]).toEqual(backup.metadata[field]);
+            else expect(snapshot.metadata[field]).not.toEqual(backup.metadata[field]);
+        }
+        if (!selected) {
+            // Changing only excluded content must leave the actual compressed payload byte-for-byte identical.
+            const samePayload = await page.evaluate(async () => {
+                const state = await import('/agendamatic/js/state.js');
+                const original = state.exportToJSON();
+                const edited = JSON.parse(original);
+                for (const item of [...edited.items, ...edited.stagedItems])
+                    Object.assign(item, { notes: 'changed notes', context: 'changed context', prep: 'changed prep' });
+                edited.metadata = { title: 'Changed header', actionItems: [{ text: 'Changed action' }] };
+                state.importFromJSON(JSON.stringify(edited));
+                const matches = state.encodeStateToURL() === new URL(window.copiedLink).searchParams.get('s');
+                state.importFromJSON(original);
+                return matches;
+            });
+            expect(samePayload).toBe(true);
+        }
+    }
+    expect(new URL(page.url()).searchParams.has('s')).toBe(false);
 });

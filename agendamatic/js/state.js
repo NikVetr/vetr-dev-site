@@ -1824,39 +1824,29 @@ export function calculateAdjustedIntervals(currentTime = new Date(), state = cur
 }
 
 /**
- * Encode state to URL-safe compressed string
+ * Encode a portable agenda with the selected optional fields for an explicit share link
  * @returns {string} Compressed state string
  */
 export function encodeStateToURL() {
+    const { items, stagedItems, settings, exportOptions, metadata } = currentState;
+    const shareItem = item => ({
+        id: item.id, name: item.name, lead: item.lead, duration: item.duration,
+        locked: item.locked, themeColor: item.themeColor,
+        ...(item.customColor ? { customColor: item.customColor } : {}),
+        ...(exportOptions.includeNotes ? { notes: item.notes } : {}),
+        ...(exportOptions.includePrep && item.prep ? { prep: item.prep } : {}),
+        ...(exportOptions.includeContext && item.context ? { context: item.context } : {})
+    });
+    const { title, date, location, url, attendeeGroups, initialized, actionItems } = metadata;
     const stateToEncode = {
         v: STATE_SCHEMA_VERSION,
-        items: currentState.items.map(item => ({
-            id: item.id,
-            name: item.name,
-            lead: item.lead,
-            duration: item.duration,
-            locked: !!item.locked,
-            notes: item.notes,
-            themeColor: item.themeColor || 1,
-            ...(normalizeHexColor(item.customColor) ? { customColor: normalizeHexColor(item.customColor) } : {}),
-            ...(item.context ? { context: item.context } : {}),
-            ...(item.prep ? { prep: item.prep } : {})
-        })),
-        stagedItems: currentState.stagedItems.map(item => ({
-            id: item.id,
-            name: item.name,
-            lead: item.lead,
-            duration: item.duration,
-            locked: !!item.locked,
-            notes: item.notes,
-            themeColor: item.themeColor || 1,
-            ...(normalizeHexColor(item.customColor) ? { customColor: normalizeHexColor(item.customColor) } : {}),
-            ...(item.context ? { context: item.context } : {}),
-            ...(item.prep ? { prep: item.prep } : {})
-        })),
-        settings: { ...currentState.settings },
-        exportOptions: { ...currentState.exportOptions },
-        metadata: deepClone(currentState.metadata)
+        items: items.map(shareItem),
+        stagedItems: stagedItems.map(shareItem),
+        settings, exportOptions,
+        metadata: {
+            ...(exportOptions.includeHeader ? { title, date, location, url, attendeeGroups, initialized } : {}),
+            ...(exportOptions.includeActionItems ? { actionItems } : {})
+        }
     };
 
     const json = JSON.stringify(stateToEncode);
@@ -1945,17 +1935,6 @@ export function decodeStateFromURL(encoded) {
 }
 
 /**
- * Update URL with current state
- */
-export function updateURL() {
-    const encoded = encodeStateToURL();
-    const url = new URL(window.location.href);
-    url.searchParams.set('s', encoded);
-    window.history.replaceState({}, '', url.toString());
-    activeStore().set(STORAGE_URL_KEY, encoded);
-}
-
-/**
  * Load state from URL if present
  * @returns {Object|null} State from URL or null
  */
@@ -1983,11 +1962,6 @@ export function isSavedInBrowser() {
  */
 function persistState() {
     savedInBrowser = activeStore().set(STORAGE_KEY, JSON.stringify(currentState));
-    try {
-        updateURL();
-    } catch (e) {
-        console.error('Failed to persist state to URL:', e);
-    }
 }
 
 /**
@@ -2034,10 +2008,6 @@ export function initializeState() {
         rememberedShareSession = false;
     }
     useSessionPersistence = isExplicitShare || isUnmarkedExternalShare || rememberedShareSession;
-    if (isExplicitShare && rememberedShareSession) {
-        url.searchParams.delete('share');
-        window.history.replaceState(window.history.state, '', url.toString());
-    }
     const lastPersistedURLState = activeStore().get(STORAGE_URL_KEY);
 
     const hasExternalURLState = !!encodedURLState &&
@@ -2061,6 +2031,17 @@ export function initializeState() {
     lastHistoryGroup = null;
     lastHistoryTime = 0;
     persistState();
+    // Remember the incoming snapshot so reload can resume local edits to this tab.
+    if (encodedURLState && useSessionPersistence && rememberedShareSession && savedInBrowser) {
+        if (sessionStore.set(STORAGE_URL_KEY, encodedURLState) && isExplicitShare) {
+            url.searchParams.delete('share');
+            window.history.replaceState(window.history.state, '', url);
+        }
+    } else if (encodedURLState && !useSessionPersistence && savedInBrowser) {
+        // Older releases also put the ordinary workspace in the address bar.
+        url.searchParams.delete('s');
+        window.history.replaceState(window.history.state, '', url);
+    }
     notifySubscribers();
     return currentState;
 }

@@ -5,6 +5,7 @@
 import {
     getState,
     exportToJSON,
+    encodeStateToURL,
     importFromJSON,
     calculateIntervals,
     calculateAdjustedIntervals,
@@ -669,7 +670,8 @@ function copyWithExecCommand(value) {
  * @returns {Promise<boolean>} Whether a clipboard method reported success
  */
 export async function copyShareLink() {
-    const shareUrl = new URL(window.location.href);
+    const shareUrl = new URL(window.location.pathname, window.location.origin);
+    shareUrl.searchParams.set('s', encodeStateToURL());
     shareUrl.searchParams.set('share', '1');
     const url = shareUrl.toString();
     let copied = false;
@@ -684,8 +686,17 @@ export async function copyShareLink() {
     }
     if (!copied) copied = copyWithExecCommand(url);
 
+    const manualLink = document.getElementById('manual-share-link');
+    if (manualLink instanceof HTMLInputElement) {
+        manualLink.hidden = copied;
+        manualLink.value = copied ? '' : url;
+        if (!copied) {
+            manualLink.focus();
+            manualLink.select();
+        }
+    }
     showNotification(
-        copied ? 'Link copied to clipboard!' : 'Unable to copy link. Copy the address from your browser.',
+        copied ? 'Link copied to clipboard!' : 'Unable to copy link. Copy the selected share link.',
         copied ? 'success' : 'warning'
     );
     return copied;
