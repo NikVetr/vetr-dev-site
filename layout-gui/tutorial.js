@@ -5,17 +5,19 @@ tutorial({
   steps: [
     {
       title: 'Draw your first panel', target: '#canvas',
-      text: '<p>Drag across a few empty squares on the grid. Each rectangle reserves space for one plot. Leave some room for a second panel.</p>',
+      text: '<p>Drag across a few empty squares on the grid. Each rectangle reserves space for one plot. Leave room for a second panel. Press <b>H</b> on the grid for keyboard help.</p>',
       done: { watch: '#legendList', when: () => !!document.querySelector('.legend-item') },
       reaction: 'The panel now has a name and grid coordinates.',
     },
     {
       title: 'Arrange the panels', target: '#canvas',
       text: '<p>Drag on empty space to add another plot. Drag inside a panel to move it, or pull an edge to resize it. <b>Undo</b> reverses the last edit.</p>',
+      done: { watch: '#legendList', when: () => document.querySelectorAll('.legend-item').length >= 2 },
+      reaction: 'You now have two or more panels to order.',
     },
     {
       title: 'Set the plot order', target: '#legendList',
-      text: '<p>Each legend entry shows the rows and columns its plot occupies. Drag entries up or down to change the order without moving the rectangles.</p>',
+      text: '<p>Each legend entry shows the rows and columns its plot occupies. Drag a coloured number above or below another entry to change the plot order without moving the rectangles.</p>',
     },
     {
       title: 'Choose a plotting library', target: '#renderRadios label:has([value="mpl"])',

@@ -228,7 +228,7 @@ button {
     cursor: pointer;
 }
 
-button:hover {
+button:where(:not(.tutorial-layer *)):hover {
     background: #f6f6f6;
 }
 
@@ -237,13 +237,13 @@ button.primary {
 }
 
 /* Button colors for dark mode */
-body.dark button {
+body.dark button:where(:not(.tutorial-layer *)) {
     background: #2e2e2e;
     border-color: var(--border);
     color: var(--fg);
 }
 
-body.dark button:hover {
+body.dark button:where(:not(.tutorial-layer *)):hover {
     background: #3c3c3c;
 }
 
@@ -478,6 +478,8 @@ canvas {
     cursor: crosshair;
 }
 
+#canvas { touch-action: none; }
+
 #canvas:focus-visible {
     outline: 3px solid #2265d6;
     outline-offset: -3px;
@@ -523,6 +525,10 @@ body.dark #canvas:focus-visible {
     align-items: center;
     gap: 8px;
     color: var(--fg-heading);
+}
+
+@media (pointer: coarse) {
+    .legend-item .swatch { width: 36px; height: 36px; touch-action: none; user-select: none; }
 }
 
 .legend-item.dragging {

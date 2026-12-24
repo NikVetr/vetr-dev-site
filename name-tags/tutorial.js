@@ -1,5 +1,11 @@
 import { tutorial } from '../shared/tutorial/tutorial.js';
 
+const sheet = {
+  target: '#generate', watch: '#result',
+  when: () => !!document.querySelector('#result:not([hidden], [data-stale]) #downloads button:enabled'),
+  text: '<p>Wait for the sheet to update. If <b>Auto-update</b> is off, press <b>Generate</b> to fit the current names and settings.</p>',
+};
+
 tutorial({
   app: 'name-tags', guided: true,
   steps: [
@@ -10,15 +16,15 @@ tutorial({
       done: { on: 'change' }, reaction: 'The fitter uses those proportions for the checked tags.' },
     { target: '#generate', reveal: ['#status'], title: 'Fit the names',
       text: '<p>With <b>Auto-update</b> on, wait for the sheets to finish. If it’s off, press <b>Generate</b>.</p>',
-      done: { watch: '#result', when: () => !!document.querySelector('#result:not([hidden], [data-stale]) #downloads button:enabled') },
+      done: sheet,
       reaction: 'The sheets are ready to inspect.' },
-    { target: '#preview-view', title: 'Check the tray',
+    { requires: sheet, target: '#preview-view', title: 'Check the tray',
       text: '<p>Switch <b>View</b> between <b>Used tags</b> for a close look and <b>Full sheet</b> for the exact positions.</p>',
       prepare: () => {
         if (document.querySelector('#preview-view:disabled')) document.getElementById('overlay-show')?.click();
       },
       done: { on: 'change' }, reaction: 'The view changes only the preview.' },
-    { target: '#downloads', title: 'Keep the sheet positions',
+    { requires: sheet, target: '#downloads', title: 'Keep the sheet positions',
       text: '<p>Each <b>Sheet SVG</b> keeps the full tray layout. To refine a few names, return to <b>Used tags</b> and leave only those tags checked before the next fit.</p>' },
   ],
 });

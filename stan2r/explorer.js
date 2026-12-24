@@ -444,7 +444,13 @@ export function mountExplorer({ root, buildButton, readSource, readData, checkpo
     }
     drawGraph();highlightSelection();restoreFocus();
   }
-  function schedule() {revision++;if(timer)clearTimeout(timer);timer=setTimeout(()=>{timer=undefined;run();},100);}
+  function schedule() {
+    revision++;
+    // An older histogram no longer describes the selected settings, even during the debounce.
+    get('marginals').classList.add('is-stale');
+    if(timer)clearTimeout(timer);
+    timer=setTimeout(()=>{timer=undefined;run();},100);
+  }
   async function run() {
     if(!state.model||isStale())return;
     if(running){queued=true;return;}

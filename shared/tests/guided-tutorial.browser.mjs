@@ -28,6 +28,66 @@ test('every interactive directory page can start its tutorial directly', async (
   } finally { await close(); }
 });
 
+test('a failed crossword cannot unlock an older grid, and a late edit sends the learner back to Generate', async () => {
+  const { page, errors, close } = await openPage('crossword/?tutorial');
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#result:visible').waitFor();
+    const entries = page.locator('#entries'), next = page.locator('[data-tour=next]');
+    await entries.fill('A : apple\nB : dog\nC : ink');
+    await next.click();
+    await page.locator('#target-none').click();
+    await next.click();
+    await page.locator('#generate').click();
+    await page.locator('.tutorial-text', { hasText: 'letters in common' }).waitFor();
+    assert.ok(await next.isDisabled());
+    await entries.fill('A : apple\nB : pear\nC : peach');
+    await page.locator('#generate').click();
+    await next.click();
+    await next.click();
+    await page.locator('#export-svg[data-tour-target]').waitFor();
+    await entries.fill('A : apple\nB : plum\nC : peach');
+    await page.locator('#generate[data-tour-target]').waitFor();
+    assert.match(await page.locator('.tour-panel-step').innerText(), /5 of 5/);
+    await page.locator('#generate').click();
+    await page.locator('#export-svg[data-tour-target]').waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+test('touch users can draw and reorder two plots without dragging the page', async () => {
+  const { page, errors, close } = await openPage('layout-gui/', { width: 375, height: 667, touch: true });
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(new URL('?tutorial', page.url()).href);
+    const cdp = await page.context().newCDPSession(page);
+    const swipe = async (x, y, dx, dy) => {
+      for (let i = 0; i <= 6; i++) {
+        await cdp.send('Input.dispatchTouchEvent', { type: i ? 'touchMove' : 'touchStart',
+          touchPoints: [{ x: x + i * dx / 6, y: y + i * dy / 6 }] });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    for (const start of [0.1, 0.5]) {
+      await page.locator('#canvas[data-tour-target]').waitFor();
+      const r = await page.locator('#canvas').boundingBox();
+      await swipe(r.x + r.width * start, r.y + r.height * .1, r.width * .2, r.height * .2);
+      // Chromium can suppress a tap immediately following a synthetic swipe.
+      await page.waitForTimeout(200);
+      await page.locator('[data-tour=next][data-tour-target]').tap();
+    }
+    await page.locator('#legendList[data-tour-target]').waitFor();
+    const numbers = page.locator('.legend-item .swatch');
+    const coords = page.locator('.legend-item small');
+    const before = await coords.allTextContents();
+    assert.equal(before.length, 2);
+    const a = await numbers.first().boundingBox(), b = await numbers.last().boundingBox();
+    await swipe(a.x + a.width / 2, a.y + a.height / 2, 0, b.y - a.y + b.height / 4);
+    assert.deepEqual(await coords.allTextContents(), before.reverse());
+    assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
 test('a guided step requires the app action, waits for Next, and can be retried without losing input', async () => {
   const { page, errors, close } = await openPage('pocket-language-guide/conversation.html?tutorial',
     { width: 390, height: 844, touch: true });
@@ -37,7 +97,14 @@ test('a guided step requires the app action, waits for Next, and can be retried 
     const next = panel.locator('[data-tour="next"]');
     await panel.press('ArrowRight');
     assert.ok(await next.isDisabled());
-    await page.locator('#board-search[data-tour-target]').tap();
+    await panel.press('Tab');
+    await panel.locator('.tutorial-jump:focus').waitFor();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#board-search[data-tour-target]:focus').count(), 1);
+    await page.keyboard.press('Alt+j');
+    assert.equal(await page.locator('.tutorial-panel:focus').count(), 1);
+    await page.keyboard.press('Alt+j');
+    await page.keyboard.press('Enter');
     await panel.locator('[data-tour="next"][data-tour-target]').waitFor();
     assert.equal(await panel.locator('.tour-panel-step').innerText(), 'Step 1 of 3');
     await next.tap();

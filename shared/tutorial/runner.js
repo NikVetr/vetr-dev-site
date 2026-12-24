@@ -41,21 +41,47 @@ export async function createTutorial({ guide: character, name, steps, guided = f
   const doneLine = /** @type {HTMLElement} */ (panel.querySelector('.tutorial-done'));
 
   let index = 0, active = false;
+  let current = steps[0];
   const done = new Map();
   /** @type {Element | null} */
   let returnFocus = null;
   /** @type {(() => void)[]} */
   let unwatch = [];
   const reset = document.createElement('button');
+  const jump = document.createElement('button');
+  function actionControl() {
+    if (!highlighted || panel.contains(highlighted)) return null;
+    const selector = 'a[href],button,input:not([type="hidden"]),select,textarea,summary,[tabindex],[contenteditable="true"]';
+    const candidates = [highlighted, ...highlighted.querySelectorAll(selector)];
+    if (highlighted instanceof HTMLLabelElement && highlighted.control) candidates.push(highlighted.control);
+    return candidates.find(el => el instanceof HTMLElement && el.matches(selector)
+      && !el.matches(':disabled') && !el.closest('[inert]') && el.getClientRects().length);
+  }
+  function jumpToAction() {
+    const control = actionControl();
+    if (control instanceof HTMLElement) control.focus();
+  }
+  function switchFocus(/** @type {KeyboardEvent} */ e) {
+    if (e.defaultPrevented || e.repeat || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.code !== 'KeyJ' && e.key.toLowerCase() !== 'j')) return;
+    e.preventDefault();
+    if (panel.contains(document.activeElement)) jumpToAction();
+    else panel.focus({ preventScroll: true });
+  }
   if (guided) {
     layer.classList.add('tutorial-guided');
+    jump.type = 'button';
+    jump.className = 'tutorial-jump';
+    jump.textContent = 'Jump to control · Alt+J to return';
+    jump.setAttribute('aria-keyshortcuts', 'Alt+J');
+    jump.onclick = jumpToAction;
+    panel.prepend(jump);
     reset.type = 'button';
     reset.className = 'tour-step-reset';
     reset.textContent = 'Reset step';
     reset.title = 'Show this step again and keep your work';
     reset.onclick = () => {
       done.delete(index);
-      steps[index].reset?.();
+      current.reset?.();
       go(index);
     };
     tour.head.append(reset);
@@ -69,6 +95,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     highlighted = el;
     el?.setAttribute('data-tour-target', '');
     if (el && !panel.contains(el)) resized.observe(el);
+    jump.hidden = !actionControl();
   }
 
   const targetOf = (/** @type {TutorialStep} */ step) => {
@@ -127,7 +154,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
   /** @type {Box | null} */
   let home = null;
   function arrange(glide = true, keepCorner = false) {
-    const step = steps[index];
+    const step = current;
     const { el, target, reveal: extra } = keepOf(step);
     const keep = target || extra.length ? union([...(target ? [target] : []), ...extra]) : null;
     const { text, controls } = obstacles({ exclude: [layer] });
@@ -185,7 +212,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
   let entryScroll = 0;
   const resized = new ResizeObserver(() => {
     if (guided && active && !tour.pinned && scrollY === entryScroll && !done.has(index)) {
-      const step = steps[index];
+      const step = current;
       const rect = targetOf(step)?.getBoundingClientRect();
       if (rect && (rect.top >= innerHeight || rect.bottom <= 0)) reveal(step);
     }
@@ -202,15 +229,23 @@ export async function createTutorial({ guide: character, name, steps, guided = f
 
   /** Listens for what the step asks the visitor to do: see `done` in README.md. */
   function watch(/** @type {TutorialStep} */ step, /** @type {Element | null} */ el) {
+    const prerequisite = steps[index].requires;
     const want = step.done;
-    if (!want || (done.has(index) && !want.when)) return;
+    if (!prerequisite && (!want || (done.has(index) && !want.when))) return;
     // Remember discrete actions. Conditions describe the current result and can stop being true.
-    let acted = !want.on || done.has(index), frame = 0, dragging = false;
+    let acted = !want?.on || done.has(index), frame = 0, dragging = false;
     recheck = () => {
+      // Recover in the same numbered step if an edit invalidates its input or result.
+      if (prerequisite && prerequisite.when() !== (step === steps[index])) {
+        go(index);
+        return;
+      }
+      if (!want) return;
       const passed = acted && !dragging && (!want.when || want.when());
       const message = passed ? step.reaction ?? 'Done.' : undefined;
       const changed = message !== done.get(index);
-      if (!changed && step.text === renderedText) return;
+      const retarget = guided && !passed && targetOf(step) !== highlighted;
+      if (!changed && !retarget && step.text === renderedText) return;
       if (message === undefined) done.delete(index);
       else done.set(index, message);
       render();
@@ -223,34 +258,35 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     unwatch.push(() => cancelAnimationFrame(frame));
     const within = (/** @type {Event} */ e) => {
       const node = /** @type {Element} */ (e.target);
-      return want.at ? node.closest(want.at) : (guided ? targetOf(step) : el)?.contains(node);
+      return want?.at ? node.closest(want.at) : (guided ? targetOf(step) : el)?.contains(node);
     };
-    const events = want.when ? ['input', 'change', 'click'] : want.on ? [want.on] : [];
+    const events = prerequisite || want?.when ? ['input', 'change', 'click'] : want?.on ? [want.on] : [];
     // A range thumb can cross the goal mid-drag. Wait for change before scrolling to a result.
     for (const type of events) {
       const fn = (/** @type {Event} */ e) => {
-        if (type === want.on && within(e)) acted = true;
+        if (type === want?.on && within(e)) acted = true;
         if (step.result && e.target instanceof HTMLInputElement && e.target.type === 'range') {
           dragging = type === 'input' && e.target.matches(':active');
         }
-        if (acted || want.when) check();
+        if (acted || want?.when || prerequisite) check();
       };
       document.addEventListener(type, fn, true);
       unwatch.push(() => document.removeEventListener(type, fn, true));
     }
-    if (want.watch) {
-      const nodes = document.querySelectorAll(want.watch);
-      if (!nodes.length) throw new Error(`Tutorial step ${index + 1}: nothing matches watch "${want.watch}"`);
+    for (const selector of new Set([want?.watch, prerequisite?.watch])) {
+      if (!selector) continue;
+      const nodes = document.querySelectorAll(selector);
+      if (!nodes.length) throw new Error(`Tutorial step ${index + 1}: nothing matches watch "${selector}"`);
       const observer = new MutationObserver(check);
       for (const node of nodes) observer.observe(node, { attributes: true, childList: true, subtree: true, characterData: true });
       unwatch.push(() => observer.disconnect());
     }
-    if (want.when) recheck();
+    if (want?.when) recheck();
   }
 
   let renderedText = '';
   function render() {
-    const step = steps[index];
+    const step = current;
     const ready = !step.done || done.has(index);
     tour.update({ index, total: steps.length, ready, canAdvance: !guided || ready });
     title.textContent = step.title ?? '';
@@ -261,7 +297,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
 
   function next() {
     recheck();
-    if (index < steps.length - 1 && (!guided || !steps[index].done || done.has(index))) go(index + 1);
+    if (index < steps.length - 1 && (!guided || !current.done || done.has(index))) go(index + 1);
   }
 
   function go(/** @type {number} */ i) {
@@ -269,8 +305,13 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     stopWatching();
     const focused = panel.contains(document.activeElement);
     index = Math.max(0, Math.min(steps.length - 1, i));
-    const step = steps[index];
-    step.prepare?.();
+    const original = steps[index], need = original.requires;
+    original.prepare?.();
+    if (need && !need.when()) {
+      done.delete(index);
+      current = { title: original.title, target: need.target, reveal: need.reveal, text: need.text, done: { when: () => false } };
+    } else current = original;
+    const step = current;
     render();
     reveal(step);
     clearTimeout(settling);
@@ -290,6 +331,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     addEventListener('resize', rearrange);
     addEventListener('scroll', rearrange, true);
     if (guided) document.addEventListener('click', rearrange, true);
+    if (guided) document.addEventListener('keydown', switchFocus);
     if (guided) resized.observe(document.body);
     resized.observe(panel);
     go(at);
@@ -305,6 +347,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     removeEventListener('resize', rearrange);
     removeEventListener('scroll', rearrange, true);
     document.removeEventListener('click', rearrange, true);
+    document.removeEventListener('keydown', switchFocus);
     resized.disconnect();
     await tour.hide();
     if (active) return;
@@ -327,7 +370,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     /** For tests: the visible guide (past the panel's edge and over it), the panel and the step's target and reveal
      * regions, on screen now. */
     geometry() {
-      const { target, reveal: extra } = keepOf(steps[index]);
+      const { target, reveal: extra } = keepOf(current);
       return { guide: tour.guideBoxes(), panel: panel.getBoundingClientRect().toJSON(), target: target?.toJSON() ?? null, reveal: extra.map((r) => r.toJSON()) };
     },
   };

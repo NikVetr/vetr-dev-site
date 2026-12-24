@@ -873,6 +873,7 @@
     const changed = store.endEdit();
     renderHistory();
     if (changed) {
+      host.dispatchEvent(new Event('input', { bubbles: true }));
       updateGlyphStates();
     }
     queueSave();
@@ -884,7 +885,10 @@
     cycleMatchingFace(id);
     const binding = settings.tool === 'paint' && settings.brushLinked && settings.shade < 3 ?
       {familyId:palettes[settings.family].id, shade:settings.shade} : null;
-    if (store.paint(id, paintColor(), binding)) afterEdit();
+    if (store.paint(id, paintColor(), binding)) {
+      afterEdit();
+      host.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     showHover(id);
   }
   function canPaintFace(id) {
