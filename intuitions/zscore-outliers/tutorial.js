@@ -18,14 +18,14 @@ tutorial({
       reaction: 'The gap between the groups widens the pooled SD, so the pooled cutoffs move out.',
     },
     {
-      target: '#readout', title: 'What pooling removes',
-      text: '<p>Read the summary, then compare A and B in <b>Share removed, by group</b>. Stratifying removes the same share of every group; pooling does not.</p>',
+      target: '#table-body', title: 'What pooling removes',
+      text: '<p>Compare A and B in <b>Share removed, by group</b>. Stratifying removes the same share of every group; pooling does not.</p>',
     },
     {
-      target: '.control:has(#proportionA-range)', title: 'Make B a small group', result: '#readout',
+      target: '.control:has(#proportionA-range)', title: 'Make B a small group', result: '#table-body',
       text: '<p>Set <b>Share of the data in A</b> to 95%. That leaves B with 5% of the sample. What share of all removals comes from B?</p>',
       done: setPair('proportionA', v => v === 95),
-      reaction: 'Compare B’s share of all removals with the percentage of B removed. They use different denominators.',
+      reaction: 'Compare the B column in “Share of pooled removals” and “Pooled removes”. The first counts B among removals. The second counts removals within B.',
     },
     {
       target: '#sweep', title: 'Across a range', reveal: ['#sweep-plot'],

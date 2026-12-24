@@ -22,7 +22,7 @@ tutorial({
       reaction: 'The Jacobian factor is 1, so the stated priors hold either way.',
     },
     {
-      target: () => document.querySelector(selected(product) ? excluded : product), title: 'Try a product',
+      target: () => document.querySelector(selected(product) ? excluded : product), title: 'Try a product', result: '#transform-verdict',
       text: '<p>Select <b>c = ab, a, b &gt; 0</b>. Set the Jacobian term to <b>Left out</b>. Multiplying by a scales each interval by a. Does log a still have mean zero?</p>',
       done: { when: () => selected(product) && selected(excluded) },
       reaction: 'An extra factor of 1/a gives more weight to small values. The mean of log a drops to −1.',

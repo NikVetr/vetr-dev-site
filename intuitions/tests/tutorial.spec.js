@@ -31,6 +31,12 @@ test('the verdict distinguishes opening a collider path from blocking a mediated
   await expect(verdict).toContainText('0.200');
   await expect(verdict).toContainText('non-causal path');
   await expect(verdict).not.toContainText('removes part');
+  await page.locator('#adjust-exposure').selectOption('Y');
+  await expect(page.locator('[data-tour="next"]')).toBeDisabled();
+  await expect(page.locator('#adjust-reset')).toHaveAttribute('data-tour-target');
+  await page.locator('#adjust-reset').click();
+  await expect(page.locator('#adjust-exposure')).toHaveValue('X');
+  await expect(page.locator('#adjust-set')).toHaveAttribute('data-tour-target');
   await page.locator('[data-tour="end"]').click();
   await page.locator('#adjust-preset [value="mediator"]').check();
   await page.locator('#adjust-set [value="M"]').check();

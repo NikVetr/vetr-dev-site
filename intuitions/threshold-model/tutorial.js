@@ -23,7 +23,7 @@ tutorial({
       reaction: 'The last category grows as the curve moves to the right.',
     },
     {
-      target: '#bars-plot', prepare: oneTrait, title: 'Read the bars',
+      target: '#bars-plot', reveal: ['#liability-plot'], prepare: oneTrait, title: 'Read the bars',
       text: '<p>Each bar shows the share in one category. Try dragging a numbered threshold next. The shares can change even when the underlying population stays put.</p>',
     },
   ],
