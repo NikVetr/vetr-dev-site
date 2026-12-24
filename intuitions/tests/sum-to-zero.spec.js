@@ -54,6 +54,8 @@ test('the core route keeps the experiment, skips reference chapters and supports
   await expect(page).toHaveURL(/#core\/sweep$/);
   await expect(page.locator('#param-shift-number')).toHaveValue('3');
   await expect(page.locator('#chapters a')).toHaveCount(15);
+  await expect(page.locator('#reasoning')).toContainText('predict a sixth school');
+  await expect(page.locator('#reasoning a').first()).toHaveAttribute('href', '#core/recover');
   const next = page.locator('#adjacent [rel=next]');
   for (const id of ['ridge', 'contrasts', 'recover', 'school-fit']) {
     await next.click();
@@ -74,6 +76,39 @@ test('the core route keeps the experiment, skips reference chapters and supports
   await page.goto('sum-to-zero/#core/laboratory');
   await expect(page.locator('#counter')).toContainText('15 / 15');
   await expect(page.locator('#adjacent a').last()).toHaveAttribute('href', '#prism');
+});
+
+test('an extra lesson has both readings and returns to the core route with the same experiment', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('sum-to-zero/#core/scales');
+  await expect(page.locator('.versions [aria-current]')).toContainText('Streamlined');
+  await expect(page.locator('#counter')).toContainText('Extra');
+  await expect(page.locator('#adjacent [rel=next]')).toHaveAttribute('href', '#core/margins');
+  await expect(page.locator('#chapters [aria-current]')).toHaveAttribute('href', '#core/scales');
+  const precision = page.locator('#param-precision-number');
+  await precision.fill('6');
+  const diagram = page.locator('#diagram .sum-diagram');
+  const chart = await diagram.innerHTML();
+  await page.locator('#answer summary').click();
+  const short = await page.locator('#reasoning').innerText();
+  await page.locator('#reasoning .more').press('Enter');
+  await expect(page).toHaveURL(/#scales$/);
+  await expect(page.locator('#reasoning')).toBeFocused();
+  await expect(page.locator('#reasoning details').first()).toBeVisible();
+  expect((await page.locator('#reasoning').innerText()).length).toBeGreaterThan(short.length);
+  await expect(precision).toHaveValue('6');
+  await expect(page.locator('#answer')).toHaveAttribute('open', '');
+  expect(await diagram.innerHTML()).toEqual(chart);
+  await page.locator('#arrows .route').click();
+  await expect(page.locator('#reasoning')).toHaveText(short, { useInnerText: true });
+  await page.locator('#open-guide').click();
+  await page.locator('#search').fill('Note 2.7');
+  await page.locator('#contents [href="#core/agreement"]').click();
+  await expect(page.locator('#counter')).toContainText('Extra');
+  await page.locator('#adjacent [rel=next]').click();
+  await expect(page).toHaveURL(/#core\/benchmarks$/);
+  await expect(page.locator('#counter')).toContainText('12 / 15');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
 test('the tour follows the experiment and keeps its question readable on a phone', async ({ page }) => {

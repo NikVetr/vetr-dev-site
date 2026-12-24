@@ -34,13 +34,15 @@ const number = (lesson, sequence) => String(sequence.indexOf(lesson) + 1).padSta
 /** @param {string} hash */
 const linkedLesson = hash => byId.get(hash.replace(/^#(core\/)?/, ''));
 const here = () => linkedLesson(location.hash) || lessons[0];
-const inCore = () => location.hash.startsWith('#core/') && core.includes(here());
+const streamlined = () => location.hash.startsWith('#core/');
 /** @param {Lesson} lesson */
-const address = lesson => (inCore() && core.includes(lesson) ? '#core/' : '#') + lesson.id;
+const address = lesson => (streamlined() ? '#core/' : '#') + lesson.id;
 /** @type {Lesson} */
 let current;
 /** @type {Params} */
 let params;
+/** @type {unknown} The draw or simulation currently displayed. */
+let displayed;
 
 // Only authored lesson HTML and validated model outputs enter this formatter.
 // Render locally to native MathML so equations also have accessible semantics.
@@ -58,9 +60,10 @@ function typeset(html) {
 /** @param {Lesson} lesson */
 function lessonLink(lesson, detailed = false) {
   const active = lesson === current ? ' aria-current="page"' : '';
-  const sequence = !detailed && inCore() ? core : lessons;
-  const kind = core.includes(lesson) ? 'Core' : 'Reference';
-  return `<a href="${address(lesson)}"${active}><span>${number(lesson, sequence)}</span><span>${escapeXml(lesson.title)}
+  const sequence = !detailed && streamlined() ? core : lessons;
+  const kind = core.includes(lesson) ? 'Core' : 'Extra';
+  const label = sequence.includes(lesson) ? number(lesson, sequence) : '+';
+  return `<a href="${address(lesson)}"${active}><span>${label}</span><span>${escapeXml(lesson.title)}
     ${detailed ? `<small>${kind} · ${escapeXml(lesson.source)}</small>` : ''}</span></a>`;
 }
 
@@ -78,8 +81,8 @@ function matches(lesson, query) {
     }
     return false;
   }
-  return [lesson.title, lesson.source, lesson.question, lesson.intro, lesson.body.replace(/<[^>]+>/g, ' ')]
-    .some(s => s.toLowerCase().includes(query));
+  return [lesson.title, lesson.source, lesson.question, lesson.intro, lesson.body, lesson.brief]
+    .some(s => s.replace(/<[^>]+>/g, ' ').toLowerCase().includes(query));
 }
 
 function renderContents() {
@@ -91,25 +94,46 @@ function renderContents() {
   get('empty').hidden = !!get('contents').childElementCount;
 }
 
+function versions() {
+  const full = `Full<span> · ${lessons.length}</span>`, short = `Streamlined<span> · ${core.length}</span>`;
+  const choices = streamlined()
+    ? `<a class="route" href="#${current.id}">${full}</a><span aria-current="true">${short}</span>`
+    : `<span aria-current="true">${full}</span><a class="route" href="#core/${current.id}">${short}</a>`;
+  return `<span class="versions" role="group" aria-label="Reading version">${choices}</span>`;
+}
+
 function navigation() {
-  const sequence = inCore() ? core : lessons;
+  // An extra lesson can be opened from search or a direct link. Place it between
+  // its two nearest core lessons without renumbering the core route.
+  const brief = streamlined();
+  const sequence = brief ? lessons.filter(l => core.includes(l) || l === current) : lessons;
   const index = sequence.indexOf(current);
   const section = sections.find(s => s.lessons.includes(current));
   get('chapters').innerHTML = sections.map(s =>
     `<details ${s === section ? 'open' : ''}><summary>${s.name}</summary>
       ${s.lessons.filter(l => sequence.includes(l)).map(l => lessonLink(l)).join('')}</details>`).join('');
-  get('counter').innerHTML = `<span>${number(current, sequence)} / ${sequence.length}</span> ${inCore() ? 'Core route' : section.name}`;
+  const route = brief ? core : lessons;
+  get('counter').innerHTML = route.includes(current)
+    ? `<span>${number(current, route)} / ${route.length}</span> ${brief ? 'Core route' : section.name}`
+    : `<span>Extra</span> ${section.name}`;
   const previous = sequence[index - 1], next = sequence[index + 1];
-  const route = inCore() ? `<a class="route" href="#${current.id}">Full series</a>`
-    : index === 0 ? `<a class="route" href="#core/sweep">Core route · ${core.length}</a>` : '';
-  get('arrows').innerHTML = route + (previous ? `<a href="${address(previous)}" aria-label="Previous lesson" title="${escapeXml(previous.title)}">←</a>` : '') +
+  get('arrows').innerHTML = versions() + (previous ? `<a href="${address(previous)}" aria-label="Previous lesson" title="${escapeXml(previous.title)}">←</a>` : '') +
     (next ? `<a href="${address(next)}" aria-label="Next lesson" title="${escapeXml(next.title)}">→</a>` : '');
   get('adjacent').innerHTML = (previous ? `<a href="${address(previous)}"><small>← Previous</small>${escapeXml(previous.title)}</a>` : '') +
     (next ? `<a rel="next" href="${address(next)}"><small>Next →</small>${escapeXml(next.title)}</a>`
-      : inCore() ? '<a href="#prism">Explore the other applications →</a>' : '<a href="#sweep">Back to the first lesson ↑</a>');
+      : brief && current === core.at(-1) ? '<a href="#prism"><small>Full series</small>Explore the other applications →</a>'
+      : `<a href="${address(lessons[0])}">Back to the first lesson ↑</a>`);
+}
+
+function explanation() {
+  const html = streamlined() ? current.brief : current.body;
+  get('reasoning').innerHTML = typeset(html);
   for (const link of get('reasoning').querySelectorAll('a[href^="#"]')) {
     const target = linkedLesson(link.getAttribute('href'));
     if (target) link.setAttribute('href', address(target));
+  }
+  if (streamlined()) {
+    get('reasoning').insertAdjacentHTML('beforeend', `<a class="more" href="#${current.id}">Read the full explanation →</a>`);
   }
 }
 
@@ -118,7 +142,7 @@ function reading() {
   get('question').textContent = current.question;
   get('intro').innerHTML = typeset(current.intro);
   get('prompt').innerHTML = typeset(current.tryIt);
-  get('reasoning').innerHTML = typeset(current.body);
+  explanation();
   get('source').textContent = current.source;
   get('challenge').innerHTML = typeset(current.check[0]);
   get('answer').querySelector('p').innerHTML = typeset(current.check[1]);
@@ -128,10 +152,16 @@ function reading() {
 
 /** @param {unknown} result */
 function updateFigure(result) {
+  displayed = result;
   saved.set(current.id, params);
   get('diagram').innerHTML = current.figure(params, result) +
     '<button id="zoom" type="button" aria-label="Enlarge figure" title="Enlarge figure"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>';
-  get('caption').innerHTML = typeset(current.caption(params, result));
+  caption(result);
+}
+
+/** @param {unknown} result */
+function caption(result) {
+  get('caption').innerHTML = typeset(current.caption(params, result, streamlined()));
 }
 
 /** @param {string} key @param {number | string} value */
@@ -219,15 +249,20 @@ get('open-guide').addEventListener('click', () => {
 search.addEventListener('input', renderContents);
 get('diagram').addEventListener('click', () => {
   get('larger-title').textContent = current.title;
-  get('enlarged').innerHTML = current.figure(params, api.getResult().result);
+  get('enlarged').innerHTML = current.figure(params, displayed);
   larger.showModal();
 });
 
+let focusReading = false;
 document.addEventListener('click', event => {
   if (!(event.target instanceof Element)) return;
   const link = event.target.closest('a[href^="#"]');
   if (link && linkedLesson(link.getAttribute('href')) && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
     if (guide.open) guide.close();
+    if (link.matches('#reasoning .more')) {
+      focusReading = true;
+      return;
+    }
     if (linkedLesson(link.getAttribute('href')) === current) {
       get('question').focus({ preventScroll: true });
       window.scrollTo(0, 0);
@@ -238,5 +273,14 @@ window.addEventListener('hashchange', () => {
   if (location.hash && !linkedLesson(location.hash)) return;
   const lesson = here().id;
   if (lesson !== current.id) api.submit({ entry: ENTRY, params: saved.get(lesson) || { lesson } });
-  else navigation();
+  else {
+    explanation();
+    caption(displayed);
+    navigation();
+    if (focusReading) {
+      get('reasoning').focus({ preventScroll: true });
+      get('reasoning').scrollIntoView({ block: 'start' });
+    }
+  }
+  focusReading = false;
 });

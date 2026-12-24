@@ -9,7 +9,7 @@ export {};
  * @typedef {{controls: Record<string,Control>, run: (params: any) => any}} Model
  * @typedef {{
  *  id:string, title:string, question:string, source:string, intro:string,
- *  tryIt:string, figure:(p:any,r:any)=>string, caption:(p:any,r:any)=>string,
- *  body:string, check:[string,string]
+ *  tryIt:string, figure:(p:any,r:any)=>string, caption:(p:any,r:any,brief?:boolean)=>string,
+ *  body:string, brief:string, check:[string,string]
  * }} Lesson
  */

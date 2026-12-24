@@ -26,10 +26,16 @@ summary { cursor: pointer; }
 #counter, #adjacent small { font: 600 0.76rem/1.35 var(--sans); letter-spacing: 0.095em; text-transform: uppercase; color: var(--muted); }
 #counter span { color: var(--primary); margin-inline-end: 0.65rem; font-variant-numeric: tabular-nums; }
 #arrows { gap: 0.35rem; }
-#arrows a { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; font-size: 1.3rem; border: 1px solid var(--border); border-radius: 50%; color: var(--text); text-decoration: none; }
-#arrows a:hover { color: var(--primary); border-color: currentColor; }
-#arrows .route { width: auto; color: var(--primary); font-size: 0.84rem; font-weight: 600; border: 0; padding-inline: 0.45rem; }
-#arrows .route:hover { text-decoration: underline; }
+#arrows > a { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; font-size: 1.3rem; border: 1px solid var(--border); border-radius: 50%; color: var(--text); text-decoration: none; }
+#arrows > a:hover { color: var(--primary); border-color: currentColor; }
+.versions { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-right: 0.4rem; font-size: 0.84rem; font-weight: 600; }
+.versions > * { display: flex; align-items: center; min-height: 2.18rem; padding-inline: 0.75rem; border-radius: 7px; text-decoration: none; }
+.versions > * > span { white-space: pre; }
+.versions [aria-current] { background: var(--primary-soft); color: var(--primary); }
+.versions .route { color: var(--muted); }
+.versions .route:hover { color: var(--text); text-decoration: underline; }
+.more { display: inline-block; font: 600 0.95rem/1.45 var(--sans); margin-top: 0.4rem; }
+#reasoning { scroll-margin-block-start: 1.5rem; outline-offset: 0.4rem; }
 #question { font-size: clamp(2rem, 1.5rem + 1.5vw, 2.9rem); line-height: 1.1; margin: 0.65rem 0 1rem; text-wrap: balance; letter-spacing: -0.02em; outline: none; }
 .reading { max-width: var(--prose-width); margin: 0; font: 1.15rem/1.57 var(--serif); }
 #intro { text-wrap: pretty; }
@@ -121,18 +127,29 @@ summary { cursor: pointer; }
   .text h3 { font-size: 1.35rem; }
   #counter { max-width: 62%; letter-spacing: 0.05em; }
   #arrows { flex-shrink: 0; }
-  #arrows .route { font-size: 0.78rem; padding-inline: 0.15rem; }
-  #question { font-size: 1.95rem; }
+  .versions > * { min-height: 44px; }
+  #question { font-size: 1.95rem; margin-top: 0.95rem; }
   #open-guide { font-size: 0.8rem; padding-inline: 0.6rem; }
   #arrows a, .entry-head button, .toggle label { min-height: 44px; }
-  #arrows a { width: 44px; }
+  #arrows > a { width: 44px; }
   #zoom { min-height: 36px; }
 }
-@media (max-width: 22.5rem) { .formula { font-size: 0.96rem; } }
+@media (max-width: 39rem) {
+  .lesson-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+  #counter { max-width: none; }
+  #arrows { width: 100%; }
+  .versions { margin-right: auto; font-size: 0.8rem; }
+  .versions > * { padding-inline: 0.55rem; }
+}
+@media (max-width: 22.5rem) {
+  .formula { font-size: 0.96rem; }
+  .versions > * > span { display: none; }
+}
 @media (max-width: 26rem) {
   h1 { font-size: 1.22rem; max-width: 13ch; }
   #open-guide svg { display: none; }
-  #counter span { display: block; }
+  .versions { font-size: 0.76rem; }
+  .versions > * { padding-inline: 0.45rem; }
 }
 @media print {
   .site-header, aside, #arrows, #zoom, .entry-head, #adjacent, .site-footer { display: none; }

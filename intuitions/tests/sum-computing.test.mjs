@@ -38,9 +38,14 @@ test('each lesson and control endpoint returns valid JSON and a labeled figure',
       assert.equal(JSON.stringify(submit({ entry, params }).result), json);
       const fig = lesson.figure(params, result);
       assert.match(fig, /role="img" aria-label="[^"]+"/);
-      assert.doesNotMatch(fig + lesson.caption(params, result), /NaN|undefined|Infinity/, lesson.id);
+      for (const brief of [false, true]) {
+        assert.doesNotMatch(fig + lesson.caption(params, result, brief), /NaN|undefined|Infinity/, lesson.id);
+      }
     }
-    for (const [, link] of lesson.body.matchAll(/href="#([^"]+)"/g)) assert.ok(Object.hasOwn(models, link), link);
+    assert.ok(lesson.brief.length > 0 && lesson.brief.length < lesson.body.length, lesson.id);
+    for (const text of [lesson.body, lesson.brief]) {
+      for (const [, link] of text.matchAll(/href="#([^"]+)"/g)) assert.ok(Object.hasOwn(models, link), link);
+    }
   }
 });
 

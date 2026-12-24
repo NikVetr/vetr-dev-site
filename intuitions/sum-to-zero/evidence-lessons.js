@@ -12,6 +12,9 @@ const label = (x, y, label, anchor = 'start') => text(x, y, label, anchor, ink, 
 export const lessons = [
   {
     id: 'signals',
+    brief: String.raw`
+      <p>Pick two levels per axis and flip the sign whenever you cross an edge of the cube. Each effect now has a partner that cancels it along every axis. In three dimensions this takes at least $2^3$ entries.</p>
+      <p>The paper holds these planted effects fixed as the counts change. Standard errors shrink roughly like $1/\sqrt n$, so the same signal becomes easier to distinguish from noise.</p>`,
     title: 'Planting a pure interaction',
     question: 'How few cells can carry a three-way interaction?',
     source: 'Paper 2 · Figs. 2 and 5, Note 4.1–4.2 and 4.6, Table S9',
@@ -53,7 +56,8 @@ export const lessons = [
         + text(295, 21, '− negative', 'start', orange, 15, 650) + rect(406, 9, 13, 13, grid, 2) + text(465, 21, 'zero', 'end', muted)
         + marks + line(13, 320, 466, 320) + '</g>');
     },
-    caption(p, r) {
+    caption(p, r, brief) {
+      if (brief) return 'The signs mark <strong>' + r.active + '</strong> planted cells. The larger signs show stronger signals. The median baseline standard error is <strong>' + fmt(r.medianSE, 3) + '</strong> logits.';
       const { popPasses, gdpPower, ebPower } = r.reported;
       return `One example placement with ${r.active} active cells. Larger signs mark stronger effects. At ${r.sampleSize} observations the median baseline standard error is ${fmt(r.medianSE, 3)} logits. In the paper’s 100 simulated tables at this setting, signed power was <strong>${fmt(gdpPower)}%</strong> for restricted GDP and ${fmt(ebPower)}% for mixed-model empirical Bayes. The same GDP model passed sampling checks on 100 tables in S2Z and ${popPasses} in POP.`;
     },
@@ -81,6 +85,9 @@ export const lessons = [
   },
   {
     id: 'calls',
+    brief: String.raw`
+      <p>Choose the more probable direction beyond the requested magnitude. The remaining probability is the risk of a mistaken call. Sort by risk and take the longest list whose average risk fits the budget. Expectations add even when the cells are dependent.</p>
+      <p>The planted experiment grades a call as false if the sign is wrong or the true size is below $\delta/2$. A tiny effect with an unmistakable sign can still fail that test.</p>`,
     title: 'Which signs would you report?',
     question: 'Can a confident sign still be a false discovery?',
     source: 'Paper 2 · Fig. 5a,b, Note 4.3, Table S7, Supplementary Figs. 14–15',
@@ -129,6 +136,9 @@ export const lessons = [
   },
   {
     id: 'screening',
+    brief: String.raw`
+      <p>Give every cell half an extra count to keep logarithms finite. To reach a particular log odds ratio with the least loss in likelihood, move the adjusted counts along the pattern $(+1,-1,-1,+1)$. This keeps all the margins fixed.</p>
+      <p>The farther the best restricted fit falls below the unrestricted likelihood, the stronger the evidence against that restriction. The study first screened whole tables, then ranked cells by the loss at zero.</p>`,
     title: 'Screening with likelihood ratios',
     question: 'How far must the counts move to erase an interaction?',
     source: 'Paper 2 · Fig. 5a, Note 4.3 and 4.5, Extended Data Fig. 7, Supplementary Fig. 13',
@@ -186,6 +196,9 @@ export const lessons = [
   },
   {
     id: 'power',
+    brief: String.raw`
+      <p>Signed power asks how often the method found a real signal in the right direction. The false discovery proportion (FDP) asks what fraction of its calls were errors. The two fractions have different denominators.</p>
+      <p>The mean FDP gives each table a vote and counts zero calls as zero errors. Pooling gives each call a vote. For mixture empirical Bayes (Mixture EB) at the $10\%$ target, a few tables with many wrong calls drive the pooled fraction far above the mean.</p>`,
     title: 'Power and false discoveries',
     question: 'Which procedure found the most signals with the right sign?',
     source: 'Paper 2 · Fig. 5a, Note 4.3, Table S7, Extended Data Fig. 7a',
@@ -212,8 +225,12 @@ export const lessons = [
       return svg(end + 23, 'Reported percent power and mean false discovery proportion at a ' + r.limit
         + '% target. ' + r.rows.map((/** @type {any} */ row) => row.name + ' ' + row.power + ' and ' + row.meanFDP).join('. '), marks);
     },
-    caption(p, r) {
+    caption(p, r, brief) {
       const row = r.rows[r.selected], counts = row.counts;
+      if (brief) return '<strong>' + row.name + '</strong> has ' + fmt(row.power, 1) + '% signed power and '
+        + fmt(row.meanFDP, 1) + '% mean FDP.' + (counts
+          ? ' Pooling calls gives <strong>' + percent(counts.errors / counts.calls) + '</strong> FDP.'
+          : ' The paper reports pooled counts only for the 10% target.');
       return '<strong>' + row.name + '</strong> detected ' + fmt(row.power, 1) + '% of signals with the correct sign. Its mean FDP was '
         + fmt(row.meanFDP, 1) + '%. ' + (counts
           ? 'It found ' + counts.weak + ' of 800 weak and ' + counts.strong + ' of 800 strong signals. Pooling all calls gives '
@@ -230,7 +247,7 @@ export const lessons = [
       \end{aligned}$$
       <p>The first describes the average error fraction on a randomly chosen table. The second describes a randomly chosen call. If more mistakes occur on tables with many calls, pooling gives those tables much more weight.</p>
       <h3>Why the mixture row looks surprising</h3>
-      <p>Mixture empirical Bayes (EB) called every cell on three tables in the same held-out fold. Each such table supplies only one hundredth of the mean, yet those three tables supply $3\times432=1{,}296$ of the 2,094 pooled calls. That explains how a mean FDP of 5.8% can coexist with a pooled FDP of 79.7%.</p>
+      <p>Mixture empirical Bayes (EB) had 26.6% signed power and called every cell on three tables in the same held-out fold. Each such table supplies only one hundredth of the mean, yet those three tables supply $3\times432=1{,}296$ of the 2,094 pooled calls. There were 1,669 false calls in all. That explains how a mean FDP of 5.8% can coexist with a pooled FDP of 79.7%.</p>
       <details><summary>What differs between the seven rows?</summary>
         <p>Restricted GDP directly shrinks cells subject to zero margins. The Normal model shares one scale among population cells. The horseshoe permits some effects to escape strong global shrinkage through local scales. Mixed-model EB estimates variance components in a Poisson regression. Joint EB uses the sampling covariance of estimated log contrasts. Mixture EB fits a mixture to individual contrasts. Screened LR uses <a href="#screening">cell-wise likelihood ratios</a> after a global test.</p>
         <p>These are different models and decision rules. A change in detection power here cannot be attributed to a change of sampling coordinates. The matched-prior comparison in the <a href="#calls">preceding decision example</a> holds the lower-order priors fixed.</p>
@@ -240,6 +257,9 @@ export const lessons = [
   },
   {
     id: 'coverage',
+    brief: String.raw`
+      <p>A nominal $90\%$ interval can miss many strong effects if shrinkage pulls them too far toward zero. Counting the many near-zero effects can hide those misses.</p>
+      <p>Different methods also select different cells. To separate the effect of selection from the quality of the intervals, give every method the same subset and compare coverage again.</p>`,
     title: 'Whose intervals cover?',
     question: 'How can selecting discoveries raise interval coverage?',
     source: 'Paper 2 · Fig. 5c–f, Note 4.4 and 4.6, Table S8',
@@ -283,6 +303,9 @@ export const lessons = [
   },
   {
     id: 'laboratory',
+    brief: String.raw`
+      <p>The observed contrast averages over the labs in this study. Recover the population contrast by allowing for the average lab effect. For a new lab, add a fresh effect with variance $v_L$. This is the same step we used to <a href="#recover">predict a sixth school</a>.</p>
+      <p>In the full Bayesian analysis, the probability of a positive average in the observed labs exceeded 99.9%. For a new lab it was 77%. The sliders illustrate the mechanism at fixed scales. The study averaged over uncertain scales.</p>`,
     title: 'A fourth laboratory',
     question: 'Will a strain difference travel to another laboratory?',
     source: 'Paper 2 · Fig. 6a–c, Note 5.1, Tables S10–11, Supplementary Fig. 9',
@@ -309,7 +332,9 @@ export const lessons = [
       return svg(264, `At fixed scales the population and new lab means share center ${fmt(r.mean)}. Standard deviations are ${fmt(r.populationMean.sd)} and ${fmt(r.newLab.sd)}.`,
         marks + label(240, 253, 'Knockout minus wild type in SD units', 'middle'));
     },
-    caption(p, r) {
+    caption(p, r, brief) {
+      if (brief) return 'The SD is <strong>' + fmt(r.populationMean.sd) + '</strong> for the population contrast and <strong>'
+        + fmt(r.newLab.sd) + '</strong> for a fresh lab. The dashed line marks zero.';
       return `Both centers are ${fmt(r.mean)}, or ${percent(r.weight)} of the observed average. The bars span <strong>${fmt(r.populationMean.lower)} to ${fmt(r.populationMean.upper)}</strong> for the population mean and <strong>${fmt(r.newLab.lower)} to ${fmt(r.newLab.upper)}</strong> for another lab. Curves use equal peak heights. The dashed line marks zero.`;
     },
     body: String.raw`
@@ -336,6 +361,9 @@ export const lessons = [
   },
   {
     id: 'prism',
+    brief: String.raw`
+      <p>A noisy line average gets pulled toward the shared response. With $n$ independent replicates the variance of measurement noise in that average falls to $\sigma^2/n$, so the line’s own data carry more weight.</p>
+      <p>A test replicate from a known line benefits from previous measurements of that line. To evaluate predictions for an unseen line, leave all its measurements out together.</p>`,
     title: 'Predicting drug response',
     question: 'How much should a noisy cell line borrow from its neighbors?',
     source: 'Paper 2 · Fig. 6d–f, Notes 5.2 and 5.5, Table S10',
@@ -380,6 +408,9 @@ export const lessons = [
   },
   {
     id: 'shed',
+    brief: String.raw`
+      <p>Within one income group, dividing the probability of being unable to pay by the probability of that income group cancels any common multiplier. Adding the same shift to both logits therefore leaves the conditional risk unchanged.</p>
+      <p>An income-by-response interaction changes the odds within a group. To predict the measured gap in a new survey, allow for sampling noise on both sides. Its standard deviation falls like $1/\sqrt n$ for equal group sizes.</p>`,
     title: 'A gap in household finances',
     question: 'Which parts of a joint model matter for a conditional prediction?',
     source: 'Paper 2 · Fig. 6g–i, Note 5.3, Table S10, Supplementary Fig. 8',
@@ -430,6 +461,9 @@ export const lessons = [
   },
   {
     id: 'nhanes',
+    brief: String.raw`
+      <p>First calculate the education gradient within each age group. Then give women and men the same age weights. A difference that reverses across ages can change sign as the common weight $w$ changes.</p>
+      <p>Compute the difference within each joint draw to keep the dependence among estimates. Individual prediction also includes person-to-person noise, which can mask uncertainty in this group contrast. As in the <a href="#sweep">five schools</a>, decide whose average you want first.</p>`,
     title: 'Comparing blood pressure gradients',
     question: 'What can an accurate prediction for one adult miss?',
     source: 'Paper 2 · Fig. 6j–l, Note 5.4, Table S10, Extended Data Fig. 9',

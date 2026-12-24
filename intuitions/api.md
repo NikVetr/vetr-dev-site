@@ -788,7 +788,7 @@ Result: `fair`, `twoHeaded`, `heads`; `exact`, `{prior, evidence, posterior, nex
 
 ## sum-to-zero
 
-The [36 lessons](sum-to-zero/) cover two December 2026 working manuscripts. Paper 1 develops the distinction between a population mean and the mean of a finite set of groups. Paper 2 extends it to interactions, then examines calibration, computation, discovery and prediction. In **All lessons & papers**, search for a term, an appendix (e.g. `Appendix F`) or a section (e.g. `Note 2.7`). Each lesson has a stable URL fragment. The [15-lesson core route](sum-to-zero/#core/sweep) shortens the sequence without changing the API or the calculations.
+The [36 lessons](sum-to-zero/) cover two December 2026 working manuscripts. Paper 1 develops the distinction between a population mean and the mean of a finite set of groups. Paper 2 extends it to interactions, then examines calibration, computation, discovery and prediction. In **All lessons & papers**, search for a term, an appendix (e.g. `Appendix F`) or a section (e.g. `Note 2.7`). Every lesson has two links, for example [full](sum-to-zero/#scales) and [streamlined](sum-to-zero/#core/scales). The [15-lesson core route](sum-to-zero/#core/sweep) connects the shorter readings. You can also open extra lessons in either version. The choice changes the reading and navigation only. The API and calculations are identical.
 
 Set `params.lesson` to a lesson ID from the table. It defaults to `sweep`. Omit any controls to use their starting values. A successful request returns the resolved controls in `params` and the quantities used by the figure in `result`. An unknown control, including a control from another lesson, raises a validation error.
 

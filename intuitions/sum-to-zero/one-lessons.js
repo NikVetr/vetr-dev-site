@@ -4,17 +4,52 @@ import {
   scalesFigure, informationFigure, centeringFigure,
 } from './one-figures.js';
 
+const stanRecipe = String.raw`
+      <details><summary>Read the model and run it with CmdStan</summary>
+        <p>Declare an unconstrained grand mean and a zero-sum vector of standardized deviations. The data supply $\tau$ and $s$. The program computes $v=\tau^2/J$ and $W=s^2+v$ in transformed data.</p>
+        <pre><code>parameters {
+  real theta;
+  sum_to_zero_vector[J] z;
+}
+transformed parameters {
+  vector[J] c = tau * z;
+}
+model {
+  z ~ std_normal();
+  theta ~ normal(mu0, sqrt(W));
+  ybar ~ normal(theta + c, sigma / sqrt(n));
+}</code></pre>
+        <p>The free coordinates of $z$ have unit scale. The group SD belongs in the transformation to $c$. This also avoids counting an extra normalizing factor if $\tau$ becomes a parameter. The scale in the prior for <code>theta</code> depends on inputs, so a pedantic compiler check may flag that prior as missing.</p>
+        <p>In generated quantities draw one shared shift, undo the sweep, then simulate a school and a pupil in that school.</p>
+        <pre><code>real m = normal_rng(v / W * (theta - mu0),
+                    s * sqrt(v / W));
+real alpha = theta - m;
+vector[J] a = c + m;
+real new_school = normal_rng(alpha, tau);
+real new_pupil = normal_rng(new_school, sigma);</code></pre>
+        <p>Create <code>examples/schools/</code> inside your CmdStan directory and put both files there. From the CmdStan directory run the following commands. The example was tested with CmdStan 2.38.</p>
+        <pre><code>make examples/schools/schools
+cd examples/schools
+./schools sample data file=schools.json</code></pre>
+        <p>Check $\alpha+a_j=\theta+c_j$ within each draw. Across draws, compare the mean and SD of <code>alpha</code> to the direct calculation at the initial settings. Agreement in one short run is a check of the recipe. Use multiple chains and inspect diagnostics for inference.</p>
+      </details>`;
+
 /** @type {import('./lesson.js').Lesson[]} */
 export const lessons = [
   {
     id: 'sweep',
+    brief: String.raw`
+      <p>Every fitted score is a baseline plus a school effect. In the population model (POP), we draw school effects independently from a distribution centered at zero. Their actual average $m$ will almost never be zero. If we force the effects to sum to zero, have we lost the population mean and the ability to predict a sixth school?</p>
+      <p>The deviations from <em>these schools’ average</em> automatically sum to zero. In the constrained fit (S2Z), we fold $m$ into the intercept and widen its prior. We can <a href="#recover">draw the shift back out</a> to predict a new school.</p>`,
     title: 'Two meanings of the intercept',
     question: 'How can the average move if every score stays put?',
     source: 'Paper 1 · §§1.1, 2–5',
     intro: 'Five schools report test scores. The dots show their fitted means. Imagine these schools came from a larger population. How much of each score belongs to the population baseline, and how much is particular to that school?',
     tryIt: 'Move the mean deviation to zero. Then give school E more pupils. Which average changes?',
     figure: sweepFigure,
-    caption(p, r) {
+    caption(p, r, brief) {
+      if (brief) return 'The schools average <strong>73</strong>. Counting each pupil instead gives <strong>'
+        + fmt(r.pupilMean, 1) + '</strong>. Moving the orange baseline changes neither average.';
       return 'Each orange segment runs from the population mean <strong>' + fmt(r.alpha, 1)
         + '</strong> to a school score. The five deviations average ' + fmt(p.shift, 1)
         + '. Giving each school one vote yields <strong>73</strong>, while weighting by pupil counts gives <strong>'
@@ -28,7 +63,8 @@ export const lessons = [
       <p>This flat direction is a <strong>shift ridge</strong>. With observations in each school the likelihood identifies the school means, up to sampling uncertainty. Even infinite data within those schools would leave the split between $\alpha$ and the $a_j$ unresolved.</p>
       <h3>Three possible baselines</h3>
       <p>In a classical one-way regression, <strong>reference coding</strong> sets school A’s coefficient to zero. The intercept would be 58 and the effect of B would be $67-58=9$. With <strong>effects coding</strong> the deviations sum to zero. The intercept becomes 73 and the effect of B is $67-73=-6$. The same fitted score has two descriptions.</p>
-      <p>In a Bayesian hierarchy, the <strong>population mean</strong> has a further job. It predicts the center of a new school’s distribution. A proper prior can identify a posterior for this baseline even when the likelihood is flat along the shift. Forcing the realized deviations around it to sum to zero would change the model. Can we use effects coding for the fit and still learn the population mean?</p>
+      <p>In a Bayesian hierarchy, the <strong>population mean</strong> has a further job. It predicts the center of a new school’s distribution. A proper prior can identify a posterior for this baseline even when the likelihood is flat along the shift. Forcing the realized deviations around it to sum to zero would change the model.</p>
+      <p>Here is the apparent problem. If effects coding makes the intercept the average of these five schools, have we lost the population mean and the ability to predict a sixth school? We can keep both. The key is to let the fitted intercept carry an extra source of variation, then <a href="#recover">draw the missing shift</a> after fitting.</p>
       <h3>Give the intercept a concrete job</h3>
       <p>Average the realized effects over the $J$ schools. Call this shift $m$. Move it into the intercept and measure each effect from the new baseline.</p>
       $$m=\frac{1}{J}\sum_j a_j,\quad \theta=\alpha+m,\quad c_j=a_j-m.$$
@@ -39,7 +75,7 @@ export const lessons = [
       $$E[\mu_j\mid\cdots]=
         \frac{(n_j/\sigma^2)\bar y_j+\tau^{-2}\alpha}
              {n_j/\sigma^2+\tau^{-2}}.$$
-      <p>Small samples pull less strongly against the shared mean. This pooling comes from the hierarchy. We can express the very same hierarchy in zero-sum coordinates if we carry its prior through the change of variables. We’ll call sampling the original population effects <strong>POP</strong> and sampling the grand mean and sum-to-zero contrasts <strong>S2Z</strong>. The next two lessons build the contrast coordinates and show how to get population draws back.</p>`,
+      <p>Small samples pull less strongly against the shared mean. This pooling comes from the hierarchy. We can express the very same hierarchy in zero-sum coordinates if we carry its prior through the change of variables. We’ll call sampling the original population effects <strong>POP</strong> and sampling the grand mean and sum-to-zero contrasts <strong>S2Z</strong>. The next lessons explain why sampling can slow down, build the contrast coordinates and show how to get population draws back.</p>`,
     check: [
       'If school E doubles in size and all fitted school means stay fixed, what happens to the zero-sum intercept?',
       'It stays at 73. Each modeled school contributes once. Refitting with more observations could of course change the estimates.',
@@ -47,13 +83,18 @@ export const lessons = [
   },
   {
     id: 'ridge',
+    brief: String.raw`
+      <p>More pupils pin down the sum $\alpha+m$, while the priors still govern how we split it. Hamiltonian Monte Carlo has to take steps small enough for the tight direction. A fixed number of those steps barely takes it along the ridge.</p>
+      <p>S2Z fits the sum and a measured difference. Both tighten together in this example. The orange paths show individual trajectories, and each panel has its own scale.</p>`,
     title: 'Why sampling slows down',
     question: 'How can clearer data make a sampler work harder?',
     source: 'Paper 1 · §1.1 and Appendix F.1 · Paper 2 · Notes 1.4 and 3.6',
     intro: 'Suppose every school now has the same number of pupils. The dashed line shows splits of 73 into a population mean and an average school deviation. The likelihood is flat along the line. The priors determine how far along it we can plausibly go.',
     tryIt: 'Start with one pupil per school. Raise that number to 200, then step through the orange paths. How far does each one travel along the broad direction?',
     figure: ridgeFigure,
-    caption(p, r) {
+    caption(p, r, brief) {
+      if (brief) return 'The fastest oscillation is <strong>' + fmt(r.pop.frequencyRatio)
+        + ' times</strong> as fast as the slowest in POP and <strong>' + fmt(r.s2z.frequencyRatio) + ' times</strong> in S2Z.';
       return 'Blue contours show the posterior around its center, at radii one and two in standardized coordinates. Each panel has its own zoom. The fastest oscillation is <strong>'
         + fmt(r.pop.frequencyRatio) + ' times</strong> as fast as the slowest in POP and <strong>'
         + fmt(r.s2z.frequencyRatio) + ' times</strong> in S2Z. Orange traces ' + p.steps
@@ -89,6 +130,9 @@ export const lessons = [
   },
   {
     id: 'contrasts',
+    brief: String.raw`
+      <p>Give two free effects independent priors with unit variance. Setting the last effect to the negative of their sum gives it variance $2$. The school listed last gets twice as much prior variance as either of the others.</p>
+      <p>An orthonormal basis $Q$ keeps lengths intact. For spherical inputs, $QQ^\top=I-\mathbf1\mathbf1^\top/J$ gives every school the same variance. Apply a basis along each axis of a table and the two covariance signs multiply.</p>`,
     title: 'Symmetric contrasts',
     question: 'Does a sum of zero treat every group equally?',
     source: 'Paper 1 · §1.2, Appendices A.1 and B.1–B.2',
@@ -142,19 +186,25 @@ export const lessons = [
   },
   {
     id: 'recover',
+    brief: String.raw`
+      <p>The zero-sum fit can still predict a sixth school. Its intercept $\theta$ combines a population mean of prior variance $s^2$ and the observed schools’ shift of variance $v=\tau^2/J$. Fit it with the wider variance $W=s^2+v$.</p>
+      <p>For each draw, sample $m\mid\theta\sim N(v\theta/W,s^2v/W)$ at the current scales. Subtract it from $\theta$ to recover the population mean and add it to every contrast. The shift cancels for existing schools. A new school gets a fresh deviation around the recovered mean.</p>`,
     title: 'Recovering the population',
     question: 'How do we put back a shift we never fitted?',
     source: 'Paper 1 · §§2–4, Appendix A.2, Theorem A.1',
     intro: 'Imagine one posterior draw with grand mean $\\theta$. We still need to split it into population mean $\\alpha$ and realized shift $m$. For the algebra, measure scores relative to the center of the population prior. This puts that center at zero. The group SD here is two.',
     tryIt: 'Widen the population prior, then add groups. Compare the two ways the conditional mean can approach zero.',
     figure: recoverFigure,
-    caption(p, r) {
+    caption(p, r, brief) {
+      if (brief) return 'This draw splits the fitted average into a population mean of <strong>' + fmt(r.alpha)
+        + '</strong> and a shared shift of <strong>' + fmt(r.shift) + '</strong>.';
       return 'The shift takes <strong>' + fmt(100 * r.weight, 1) + '%</strong> of the grand mean in expectation. The conditional SD is '
         + fmt(r.conditionalSD) + '. This draw splits ' + fmt(p.theta) + ' into population mean <strong>' + fmt(r.alpha)
         + '</strong> and shift <strong>' + fmt(r.shift) + '</strong>.';
     },
     body: String.raw`
       <h3>Start with the right constrained fit</h3>
+      <p>Recall the <a href="#sweep">five schools</a>. For a sixth school, we need the population mean. We kept the five-school average instead. Its prior carries the uncertainty of both the population mean and the particular schools we observed. We can separate those two contributions in each posterior draw.</p>
       <p>Condition on the scales throughout. Let $\alpha\sim N(0,s^2)$ independently of $a\sim N(0,\tau^2 I_J)$. Rotate $a$ into its mean direction and its contrast plane with the orthogonal matrix $[\mathbf1/\sqrt J,Q]$. This gives coordinates $\sqrt J\,m$ and $u=Q^\top a$. Spherical Gaussian coordinates are independent, so</p>
       $$m\sim N(0,v),\quad v=\tau^2/J,\quad u\sim N(0,\tau^2I).$$
       <p>Consequently the fitted intercept $\theta=\alpha+m$ needs variance $W=s^2+v$. Fit $\theta\sim N(0,W)$ independently of $u$ given the scales, with $c=Qu$. Keep the original priors on $\tau,\sigma$ and use $\theta+c_j$ for school $j$. Reusing $s^2$ alone would give a different model.</p>
@@ -186,13 +236,19 @@ export const lessons = [
   },
   {
     id: 'school-fit',
+    brief: String.raw`
+      <p>With $J$ schools and $n$ pupils each, averaging leaves two sources of noise. The variance of the average pupil error falls by a factor of $Jn$. The variance of the average school effect falls by a factor of $J$. Only adding schools reduces both.</p>
+      <p>The two population curves agree because we restore the random shift <em>including its uncertainty</em>. Keeping its conditional mean alone makes the interval too narrow. Try the <a href="schools.stan" download>Stan model</a> with the <a href="schools.json" download>example data</a> at the original settings.</p>` + stanRecipe,
     title: 'Two fits, one posterior',
     question: 'Can more pupils tell us what more schools would?',
     source: 'Paper 1 · §§2–4 and Appendix A.2, Theorem A.1',
     intro: 'Return to the five schools. This time 73 is the observed average, so the true means are uncertain. Every school has the same number of pupils. Fit the population mean directly, then reconstruct it from a sum-to-zero fit. The first two rows should agree for any settings.',
     tryIt: 'Raise pupils per school to 200, then add schools. Which interval narrows most? Switch to Draws to compare both routes to the population mean.',
     figure: schoolFitFigure,
-    caption(p, r) {
+    caption(p, r, brief) {
+      if (brief) return p.view === 'draws'
+        ? 'Each curve shows the fraction of 2,000 draws below each score. Direct and recovered draws target the same distribution. Small gaps are simulation noise.'
+        : 'The posterior SD of the population mean is <strong>' + fmt(Math.sqrt(r.direct.variance)) + '</strong> in both fits. Using only the conditional mean reduces it to <strong>' + fmt(Math.sqrt(r.plugIn.variance)) + '</strong>.';
       if (p.view === 'draws') {
         return 'Each curve gives the fraction of 2,000 simulated population means at or below each score. The labels show sample medians. Blue draws come directly from the posterior. Orange draws start with fitted means and put back the missing shift. Both target a mean of <strong>' + fmt(r.direct.mean) + '</strong>. The small gaps are Monte Carlo noise.';
       }
@@ -238,34 +294,7 @@ export const lessons = [
       <p>Taking more pupils in the same schools drives $e$ toward zero. We then know $\theta$ almost exactly and still have variance $bv$ about $\alpha$. Adding independent schools drives both $e$ and $v$ down. That distinction is why the two intervals behave differently.</p>
       <h3>Fit, recover and predict in Stan</h3>
       <p>The Draws view uses independent Gaussian samples from the formulas above. To try the same model with HMC, download the <a href="schools.stan" download>Stan program</a> and its <a href="schools.json" download>five-school data</a>. The files use the initial settings, including ten observations per school. The five observed school averages are 58, 67, 73, 81 and 86.</p>
-      <details><summary>Read the model and run it with CmdStan</summary>
-        <p>Declare an unconstrained grand mean and a zero-sum vector of standardized deviations. The data supply $\tau$ and $s$. The program computes $v=\tau^2/J$ and $W=s^2+v$ in transformed data.</p>
-        <pre><code>parameters {
-  real theta;
-  sum_to_zero_vector[J] z;
-}
-transformed parameters {
-  vector[J] c = tau * z;
-}
-model {
-  z ~ std_normal();
-  theta ~ normal(mu0, sqrt(W));
-  ybar ~ normal(theta + c, sigma / sqrt(n));
-}</code></pre>
-        <p>The free coordinates of $z$ have unit scale. The group SD belongs in the transformation to $c$. This also avoids counting an extra normalizing factor if $\tau$ becomes a parameter. The scale in the prior for <code>theta</code> depends on inputs, so a pedantic compiler check may flag that prior as missing.</p>
-        <p>In generated quantities draw one shared shift, undo the sweep, then simulate a school and a pupil in that school.</p>
-        <pre><code>real m = normal_rng(v / W * (theta - mu0),
-                    s * sqrt(v / W));
-real alpha = theta - m;
-vector[J] a = c + m;
-real new_school = normal_rng(alpha, tau);
-real new_pupil = normal_rng(new_school, sigma);</code></pre>
-        <p>Create <code>examples/schools/</code> inside your CmdStan directory and put both files there. From the CmdStan directory run the following commands. The example was tested with CmdStan 2.38.</p>
-        <pre><code>make examples/schools/schools
-cd examples/schools
-./schools sample data file=schools.json</code></pre>
-        <p>Check $\alpha+a_j=\theta+c_j$ within each draw. Across draws, compare the mean and SD of <code>alpha</code> to the direct calculation at the initial settings. Agreement in one short run is a check of the recipe. Use multiple chains and inspect diagnostics for inference.</p>
-      </details>`,
+      ` + stanRecipe,
     check: [
       'If you can measure all pupils perfectly, will the reported population interval have zero width?',
       'No. We would know this set of schools exactly. Their average deviation from the population is still unknown. A sample of new schools provides information about that difference.',
@@ -273,13 +302,18 @@ cd examples/schools
   },
   {
     id: 'together',
+    brief: String.raw`
+      <p>Both factors contribute to one fitted line. If a school shift accounts for more of the intercept, less is left for the teachers and the population baseline. Draw the pieces together, conditioning their sum on that line.</p>
+      <p>Match the predictors before adding slopes. Since $x=(x-3)+3$, a slope on $x$ contributes to both the slope and the intercept in the centered model.</p>`,
     title: 'Joint shifts and slopes',
     question: 'Why must we recover the shifts together?',
     source: 'Paper 1 · §5, Appendices C.1–C.2 and D.1–D.2',
     intro: 'Let schools (factor A) change the intercept and teachers (factor B) change both intercept and slope. Both factors help explain the same fitted line, so learning one shift changes the plausible values of the others.',
     tryIt: 'Move the initial shift for A. Watch the corrected shift for B. Then change the predictor average.',
     figure: togetherFigure,
-    caption(p, r) {
+    caption(p, r, brief) {
+      if (brief) return 'The two intercept shifts have conditional covariance <strong>' + fmt(r.covariance[0][1])
+        + '</strong>. Their joint adjustment keeps the fitted line fixed.';
       return 'The ellipses sit one and two Mahalanobis units from the conditional center. The intercept shifts have conditional covariance <strong>'
         + fmt(r.covariance[0][1]) + '</strong>. The recovered population coefficients (' + fmt(r.beta[0]) + ', ' + fmt(r.beta[1])
         + ') combine with the three shifts to give the fitted line (' + fmt(p.theta) + ', 0.50).';
@@ -333,6 +367,9 @@ cd examples/schools
   },
   {
     id: 'scales',
+    brief: String.raw`
+      <p>Each effect has to equal its fitted contrast plus the same shift $m$. A precise prior on one group pulls $m$ toward the negative of that group’s contrast. Equal precisions make these pulls cancel.</p>
+      <p>Changing a contrast moves the center of the Gaussian conditional. Its curvature depends on the precisions, which we held fixed. The fitted probabilities also stay fixed when we redistribute the shift.</p>`,
     title: 'Unequal scales and heavy tails',
     question: 'When does a contrast tell us about the missing mean?',
     source: 'Paper 1 · §5, Appendices E.1–E.3 and F.2',
@@ -393,6 +430,9 @@ cd examples/schools
   },
   {
     id: 'information',
+    brief: String.raw`
+      <p>Allowing group effects to adjust takes some precision away from the intercept. Sweeping removes a shared direction, so that absolute loss can only shrink at fixed scales. With balanced counts the contrast directions are orthogonal to the intercept.</p>
+      <p>The fractional loss divides by a starting precision that also changes. A tight population prior can make this fraction grow even as the absolute loss shrinks. If the group SD $\tau$ is unknown, it can still couple to the contrasts.</p>`,
     title: 'What sweeping removes',
     question: 'Can less coupling mean more correlation?',
     source: 'Paper 1 · §5 and Appendix F.1',
@@ -438,6 +478,9 @@ cd examples/schools
   },
   {
     id: 'centering',
+    brief: String.raw`
+      <p>Writing a contrast as $c=\tau z$ moves its dependence on the group SD from the prior into the likelihood. Standardized coordinates often help with weak data, while physical units can suit strong data.</p>
+      <p>Partial scaling lets the groups differ. Scaling can spoil the zero sum, so project back onto the contrast plane and include the volume change in the density. Two maps that coincide at one SD can behave differently everywhere else.</p>`,
     title: 'How to scale a contrast',
     question: 'Which coordinates stay easy to sample as the scale changes?',
     source: 'Paper 1 · §5, Appendix F.3 and Table 1',

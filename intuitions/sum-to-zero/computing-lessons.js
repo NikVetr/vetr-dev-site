@@ -5,6 +5,9 @@ import { cloud, histogram, intervals, attempts, rates, traces, modes, rotations 
 export const lessons = [
   {
     id: 'check-draw', title: 'Testing a joint draw',
+    brief: String.raw`
+      <p>If $A+B=1$ is fixed, every upward move in $A$ requires an equal downward move in $B$. Draw one and calculate the other. The negative covariance makes the variance of the sum zero.</p>
+      <p>Independent draws from the two correct marginal distributions break this identity. Check a combination such as the sum, as well as each component.</p>`,
     question: 'Can every marginal be right while every draw is wrong?',
     source: 'Paper 2 · Fig. 1, Fig. 2c–e, Notes 2.4 and 2.8, Table S3',
     intro: String.raw`Fix a single fitted contrast at $A+B=1$. Its two sources start out independent with $A\sim N(0,1)$ and $B\sim N(0,v)$. Each point below is one attempt to put the two contributions back together. We can test this step before fitting anything.`,
@@ -36,6 +39,9 @@ export const lessons = [
   },
   {
     id: 'ranks', title: 'Calibration by ranks',
+    brief: String.raw`
+      <p>Simulate a truth and data from the model. Given those data, the truth and exact independent posterior draws are exchangeable. The truth should be equally likely to occupy each rank from $0$ to the number of draws.</p>
+      <p>Even an algorithm that ignores the data can reproduce the prior ranks of a coefficient. Ranking the log likelihood asks whether each draw fits its <em>own</em> data as well as the simulated truth does.</p>`,
     question: 'Could a sampler ignore the data and still pass?',
     source: 'Paper 2 · Fig. 1, Note 2.5, Supplementary Figs. 10 and 14',
     intro: String.raw`In each of 200 new experiments, draw an effect $x\sim N(0,1)$ and a measurement $y\sim N(x,1/4)$. Count how many of 20 candidate draws fall below the truth. The resulting rank runs from 0 to 20. This is a small simulation-based calibration experiment.`,
@@ -68,6 +74,9 @@ export const lessons = [
   },
   {
     id: 'agreement', title: 'Agreement and precision',
+    brief: String.raw`
+      <p>For two independent runs, the standard error of their difference is $\sqrt{e_1^2+e_2^2}$, where the $e_i$ are Monte Carlo standard errors. The interval shows how much of the observed gap could be simulation noise.</p>
+      <p>Containing zero and fitting inside the tolerance answer different questions. A very precise interval can miss zero yet rule out any important discrepancy. A very wide interval can include zero and settle little.</p>`,
     question: 'How small a difference could two fits detect?',
     source: 'Paper 2 · Fig. 1e, Extended Data Fig. 1, Notes 2.6–2.8, Table S2',
     intro: 'Hold the observations fixed. Compare the same posterior quantile estimated by two independent fits, S2Z and POP. The difference is measured in pooled posterior SDs. Each estimate also has a Monte Carlo standard error (MCSE) from using a finite number of correlated draws.',
@@ -98,6 +107,9 @@ export const lessons = [
   },
   {
     id: 'retries', title: 'Choosing a passing fit',
+    brief: String.raw`
+      <p>Compare fits only after checking their draws. A fast failed attempt still costs time. Changing what you check or which attempts you charge can change the winner.</p>
+      <p>The rate is effective draws divided by cost. Taking the minimum over parameters asks which quantity limits precision. Expanding the list can lower that minimum, even with identical draws. A rate ratio above $1$ here favors S2Z.</p>`,
     question: 'Which fit would you keep, and what did it cost?',
     source: 'Paper 2 · Online Methods, Note 3.1 and 3.3, Tables S4–S5, Supplementary Figs. 1–4, 6 and 16–17',
     intro: 'A fit can finish quickly and produce poor draws. Here are four illustrative runs of one model. POP and S2Z each offer two scaling choices. A failed run costs time, a passing run provides draws, and the fastest route to a pass can involve both.',
@@ -135,12 +147,16 @@ export const lessons = [
   },
   {
     id: 'benchmarks', title: 'Reading the experiments',
+    brief: String.raw`
+      <p>Read the point and the pass count together. Each point averages paired rate ratios on a log scale. A ratio of $2$ means twice the effective draws per unit of work for the slowest checked quantity, on that comparison.</p>
+      <p>A method can look fast on the subset where it passes. Check which fits qualified, what each side was allowed to try and whether the cost includes every attempt. Try <a href="#retries">charging for retries</a> on one example.</p>`,
     question: 'When does removing redundant directions pay off?',
     source: 'Paper 2 · Figs. 3–4, Notes 2.8 and 3.1–3.4, Tables S4–S5, Supplementary Figs. 7, 11–12 and 16–21',
     intro: 'On each simulated dataset, which fit gave more information for the work spent? Effective sample size (ESS) estimates how many independent draws would give similar precision. The chart compares the slowest checked quantity on each side. Values above one favor S2Z.',
     tryIt: 'Compare factorial models with multinomial tables. Switch from time to leapfrog steps to remove differences in the cost of a step.',
     figure: rates,
-    caption(p) {
+    caption(p, r, brief) {
+      if (brief && p.design === 'slopes') return 'The first row uses the full study. The other rows use a subset. For all seven choices, the ratios use <strong>1,188 of the 1,388 passing pairs</strong> timed together.';
       return {
         slopes: 'The first row uses 7,000 datasets. The other comparisons use a 1,400-dataset subset. For all seven choices, 1,388 pairs passed and the plotted ratios use the <strong>1,188 pairs timed in the same job</strong>.',
         tables: 'The first two rows hold selected fits fixed across orders 2–4. ¹ The last row restricts to <strong>four factors</strong> and selects again under full checks. Several aspects of the design change with order.',
@@ -178,6 +194,9 @@ export const lessons = [
   },
   {
     id: 'refresh', title: 'Refreshing population effects',
+    brief: String.raw`
+      <p>Write a population effect as a conditional mean plus a random residual. A fresh residual at each step removes dependence from that piece while the retained coordinates follow the original chain.</p>
+      <p>If the slow mean carries fraction $f$ of the variance and has lag-one correlation $\rho$, the refreshed effect has correlation $f\rho$. The retained scales still move just as slowly as before.</p>`,
     question: 'Can a smoother-looking diagnostic hide a slow chain?',
     source: 'Paper 2 · Fig. 4c, Note 3.5, Table S6, Supplementary Figs. 5 and 20',
     intro: 'Suppose we already have population draws. At each iteration keep the fitted contrasts and scales, then draw the population effects again conditional on them. This refresh can change the autocorrelation of a coefficient without changing a single retained scale.',
@@ -202,6 +221,9 @@ export const lessons = [
   },
   {
     id: 'metric', title: 'The HMC metric',
+    brief: String.raw`
+      <p>In coordinates aligned with the sum and difference, the posterior precisions are $1+2n$ and $1$. A unit mass makes the well-measured sum oscillate much faster. That forces small integration steps in both directions.</p>
+      <p>A mass matrix matching the precision equalizes these frequencies. Here one matrix works everywhere. Estimating scales can change the local shape as a sampler moves, and dense matrix operations also take time.</p>`,
     question: 'Could the sampler learn the ridge for itself?',
     source: 'Paper 2 · Fig. 4b, Note 3.6, Table S4',
     intro: String.raw`Give $a$ and $b$ independent standard Normal priors. Each of $n$ measurements of their sum has unit noise variance. The sum gets tightly pinned down while the difference stays free. Hamiltonian Monte Carlo (HMC) must move along both directions with one integration step size.`,
@@ -232,6 +254,9 @@ export const lessons = [
   },
   {
     id: 'integrate', title: 'Integrating Gaussian effects',
+    brief: String.raw`
+      <p>The shared row effect points along the sum. In the difference it cancels. With equal cell sizes the measurement errors also give zero covariance between the sum and difference, making the two Gaussian coordinates independent.</p>
+      <p>With unequal sizes the leftover covariance is half the difference in error variances for $(y_1+y_2)/\sqrt 2$ and $(y_1-y_2)/\sqrt 2$. We can still integrate the Gaussian effects by keeping that covariance.</p>`,
     question: 'When can we skip sampling the effects altogether?',
     source: 'Paper 2 · Fig. 4d–e, Extended Data Fig. 5c–d, Note 3.6',
     intro: 'Subtract the known column effects and intercept from two cell means in one row. The residual means share a random row effect. On the left, the horizontal and vertical coordinates are cells 1 and 2. On the right they are the normalized sum and difference. The ellipses describe the same Gaussian distribution in two coordinate systems.',

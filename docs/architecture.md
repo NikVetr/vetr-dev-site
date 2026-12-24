@@ -117,7 +117,7 @@ With JavaScript unavailable, the semantic card links and thematic source order r
 
 The [sum-to-zero series](../intuitions/sum-to-zero/) uses one gallery entry. Its `compute.js` validates `params.lesson` and that lesson’s controls before calling the model through the same interface as the rest of the gallery. The CLI and browser share the computations. The companion `*-lessons.js` modules pair those results with figures, readings, manuscript references and questions.
 
-`page.js` uses `#lesson-id` for the full sequence and `#core/lesson-id` for the shorter route. It remembers the reader’s control values for each lesson during the visit. Both routes use the same lesson definitions and computations. It renders SVG figures from the results and uses the local KaTeX bundle in `stan2r/vendor/katex/` to produce native MathML. The [lesson index](../intuitions/api.md#sum-to-zero) maps the manuscripts to the computations.
+`page.js` defaults to the full reading at `#lesson-id`. Each lesson has a shorter `brief` reading at `#core/lesson-id`. The streamlined route follows 15 lessons. Other lessons opened through search or links rejoin that route in manuscript order. Switching versions keeps the current result and inputs, and each lesson remembers its settings during the visit. It renders SVG figures from the results and uses the local KaTeX bundle in `stan2r/vendor/katex/` to produce native MathML. The [lesson index](../intuitions/api.md#sum-to-zero) maps the manuscripts to the computations.
 
 ## Collage preview selection
 

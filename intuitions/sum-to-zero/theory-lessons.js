@@ -5,6 +5,9 @@ import * as figures from './theory-figures.js';
 export const lessons = [
   {
     id: 'margins',
+    brief: String.raw`
+      <p>An interaction is what is left after accounting for the treatment and the site. Subtract both averages from a cell and put the grand average back once, since we subtracted it twice.</p>
+      <p>The result $y_{ij}-\bar y_{i\cdot}-\bar y_{\cdot j}+\bar y$ sums to zero along either axis. An alternating rectangle already has zero margins, so the entire change survives.</p>`,
     title: 'Finding the interaction',
     source: 'Paper 2 · Fig. 1c, Notes 1.1–1.2 and 4.1',
     question: 'If one cell changes, how much is interaction?',
@@ -48,6 +51,9 @@ export const lessons = [
   },
   {
     id: 'row-split',
+    brief: String.raw`
+      <p>The observed treatment contrast is the population contrast plus the average interaction across the settings we happened to use. If individual interactions have variance $v$, averaging over $J$ independent settings leaves variance $v/J$.</p>
+      <p>More measurements in the same settings help estimate the sum. More settings help separate the pieces. Predicting a fresh setting adds back a whole new interaction.</p>`,
     title: 'A new setting',
     source: 'Paper 2 · Fig. 1c, Note 1.1',
     question: 'How much of an observed difference will travel to a new setting?',
@@ -79,6 +85,9 @@ export const lessons = [
   },
   {
     id: 'tensor',
+    brief: String.raw`
+      <p>Rotate each axis into an average and a set of differences. An effect can contribute to a fitted difference only if it contains all the axes of that difference. Averaging across its other axes can hide where it came from.</p>
+      <p>To recover the Gaussian sources at fixed scales, draw each one from its prior. Find the gap between their sum and the fitted value $q$. Give each source its share of the gap in proportion to its variance. The corrected sum is exact, and the random starting values keep the remaining uncertainty.</p>`,
     title: 'Sources of a contrast',
     source: 'Paper 2 · Eqs. 1–3, Notes 1.2–1.3, 1.5 and 2.1, Table S1',
     question: 'How can 24 fitted coordinates recover 60 population coefficients?',
@@ -118,6 +127,9 @@ export const lessons = [
   },
   {
     id: 'softmax-shift',
+    brief: String.raw`
+      <p>Adding the same amount to both logits multiplies the numerator and denominator of each probability by the same factor. The observations can teach us only about the difference $d$.</p>
+      <p>Unequal prior variances tilt the ellipse. Learning $d$ then tells us about the common shift through the prior. Fit the marginal law of the difference and sample the shift along the slice. Fixing it at zero would use a narrower slice.</p>`,
     title: 'The common logit shift',
     source: 'Paper 2 · Online Methods, Notes 1.6 and 2.1',
     question: 'Can we discard a coordinate that the likelihood cannot see?',
@@ -146,6 +158,9 @@ export const lessons = [
   },
   {
     id: 'conditioning',
+    brief: String.raw`
+      <p>Look for a population coefficient that affects a measurement yet stays uncertain even if every cell mean is known. Its conditional precision grows with replication while its marginal variance stays positive. Their product bounds the condition number $\kappa$ from below, even after diagonal rescaling.</p>
+      <p>In this balanced Gaussian example each fitted coordinate instead gains the same precision. As that common contribution dominates the prior, the ratio of the largest to smallest precision $\kappa$ approaches one.</p>`,
     title: 'Posterior conditioning',
     source: 'Paper 2 · Fig. 1b,d and Note 1.4',
     question: 'Why can more data make sampling harder?',
@@ -153,7 +168,7 @@ export const lessons = [
     tryIt: 'Increase replication with all variances fixed. Compare how close each curve gets to one.',
     figure: figures.conditioning,
     caption(p, r) {
-      return 'At ' + p.replicates + (p.replicates === 1 ? ' observation' : ' observations') + ' per cell, the lower bound for population precision under any diagonal rescaling is about <strong>' + fmt(r.popBound, 1) + '</strong>. The exact ratio in unscaled grid coordinates is ' + fmt(r.s2zCondition, 3) + '. Both axes are logarithmic.';
+      return 'At ' + p.replicates + (p.replicates === 1 ? ' observation' : ' observations') + ' per cell, the lower bound on the condition number of POP precision under any diagonal rescaling is about <strong>' + fmt(r.popBound, 1) + '</strong>. The exact ratio in unscaled grid coordinates is ' + fmt(r.s2zCondition, 3) + '. Both axes are logarithmic.';
     },
     body: String.raw`
       <h3>How narrow can the posterior get?</h3>
@@ -178,6 +193,9 @@ export const lessons = [
   },
   {
     id: 'elliptical',
+    brief: String.raw`
+      <p>After scaling to spherical coordinates, fixing the fitted part uses up some squared length. If its length is $r$, the remaining coordinates in the unit ball must fit within radius $\sqrt{1-r^2}$.</p>
+      <p>Sample a length from that slice and a direction uniformly around it. A sphere fixes the residual length exactly. A standard Gaussian leaves it independent of the fitted part.</p>`,
     title: 'Elliptical priors',
     source: 'Paper 2 · Online Methods and Note 1.7',
     question: 'How much room is left for the omitted coordinates?',
@@ -211,6 +229,9 @@ export const lessons = [
   },
   {
     id: 'sparse-cells',
+    brief: String.raw`
+      <p>An orthogonal rotation preserves $\sum_i x_i^2$. A spherical prior treats the two cubes alike at fixed total length. The paper instead multiplies generalized double Pareto (GDP) densities over cells with zero margins. This heavy-tailed prior can favor concentrating the signal in a few cells.</p>
+      <p>Put those densities on the cells whose patterns matter. Using independent densities on arbitrary contrast coordinates can make the answer depend on the basis. The volume scales with the number of free directions even when we evaluate a density factor for every cell.</p>`,
     title: 'Shrinkage on cells',
     source: 'Paper 2 · Fig. 2a,b, Eqs. 4–5 and Note 1.8',
     question: 'Can two patterns of equal size receive different shrinkage?',
@@ -240,6 +261,9 @@ export const lessons = [
   },
   {
     id: 'completion',
+    brief: String.raw`
+      <p>Start with the pure interaction $\gamma$. Add a random row effect, then subtract the same row effect from the lower-order part of the model. Do the same for columns. The new interaction entries now have uncertain margins.</p>
+      <p>Only a common logit shift survives in the total. It cancels when probabilities are normalized. This defines a matching population prior whose cells can be dependent even when the extra draws are independent.</p>`,
     title: 'A matching population model',
     source: 'Paper 2 · Fig. 2c–e, Online Methods and Note 1.9',
     question: 'How can every population cell move while the probabilities stay fixed?',
@@ -272,6 +296,9 @@ export const lessons = [
   },
   {
     id: 'independent-cells',
+    brief: String.raw`
+      <p>With no observations in a cell, its logit can go far below zero with little cost to the likelihood. The shape-two prior density decays like $t^{-3}$. Multiplying by $t^2$ for the second moment leaves a tail like $1/t$, whose integral diverges.</p>
+      <p>Projecting to zero margins spreads that cell into every projected entry. One count damps this particular tail exponentially. Other empty cells can still cause the same problem.</p>`,
     title: 'Independent population cells',
     source: 'Paper 2 · Notes 1.10 and 2.8, Supplementary Figs. 11 and 15',
     question: 'Why can one zero count give every projected cell infinite variance?',
@@ -317,6 +344,9 @@ export const lessons = [
   },
   {
     id: 'partial-scaling',
+    brief: String.raw`
+      <p>Scaling a contrast changes its length. Scaling individual groups can also change the direction of the contrast once we recenter. With unequal information, the two operations can give quite different sampling coordinates.</p>
+      <p>To keep the same model, include the area change $|\det A|$ of the map from raw to fitted coordinates. The pilot scale then affects efficiency while leaving the intended posterior intact.</p>`,
     title: 'Partial centering',
     source: 'Paper 2 · Notes 2.1–2.3 and Supplementary Fig. 1',
     question: 'Should information change the scale of groups or contrasts?',
