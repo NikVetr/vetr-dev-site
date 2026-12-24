@@ -116,7 +116,11 @@ function renderAdjust() {
   const openBackdoors = r.paths.filter((/** @type {any} */ p) => !p.causal && p.open).map((/** @type {any} */ p) => pathText(p));
   const reasons = [];
   if (openBackdoors.length) reasons.push(`${openBackdoors.length === 1 ? 'the non-causal path' : 'the non-causal paths'} ${openBackdoors.join(' and ')} ${openBackdoors.length === 1 ? 'is' : 'are'} open`);
-  if (est.forbidden.length) reasons.push(`${est.forbidden.join(' and ')} ${est.forbidden.length === 1 ? 'lies' : 'lie'} on, or downstream of, a causal path, so adjusting removes part of the effect`);
+  const blocked = r.paths.filter((/** @type {any} */ p) => p.causal && !p.open);
+  for (const path of blocked) reasons.push(`adjusting for ${path.blockedBy.join(' and ')} blocks the causal path ${pathText(path)}`);
+  if (!blocked.length && !openBackdoors.length && est.forbidden.length) {
+    reasons.push(`a descendant on or below the causal path is in the adjustment set (${est.forbidden.join(', ')})`);
+  }
   verdict.className = `verdict ${est.unbiased ? 'ok' : 'bad'}`;
   if (est.unbiased && est.valid) verdict.innerHTML = `<strong>✓ Unbiased.</strong> ${lead}, the regression of ${a.outcome} on ${a.exposure} gives ${formatNumber(est.coefficient, 3)}, the causal effect.`;
   else if (est.unbiased) verdict.innerHTML = `<strong>✓ Unbiased here, by coincidence.</strong> ${lead}, the regression gives ${formatNumber(est.coefficient, 3)}, the causal effect, but only because biases cancel at these coefficients: ${reasons.join('; ')}.`;

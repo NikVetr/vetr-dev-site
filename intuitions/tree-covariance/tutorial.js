@@ -7,13 +7,13 @@ tutorial({
   app: 'intuitions', page: 'tree-covariance', guided: true,
   steps: [
     {
-      target: '#covariance-matrix', title: 'Follow one tip', reveal: ['#covariance-tree'],
+      target: '#covariance-matrix', title: 'Follow one tip', result: '#covariance-tree',
       text: '<p>Select a number on the main diagonal of <b>The tips’ covariance</b>, where the row and column name the same tip.</p>',
       done: { on: 'click', at: '#covariance-matrix button', when: () => selectedCells() === 1 },
       reaction: 'The blue path runs all the way to that tip. Its length gives the trait variance here.',
     },
     {
-      target: '#covariance-matrix', title: 'Pick two tips', reveal: ['#covariance-tree'],
+      target: '#covariance-matrix', title: 'Pick two tips', result: '#covariance-tree',
       text: '<p>Choose an entry off the diagonal. Try B and C on the example tree.</p>',
       done: { on: 'click', at: '#covariance-matrix button', when: () => selectedCells() === 2 },
       reaction: 'Only shared branches count. A zero means the two tips share no branch length.',

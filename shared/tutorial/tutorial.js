@@ -18,6 +18,7 @@ import { markOffered, offered, offersAllowed, tutorialChanges } from './settings
  * @typedef {object} TutorialStep
  * @property {string | (() => Element | null)} [target] what the step is about; the guide peeks from the panel's edge
  *   facing it and looks at it
+ * @property {string} [result] show this result instead of the input once a guided step succeeds
  * @property {string[]} [reveal] selectors for anything else the step asks the reader to look at; the panel keeps
  *   clear of them and of the target, which are scrolled into view first
  * @property {string} [title]

@@ -6,11 +6,11 @@ tutorial({
   steps: [
     {
       target: '#noise-heading', title: 'Can noise look like signal?',
-      text: '<p>These variables are independent and equally noisy. The grey histogram shows the sample eigenvalues. How far above the common variance can the largest one get?</p>',
+      text: '<p>These variables are independent and equally noisy. Each sample eigenvalue measures variance along one principal direction. How far above the common variance can the largest one get?</p>',
     },
     {
-      target: '#noise-p-range', title: 'Measure more variables', reveal: ['#noise-readout'],
-      text: '<p>Move <b>Variables</b> to between 40 and 60 or type 50. Leave the number of observations alone.</p>',
+      target: '.control:has(#noise-p-range)', title: 'Measure more variables', result: '#noise-readout',
+      text: '<p>Move <b>Variables</b> to between 40 and 60 or type 50. Keep observations fixed. Wait for the simulations to finish.</p>',
       done: setPair('noise-p', v => v >= 40 && v <= 60, '#noise-figures'),
       reaction: 'With more variables per observation, the range predicted for pure noise widens.',
     },

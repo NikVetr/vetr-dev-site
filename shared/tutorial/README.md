@@ -41,13 +41,14 @@ tutorial({
 
 Use short steps that do something real. Name the control in bold and give an example someone can try without an upload or an account.
 
-With `guided: true`, the panel sits beside the target and the yellow outline marks it. A step with `done` disables Next and the right arrow until the action succeeds. The outline then moves to Next. Visitors choose when to advance and can always end the tour. Going back remembers completed steps. **Reset step** clears that step’s completion and shows the relevant controls again. A condition already met can immediately pass. With `guided` omitted, the original corner placement and optional tasks remain available.
+With `guided: true`, the panel sits beside the target and the yellow outline marks it. A step with `done` disables Next and the right arrow until the action succeeds. The outline then moves to Next. Visitors choose when to advance and can always end the tour. Going back remembers one-time actions. Steps with a `when` condition check the current answer again after edits, when returning and before Next. **Reset step** clears that step’s completion and shows the relevant controls again. A condition already met can immediately pass. With `guided` omitted, the original corner placement and optional tasks remain available.
 
 ## Step format
 
 | Field | Meaning |
 | --- | --- |
 | `target` | A selector (or a function returning an element) for what the step is about. The page scrolls it into view if needed, the panel docks clear of it and the guide peeks from the panel's edge facing it and looks at it. Leave it out for a step about the whole page; the guide then peeks from the edge facing the middle of the screen. |
+| `result` | Optional selector for a result to bring into view after a guided action when the input and result cannot fit together. |
 | `reveal` | Selectors for anything else the step asks the reader to look at, such as the table a readout sums up. The panel keeps clear of them too, and they are scrolled into view with the target. |
 | `title` | Optional heading in the panel. |
 | `text` | The instruction, as HTML written by the app (never visitor input). |
@@ -59,8 +60,8 @@ With `guided: true`, the panel sits beside the target and the yellow outline mar
 `done` takes these fields:
 
 - `on`: `'click'`, `'input'` or `'change'`, an event inside `at` (a selector) or, without `at`, inside the target.
-- `when`: a function that is true once the step is done, checked after the app has handled the event. Without `on` or `watch`, it is checked when the step starts (so a step already done shows as done) and after every click, input and change on the page.
-- `watch`: a selector; `when` is checked again whenever that element changes (attributes, children or text), for results that arrive later, such as a worker's. With `on` as well, only after the visitor has acted, so an earlier result does not count.
+- `when`: a function that is true once the step is done, checked after the app has handled the event. Without `on`, a valid answer can pass on entry. With `on`, the visitor must first perform the action. Clicks, input and changes recheck the condition and remove the confirmation if it no longer holds.
+- `watch`: a selector. The runner checks `when` again whenever a matching element changes (attributes, children or text), for results that arrive later, such as a worker's. With `on` as well, only after the visitor has acted, so an earlier result does not count.
 
 `tutorial()` checks the steps when the page loads and throws on a missing `text`, a `reveal` that is not a list of selectors, or a `done` without `on` or `when`; the error stays in the tutorial's own module, so the app keeps working.
 

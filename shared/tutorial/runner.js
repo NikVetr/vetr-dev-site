@@ -72,7 +72,8 @@ export async function createTutorial({ guide: character, name, steps, guided = f
   }
 
   const targetOf = (/** @type {TutorialStep} */ step) => {
-    const t = typeof step.target === 'function' ? step.target() : step.target ? document.querySelector(step.target) : null;
+    const target = done.has(index) && step.result ? step.result : step.target;
+    const t = typeof target === 'function' ? target() : target ? document.querySelector(target) : null;
     return t instanceof Element && t.getClientRects().length ? t : null;
   };
   /** The target and the step's reveal regions, as they are on screen now. */
@@ -140,7 +141,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
       // Keep a stable home within a step. A newly exposed control or taller
       // confirmation may need room, especially on a narrow screen.
       let p = home && box(Math.min(home.left, W - w - MARGIN), Math.min(home.top, H - h - MARGIN), w, h);
-      if (!p || !keepCorner || (target && meets(p, target))) {
+      if (!p || !keepCorner || (keep && meets(p, keep))) {
         p = arrangeBeside(options).panel;
         if (target && meets(p, target) && extra.length) p = arrangeBeside({ ...options, reveal: [] }).panel;
       }
@@ -180,17 +181,21 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     clearTimeout(settling);
     settling = window.setTimeout(() => { if (active) arrange(false, true); }, 160);
   };
-  // The panel grows when a step is done; it stays whole on screen.
-  const resized = new ResizeObserver(() => rearrange());
+  // Late previews can push the next control offscreen. Don't undo a visitor's scroll or drag.
+  let entryScroll = 0;
+  const resized = new ResizeObserver(() => {
+    if (guided && active && !tour.pinned && scrollY === entryScroll && !done.has(index)) {
+      const step = steps[index];
+      const rect = targetOf(step)?.getBoundingClientRect();
+      if (rect && (rect.top >= innerHeight || rect.bottom <= 0)) reveal(step);
+    }
+    rearrange();
+  });
 
-  function markDone() {
-    if (!active || done.has(index)) return;
-    done.set(index, steps[index].reaction ?? 'Done.');
-    render();
-    if (guided) arrange(true, true);
-  }
+  let recheck = () => {};
 
   function stopWatching() {
+    recheck = () => {};
     for (const off of unwatch) off();
     unwatch = [];
   }
@@ -198,47 +203,64 @@ export async function createTutorial({ guide: character, name, steps, guided = f
   /** Listens for what the step asks the visitor to do: see `done` in README.md. */
   function watch(/** @type {TutorialStep} */ step, /** @type {Element | null} */ el) {
     const want = step.done;
-    if (!want || done.has(index)) return;
-    // After the app has handled the event and drawn its result.
-    let watching = true, frame = 0;
-    const complete = () => { if (watching && (!want.when || want.when())) markDone(); };
-    const check = () => {
-      if (!frame) frame = requestAnimationFrame(() => { frame = 0; complete(); });
+    if (!want || (done.has(index) && !want.when)) return;
+    // Remember discrete actions. Conditions describe the current result and can stop being true.
+    let acted = !want.on || done.has(index), frame = 0, dragging = false;
+    recheck = () => {
+      const passed = acted && !dragging && (!want.when || want.when());
+      const message = passed ? step.reaction ?? 'Done.' : undefined;
+      const changed = message !== done.get(index);
+      if (!changed && step.text === renderedText) return;
+      if (message === undefined) done.delete(index);
+      else done.set(index, message);
+      render();
+      if (guided && changed && step.result && !tour.pinned) reveal(step);
+      if (guided) arrange(true, true);
     };
-    unwatch.push(() => { watching = false; cancelAnimationFrame(frame); });
+    const check = () => {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; recheck(); });
+    };
+    unwatch.push(() => cancelAnimationFrame(frame));
     const within = (/** @type {Event} */ e) => {
       const node = /** @type {Element} */ (e.target);
       return want.at ? node.closest(want.at) : (guided ? targetOf(step) : el)?.contains(node);
     };
-    const events = want.on ? [want.on] : want.when && !want.watch ? ['input', 'change', 'click'] : [];
-    // With both `on` and `watch`, the visitor's action comes first, then the result it waits for.
-    let acted = !want.on;
+    const events = want.when ? ['input', 'change', 'click'] : want.on ? [want.on] : [];
+    // A range thumb can cross the goal mid-drag. Wait for change before scrolling to a result.
     for (const type of events) {
-      const fn = (/** @type {Event} */ e) => { if (!want.on || within(e)) { acted = true; check(); } };
+      const fn = (/** @type {Event} */ e) => {
+        if (type === want.on && within(e)) acted = true;
+        if (step.result && e.target instanceof HTMLInputElement && e.target.type === 'range') {
+          dragging = type === 'input' && e.target.matches(':active');
+        }
+        if (acted || want.when) check();
+      };
       document.addEventListener(type, fn, true);
       unwatch.push(() => document.removeEventListener(type, fn, true));
     }
     if (want.watch) {
-      const node = document.querySelector(want.watch);
-      if (!node) throw new Error(`Tutorial step ${index + 1}: nothing matches watch "${want.watch}"`);
-      const observer = new MutationObserver(() => { if (acted) complete(); });
-      observer.observe(node, { attributes: true, childList: true, subtree: true, characterData: true });
+      const nodes = document.querySelectorAll(want.watch);
+      if (!nodes.length) throw new Error(`Tutorial step ${index + 1}: nothing matches watch "${want.watch}"`);
+      const observer = new MutationObserver(check);
+      for (const node of nodes) observer.observe(node, { attributes: true, childList: true, subtree: true, characterData: true });
       unwatch.push(() => observer.disconnect());
     }
-    if (want.when && !want.on && want.when()) markDone();
+    if (want.when) recheck();
   }
 
+  let renderedText = '';
   function render() {
     const step = steps[index];
     const ready = !step.done || done.has(index);
     tour.update({ index, total: steps.length, ready, canAdvance: !guided || ready });
     title.textContent = step.title ?? '';
     title.hidden = !step.title;
-    text.innerHTML = step.text;
+    text.innerHTML = renderedText = step.text;
     doneLine.innerHTML = done.has(index) ? `<span aria-hidden="true">✓ </span>${done.get(index)}` : '';
   }
 
   function next() {
+    recheck();
     if (index < steps.length - 1 && (!guided || !steps[index].done || done.has(index))) go(index + 1);
   }
 
@@ -254,6 +276,7 @@ export async function createTutorial({ guide: character, name, steps, guided = f
     clearTimeout(settling);
     const { el } = arrange();
     watch(step, el);
+    entryScroll = scrollY;
     if (guided && focused) panel.focus({ preventScroll: true });
   }
 
