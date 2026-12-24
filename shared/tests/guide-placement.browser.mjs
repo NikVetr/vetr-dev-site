@@ -1,4 +1,4 @@
-// node --test shared/tests/guide-placement.browser.mjs   (BROWSER_ENGINE=webkit for WebKit; PLAYWRIGHT=<path>)
+// node --test shared/tests/guide-placement.browser.mjs   (BROWSER_ENGINE=firefox or webkit, PLAYWRIGHT=<path>)
 // For every step of the app tutorials and the Agent Bar and ROTA tours, at a desktop and a phone width: the guide,
 // peeking from behind the panel, covers no visible text, no control, not the step's target nor its reveal regions with
 // what shows past the panel's edge (text under the panel is hidden by it, so it does not count), and none of the
@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
 
-const engine = /** @type {'chromium' | 'webkit'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
+const engine = /** @type {'chromium' | 'webkit' | 'firefox'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
 const TOURS = [
   { name: 'travel-prompt', path: 'travel-prompt/?tutorial', layer: '.tutorial-layer', api: 'vetrTutorial' },
   { name: 'crossword', path: 'crossword/?tutorial', layer: '.tutorial-layer', api: 'vetrTutorial' },

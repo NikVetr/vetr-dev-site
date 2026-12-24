@@ -1,4 +1,4 @@
-// node --test shared/tests/tutorial.browser.mjs   (BROWSER_ENGINE=webkit for WebKit; PLAYWRIGHT=<path>)
+// node --test shared/tests/tutorial.browser.mjs   (BROWSER_ENGINE=firefox or webkit, PLAYWRIGHT=<path>)
 // The site's tutorials (shared/tutorial/): the first-visit offer is shown once per app while Tutorials is on, retreats
 // when the visitor starts using the app, and returns when Tutorials is turned off and on again on the landing page;
 // nothing of the guide rigs loads until the offer or a tutorial shows; and Travel Prompt's tutorial runs end to end
@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openPage } from '../../scripts/landing-art/browser.mjs';
 
-const engine = /** @type {'chromium' | 'webkit'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
+const engine = /** @type {'chromium' | 'webkit' | 'firefox'} */ (process.env.BROWSER_ENGINE ?? 'chromium');
 const offered = (/** @type {any} */ page) => page.evaluate(() => JSON.parse(localStorage.getItem('vetr:tutorials-offered') ?? '[]'));
 const rigLoaded = (/** @type {any} */ page) => page.evaluate(() => document.querySelectorAll('script[src*="/guide-rig/"]').length);
 
