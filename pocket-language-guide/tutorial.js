@@ -27,6 +27,7 @@ const sizeStep = area => ({
 // The quiz can already be in progress when the guide is opened again.
 /** @param {string} setup */
 const quizTarget = setup => () => find(setup) || find('.drill-head, .drill-summary h2');
+const availableTypes = () => document.querySelectorAll('#drill-kind option:enabled').length;
 /** @type {Record<string, Step[]>} */
 const tours = {
   gallery: [
@@ -42,7 +43,9 @@ const tours = {
     },
     {
       title: 'Read a sample', target: selectedCard('.card-preview'),
-      text: '<p>Select the preview for a closer look. Find a phrase for ordering food or asking for directions. Close the preview to return here.</p>',
+      get text() { return selectedCard('.card-preview')()?.matches('a')
+        ? '<p>After the tour, select this preview to open the ASL café cheat sheets.</p>'
+        : '<p>Select the preview for a closer look. Find a phrase for ordering food or asking for directions. Close the preview to return here.</p>'; },
     },
     {
       title: 'Use it on your trip', target: selectedCard('.card-actions'),
@@ -104,18 +107,22 @@ const tours = {
         : '<p>The quiz tracks your round here. Finish the round to see your score and set up another one.</p>'; },
     },
     {
-      title: 'Pick a challenge', target: quizTarget('#drill-kind'),
-      get text() { return find('.drill-setup')
-        ? '<p>Change the question type. Try matching to pair phrases or fill in the blank to recall a missing word.</p>'
-        : '<p>On the next round, change the question type to practise the same phrases in a different way.</p>'; },
-      get done() { return find('#drill-kind') ? { on: /** @type {const} */ ('change') } : undefined; },
-      reaction: 'The new type applies to this round.',
+      title: 'Pick a challenge', target: () => quizTarget(find('.drill-setup .primary:disabled') ? '.drill-pick summary' : '#drill-kind')(),
+      get text() {
+        if (!find('#drill-kind')) return '<p>After this round, change the question type to practise the same phrases another way.</p>';
+        if (find('.drill-setup .primary:disabled')) return '<p>Include a phrase under <b>What to practise</b> to enable a round.</p>';
+        return availableTypes() === 1
+          ? '<p>Only one question type fits these settings. Keep it, or select more phrases to try another type.</p>'
+          : '<p>Choose a question type. Try Matching to pair phrases or Fill in the blank to recall a missing word.</p>';
+      },
+      done: { when: () => !!find('.drill-setup .primary:enabled, .drill-head, .drill-summary') },
+      reaction: 'The round can use these settings.',
     },
     {
       title: 'Play a round', target: quizTarget('.drill-setup .primary'),
       get text() { return find('.drill-setup')
         ? '<p>Choose the number of questions and press <b>Start</b>. Keep the seed to repeat the same draw with the same settings.</p>'
-        : '<p>Finish the tour to give your answers more room. In Matching, pair each row with its translation and choose <b>Check</b>.</p>'; },
+        : '<p>Choose <b>Done</b> to give the questions more room. You’ll see your score at the end of the round.</p>'; },
       done: { on: 'click', at: '.drill-setup .primary', when: () => !!find('.drill-head') },
       reaction: 'The round has started.',
     },

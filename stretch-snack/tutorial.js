@@ -23,7 +23,7 @@ if (guide) guide.tutorial({
       text: '<p>Choose a numbered movement in <b>Your routine</b> to see its demonstration. <b>Edit</b> lets you change the movement or its duration.</p>',
       done: { on: 'click', at: '#steps .step-picker' },
       reaction: 'The preview uses the selected movement. The session clock is still stopped.' },
-    { target: '#animate', reveal: ['#preview-cue'], result: '#preview-cue', title: 'Study the demonstration',
+    { target: '#animate', reveal: ['#preview-canvas', '#preview-cue'], result: '#preview-cue', title: 'Study the demonstration',
       text: '<p>Use the play or pause button on the preview. Read the cue below the trainer.</p>',
       done: { on: 'click' },
       reaction: 'You can review each movement this way before starting.' },

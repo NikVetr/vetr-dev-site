@@ -129,6 +129,7 @@ const MOST_USED = 'most-used';
 /** Drop back to the list of conversations, keeping the pair. */
 function toPicker() {
   const next = new URLSearchParams(location.search);
+  next.delete('tutorial');
   next.delete('board');
   next.delete('screen');
   location.search = next.toString();
@@ -173,6 +174,7 @@ const serves = (board, /** @type {string} */ listener, /** @type {string} */ own
  */
 function goTo(changes) {
   const next = new URLSearchParams(location.search);
+  next.delete('tutorial');
   for (const [key, value] of Object.entries(changes)) {
     if (value === null) next.delete(key); else next.set(key, value);
   }
