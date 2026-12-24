@@ -122,7 +122,7 @@ try{
   });
   const allowed=new Set(nearby.map(labelFor));
   assert.ok(labels.length>5 && labels.every(label=>allowed.has(label)),labels.join(', '));
-  // The pointer can reveal a non-neighbor without unlocking or recentering.
+  // In lens-only mode a second hover can reveal neighbors, never unrelated names.
   await page.locator('#motion[aria-checked=true]').click();
   await page.locator('#adjacent').click();
   await page.locator('#labels').selectOption('hover');
@@ -132,7 +132,13 @@ try{
   const name=labelFor(target);
   assert.ok(!allowed.has(name));
   await move(bounds.width/2+target.x*k+12,bounds.height/2-target.y*k+14);
-  await page.waitForFunction((/** @type {string} */ n)=>(/** @type {any} */(window)).names.has(n),name);
+  await page.waitForTimeout(250);
+  const visible=()=>page.evaluate(()=>[...(/** @type {any} */(window)).names]);
+  assert.ok((await visible()).every((/** @type {string} */ n)=>allowed.has(n)));
+  const peer=nearby.find((/** @type {any} */ n)=>n.id!==10 && n.x>-.55 && n.x<.55 && n.y>-.55 && n.y<.55);
+  await move(bounds.width/2+peer.x*k,bounds.height/2-peer.y*k);
+  await page.waitForFunction(()=>(/** @type {any} */(window)).names.size>1);
+  assert.ok((await visible()).every((/** @type {string} */ n)=>allowed.has(n)));
   assert.equal(await page.locator('#name').textContent(),'Centre for Effective Altruism');
   await page.mouse.move(55,16);
   await page.waitForFunction((/** @type {string} */ n)=>!(/** @type {any} */(window)).names.has(n),name);

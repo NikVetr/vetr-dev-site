@@ -817,7 +817,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       const p=points[i];
       return (p.x-(pinned?pointerX:lensX))**2+(p.y-(pinned?pointerY:lensY))**2;
     };
-    const lens=pinned?priority.filter(i=>distance(i)<Math.max(points[i].r+8,style.lens?range:52)**2):
+    const lens=pinned?priority.filter(i=>neighbors.has(i) && distance(i)<Math.max(points[i].r+8,style.lens?range:52)**2):
       power && focus<0?priority.filter(i=>points[i].inside):[];
     if(wide || pinned)lens.sort((a,b)=>distance(a)-distance(b));
     const nearby=new Set(pinned?lens:[]);
@@ -872,6 +872,10 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       }
     }
     for(const [i,tag] of annotations){
+      if(selection>=0 && i!==selection && !neighbors.has(i)){
+        annotations.delete(i);
+        continue;
+      }
       const {x,y,r,inside}=points[i];
       const local=nearby.has(i) || (focus<0 && (inside || moving.has(i))) || trace?.nodes.has(i);
       const alpha=!tag.visible?0:local || i===focus || neighbors.has(i)?1:weights.get(-1)??0;
