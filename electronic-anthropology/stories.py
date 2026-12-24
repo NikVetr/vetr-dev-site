@@ -69,6 +69,13 @@ def compare(people, nodes, original, seed, *, cause=False, kind=False, include_c
     owner_index = np.repeat(np.arange(len(people)), [len(row) for row in people.values()])
     tags = sorted({nodes[i]['causes'][0] for i in sizes})
     primary = np.array([tags.index(v['causes'][0]) if i in sizes else -1 for i, v in enumerate(nodes)])
+    all_tags = sorted({tag for i in sizes for tag in nodes[i]['causes']})
+    masks = np.array([sum(1 << all_tags.index(tag) for tag in v['causes']) if i in sizes else 0
+                      for i, v in enumerate(nodes)])
+    # Pair indices remain attached to their person when organizations are exchanged.
+    contributions = np.bincount(owner_index[left], minlength=len(people))
+    person_weights = 1 / contributions[owner_index[left]]
+    strengths = (1, 2, 5, 10)
 
     def measure(labels):
         x = np.asarray(labels)
@@ -78,12 +85,20 @@ def compare(people, nodes, original, seed, *, cause=False, kind=False, include_c
         totals = np.bincount(np.concatenate((primary[a], primary[b])), minlength=len(tags))
         within = 2 * np.bincount(primary[a[same]], minlength=len(tags))
         stats = [same.mean(), *(within / np.maximum(1, totals))]
+        pairs_by_id = np.minimum(a, b) * n + np.maximum(a, b)
+        unique = np.unique(pairs_by_id)
+        stats.extend([np.average(same, weights=person_weights),
+                      (primary[unique // n] == primary[unique % n]).mean(),
+                      ((masks[a] & masks[b]) != 0).mean()])
+        if not include_core:
+            return np.array(stats), totals
         for level in (3, 2):
             selected = levels <= level
             hits = selected[a] & selected[b]
-            unique = np.unique(np.minimum(a[hits], b[hits]) * n + np.maximum(a[hits], b[hits]))
+            _, counts = np.unique(pairs_by_id[hits], return_counts=True)
             multi = (np.bincount(owner_index, weights=selected[x]) >= 2).sum()
-            stats.extend([multi, len(unique), hits.sum()])
+            bins = np.bincount(np.searchsorted(strengths, counts, side='right'), minlength=len(strengths) + 1)
+            stats.extend([multi, len(counts), hits.sum(), *bins[1:]])
         return np.array(stats), totals
 
     observed, totals = measure(orgs)
@@ -117,6 +132,12 @@ def compare(people, nodes, original, seed, *, cause=False, kind=False, include_c
             raise ValueError('A person margin changed.')
 
     draws = np.array([stats for chain in range(4) for stats in run(chain)])
+
+    def summary(i):
+        values = draws[:, i]
+        return dict(observed=float(observed[i]), mean=float(values.mean()),
+                    interval=np.quantile(values, [.025, .975]).tolist())
+
     result = {}
     if not cause:
         cause_rows = {}
@@ -126,11 +147,20 @@ def compare(people, nodes, original, seed, *, cause=False, kind=False, include_c
             cause_rows[name] = dict(within=round(float(observed[i]) * total), total=total,
                                     mean=float(values.mean()), interval=np.quantile(values, [.025, .975]).tolist())
         result['causes'] = cause_rows
+        result['weighting'] = [summary(i) for i in range(len(tags) + 1, len(tags) + 4)]
+        # Five affiliations produce ten unordered pairs.
+        result['concentration'] = dict(multiple=int((contributions > 0).sum()),
+                                       frequent=int((contributions >= 10).sum()),
+                                       counts=int(contributions[contributions >= 10].sum()))
     if not include_core:
         return result
-    for offset, name in ((-6, 'core'), (-3, 'narrow')):
+    result['strength'] = {}
+    for index, name in enumerate(('core', 'narrow')):
+        offset = len(tags) + 4 + index * (3 + len(strengths))
         result[name] = [dict(observed=int(observed[i]), draws=sorted(draws[:, i].astype(int).tolist()))
                         for i in range(offset, offset + 3)]
+        result['strength'][name] = [dict(minimum=k, **summary(offset + 3 + j))
+                                    for j, k in enumerate(strengths)]
     return result
 
 
@@ -147,10 +177,10 @@ def build(password_file):
     catalog = [[i, nodes[i]['tier'], nodes[i]['kind'], nodes[i]['causes'][0]] for i in sorted(ids)]
     result = {'dataset': network['dataset'], 'catalog': catalog}
     # Use the same date rules for published counts and the optional private list.
-    paths = dict(fields={i: nodes[i]['causes'][0] for i in sorted(ids)},
+    paths = dict(tags={i: nodes[i]['causes'] for i in sorted(ids)},
                  roles=[[row[:4] for row in entries] for entries in roles])
-    result['paths'] = json.loads(subprocess.check_output(
-        ['node', 'story-paths.mjs'], cwd=HERE, input=json.dumps(paths).encode()))
+    result.update(json.loads(subprocess.check_output(
+        ['node', 'story-paths.mjs'], cwd=HERE, input=json.dumps(paths).encode())))
     for key, seed, mode, kind, cause in [
         ('base', 704, 'all', False, False), ('type', 1005, 'all', True, False),
         ('field', 761, 'all', False, True), ('both', 818, 'all', True, True),

@@ -342,12 +342,54 @@ test('the stories count unique people, preserve missing dates and use distinct p
     {people:4,first:1,second:1,tied:1,undated:1});
   assert.deepEqual(fieldPair(fieldYears(fields,roles,true),'animals','ai').totals,
     {people:3,first:1,second:0,tied:1,undated:0});
-  for(const tab of [study.paths.all,study.paths.work])for(const [a,targets] of Object.entries(tab)){
+  for(const tab of [...Object.values(study.paths),...Object.values(study.wider)])for(const [a,targets] of Object.entries(tab)){
     for(const [b,row] of Object.entries(targets)){
       assert.equal(row.first,tab[b][a].second);
       assert.equal(row.tied,tab[b][a].tied);
       assert.equal(row.undated,tab[b][a].undated);
+      assert.equal(row.missingFirst,tab[b][a].missingSecond);
+      assert.ok(row.missingFirst+row.missingSecond<=row.undated);
       assert.ok(row.first+row.second+row.tied+row.undated<=row.people);
     }
   }
+});
+
+test('wider comparisons remove dual-tag organizations before counting roles and dates',async()=>{
+  const {pathComparison}=await import('../core/stories.js');
+  const roles=/** @type {Array<Array<[number,number,number,boolean]>>} */([
+    [[1,0,2015,false],[2,0,2012,false]],[[1,0,2018,false],[3,2,ALL,false]],[[1,1,2020,true],[3,1,2022,false]]]);
+  const tags={0:['animals','ai'],1:['health','animals'],2:['ai']};
+  assert.deepEqual(pathComparison(tags,roles,'animals','ai','board',true).totals,
+    {people:2,first:1,second:0,tied:0,undated:1,missingFirst:1,missingSecond:0});
+  assert.equal(pathComparison(tags,roles,'animals','ai','work',true).matches.length,0);
+  assert.equal(pathComparison(tags,roles,'animals','ai','staff',true).matches.length,1);
+  assert.equal(pathComparison(tags,roles,'animals','ai','all',false).totals.people,2);
+});
+
+test('comparison summaries partition the same Core links and retain comparable starting pairs',async()=>{
+  const {checkStudy,lineageCounts,timingWindows}=await import('../core/stories.js');
+  const s=checkStudy(data,JSON.parse(readFileSync(new URL('../data/stories.json',import.meta.url),'utf8')));
+  for(const model of [s.base,s.type,s.field,s.both,s.omit]){
+    for(const key of /** @type {const} */ (['core','narrow'])){
+      assert.equal(model.strength[key].reduce((n,v)=>n+v.observed,0),model[key][1].observed);
+      const expected=model[key][1].draws.reduce((n,v)=>n+v,0)/500;
+      assert.ok(Math.abs(model.strength[key].reduce((n,v)=>n+v.mean,0)-expected)<1e-8);
+    }
+  }
+  assert.deepEqual(s.both.strength.core.map(row=>row.observed),[359,119,18,8]);
+  assert.equal(s.both.strength.core[1].mean,95.068);
+  const graph=submit(data);
+  assert.deepEqual(lineageCounts(graph,[0,10,11,12,23,24]),[
+    {pairs:248,shared:347,repeats:99},{pairs:241,shared:386,repeats:145},{pairs:15,shared:178,repeats:163}]);
+  assert.equal(s.base.concentration.counts,1624);
+  assert.equal(s.base.weighting[1].observed,graph.edges.filter(e=>graph.nodes[e.a].causes[0]===graph.nodes[e.b].causes[0]).length/graph.edges.length);
+  const row=timingWindows(data)[8];
+  assert.equal(row.bands?.groups,38);
+  assert.equal(row.bands?.linked,227);
+  assert.equal(row.bands?.unlinked,6849);
+  assert.equal(row.bands?.linkedRate,39/227);
+  assert.ok(Math.abs((row.bands?.unlinkedRate??0)-.08031311996)<1e-10);
+  assert.equal(row.exact?.linked,164);
+  assert.deepEqual(row.coverage.map(c=>c.linked.gained),[0,7,35]);
+  assert.equal(timingWindows(data,{minimum:9999})[8].bands,null);
 });

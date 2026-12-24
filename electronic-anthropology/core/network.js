@@ -9,7 +9,7 @@ export const periodName = (/** @type {number} */ year) =>
 
 /** @typedef {[string,number,number,number,number[],number?,number?]} Family */
 /** @typedef {{dataset:string,all:Record<string,number[][]>}} Layouts */
-/** @typedef {{nodes: Family[], patterns: number[][], organizations:ReturnType<typeof import('./catalog.js').organize>, beta:number, links:number[], groups:string[], dataset:string, version:number, layoutDataset?:string, layouts?:Layouts}} Dataset */
+/** @typedef {{nodes: Family[], patterns: number[][], organizations:ReturnType<typeof import('./catalog.js').organize>, beta:number, links:number[], groups:string[], dataset:string, version:number, core:number, layoutDataset?:string, layouts?:Layouts}} Dataset */
 /** @typedef {import('./catalog.js').Selection & {scope?:string, roles?:string|string[], excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
 /** @typedef {{a:number,b:number,weight:number}} Link */
 /** @typedef {[number,number,number,number,string,number]} Path */

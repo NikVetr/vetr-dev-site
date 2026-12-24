@@ -1,7 +1,7 @@
 import {el} from '../shared/dom.js';
 import {causes} from './core/catalog.js';
 import {ALL,submit} from './core/network.js';
-import {checkStudy,distribution,followUp,fieldPair,fieldYears} from './core/stories.js';
+import {checkStudy,distribution,followUp,pathComparison} from './core/stories.js';
 import {format,labelFor,palette} from './map.js';
 
 /** @typedef {import('./core/stories.js').Study} Study */
@@ -386,7 +386,6 @@ function pathsStory(study,access){
   const work=toggle('Staff or leadership at both ends',update);
   const controls=el('div',{class:'path-fields'},[el('label',{},['First field',a]),el('label',{},['Compare with',b])]);
   const table=el('div',{class:'path-table'}),people=el('div',{class:'path-people'});
-  const fields=Object.fromEntries(study.catalog.map(([i,,,tag])=>[i,tag]));
   function update(){
     for(const menu of [a,b])for(const opt of menu.options)opt.disabled=opt.value===(menu===a?b:a).value;
     const x=a.value,y=b.value;
@@ -432,7 +431,7 @@ function pathsStory(study,access){
       people.append(note('Unlock People in Explore settings to inspect individual records here.'));
       return;
     }
-    const {matches,totals}=fieldPair(fieldYears(fields,records.roles,work.input.checked),x,y);
+    const {matches,totals}=pathComparison(study.tags,records.roles,x,y,work.input.checked?'work':'all',false);
     if(JSON.stringify(totals)!==JSON.stringify(t))throw new Error('The private records do not match this story.');
     if(!matches.length)return;
     const list=el('details',{},[el('summary',{},['Inspect '+matches.length+' shared people'])]);
