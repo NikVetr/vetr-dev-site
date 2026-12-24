@@ -47,6 +47,32 @@ test('follow the gallery, change the example, search the papers and return', asy
   await expect(page.locator('#answer p')).toBeVisible();
 });
 
+test('the tour follows the experiment and keeps its question readable on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('sum-to-zero/?tutorial');
+  const next = page.locator('[data-tour=next]');
+  await next.click();
+  await expect(next).toBeDisabled();
+  await expect(page.locator('[data-tour-target] #param-shift-number')).toBeVisible();
+  await page.locator('#param-shift-number').fill('0');
+  await expect(next).toBeDisabled();
+  await page.locator('[data-tour-target] #param-pupils-number').fill('80');
+  await expect(next).toBeEnabled();
+  await page.locator('#param-pupils-number').fill('101');
+  await expect(next).toBeDisabled();
+  await page.locator('#param-pupils-number').fill('80');
+  await next.click();
+  await expect(next).toBeDisabled();
+  await page.locator('#challenge').click({ trial: true });
+  await page.locator('#answer summary').click();
+  await expect(next).toBeEnabled();
+  await page.locator('#challenge').click({ trial: true });
+  await page.locator('#answer p').click({ trial: true });
+  await page.locator('#answer summary').click();
+  await expect(next).toBeDisabled();
+});
+
 test('every lesson renders equations, examples and answers on small screens', async ({ page }) => {
   /** @type {string[]} */
   const errors = [];
