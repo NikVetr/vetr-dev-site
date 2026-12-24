@@ -3,7 +3,7 @@ import {inScope,tiers} from './core/catalog.js';
 import {fitNeighbors} from './core/focus.js';
 import {spatialLayout} from './core/network.js';
 
-/** @typedef {import('./core/network.js').Graph} Graph */
+/** @typedef {import('./core/network.js').Graph | import('./core/people.js').PeopleMap} Graph */
 /** @typedef {Graph['nodes'][number]} Org */
 /** @typedef {import('./core/network.js').Link} Link */
 /** @typedef {{id:number,x:number,y:number,r:number,u:number,v:number,z:number,lastX:number,lastY:number,lastR:number,baseRadius:number,inside:boolean,phase:number}} Point */
@@ -16,7 +16,7 @@ const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal
   'Forethought','Founders Pledge','FHI','GiveDirectly','GiveWell','GWWC','Good Ventures','Leverage Research',
   'Lightcone','Longview Philanthropy','METR','MIRI','OpenAI','Redwood Research','Rethink Charity',
   'Rethink Charity Canada','Rethink Priorities','The Life You Can Save','Wild Animal Initiative'];
-export const labelFor = (/** @type {Org} */ n) => shortNames[n.id] || n.name;
+export const labelFor = (/** @type {Org} */ n) => 'affiliations' in n?n.name:shortNames[n.id] || n.name;
 export const format = (/** @type {number} */ n) => n.toLocaleString('en-US');
 const clamp = (/** @type {number} */ x) => Math.max(0, Math.min(1,x));
 const ease = (/** @type {number} */ t) => t*t*(3-2*t);
@@ -136,7 +136,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   const isWide=()=>graph.wide;
-  const assessed=(/** @type {number} */ i)=>inScope(graph.nodes[i],'adjacent');
+  const assessed=(/** @type {number} */ i)=>graph.layout==='people'||inScope(graph.nodes[i],'adjacent');
   const peripheral=(/** @type {number} */ a,/** @type {number} */ b)=>!assessed(a)||!assessed(b);
   const sphere=()=>graph.layout==='smacofSphere';
   const spatial=()=>spatialLayout(graph.layout);
@@ -164,6 +164,11 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
   function radius(n) {
     if (!n.people) return 0;
     if (style.size==='equal') return style.nodeScale*(isWide()?2.4:8);
+    if('affiliations' in n){
+      if(style.size==='katz')throw new Error('Katz scores apply to organizations only.');
+      const k=style.size==='people'?2.1:.31;
+      return style.nodeScale*Math.max(1.8,k*Math.sqrt(transform(n[style.size],style.nodeLaw)));
+    }
     const k=isWide()?{people:1.42,degree:.84,strength:.69,katz:2.3}:{people:1.44,degree:3.25,strength:1.82,katz:10.2};
     const area=transform(n[style.size],style.nodeLaw,style.size==='katz'||isWide()?1:10);
     return style.nodeScale*(area?k[style.size]*Math.sqrt(area):3.8);
@@ -224,7 +229,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       stamp='';mainLinks=[];faintLinks=[];
       faintAt=next.nodes.map(()=>[]);
       for(const e of next.edges){
-        if(next.wide && e.weight===1 && (!inScope(next.nodes[e.a],'adjacent')||!inScope(next.nodes[e.b],'adjacent'))){
+        if(next.wide && e.weight===1 && (next.layout==='people'?next.edges.length>5000:
+          !inScope(next.nodes[e.a],'adjacent')||!inScope(next.nodes[e.b],'adjacent'))){
           faintLinks.push(e);faintAt[e.a].push(e);faintAt[e.b].push(e);
         }else mainLinks.push(e);
       }
@@ -709,7 +715,9 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     const wide=exiting?transition?.wide:isWide();
     const ambient=weights.get(-1)??0;
     const batch=wide && !privateLayer && !trace && !exiting;
-    const cached=batch && backdrop(ambient,t);
+    // A single large roster can generate tens of thousands of pairs.
+    // Reveal those single-organization lines only around the current person.
+    const cached=batch && graph.layout!=='people' && backdrop(ambient,t);
     if(batch){
       /** @type {Set<Link>} */ const emphasized=new Set();
       for(const id of weights.keys())if(id>=0)for(const item of faintAt[id])emphasized.add(item);
@@ -966,7 +974,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       ctx.lineWidth=Math.max(1.5,3.5*style.edgeScale);ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
     }
     // Batch small context dots, separating the far hemisphere on the sphere.
-    const batch=(isWide() || transition?.wide) && style.color!=='age' && style.color!=='tier' &&
+    const batch=graph.layout!=='people' && (isWide() || transition?.wide) && style.color!=='age' && style.color!=='tier' &&
       style.size!=='degree' && style.size!=='strength';
     if(batch) {
       // Keep paths short. Appending thousands of arcs to one Path2D can
@@ -1030,7 +1038,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       title.textContent=labelFor(graph.nodes[selection])+' ↔ '+labelFor(graph.nodes[neighbor]);
       const shared=graph.edges.find(e=>e.a===a&&e.b===b)?.weight??0;
       const count=paths.find(e=>e.a===a&&e.b===b)?.weight??0;
-      details.textContent=!shared && count?count+(count===1?' personal path':' personal paths'):shared+(shared===1?' shared person':' shared people')+
+      details.textContent=graph.layout==='people'?shared+(shared===1?' shared organization':' shared organizations'):
+        !shared && count?count+(count===1?' personal path':' personal paths'):shared+(shared===1?' shared person':' shared people')+
         (count?' · '+count+(count===1?' personal path':' personal paths'):'');
       edgePeople(preview,selection,neighbor);
       tip.replaceChildren(title,details);

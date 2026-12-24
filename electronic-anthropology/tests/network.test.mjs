@@ -1,4 +1,5 @@
 import {organize} from '../core/catalog.js';
+import {peopleMap,sharedOrganizations} from '../core/people.js';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -125,6 +126,28 @@ test('private overlay is validated and only available at all years',()=>{
   assert.throws(()=>validateOverlay(data,{...file,paths:[[0,1,0,0,'',1]]}));
 });
 
+test('the person projection counts distinct shared organizations and matches either role there',()=>{
+  const people=indexPeople({dataset:data.dataset,names:['A','B','C','D'],paths:[],roles:[
+    [[0,2,2012,false,'Chair',''],[0,2,2017,false,'Trustee',''],[1,0,2018,false,'Staff','']],
+    [[0,0,2018,true,'Staff',''],[1,0,ALL,false,'Staff',''],[2,2,2019,false,'Chair','']]
+  ],ties:[[0,3,'friends','historical',false,'']]});
+  const map=peopleMap(data,people);
+  assert.equal(map.count,3);
+  assert.equal(map.nodes[0].people,2);
+  assert.equal(map.nodes[0].degree,2);
+  assert.equal(map.nodes[0].strength,3);
+  assert.deepEqual(sharedOrganizations(map,1,0),[0,1]);
+  assert.deepEqual(map.edges,[{a:0,b:1,weight:2},{a:0,b:2,weight:1},{a:1,b:2,weight:1}]);
+  const board=peopleMap(data,people,{roles:'board'});
+  assert.deepEqual(sharedOrganizations(board,1,0),[0]);
+  assert.deepEqual(sharedOrganizations(board,0,2),[1]);
+  assert.equal(board.edges.length,3);
+  assert.deepEqual(peopleMap(data,people,{through:2018}).edges,[{a:0,b:1,weight:1}]);
+  assert.equal(peopleMap(data,people,{excludeIndexed:true}).edges.length,2);
+  assert.equal(peopleMap(data,people,{causes:['animals']}).count,0);
+  assert.equal(peopleMap(data,people,{roles:[]}).edges.length,0);
+  assert.throws(()=>sharedOrganizations(map,1,1),/different/);
+});
 test('inspection counts shared people once, matches either role and orients personal paths',()=>{
   /** @type {import('../core/research.js').Research} */
   const records={dataset:data.dataset,names:['First','Second','Third'],paths:[],roles:[

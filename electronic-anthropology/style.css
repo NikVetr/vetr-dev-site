@@ -345,6 +345,12 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 
 #views { display:flex; margin:0 0 15px; gap:2px; }
 #views button { flex:1; padding:6px 2px; font-size:13px; }
+#projection .switch { margin-bottom:10px; width:100%; }
+#projection button { flex:1; font-size:13px; padding-inline:6px; }
+#swap-nodes { font-size:13px; margin-bottom:6px; }
+#records .peer { display:block; text-align:left; width:100%; margin:4px 0; }
+#records .peer small { display:block; color:var(--muted); font-size:12px; }
+#records .peer-search { width:100%; margin:4px 0; }
 #limitations { min-height:24px; border:0; padding:0; font-size:13px; color:var(--muted); text-decoration:underline; }
 #comparison { position:absolute; inset:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
 .chart-head { padding:16px clamp(12px,2.5vw,32px) 6px; }

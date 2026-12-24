@@ -44,7 +44,7 @@ export function organize(data,catalog,fit){
   return {entries,rows,fit};
 }
 
-/** @param {Entry} entry @param {string} scope */
+/** @param {Pick<Entry,'tier'>} entry @param {string} scope */
 export function inScope(entry,scope){
   const {tier}=entry;
   return scope==='all' || tier==='explicit' || tier==='origin' || tier==='comparison' ||

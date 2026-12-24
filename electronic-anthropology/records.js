@@ -1,3 +1,4 @@
+import {sharedOrganizations} from './core/people.js';
 import {el} from '../shared/dom.js';
 import {inspectPeople,searchKey,personRoles,firstMatch} from './core/research.js';
 import {labelFor,format} from './map.js';
@@ -304,4 +305,76 @@ export function findRecords(results,graph,data,directory,query,mode,chooseOrg,ch
   results.replaceChildren();results.scrollTop=0;
   if(!hits.length)results.textContent=mode==='people'?'No matching person.':'No matches. Organization results follow the current filters.';
   more.onclick=append;append();
+}
+
+/** @param {HTMLElement} box @param {Dataset} data @param {import('./core/people.js').PeopleMap} graph
+ * @param {number} a @param {number} b @param {Choose} [select] */
+export function sharedRoles(box,data,graph,a,b,select){
+  for(const org of sharedOrganizations(graph,a,b)){
+    const section=el('section',{class:'professional'},[el('strong',{},[data.nodes[org][0]])]);
+    for(const id of [a,b]){
+      const node=graph.nodes[id],rows=node.affiliations.get(org)??[];
+      section.append(roleLine(node.name,rows));
+      if(select)section.append(el('details',{},[el('summary',{},['Evidence for '+node.name]),evidence(node.name,rows)]));
+    }
+    if(select){
+      const button=el('button',{class:'visit-org'},['Open organization →']);
+      button.onclick=()=>select(org);
+      section.append(button);
+    }
+    box.append(section);
+  }
+}
+
+/** @param {HTMLElement} box @param {Dataset} data @param {import('./core/people.js').PeopleMap} graph
+ * @param {number} id @param {number} peer @param {Choose} choosePerson @param {Choose} choosePair @param {Choose} chooseOrg */
+export function showPeers(box,data,graph,id,peer,choosePerson,choosePair,chooseOrg){
+  const node=graph.nodes[id],list=el('div',{class:'records profile'});
+  box.append(list);
+  if(peer>=0){
+    const back=el('button',{},['← '+node.name]);
+    back.onclick=()=>choosePair(-1);
+    list.append(back,personButton(graph.nodes[peer].name,peer,choosePerson),
+      el('p',{class:'note'},['Affiliations can be years apart. The records do not establish personal contact.']));
+    sharedRoles(list,data,graph,id,peer,chooseOrg);
+    return;
+  }
+  if(!node.people){
+    list.append(el('p',{class:'note'},['No recorded affiliations match these filters.']));
+    return;
+  }
+  const orgs=el('details',{},[el('summary',{},['Organizations and sources ('+node.people+')'])]);
+  for(const [org,rows] of node.affiliations)orgs.append(evidence(data.nodes[org][0],rows));
+  list.append(el('p',{class:'note'},['Grouped by '+data.nodes[node.anchor][0]+' across all years.']),orgs);
+  if(!node.degree){
+    list.append(el('p',{class:'note'},['No shared organizations under these filters.']));
+    return;
+  }
+  /** @type {{other:number,weight:number,name:string,names:string[],key:string}[]} */ const peers=[];
+  for(const {a,b,weight} of graph.edges){
+    if(a!==id && b!==id)continue;
+    const other=a===id?b:a;
+    const names=sharedOrganizations(graph,id,other).map(org=>data.nodes[org][0]);
+    const name=graph.nodes[other].name;
+    peers.push({other,weight,name,names,key:searchKey(name+' '+names.join(' '))});
+  }
+  peers.sort((a,b)=>b.weight-a.weight || a.name.localeCompare(b.name));
+  const results=el('div'),more=el('button',{},['Show more']);
+  const query=/** @type {HTMLInputElement} */(el('input',{class:'peer-search',type:'search',placeholder:'Person or organization','aria-label':'Filter connections',autocomplete:'off'}));
+  let limit=20;
+  function update(){
+    const key=searchKey(query.value);
+    const matches=peers.filter(p=>p.key.includes(key));
+    results.replaceChildren(...matches.slice(0,limit).map(({other,name,names})=>{
+      const button=el('button',{class:'peer'},[name,el('small',{},[names.join(' · ')])]);
+      button.onclick=()=>choosePair(other);
+      return button;
+    }));
+    if(!matches.length)results.textContent='No matching connections.';
+    more.hidden=matches.length<=limit;
+  }
+  query.oninput=()=>{limit=20;update();};
+  more.onclick=()=>{limit+=40;update();};
+  list.append(el('h3',{},['Shared organizations']),query,results,more);
+  update();
 }
