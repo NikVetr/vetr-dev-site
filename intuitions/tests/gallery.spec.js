@@ -31,7 +31,7 @@ test('the gallery stays flush, readable, and keyboard ordered across aspect rati
       return { count: cards.length, overflow: document.documentElement.scrollWidth - innerWidth, clipped: cards.some(card => card.clipped), overlap,
         bottomRange: Math.max(...bottoms) - Math.min(...bottoms), order: cards.map(card => card.key), visual: visual.map(card => card.key) };
     });
-    expect(fit.count).toBe(15);
+    expect(fit.count).toBe(16);
     expect(fit.overflow).toBeLessThanOrEqual(1);
     expect(fit.clipped).toBe(false);
     expect(fit.overlap).toBe(false);

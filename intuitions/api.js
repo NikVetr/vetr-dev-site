@@ -9,6 +9,7 @@ import * as jacobianAdjustment from './jacobian-adjustment/compute.js';
 import * as marchenkoPastur from './marchenko-pastur/compute.js';
 import * as nullPvalues from './null-pvalues/compute.js';
 import * as probabilityPuzzles from './probability-puzzles/compute.js';
+import * as sumToZero from './sum-to-zero/compute.js';
 import * as samplers from './samplers/compute.js';
 import * as thresholdModel from './threshold-model/compute.js';
 import * as traitEvolution from './trait-evolution/compute.js';
@@ -33,6 +34,7 @@ export const ENTRIES = Object.freeze({
   [samplers.ENTRY]: samplers,
   [jacobianAdjustment.ENTRY]: jacobianAdjustment,
   [probabilityPuzzles.ENTRY]: probabilityPuzzles,
+  [sumToZero.ENTRY]: sumToZero,
 });
 
 const REQUEST_FIELDS = ['entry', 'params'];

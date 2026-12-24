@@ -1,0 +1,307 @@
+import { fmt } from './figure.js';
+import * as figures from './theory-figures.js';
+
+/** @type {import('./lesson.js').Lesson[]} */
+export const lessons = [
+  {
+    id: 'row-split',
+    title: 'A new setting',
+    source: 'Paper 2 · Fig. 1c, Note 1.1',
+    question: 'How much of an observed difference will travel to a new setting?',
+    intro: 'In the starting example with five settings, the difference between two treatment means divided by $\\sqrt 2$ is 1.3. Even with perfect measurements, the settings themselves might happen to favor one treatment. Which part of that difference will persist?',
+    tryIt: 'Move the row effect and watch its partner. Then increase the number of settings while keeping the observed contrast fixed.',
+    figure: figures.rowSplit,
+    caption(p, r) {
+      return 'The dots split 1.30 between the treatments and their interactions with these settings. Bars show central 95% intervals around the marked means. A new setting has mean ' + fmt(r.mean, 3) + ' and a <strong>' + fmt(100 * r.probabilityPositive, 1) + '%</strong> chance of a positive contrast.';
+    },
+    body: String.raw`
+      <h3>What did the table identify?</h3>
+      <p>In the <a href="#sweep">five schools</a>, the average school effect could masquerade as the population intercept. In a table the same ambiguity occurs in every row and column. An interaction describes how a treatment difference changes across settings. Its average over the settings we happened to observe can look like a treatment effect.</p>
+      <p>Write a cell mean as $\eta_{ij}=\mu+\alpha_i+\beta_j+\xi_{ij}$ for treatment $i$ and setting $j$. Subtract the row and column means and add back the grand mean. Only the doubly centered part of the interaction survives,</p>
+      $$\xi_{ij}-\bar\xi_{i\cdot}-\bar\xi_{\cdot j}+\bar\xi_{\cdot\cdot}.$$
+      <p>The row averages of $\xi$ have gone into the fitted row effects. Take a unit contrast $w$, for instance $(1,-1)/\sqrt 2$. Its entries sum to zero, so the intercept and setting terms drop out of the contrast of row means.</p>
+      $$d=\sum_i w_i\bar\eta_{i\cdot}
+          =\underbrace{w^\top\alpha}_{r}
+          +\underbrace{\sum_iw_i\bar\xi_{i\cdot}}_{h}.$$
+      <h3>Allocate the observed sum</h3>
+      <p>Suppose the row and interaction entries have independent zero-mean Normal priors with variances $v_r$ and $v_i$. Since $\sum_i w_i^2=1$, the population contrast $r$ has variance $v_r$. The average over $C$ independent settings gives $h$ variance $v_i/C$. Knowing $d$ fixes $h=d-r$. Twice the negative log density, up to a constant, becomes</p>
+      $$\frac{r^2}{v_r}+\frac{C(d-r)^2}{v_i}
+        =\frac{(r-m)^2}{v}+\text{constant},$$
+      $$m=\frac{Cv_r d}{Cv_r+v_i},\qquad v=\frac{v_rv_i}{Cv_r+v_i}.$$
+      <p>Thus $r\mid d$ is Normal with mean $m$ and variance $v$. Its covariance with $h$ is $-v$. Independent draws from the two conditional marginals would give their sum variance $2v$, even though its value is known exactly.</p>
+      <h3>Predict one more setting</h3>
+      <p>Keep $r$ and draw a fresh interaction contrast of variance $v_i$. With $C=5$, $v_r=0.4$ and $v_i=1.8$, the predictive mean is 0.684 and variance $0.189+1.8$. This is a prediction of a mean contrast. Predicting an individual observation would also require its measurement noise.</p>
+      <p>With noisy data or unknown scales, repeat at each posterior draw. The total variance of $r$ is $E(v\mid Y)+\operatorname{Var}(m\mid Y)$. Keeping only the means loses the first term. Average the Normal predictive CDFs to get a full prediction, or transform simulated draws through a nonlinear link before averaging responses.</p>`,
+    check: ['Would infinitely many observations in the same five settings make the two upper bars collapse?', 'Even exact cell means leave the split uncertain. Sampling additional exchangeable settings reduces the variance of the average interaction.'],
+  },
+  {
+    id: 'tensor',
+    title: 'Sources of a contrast',
+    source: 'Paper 2 · Eqs. 1–3, Notes 1.2–1.3, 1.5 and 2.1, Table S1',
+    question: 'How can 24 fitted coordinates recover 60 population coefficients?',
+    intro: 'In a 2 × 3 × 4 table, a contrast on axis 1 can arise from the main effect, two pairwise interactions and the three-way interaction. Each row below contributes to one selected coordinate. A fresh prior draw rarely adds up to the fitted value.',
+    tryIt: 'Change the draw number. Then switch from axis 1 to axes 123 and see which sources can still contribute.',
+    figure: figures.tensor,
+    caption(p, r) {
+      return (r.dimensions === 1 ? 'The one coordinate in this block has variance ' : 'Each of the ' + r.dimensions + ' coordinates in this block has variance ') + '<strong>' + fmt(r.omega) + '</strong>. ' + (r.contributions.length === 1 ? 'One source takes the entire correction.' : 'The prior variance shares divide up the correction, so all the adjusted values together give ' + fmt(p.q) + ' before rounding.');
+    },
+    body: String.raw`
+      <h3>Expand, then rotate</h3>
+      <p>A <strong>source</strong> $u_T$ assigns a population effect to each combination of levels on axes in $T$. The intercept uses no axes. Collect these arrays into $u$. The matrix $A$ repeats each array over its missing axes and adds the contributions to give all cell predictors $\eta=Au$.</p>
+      <p>On each axis $j$, use the unit constant $e_j=\mathbf1/\sqrt{n_j}$ and orthonormal contrasts $Q_j$ perpendicular to it. Multiply these basis vectors across axes, using contrasts on a subset $S$ and constants elsewhere. The resulting block $B_S$ has $k_S=\prod_{j\in S}(n_j-1)$ columns. Each fitted block $B_Sq_S$ sums to zero along <em>every</em> axis in $S$ with all other indices fixed.</p>
+      <p>A contrast on any missing axis annihilates a repeated entry. Its inner product with the constant instead multiplies it by $\sqrt{n_j}$. So rotate source $T$ on its own grid into blocks $x_{T,S}$ indexed by all $S\subseteq T$. With $R_T=\prod_{j\notin T}n_j$ copies,</p>
+      $$q_S=\sum_{T\supseteq S}\sqrt{R_T}\,x_{T,S}.$$
+      <p>Each source rotation uses all its coordinates because $\sum_{S\subseteq T}k_S=\prod_{j\in T}n_j$. Any of these blocks can vary separately. Collecting all reachable blocks in $B$ therefore spans exactly the columns of $A$, even with missing terms. A two-factor source alone can still supply both main contrasts.</p>
+      <h3>From independent sources to a joint draw</h3>
+      <p>Under independent $N(0,v_T I)$ priors at fixed scales, the rotations preserve independence. Each grid coordinate uses disjoint rotated variables. For one coordinate write $y_T=\sqrt{R_T}\,x_{T,S,k}$, with variance $a_T=R_Tv_T$. Its sum $q$ has variance $\omega_S=\sum_{T\supseteq S}a_T$. For a contrast of <em>means</em> divide $q$ by $\sqrt{R_S}$ and its variance by $R_S$. For the <a href="#row-split">treatment contrast</a> across $C$ settings, $q=\sqrt C\,d$ and $\omega=Cv_r+v_i$.</p>
+      <p>Draw independent $y_T^0$ at the current variances. Adjust each by its variance share times the discrepancy,</p>
+      $$y_T^*=y_T^0+\frac{a_T}{\omega_S}\left(q-\sum_U y_U^0\right).$$
+      <p>The corrections add to the discrepancy. The conditional mean is $a_T q/\omega_S$ and covariance is $\delta_{TU}a_T-a_Ta_U/\omega_S$. Divide by $\sqrt{R_T}$, collect the blocks of each source, then undo its rotation. Use the same joint draw for every derived quantity.</p>
+      <h3>Which terms would persist?</h3>
+      <p>The complete table has $3\times4\times5=60$ source entries. The grid uses a constant, six main, eleven pairwise and six three-way coordinates. At unit variances axis 1 receives shares $(12,4,3,1)/20$. Replace the levels of axis 2. Only sources 1 and 13 persist, so the expected new contrast is $15/20$ of the old one. Replacing both other axes leaves $12/20$.</p>
+      <details><summary>Why the correction gives the full conditional law</summary>
+      <p>Let $\theta$ contain the scales and $u\mid\theta\sim N(b,D)$, allowing correlations. Put $H=B^\top A$, $q=Hu$ and $\Omega=HDH^\top$. Fit $q$ under $N(Hb,\Omega)$ with its scale-dependent normalization. If the likelihood uses $u$ only through $Bq$, then $p(u\mid q,\theta,Y)=p(u\mid q,\theta)$. Averaging this conditional law over posterior draws of $(q,\theta)$ returns the population posterior.</p>
+      <p>For a prior draw $u^0$ at these scales, Matheron’s rule is</p>
+      $$K=DH^\top\Omega^+,\; u^*=u^0+K(q-Hu^0).$$
+      <p>The pseudoinverse acts only on the range of $\Omega$. On the prior support, $HK$ preserves the discrepancy, hence $Hu^*=q$. The residual $(I-KH)(u^0-b)$ has zero covariance with $Hu^0$ since $K\Omega=DH^\top$. Joint Normality makes it independent. The update adds this residual to $b+K(q-Hb)$, giving covariance $D-KHD$. Singular priors must also be fitted on their support.</p></details>
+      <details><summary>Implementation, projection and storage</summary>
+      <p>The reference stacks the first index fastest, intercept first, then terms by order. Form $H$ once and sum squared entries of row $k$ over each source $T$ to get $V_{kT}$. It equals $R_T$ when $S\subseteq T$ and zero otherwise. Recompute $\omega=Vv$ at each evaluation. The reference $V$ is $24\times8$. Form $Bq$ for the likelihood. For multinomial probabilities omit the constant, then <a href="#softmax-shift">restore it</a> before recovering absolute logits.</p>
+      <p>With $P$ cells, $M$ population entries and $N_T$ sources, dense $A,H,B,V$ store $2PM+P^2+PN_T$ numbers in a complete model. Fitting uses order $PN_T+P^2$ work per evaluation. Recovery uses order $PM$ per retained draw and divides by the nonzero variances. Axis-by-axis rotations save storage, though returning every effect still requires $M$ values per draw.</p>
+      <p>For the highest-order basis $U$, the projector $UU^\top$ applies $I-e_je_j^\top$ on each axis. Thus for $\gamma=Uz$ and $\operatorname{Cov}(z)=\lambda I$,</p>
+      $$\operatorname{Cov}(\gamma_i,\gamma_l)
+        =\lambda\prod_j(\mathbf1\{i_j=l_j\}-1/n_j).$$
+      <p>To obtain cell variance $v$, take $\lambda=v\prod_j n_j/(n_j-1)$. This covariance statement needs finite second moments.</p></details>`,
+    check: ['If two sources have the same variance, must their shares be equal?', 'No. A repeated source contributes its variance times its number of copies. Axis 1 appears twelve times per level here, while each three-way cell appears once.'],
+  },
+  {
+    id: 'softmax-shift',
+    title: 'The common logit shift',
+    source: 'Paper 2 · Online Methods, Notes 1.6 and 2.1',
+    question: 'Can we discard a coordinate that the likelihood cannot see?',
+    intro: 'Two logits determine two probabilities through their difference alone. Their independent Normal priors may have unequal variances. The blue ellipse marks two standardized units from the prior center, after rotating to common and contrast coordinates.',
+    tryIt: 'Change both logits by the same amount. Then make their variances equal and watch the tilt disappear.',
+    figure: figures.shift,
+    caption(p, r) {
+      return 'The dashed slice fixes the contrast. Recover its common coordinate from a Normal with mean ' + fmt(r.conditionalMean) + ' and SD ' + fmt(Math.sqrt(r.conditionalVariance)) + '. The contrast has marginal variance ' + fmt(r.variance) + ', compared with ' + fmt(r.conditionalVariance) + ' if the common coordinate were fixed at zero.';
+    },
+    body: String.raw`
+      <h3>Cancel a factor in every probability</h3>
+      <p>For $P$ cells write $e=\mathbf1/\sqrt P$, $q_0=e^\top\eta$ and $\eta=e q_0+B_-q_-$. Every exponential in the softmax contains the same multiplier $\exp(q_0/\sqrt P)$. It cancels between numerator and denominator. A 24-cell multinomial model therefore needs only 23 contrasts. In a Gaussian model of absolute responses, keep the grand mean.</p>
+      <p>These contrasts always use the whole grid with equal cell weights. A regression observation matrix can repeat rows or omit unobserved cells, potentially leaving extra unidentified directions. A zero count in a multinomial table still contributes its exponential to the denominator.</p>
+      <h3>Integrate over the shift during fitting</h3>
+      <p>With independent logit variances $a,b$, take the sum and difference divided by $\sqrt2$. Both have variance $v=(a+b)/2$ and their covariance is $c=(a-b)/2$. The fitted contrast uses variance $v$. Subtracting $c q_-/v$ from the common coordinate gives a Gaussian residual independent of the contrast, so</p>
+      $$q_0\mid q_-\sim N(cq_-/v,\ v-c^2/v).$$
+      <p>Fixing $q_0=0$ in the prior would give the contrast the smaller variance $v-c^2/v$ whenever $c\ne0$. Evaluating the likelihood at shift zero is safe because its value is invariant. It also avoids subtracting very large, nearly equal numbers.</p>
+      <details><summary>General covariance and scale mixtures</summary>
+      <p>Partition the prior mean $\zeta=Hb$ and covariance $\Omega$ as $(0,-)$ for common and remaining coordinates. Fit with $\Omega_{--}$ and restore the constant conditionally with</p>
+      $$F=\Omega_{0-}\Omega_{--}^+,$$
+      $$m_0=\zeta_0+F(q_--\zeta_-),\;
+         v_0=\Omega_{00}-F\Omega_{-0}.$$
+      <p>Then recover all sources jointly. Alternatively, use only the contrast rows of $H$ in the conditional draw. For independent spherical zero-mean Gaussian sources, $q_0$ is independent at fixed scales. An independent intercept and its scale are untouched by the data, though other sources contributing to the constant can have their scales learned through contrasts.</p>
+      <p>The reference uses independent $\log\sigma_T\sim N(\log 0.5,0.5^2)$ and either $v_T=\sigma_T^2$ or $v_T=\sigma_T^2\lambda_T$. Each source shares one Lomax multiplier with $\Pr(\lambda_T>x)=(1+x)^{-5}$ for $x\ge0$. This couples its blocks after integration. Reuse each posterior multiplier during recovery. A fresh prior draw loses the information learned about that source. Separate cell scales can couple blocks even conditionally, as the tilt shows.</p></details>`,
+    check: ['Does an invariant likelihood imply that the posterior of the shift equals its prior?', 'Only with suitable independence. Learning a correlated contrast or a shared variance can also change what we know about the shift.'],
+  },
+  {
+    id: 'conditioning',
+    title: 'Posterior conditioning',
+    source: 'Paper 2 · Fig. 1b,d and Note 1.4',
+    question: 'Why can more data make sampling harder?',
+    intro: 'Take all 81 cells of a four-factor Gaussian table with three levels on each axis. Each extra observation pins down a cell mean, yet many combinations of population effects still give that mean. The spectral condition number compares the tightest and loosest directions of posterior precision.',
+    tryIt: 'Increase replication with all variances fixed. Compare how close each curve gets to one.',
+    figure: figures.conditioning,
+    caption(p, r) {
+      return 'At ' + p.replicates + (p.replicates === 1 ? ' observation' : ' observations') + ' per cell, the lower bound for population precision under any diagonal rescaling is about <strong>' + fmt(r.popBound, 1) + '</strong>. The exact ratio in unscaled grid coordinates is ' + fmt(r.s2zCondition, 3) + '. Both axes are logarithmic.';
+    },
+    body: String.raw`
+      <h3>How narrow can the posterior get?</h3>
+      <p>For $m$ independent observations per cell with residual variance $\sigma^2$, put $c=m/\sigma^2$. The likelihood contributes curvature $cA^\top A$ to population coordinates. The grid basis has $B^\top B=I$, so it adds $c$ to every grid precision. Assume independent spherical Gaussian sources within each term, with joint covariance $D$ at fixed positive variances. In the <a href="#tensor">table basis</a>, $H=B^\top A$ maps the sources to grid coordinates with covariance $\Omega=HDH^\top$. Then</p>
+      $$J_u=D^{-1}+cA^\top A,\qquad
+        (J_q)_{kk}=\omega_k^{-1}+c.$$
+      <p>The latter matrix is diagonal. Its largest and smallest entries become almost equal as $c$ grows. For the former, consider any nonsingular diagonal scaling $L$ and write $J=LJ_uL$. Each diagonal entry of $J$ is at most its largest eigenvalue. Apply that fact to $J$ and $J^{-1}$ at the same index. The scaling cancels,</p>
+      $$\kappa_2(J)\ge J_{jj}(J^{-1})_{jj}
+         =(J_u)_{jj}(J_u^{-1})_{jj}.$$
+      <p>If the corresponding design column is nonzero, the first factor grows linearly in $c$. The second is posterior variance. Conditioning on noisy means gives</p>
+      $$J_u^{-1}=D-DH^\top(\Omega+c^{-1}I)^{-1}HD.$$
+      <p>Its limit is the covariance given exact means. If even one such coefficient remains uncertain, the bound diverges. This explains why merely changing units cannot resolve a ridge of this kind.</p>
+      <h3>Reproduce the curves</h3>
+      <p>Here the residual and intercept variances are one. The normalized constant sees the intercept 81 times in variance units. The other sources contribute $(4^4-81)v$ for common entry variance $v$. Write $\omega_0=81+175v$. The intercept has covariance 9 with that constant alone, so its remaining variance is $1-81/(\omega_0+1/c)$. Multiply this by $1+81c$ for the orange bound. The smallest grid variance is $v$, giving the blue ratio $(c+1/v)/(c+1/\omega_0)$.</p>
+      <p>At $v=1/4$ and $c=192$ the bound rounds to 5,455, versus 1.021. These are fixed-scale Gaussian location results. They give no timing ratio or guarantee about dense metrics, a change of basis or joint sampling of scales.</p>
+      <details><summary>Fisher information about log scales</summary>
+      <p>Let $\ell_T=\log\sigma_T$. For each block let $w_S$ collect the variance shares, zero for absent sources. Since $\nabla_\ell\log\omega_S=2w_S$, the score is $w_S(\|q_S\|^2/\omega_S-k_S)$. The centered chi-squared variable has variance $2k_S$. Independent blocks give</p>
+      $$\mathcal I_q=2\sum_{S\ \mathrm{retained}}k_S w_Sw_S^\top,$$
+      $$\mathcal I_u=2\operatorname{diag}_T\!\left(\prod_{j\in T}n_j\right).$$
+      <p>Use only estimated scales and omit an integrated constant. Differentiating the marginal density makes the reduced score the conditional mean of the full score. The difference in information is the expected conditional covariance of that score, hence positive semidefinite. This measures information in the unstandardized latent effects. The posterior of the scales given the observations stays identical, and mixing rates still need measurement.</p></details>`,
+    check: ['Would uncertainty in a coefficient with an all-zero design column prove this bound diverges?', 'No. Its diagonal precision would lack the growing likelihood term. The proof needs both a nonzero column and nonzero residual variance.'],
+  },
+  {
+    id: 'elliptical',
+    title: 'Elliptical priors',
+    source: 'Paper 2 · Online Methods and Note 1.7',
+    question: 'How much room is left for the omitted coordinates?',
+    intro: 'Fix the first coordinate of a point in three dimensions. A uniform solid ball leaves a disk of possibilities. A uniform sphere leaves only its rim. For a standard Gaussian the other two coordinates stay independent of the first.',
+    tryIt: 'Move toward the edge of the ball, then switch laws. Turn the residual direction while holding the fitted value fixed.',
+    figure: figures.elliptical,
+    caption(p, r) {
+      return 'At ' + fmt(p.fitted) + ' the omitted coordinates at the median radius and chosen angle are (' + r.residual.map((/** @type {number} */ t) => fmt(t)).join(', ') + '). ' + (p.law === 'gaussian' ? 'The Normal density extends beyond the displayed range.' : p.law === 'sphere' ? 'The fitted density stays flat even as the available circle shrinks.' : 'A thinner slice gives the fitted value less probability density.');
+    },
+    body: String.raw`
+      <h3>Slice before stretching</h3>
+      <p>Write a jointly elliptical vector as $u=b+Lz$, where $z$ is spherical in $d$ dimensions and $L$ has full column rank. Its scatter $LL^\top$ need not be a covariance. Given $q=Hu$, put $M=HL$, $r=\operatorname{rank}(M)$, $m=d-r$ and $x=M^+(q-Hb)$. This shortest solution lies in the row space of $M$. For orthonormal columns $V$ spanning its null space, every feasible solution is</p>
+      $$u=b+L(x+Vw),\; \|x+Vw\|^2=t+\|w\|^2,$$
+      <p>where $t=\|x\|^2$. The fit fixes $x$. Symmetry leaves a uniform direction for $w$ and, when the mean exists, conditional mean $b+Lx$ for $u$. The remaining radius may still depend on $t$.</p>
+      <h3>Fit the correct marginal</h3>
+      <p>Suppose $0\lt r\lt d$ and $z$ has normalized density $g(\|z\|^2)$. Integrate over $w$ in polar coordinates, substituting $a=\|w\|^2$. The spherical area and radial differential give</p>
+      $$J_m(t)=\frac{\pi^{m/2}}{\Gamma(m/2)}
+          \int_0^\infty a^{m/2-1}g(t+a)\,da.$$
+      <p>Divide by $D_M=\sqrt{\det^+(MM^\top)}$, the product of nonzero singular values, for the induced density of $q$ on its support. This factor measures how $M$ stretches row-space volume. Both factors can depend on unknown scales. Where $0\lt J_m(t)\lt \infty$, the conditional density of $w$ is $g(t+\|w\|^2)/J_m(t)$.</p>
+      <p>For recovery draw $a$ proportional in density to the integrand, then multiply a uniform unit direction by $\sqrt a$. In one omitted dimension choose a fair sign. A Gaussian generator factors as $e^{-t/2}e^{-a/2}$, leaving $a\sim\chi_m^2$. For the uniform ball shown here $m=2$, so $a$ is uniform on $[0,1-t]$. Its median is half that available squared radius.</p>
+      <details><summary>Fixed radii, mixtures of spheres and atoms</summary>
+      <p>For radius $R=\rho>0$, normalize a standard Gaussian to get a uniform direction. The row-space and omitted sums of squares are independent chi-squares, so their fraction $t/\rho^2$ is $\operatorname{Beta}(r/2,m/2)$. The two directions are independent of each other and of this fraction. Dividing the radial density by row-space surface area and the volume factor gives, for $t\lt \rho^2$,</p>
+      $$p(q\mid\rho)=
+        \frac{\Gamma(d/2)\rho^{-r}(1-t/\rho^2)^{m/2-1}}
+             {\pi^{r/2}\Gamma(m/2)D_M}.$$
+      <p>It vanishes outside. Average over the positive-radius law to fit. For recovery, weight that law by the same density, draw $\rho$, then use omitted radius $\sqrt{\rho^2-t}$. A mass at radius zero puts an atom at $q=Hb$ with $u=b$. At rank zero retain the full prior. At rank $d$ the solution is unique.</p></details>
+      <details><summary>When each source has its own ellipse</summary>
+      <p>Independent elliptical sources need not form one ellipse. With block-diagonal $L$, integrate $\prod_T g_T(\|[x+Vw]_T\|^2)$ over the omitted coordinates. Its normalized integrand is the conditional law and generally depends on direction. Alternatively draw each source’s fitted contribution conditional on their sum, then recover each source separately. That first step can be as difficult as the original fit.</p>
+      <p>Where a Gaussian scale mixture exists, keep every latent scale and use conditional Gaussian recovery. Elliptical symmetry alone gives no such guarantee. The paper does not benchmark general radial integration, and moving support boundaries or atoms may require different samplers.</p></details>`,
+    check: ['Why would an independent Gaussian residual fail for a uniform ball?', 'It would place positive probability outside the ball. The fitted component has already used part of the squared radius.'],
+  },
+  {
+    id: 'sparse-cells',
+    title: 'Shrinkage on cells',
+    source: 'Paper 2 · Fig. 2a,b, Eqs. 4–5 and Note 1.8',
+    question: 'Can two patterns of equal size receive different shrinkage?',
+    intro: 'Each small cube alternates signs along every axis. Its margins vanish. Move a fixed sum of squares between two disjoint cubes. A spherical prior sees only their combined size. A cell-wise prior can favor the pattern concentrated in one cube.',
+    tryIt: 'At unit amplitude compare 0° and 45°. Return to 0° and rotate the coordinate basis without touching a cell.',
+    figure: figures.sparseCells,
+    caption(p, r) {
+      return 'The array has length ' + fmt(r.length) + ' in units of the kernel scale. Its density relative to the equal split is ' + fmt(r.densityRatio) + ' under cell kernels and ' + fmt(r.coefficientRatio) + ' under independent kernels on the rotated coefficients. These ratios compare density heights at points. Probabilities require integration.';
+    },
+    body: String.raw`
+      <h3>Replace one part of the prior</h3>
+      <p>Suppose a baseline population model induces a law on contrasts $q$ at scales $\theta$. Choose a proper replacement $G$ that gives zero mass to each set of zero mass under the original law. Define the new joint prior by</p>
+      $$p(du,dq\mid\theta)=p_0(du\mid q,\theta)\,G(dq\mid\theta).$$
+      <p>The fitted distribution changes. On conditioning on $q,\theta$, the replacement cancels and the old recovery law still applies. This specifies a new population prior. Different ways to complete it can give the same fitted cells.</p>
+      <h3>Put a kernel on every cell</h3>
+      <p>The $6\times8\times9$ table has 432 cells but only $K=5\times7\times8=280$ independent three-way contrasts. Let the columns of $U$ be an orthonormal basis for that interaction, $\gamma=Uq$. Apply a shape-two generalized double Pareto (GDP) kernel $g(t)=(1+|t|/2)^{-3}$ at scale $s>0$. With respect to volume in the $K$ coordinates,</p>
+      $$p(q\mid s)=\frac{1}{Z_U s^K}\prod_{i=1}^{432}g(\gamma_i/s).$$
+      <p>Each factor is at most one. Keep only $K$ linearly independent rows of $U$ to bound the integral from above. Changing to those coordinates gives a finite multiple of $(\int g)^K$. Positivity near zero gives a positive integral. Substituting $q/s$ supplies the power $K$. Using 432 instead would spuriously reweight the scale prior by $s^{-152}$.</p>
+      <p>For cube amplitudes $x,y$ in scale units, the squared length is $8(x^2+y^2)$ and the density is proportional to $[g(x)g(y)]^8$. Dividing the value at $(1,0)$ by that at $(1/\sqrt2,1/\sqrt2)$ gives 121.5. In the example, take the normalized cubes as the first two basis columns. Rotate them together and apply the inverse rotation to their coefficients. This preserves every cell and volume. Independent GDP coefficients generally change their density under the same rotation. The absolute value also creates a kink at each cell’s sign change.</p>
+      <details><summary>Why restriction changes the tails</summary>
+      <p>Complete $U$ with an orthogonal complement $W$. Projecting independent GDP cells integrates $\prod_i g((Uq+Wz)_i)$ over every margin $z$ at unit scale. Restricting the product to zero margins evaluates it at $z=0$. In a Gaussian mixture, conditioning at fixed local scales gives the restricted law only if the mixing distribution also receives the density of the omitted coordinates at zero as a weight.</p>
+      <p>Independent shape-two GDP variables have infinite variance. Condition on all but one variable with nonzero coefficient and any nonzero linear combination has infinite second moment. For the restricted law remove row $i$ of $U$. The remaining rows still span the coordinates, or a nonzero interaction could live in one cell and violate its zero margins. Bound $t^2g(t)$ in cell $i$ by its finite supremum, then repeat the integrability proof on the remaining rows. Every restricted cell has finite second moment. Its marginal distribution need not itself be GDP.</p></details>
+      <details><summary>How the paper matched overall size</summary>
+      <p>To compare priors at five counts per cell, match expected log length. For a unit Gaussian its value is $(\psi(K/2)+\log2)/2=2.81561$ by the chi-squared law, with $\psi$ the digamma function. The unit restricted estimate was 2.95575 with Monte Carlo standard error 0.00084. Thus the log-scale location moves from $-0.62730$ to $-0.76744$ at unit log SD. The projected estimate 4.38675 led to $-2.19845$ in a separate comparison.</p>
+      <p>This calibration leaves shape free to differ. In the paper’s prior draws, median effective counts of contributing cells were 146 for Gaussian, 91 for restricted GDP and 19 for projected GDP. The density comparison above alone could not establish those medians.</p></details>`,
+    check: ['Would doubling the number of kernel evaluations automatically double the scale exponent?', 'The exponent follows the dimension of the volume being rescaled. Redundant cells can change the shape without supplying another independent coordinate.'],
+  },
+  {
+    id: 'completion',
+    title: 'A matching population model',
+    source: 'Paper 2 · Fig. 2c–e, Online Methods and Note 1.9',
+    question: 'How can every population cell move while the probabilities stay fixed?',
+    intro: 'Start with a constrained interaction. Add random margins to free its cells. If the lower-order effects compensate, the only change to the logits is a common shift. This miniature 2 × 2 table uses the same construction as the paper’s 432 cells.',
+    tryIt: 'Change the auxiliary row coordinate, then the auxiliary constant. Compare the interaction entries, total logits and final probabilities.',
+    figure: figures.completion,
+    caption(p, r) {
+      return 'Every logit moves by ' + fmt(p.scale * p.shift / 2, 3) + ' relative to the fitted table. The population row coefficient becomes ' + fmt(r.populationLower[0]) + ' while the recovered interaction coordinate remains ' + fmt(r.recovered.contrast) + '.';
+    },
+    body: String.raw`
+      <h3>Cancel a margin</h3>
+      <p>Let $U$ span the highest-order contrasts, $L$ the lower-order contrasts and $e$ the unit constant. Together they form an orthonormal basis. In the example, cells run down the first column and then the second. The fitted row and column coefficients are $a=(0.5,-1)$ and the two auxiliary margins are $h=(h_1,0.4)$. All basis entries have magnitude $1/2$.</p>
+      <p>In general the sum-to-zero (S2Z) predictor is $La+Uq$. Draw standard Normal auxiliaries $h,c$ independently of each other and all fitted quantities. At kernel scale $s$ set</p>
+      $$b=Uq+sLh+sc e,\qquad a_{\rm pop}=a-sh.$$
+      <p>Adding $La_{\rm pop}$ to $b$ cancels $sLh$, leaving only $sc e$ extra. Softmax probabilities agree. With absolute responses the intercept would need compensation too. The population interaction $b$ and lower orders are now dependent since $\operatorname{Cov}(a_{\rm pop},L^\top b\mid s,\sigma)=-s^2I$.</p>
+      <h3>Prove the posteriors agree</h3>
+      <p>Project $b$ onto the three mutually orthogonal blocks to invert the construction,</p>
+      $$q=U^\top b,\quad h=L^\top b/s,\quad c=e^\top b/s,$$
+      $$a=a_{\rm pop}+L^\top b.$$
+      <p>In the full table there are 151 lower-order contrasts plus one constant. Scaling these auxiliary directions gives absolute determinant $s^{152}$. The rotation and the shear that subtracts the margins both preserve volume. With $W=[L,e]$ and $\phi$ denoting Normal densities, the resulting population density is</p>
+      $$\frac{\phi_\sigma(a_{\rm pop}+L^\top b)\,\phi(W^\top b/s)}{Z_U s^{432}}
+           \prod_{i=1}^{432}g((UU^\top b)_i/s).$$
+      <p>The exponent is now $280+152$. Changing back integrates the auxiliary Normal densities to one, even after multiplying by the likelihood. This proves equality of the posteriors for $a,q$ and all scales under these matched priors.</p>
+      <h3>Which uncertainty is a modeling choice?</h3>
+      <p>The diagonal of $UU^\top$ equals $280/432$ by symmetry and rank. Thus $b_i$ given $\gamma=Uq,s$ and the data is Normal with mean $\gamma_i$ and variance $(152/432)s^2$. The miniature example uses $3s^2/4$. Different auxiliary variances could change this uncertainty without changing a fitted probability. Adding another level requires additional modeling since old margins may cease to sum to zero.</p>
+      <details><summary>Dimension versus dependence</summary>
+      <p>The paper uses six lower-order SDs with independent $N(\log 0.5,1)$ log priors. These lower orders differ from those induced by sweeping all independent Gaussian population sources. Count the six SDs and the GDP scale. S2Z uses $280+151+7=438$ scalars. Matched population sampling (POP) uses $432+151+7=590$. Only the top order is expanded. Expanding all orders would give 630 coefficients before scales.</p>
+      <p>Augmented S2Z retains 152 independent auxiliaries outside the likelihood, matching the 590 dimensions. On 800 tables, 780 augmented fits and 784 ordinary S2Z fits passed the paper’s diagnostics, compared with 76 matched POP fits. In these runs, adding independent coordinates cost little compared with coupling margins and lower orders.</p></details>`,
+    check: ['Does a fitted interaction of zero imply the corresponding population entry is zero?', 'Its conditional mean is zero here. Random margins still give the population entry positive variance.'],
+  },
+  {
+    id: 'independent-cells',
+    title: 'Independent population cells',
+    source: 'Paper 2 · Note 1.10, Supplementary Figs. 11 and 15',
+    question: 'Why can one zero count give every projected cell infinite variance?',
+    intro: 'Give independent population cells a shape-two generalized double Pareto prior at a shared scale. In this example one cell has logit −t, the other exponentials sum to one, and ten observations are distributed across the table. Examine the contribution of its negative tail to the second moment.',
+    tryIt: 'Follow the dot farther into the tail with zero counts, then give the cell a single observation.',
+    figure: figures.independentCells,
+    caption(p, r) {
+      const value = r.weight / (2 * p.scale) ** 3;
+      return 'At distance ' + p.distance + ' the scaled contribution per log unit is ' + (value < 0.001 ? 'below 0.001' : fmt(value, 3)) + '. ' + (p.count ? 'A positive count forces this tail toward zero exponentially.' : 'The blue curve tends to one, so adding infinitely many log intervals gives infinite area.');
+    },
+    body: String.raw`
+      <h3>Follow one negative tail</h3>
+      <p>Hold the other cells, lower orders and scale $s$ fixed. Integrating out the local scales gives a prior kernel $(1+t/(2s))^{-3}$ at $b_i=-t$. With count $y$ the likelihood in this example is proportional to</p>
+      $$L(t)=e^{-yt}(1+e^{-t})^{-10}.$$
+      <p>For $y=0$ the likelihood tends to one. The posterior density still falls like $t^{-3}$. Its first moment exists, but the second integrates a multiple of $1/t$ in this tail. To display that slow divergence, use $dt=t\,d\log t$. The plotted, unnormalized contribution per log unit is</p>
+      $$L(t)\,\frac{t^3}{(2s+t)^3}.$$
+      <p>For an ordinary multinomial sampling zero the same argument holds up to a positive constant. Every entry of the three-way projector $P_3\otimes P_2\otimes P_1$ is nonzero because each $P_j=I-\mathbf1\mathbf1^\top/n_j$ has no zero entries. Conditional on all other cells, every projected cell therefore inherits this infinite second moment.</p>
+      <p>Of 800 tables, 760 had a zero, including 556 of 596 passing pairs in the comparison. Rank diagnostics, quantiles and sign probabilities remain useful. The usual Monte Carlo standard error for a posterior mean relies on finite variance. The <a href="#sparse-cells">restricted prior</a> has finite second moments, preserved by a bounded likelihood.</p>
+      <details><summary>Remove redundant directions at fixed local scales</summary>
+      <p>Given local scales, write $b\sim N(0,D)$ with diagonal $D$, independent of population lower orders. The fitted lower coordinates $a=a_{\rm pop}+L^\top b$ and top coordinates $q=U^\top b$ have cross-covariance $L^\top DU$, generally nonzero. A reduction must preserve it.</p>
+      <p>Write logits as $D^{1/2}v+Gw$ with independent standard Normals and $G$ the scaled lower-order design. A Householder reflection aligns one axis of $v$ with $D^{-1/2}\mathbf1$, which produces only a common shift. Let $H_*$ contain the remaining columns. Choose</p>
+      $$A=-H_*^\top D^{-1/2}G,\qquad R^\top R=I+A^\top A,$$
+      <p>with upper triangular Cholesky factor $R$. The columns of $D^{1/2}H_*A+G$ are constant because projecting off $H_*$ leaves only the shift. Orthonormalize these directions and complete the basis,</p>
+      $$Q=\binom A I R^{-1},\quad Y=(I+R^\top)^{-1}A^\top,$$
+      $$M=\binom I{-Y}-QY.$$
+      <p>Indeed $Q^\top Q=I$ and $Q^\top\binom I{-Y}=Y$, so $Q^\top M=0$ and $M^\top M=I+Y^\top Y-Y^\top Y=I$. Thus $Mx+Qu$ for fresh independent standard Normal vectors gives the original reflected coordinates and $w$. Only $(D^{1/2}H_*-GY)x$ enters the likelihood up to a constant. Recover $u$ and the omitted scalar, then undo the reflection.</p>
+      <p>On four pilot tables this reduction refactored a changing $151\times151$ matrix at each evaluation. All eight non-centered fits diverged. Only one partially centered POP fit passed scalar checks, leaving no passing pair for a rate comparison. An exact reduction can be expensive.</p></details>
+      <details><summary>Integrate out the local scales instead</summary>
+      <p>Another POP fit retains 432 cells while integrating out 864 mixture variables. For standard logistic $z$, let $a=2$ and set</p>
+      $$x=\operatorname{sign}(z)\,a\left[
+        \left(\frac{1+\exp|z|}{2}\right)^{1/a}-1\right],\; b=sx.$$
+      <p>Since $\Pr(|z|>u)=2/(1+e^u)$, the transformed survival is $(1+t/a)^{-a}$ for $|x|>t$. Recover the local rate $\lambda$ from a gamma with shape $a+1$ and rate $a+|x|$. The other auxiliary variable $e>0$ has density proportional to $e^{-1/2}\exp[-e-(\lambda x)^2/(4e)]$, a reciprocal inverse Gaussian with a gamma limit at zero.</p>
+      <p>For large positive $z$, holding $b$ fixed suggests $dz/d\log s\approx-a$. The paper used $z_i=u_i-a w_i(\log s-g_0)$, with $g_0$ the prior mean log scale. The weight ramps linearly from zero to one as the following residual goes from 3 to 6, clipping outside that range,</p>
+      $$r_i=\sqrt{y_i+1/2}\log\frac{y_i+1/2}{\mu_i+1/2},$$
+      <p>where $\mu_i$ is the count expected under independence from one-way margins. The triangular shift has unit determinant, so evaluate the logistic density at $z_i$. After development divergences the authors used target acceptance 0.95 with fresh seeds. In a balanced comparison of 24 fits per method at five counts per cell on average, 5 mixture, 18 unshifted and 20 shifted fits passed. Across ten passing 96-signal pairs the geometric mean shifted-to-unshifted ratio of minimum bulk effective sample size per chain-second was 1.99, falling to 0.98 over population cells alone. The global log scale limited all ten unshifted fits. All three methods used the same independent-cell model. Comparison to restricted GDP also changes the prior.</p></details>`,
+    check: ['If this cell has one observation, is every projected variance now finite?', 'That removes this particular negative tail. A different cell with zero counts still affects every projected cell.'],
+  },
+  {
+    id: 'partial-scaling',
+    title: 'Partial centering',
+    source: 'Paper 2 · Notes 2.1–2.3 and Supplementary Fig. 1',
+    question: 'Should information change the scale of groups or contrasts?',
+    intro: 'Three group means give two orthogonal contrasts. A sampler may scale the two contrasts separately, or weight each group before recentering. Here each outline shows what happens to the same square of raw coordinates. Its area change belongs in the density.',
+    tryIt: 'Make all sample sizes 12. Then reduce the first group to one and move the current SD away from one.',
+    figure: figures.partialScaling,
+    caption(p, r) {
+      return 'The two contrast multipliers are ' + r.multipliers.map((/** @type {number} */ m) => fmt(m, 3)).join(' and ') + '. Group weighting sends a unit step on the first axis to (' + fmt(r.groupMatrix[0][0], 3) + ', ' + fmt(r.groupMatrix[1][0], 3) + '). Both maps must preserve the same prior after changing variables.';
+    },
+    body: String.raw`
+      <h3>Centering and constraints are separate decisions</h3>
+      <p>For $b=\mu\mathbf1+\tau z$, multiplying by $Q^\top$ removes the common mean. A nonconstant location vector would require subtracting its projection. A centered fit samples a unit contrast $q_k$ in original units. A non-centered fit samples $q_k/s_k$ for its conditional prior SD $s_k$. Both represent zero-sum effects. In Gaussian S2Z, $s_k^2$ is the induced variance $\omega_k$ from all contributing terms. In POP it is the source variance for the sampled effect. Compare <a href="#centering">Paper 1’s group scaling</a>.</p>
+      <p>Write $q_k=m_kz_k$ for the raw sampling variable $z_k$. With fixed reference information $I_k\ge0$, the centered, non-centered and partial multipliers respectively are</p>
+      $$1,\qquad s_k,\qquad\frac{s_k}{\sqrt{1+s_k^2I_k}}.$$
+      <p>The last is the SD obtained by adding reference information to prior precision. Its derivative $\partial\log m_k/\partial\log s_k$ is $1/(1+s_k^2I_k)$. The partial multiplier equals the non-centered multiplier at zero information and approaches a fixed $1/\sqrt{I_k}$ when information dominates. In a Gaussian model the raw SD must be $s_k/m_k$. Leaving it at one would generally change the prior.</p>
+      <h3>Weight groups before recentering</h3>
+      <p>The example uses Helmert columns $(1,-1,0)/\sqrt2$ and $(1,1,-2)/\sqrt6$, unit observation variance, $s_k=\tau$ and $I_k=\sum_j n_j Q_{jk}^2$. For group weighting, fix $w_j=1/(1+n_j\widehat\tau^2)$ using a pilot SD and set $d_j=\tau(1-w_j)+w_j$. Scale group $j$ of $Qz$ by $\tau/d_j$, then subtract the resulting average. Since $Q^\top$ removes that average,</p>
+      $$q=\tau Q^\top\operatorname{diag}(1/d_j)Qz,$$
+      $$|J_z|=\tau^{J-1}\frac{\bar d}{\prod_j d_j}.$$
+      <p>For the determinant, rotate $\operatorname{diag}(1/d_j)$ by $[Q,\mathbf1/\sqrt J]$. The last diagonal entry of its inverse is $\bar d$. By cofactors it is the determinant of the upper-left block divided by the full determinant $\prod_j 1/d_j$. Scaling $J-1$ directions by $\tau$ gives the formula. Unequal weights can mix contrasts.</p>
+      <details><summary>Multinomial information and sparse Jacobians</summary>
+      <p>For a design column $x$ and fixed reference counts $\mu_i$ summing to $N$, multinomial curvature is $N$ times the probability-weighted variance of the column,</p>
+      $$I(x)=\sum_i\mu_i x_i^2-\frac{(\sum_i\mu_i x_i)^2}{N}.$$
+      <p>The paper used additive probabilities before signals were planted, or products of observed one-way proportions for prior-generated tables. Use lower-order columns of $L$, interaction columns of $U$, or individual unit vectors for population cells. Different references can change efficiency.</p>
+      <p>For GDP use the kernel scale $s$ in place of the SD. With $M=\operatorname{diag}(m_k)$ the restricted raw log density includes</p>
+      $$-3\sum_i\log(1+|(UMz)_i|/(2s))$$
+      $$ -K\log s+\sum_k\log m_k.$$
+      <p>In matched POP, standardizing $b/s$ cancels the $s^{-432}$ factor. Then $(b/s)_k=(m_k/s)z_k$ contributes $\sum_k\log(m_k/s)$. Evaluate the Normal density on the compensated lower effects $a_{\rm pop}+L^\top b$, using their term SDs as divisors. The extra augmented coordinates stay standard Normal. Retaining the scales keeps the change triangular even when they are unknown.</p></details>
+      <details><summary>What the one-factor check found</summary>
+      <p>For 12 groups, the paper set the pilot variance to the larger of $0.01^2$ and</p>
+      $$\frac{\sum_j n_j(y_j-\bar y_n)^2-(J-1)}
+          {\sum_j n_j-\sum_j n_j^2/\sum_j n_j},$$
+      <p>where $\bar y_n$ is the size-weighted mean. Only this estimate was fixed. The current $\tau$ remained unknown. With a standard Normal intercept, the realized grand mean has variance $1+\tau^2/12$.</p>
+      <p>Ten sets of innovations were reused at SDs 0.15 and 0.8 with equal group sizes 16 or uneven sizes 1, 3, 12 and 48. Independent integration gave scale and intercept means within 2.50 Monte Carlo standard errors. One uneven small-SD group-weight fit diverged. Across 39 remaining pairs, geometric mean ratios of minimum bulk effective sample size per retained leapfrog, group over contrast scaling, were 0.636 and 0.719 at the smaller SD, 1.001 and 1.146 at the larger, with equal sizes first. This one-factor check gives no universal winner.</p></details>`,
+    check: ['If the pilot SD changes while the data stay fixed, should the target posterior change?', 'No. With a valid invertible transformation and its Jacobian, only the sampling coordinates and potentially their efficiency change.'],
+  },
+];

@@ -27,7 +27,7 @@ test('submit returns the entry, the resolved params and the result', () => {
   assert.ok('overall' in out.result);
   assert.deepEqual(submit({ entry: 'threshold-model' }).params, { means: [0.75, 0.85], thresholds: [[0, 1, 2], [0, 0.8, 1.9]], rho: 0.4, sample: null });
   assert.deepEqual(submit({ entry: 'threshold-model', params: { means: [1] } }).params, { means: [1], thresholds: [[0, 1, 2]] });
-  assert.deepEqual(Object.keys(ENTRIES), ['zscore-outliers', 'threshold-model', 'correlation-geometry', 'typical-set', 'dag-adjustment', 'null-pvalues', 'marchenko-pastur', 'trait-evolution', 'tree-covariance', 'backpack-fallacy', 'samplers', 'jacobian-adjustment', 'probability-puzzles']);
+  assert.deepEqual(Object.keys(ENTRIES), ['zscore-outliers', 'threshold-model', 'correlation-geometry', 'typical-set', 'dag-adjustment', 'null-pvalues', 'marchenko-pastur', 'trait-evolution', 'tree-covariance', 'backpack-fallacy', 'samplers', 'jacobian-adjustment', 'probability-puzzles', 'sum-to-zero']);
   assert.deepEqual(submit({ entry: 'probability-puzzles', params: { replicates: 0 } }).params, { view: 'kruskal', deck: 'exhibit', window: 5, seed: 1, replicates: 0 });
   assert.deepEqual(submit({ entry: 'probability-puzzles', params: { view: 'secretary', n: 10, replicates: 0 } }).params, { view: 'secretary', n: 10, strategy: 'cutoff', cutoff: 3, seed: 1, replicates: 0 });
   assert.deepEqual(submit({ entry: 'jacobian-adjustment', params: { transform: 'square', jacobian: true } }).params, { view: 'transform', transform: 'square', jacobian: true, df: 1 });

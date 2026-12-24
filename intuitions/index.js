@@ -17,6 +17,7 @@ import { mountMosaic } from '../shared/mosaic.js';
 import { galleryLayouts } from './gallery-layout.js';
 import { compute as marchenkoPastur } from './marchenko-pastur/compute.js';
 import { spectrumFigure } from './marchenko-pastur/figure.js';
+import { models as groupModels } from './sum-to-zero/one.js';
 import { compute as nullPvalues } from './null-pvalues/compute.js';
 import { compute as probabilityPuzzles } from './probability-puzzles/compute.js';
 import { boxesFigure } from './probability-puzzles/figure.js';
@@ -118,6 +119,24 @@ const thumbs = [
   {
     box: /** @type {HTMLElement} */ (document.getElementById('thumb-probability-puzzles')),
     draw: (/** @type {number} */ width, /** @type {number} */ height) => boxesFigure(probabilityPuzzles({ view: 'prisoners', seed: 20, replicates: 0 }), { width, t: Infinity, columns: 20 }),
+  },
+  {
+    box: /** @type {HTMLElement} */ (document.getElementById('thumb-sum-to-zero')),
+    draw: (/** @type {number} */ width, /** @type {number} */ height) => {
+      const { scores, alpha, theta } = groupModels.sweep.run({ shift: 7, pupils: 40 });
+      const x = (/** @type {number} */ value) => width * (value - 50) / 44;
+      const step = Math.min(height / 5.6, 34);
+      const mid = height / 2;
+      return svgRoot({ width, height, label: 'Five fitted means, their population baseline and school average' },
+        el('rect', { x: x(alpha), width: x(theta) - x(alpha), y: mid - 2.5 * step, height: 5 * step, fill: 'var(--a-soft)' }),
+        [alpha, theta].map((v, i) => el('line', { x1: x(v), x2: x(v), y1: mid - 2.5 * step, y2: mid + 2.5 * step,
+          stroke: i ? 'var(--a)' : 'var(--b)', 'stroke-width': 2, 'stroke-dasharray': i ? null : '5 4' })),
+        scores.map((score, i) => {
+          const y = mid + (i - 2) * step;
+          return el('g', {}, el('line', { x1: x(alpha), x2: x(score), y1: y, y2: y, stroke: 'var(--b)', 'stroke-width': 4 }),
+            el('circle', { cx: x(score), cy: y, r: Math.min(step * 0.33, 7), fill: 'var(--ink)' }));
+        }));
+    },
   },
   {
     box: /** @type {HTMLElement} */ (document.getElementById('thumb-forecast-calibration')),

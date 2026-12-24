@@ -14,9 +14,9 @@ const overflow = (/** @type {import('@playwright/test').Page} */ page) => page.e
 
 test('the index lists every entry with thumbnails and exposes submit', async ({ page }) => {
   const errors = await open(page, './');
-  await expect(page.locator('.entry-card')).toHaveCount(15);
-  // Fourteen computed thumbnails, including calibration, and the hypercube still.
-  await expect(page.locator('.entry-card .thumb svg')).toHaveCount(14);
+  await expect(page.locator('.entry-card')).toHaveCount(16);
+  // Fifteen computed thumbnails, including calibration, and the hypercube still.
+  await expect(page.locator('.entry-card .thumb svg')).toHaveCount(15);
   await expect(page.locator('.entry-card .thumb img[src="/assets/cards/hypercube.svg"]')).toHaveCount(1);
   const out = await page.evaluate(() => /** @type {any} */ (window).Intuitions.submit({ entry: 'zscore-outliers', params: { z: 3 } }).params.z);
   expect(out).toBe(3);
@@ -726,7 +726,7 @@ test('probability puzzles: deals, playback, strategies, presets, invalid fields 
 
 test('every page and view fits a 390 px phone without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ['./', 'zscore-outliers/', 'correlation-geometry/', 'typical-set/', 'dag-adjustment/', 'null-pvalues/', 'marchenko-pastur/', 'trait-evolution/', 'tree-covariance/', 'backpack-fallacy/', 'samplers/', 'jacobian-adjustment/', 'probability-puzzles/']) {
+  for (const path of ['./', 'zscore-outliers/', 'correlation-geometry/', 'typical-set/', 'dag-adjustment/', 'null-pvalues/', 'marchenko-pastur/', 'trait-evolution/', 'tree-covariance/', 'backpack-fallacy/', 'samplers/', 'jacobian-adjustment/', 'probability-puzzles/', 'sum-to-zero/']) {
     await open(page, path);
     expect(await overflow(page)).toBe(0);
   }

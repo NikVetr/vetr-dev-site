@@ -1,0 +1,368 @@
+import { fmt } from './figure.js';
+import {
+  sweepFigure, contrastsFigure, recoverFigure, togetherFigure,
+  scalesFigure, informationFigure, centeringFigure,
+} from './one-figures.js';
+
+/** @type {import('./lesson.js').Lesson[]} */
+export const lessons = [
+  {
+    id: 'sweep',
+    title: 'Two meanings of the intercept',
+    question: 'How can the average move if every score stays put?',
+    source: 'Paper 1 · §§1.1, 2–5',
+    intro: 'Five schools report test scores. The dots show their fitted means. Imagine these schools came from a larger population. How much of each score belongs to the population baseline, and how much is particular to that school?',
+    tryIt: 'Move the mean deviation to zero. Then give school E more pupils. Which average changes?',
+    figure: sweepFigure,
+    caption(p, r) {
+      return 'Each orange segment runs from the population mean <strong>' + fmt(r.alpha, 1)
+        + '</strong> to a school score. The five deviations average ' + fmt(p.shift, 1)
+        + '. Giving each school one vote yields <strong>73</strong>, while weighting by pupil counts gives <strong>'
+        + fmt(r.pupilMean, 1) + '</strong>.';
+    },
+    body: String.raw`
+      <h3>One score, many explanations</h3>
+      <p>Suppose pupil $i$ in school $j$ scores $y_{ij}$ points. A simple model gives the school a mean $\mu_j$ and the pupil some independent noise of variance $\sigma^2$.</p>
+      $$y_{ij}\sim N(\mu_j,\sigma^2),\qquad \mu_j=\alpha+a_j.$$
+      <p>School A’s mean of 58 could come from a population mean $\alpha=66$ and a school effect $a_A=-8$. It could equally come from $73-15$. Add 7 to the baseline and subtract 7 from <em>every</em> effect. Every pupil keeps exactly the same likelihood.</p>
+      <p>This flat direction is a <strong>shift ridge</strong>. With observations in each school the likelihood identifies the school means, up to sampling uncertainty. Even infinite data within those schools would leave the split between $\alpha$ and the $a_j$ unresolved.</p>
+      <h3>Give the intercept a concrete job</h3>
+      <p>Average the realized effects over the $J$ schools. Call this shift $m$. Move it into the intercept and measure each effect from the new baseline.</p>
+      $$m=\frac{1}{J}\sum_j a_j,\quad \theta=\alpha+m,\quad c_j=a_j-m.$$
+      <p>This operation is called <strong>sweeping</strong>. The contrasts $c_j$ sum to zero, so averaging $\mu_j=\theta+c_j$ gives $\theta$. The blue line is exactly this finite-population grand mean. The number of pupils affects how precisely we can estimate each mean. Here we hold those fitted means fixed to isolate the choice of weights.</p>
+      <h3>Where the population enters</h3>
+      <p>A hierarchical model treats school effects as independent $N(0,\tau^2)$ draws given a shared standard deviation $\tau$. The expected effect of a fresh school is zero. The five realized effects almost surely average to something else. Their average has variance $\tau^2/J$, which shrinks as we sample more schools.</p>
+      <p>The distinction matters for partial pooling. Given $\alpha,\tau,\sigma$, a school’s posterior mean combines its data average $\bar y_j$ with $\alpha$. Multiplying the two Gaussian densities adds their precisions.</p>
+      $$E[\mu_j\mid\cdots]=
+        \frac{(n_j/\sigma^2)\bar y_j+\tau^{-2}\alpha}
+             {n_j/\sigma^2+\tau^{-2}}.$$
+      <p>Small samples pull less strongly against the shared mean. This pooling comes from the hierarchy. We can express the very same hierarchy in zero-sum coordinates if we carry its prior through the change of variables. We’ll call sampling the original population effects <strong>POP</strong> and sampling the grand mean and sum-to-zero contrasts <strong>S2Z</strong>. The next two lessons build the contrast coordinates and show how to get population draws back.</p>`,
+    check: [
+      'If school E doubles in size and all fitted school means stay fixed, what happens to the zero-sum intercept?',
+      'It stays at 73. Each modeled school contributes once. Refitting with more observations could of course change the estimates.',
+    ],
+  },
+  {
+    id: 'contrasts',
+    title: 'Symmetric contrasts',
+    question: 'Does a sum of zero treat every group equally?',
+    source: 'Paper 1 · §1.2, Appendices A.1 and B.1–B.2',
+    intro: 'With four groups we can pick three numbers freely. The fourth has to cancel their sum. That construction quietly gives the last group a different prior. Try two ways to restore symmetry.',
+    tryIt: 'Start with Negative sum. Compare the covariance diagonal under Helmert and Householder. Then add a second factor.',
+    figure: contrastsFigure,
+    caption(p, r) {
+      const last = r.covariance.at(-1).at(-1);
+      const scale = p.law === 'gaussian' ? 'Gaussian covariance equals scatter.' : 'The multivariate t₄ doubles the covariance at fixed scatter.';
+      if (r.interaction) {
+        return 'An example with ' + r.dimension + ' free numbers has zero row and column totals before rounding. Each entry on the right gives covariance with the bottom-right cell, whose variance is <strong>' + fmt(last) + '</strong>. ' + scale;
+      }
+      return 'Each column on the left sums to zero before rounding. The first and last variances are <strong>'
+        + fmt(r.covariance[0][0]) + ' and ' + fmt(last) + '</strong>. ' + scale;
+    },
+    body: String.raw`
+      <h3>The last group pays for the constraint</h3>
+      <p>Take $J-1$ independent variables $u_k$ of variance one. Append $-\sum_k u_k$ and the last variance is $J-1$. Its covariance with each earlier entry is $-1$, while earlier pairs have covariance zero. With three independent uniforms on $[-1,1]$, even the shape changes. Their negative sum is concentrated near zero and ranges from $-3$ to $3$.</p>
+      <h3>Preserve lengths instead</h3>
+      <p>Picture the plane $c_1+c_2+c_3=0$. Choose two mutually perpendicular unit arrows in the plane. In general stack $J-1$ such arrows into a matrix $Q$. Then $c=Qu$ and</p>
+      $$\begin{gathered}
+        Q^\top Q=I,\quad Q^\top\mathbf1=0,\\
+        QQ^\top=P=I-\mathbf1\mathbf1^\top/J.
+      \end{gathered}$$
+      <p>The first identity preserves length. The last follows because projecting onto the plane simply subtracts the mean. With $u\sim N(0,\tau^2 I)$ the covariance becomes $\tau^2P$. Every group has variance $\tau^2(1-1/J)$ and every distinct pair has correlation $-1/(J-1)$. Permuting group names leaves this Gaussian law unchanged.</p>
+      <details><summary>Build the two orthonormal bases by hand</summary>
+      <p><strong>Helmert.</strong> Column $k$ begins with $k$ ones, then $-k$, then zeros. Divide by $\sqrt{k(k+1)}$ for unit length. A later column is constant over the earlier column’s support, so their dot product vanishes. Compute $w_k=u_k/\sqrt{k(k+1)}$ and backward sums $S_j=\sum_{k\ge j}w_k$. Then $c_j=S_j-(j-1)w_{j-1}$ with missing terms zero. This takes linear time.</p>
+      <p><strong>Householder.</strong> Reflect in the hyperplane normal to $v=e_J+\mathbf1/\sqrt J$ using $I-2vv^\top/(v^\top v)$. The last unit vector lands on $-\mathbf1/\sqrt J$. The first $J-1$ reflected axes must therefore span the contrast plane. For $s=\sum u_k$, subtract $s/(J+\sqrt J)$ from each free entry and append $-s/\sqrt J$.</p>
+      <p>For two such bases, $O=Q_1^\top Q_2$ is orthogonal since $Q_1Q_1^\top Q_2=Q_2$. Thus $Q_2=Q_1O$. Rotating a spherical draw preserves its law. For directional scatter $\Sigma$ in basis 1, use $O^\top\Sigma O$ in basis 2. Independence and equal variances alone need not imply rotational symmetry.</p></details>
+      <h3>What survives heavier tails?</h3>
+      <p>An elliptical draw starts with a uniform direction $U$ in $d$ dimensions and an independent random radius $R$. Stretch with a matrix $C$ to get $X=RCU$. The scatter $\Sigma=CC^\top$ describes shape. Symmetry and $\|U\|=1$ give $E[UU^\top]=I/d$, hence</p>
+      $$\operatorname{Cov}(X)=\kappa\Sigma,\qquad \kappa=E[R^2]/d.$$
+      <p>This requires a finite second moment. The Student option uses <em>one shared radius</em> for the whole free vector. Its four degrees of freedom give $\kappa=4/(4-2)=2$. For a target constrained SD $s$, use free scatter $s^2 I/[\kappa(1-1/J)]$. Matching an existing Gaussian hierarchy instead requires its original free variance $\tau^2$.</p>
+      <details><summary>Prove closure even when the map loses rank</summary>
+      <p>The characteristic function of a centered elliptical law has the form $\varphi_X(t)=\psi(t^\top\Sigma t)$. Applying a linear map $A$ just changes the argument.</p>
+      $$\varphi_{AX}(t)=\varphi_X(A^\top t)=\psi(t^\top A\Sigma A^\top t).$$
+      <p>This proves closure with scatter $A\Sigma A^\top$ even if that matrix has no inverse. When a density exists, use volume on the image subspace. Some <a href="#elliptical">elliptical distributions</a> concentrate on a sphere or a point. When a full-dimensional whitened density has radial generator $g(r^2)$, a shell at radius $r$ contributes volume proportional to $r^{d-1}dr$. Thus</p>
+      $$E[R^2]=\frac{\int_0^\infty r^{d+1}g(r^2)\,dr}{\int_0^\infty r^{d-1}g(r^2)\,dr}.$$
+      </details>
+      <h3>Make every margin vanish</h3>
+      <p>For a two-way interaction form $Z=Q_1 X Q_2^\top$ from a free rectangle $X$. Multiplying on the left by $\mathbf1^\top$ or on the right by $\mathbf1$ gives zero. The diagram holds $X$ fixed across bases, so individual entries can move while the prior covariance stays the same under orthonormal choices.</p>
+      <p>For any number of factors apply one basis along each axis. Stacking columns turns this into $A=Q_D\otimes\cdots\otimes Q_1$, with $\prod_k(n_k-1)$ free entries. For spherical scatter $s^2I$ and orthonormal bases, multiply the projector entries.</p>
+      $$\operatorname{Cov}(Z_i,Z_j)=\kappa s^2\prod_k
+        \left(\mathbf1\{i_k=j_k\}-1/n_k\right).$$
+      <p>With separable scatter replace each projector by $Q_k\Sigma_k Q_k^\top$. This constructs one pure interaction. Decomposing an entire table also sends variation into its lower-order effects.</p>`,
+    check: [
+      'With orthonormal bases and a spherical prior of finite positive variance, what is the covariance sign for cells in different rows and columns?',
+      'Positive. Both projector entries are negative. Sharing just one index gives one negative factor and one positive factor.',
+    ],
+  },
+  {
+    id: 'recover',
+    title: 'Recovering the population',
+    question: 'How do we put back a shift we never fitted?',
+    source: 'Paper 1 · §§2–4, Appendix A.2, Theorem A.1',
+    intro: 'Imagine one posterior draw with grand mean $\\theta$. We still need to split it into population mean $\\alpha$ and realized shift $m$. Here the population prior is centered at zero and the group SD is two.',
+    tryIt: 'Widen the population prior, then add groups. Compare the two ways the conditional mean can approach zero.',
+    figure: recoverFigure,
+    caption(p, r) {
+      return 'The shift takes <strong>' + fmt(100 * r.weight, 1) + '%</strong> of the grand mean in expectation. The conditional SD is '
+        + fmt(r.conditionalSD) + '. This draw splits ' + fmt(p.theta) + ' into population mean <strong>' + fmt(r.alpha)
+        + '</strong> and shift <strong>' + fmt(r.shift) + '</strong>.';
+    },
+    body: String.raw`
+      <h3>Start with the right constrained fit</h3>
+      <p>Condition on the scales throughout. Let $\alpha\sim N(0,s^2)$ independently of $a\sim N(0,\tau^2 I_J)$. Rotate $a$ into its mean direction and its contrast plane with the orthogonal matrix $[\mathbf1/\sqrt J,Q]$. This gives coordinates $\sqrt J\,m$ and $u=Q^\top a$. Spherical Gaussian coordinates are independent, so</p>
+      $$m\sim N(0,v),\quad v=\tau^2/J,\quad u\sim N(0,\tau^2I).$$
+      <p>Consequently the fitted intercept $\theta=\alpha+m$ needs variance $W=s^2+v$. Fit $\theta\sim N(0,W)$ independently of $u$ given the scales, with $c=Qu$. Keep the original priors on $\tau,\sigma$ and use $\theta+c_j$ for school $j$. Reusing $s^2$ alone would give a different model.</p>
+      <details><summary>Check the Jacobian and the density on the plane</summary>
+      <p>Rotation has absolute determinant one. Replacing $\sqrt J\,m$ by $m$ contributes $1/\sqrt J$. Adding $m$ to $\alpha$ is a shear with determinant one. Thus the inverse map contributes $\sqrt J$, exactly the factor that converts the rotated normal into the density of the ordinary average.</p>
+      <p>Because $Q$ preserves lengths and volume on its image, the density of $c$ per unit $(J-1)$-dimensional volume is</p>
+      $$p(c\mid\tau)=\frac{\exp[-\|c\|^2/(2\tau^2)]}{(2\pi\tau^2)^{(J-1)/2}}.$$
+      <p>Evaluating $J$ ordinary normal log densities on the constrained entries counts one extra scale factor. Add $\log\tau$ up to a constant if $\tau$ varies. Alternatively take $z\sim N(0,I_{J-1})$ and use $c=\tau Qz$.</p></details>
+      <h3>Complete the square for the missing piece</h3>
+      <p>The likelihood uses $\theta,c,\sigma$ exclusively. At fixed $\theta$ and scales, only two prior terms depend on $m$. Their combined quadratic is</p>
+      $$\frac{(\theta-m)^2}{s^2}+\frac{m^2}{v}
+        =\frac{\theta^2}{W}+\frac{(m-w\theta)^2}{v_c},$$
+      $$w=\frac vW,\qquad v_c=\frac{s^2v}{W}.$$
+      <p>Integrating over $m$ leaves the assumed $N(0,W)$ law. Reading the other square as a conditional density gives $m\mid\theta,\tau\sim N(w\theta,v_c)$. With prior mean $\mu_0$ replace $\theta$ in the conditional mean by $\theta-\mu_0$ and center its fitted prior at $\mu_0$.</p>
+      <h3>One random number per posterior draw</h3>
+      <p>Take a fresh standard normal $z$. The slider selects one illustrative value. Set</p>
+      $$\begin{gathered}
+        m=w\theta+\sqrt{v_c}\,z,\\
+        \alpha=\theta-m,\quad a_j=c_j+m.
+      \end{gathered}$$
+      <p>Use that <em>same</em> $m$ everywhere. The constrained posterior times the missing conditional is the full transformed joint posterior by the chain rule. The inverse map therefore recovers its original distribution. Plugging in only the conditional mean would discard $v_c$ of uncertainty.</p>
+      <h3>Predict a sixth school</h3>
+      <p>An existing school keeps mean $\theta+c_j$. A new one needs a fresh $N(0,\tau^2)$ effect around the recovered $\alpha$. For one new pupil add independent residual noise too. Conditional on the retained draw and averaging over recovery, the new score has mean $(1-w)\theta$ and variance $v_c+\tau^2+\sigma^2$.</p>
+      <p>As $J$ grows, both $w$ and $v_c$ vanish. A diffuse intercept prior also drives $w$ to zero, yet leaves $v_c$ near $\tau^2/J$. A shift centered on zero can still matter greatly for prediction.</p>`,
+    check: [
+      'Would separate draws of the shift for the intercept and the effects give the right answer?',
+      'No. Each fitted mean would pick up the difference between two draws. A common shift cancels exactly and preserves the joint distribution.',
+    ],
+  },
+  {
+    id: 'together',
+    title: 'Joint shifts and slopes',
+    question: 'Why must we recover the shifts together?',
+    source: 'Paper 1 · §5, Appendices C.1–C.2 and D.1–D.2',
+    intro: 'Let schools (factor A) change the intercept and teachers (factor B) change both intercept and slope. Both factors help explain the same fitted line, so learning one shift changes the plausible values of the others.',
+    tryIt: 'Move the initial shift for A. Watch the corrected shift for B. Then change the predictor average.',
+    figure: togetherFigure,
+    caption(p, r) {
+      return 'The ellipses sit one and two Mahalanobis units from the conditional center. The intercept shifts have conditional covariance <strong>'
+        + fmt(r.covariance[0][1]) + '</strong>. The recovered population coefficients (' + fmt(r.beta[0]) + ', ' + fmt(r.beta[1])
+        + ') combine with the three shifts to give the fitted line (' + fmt(p.theta) + ', 0.50).';
+    },
+    body: String.raw`
+      <h3>Sweep a line, one coefficient at a time</h3>
+      <p>Let each group have an intercept and slope deviation $u_j\sim N(0,\Sigma)$, independent across groups. Define $m=\sum_j u_j/J$ and $c_j=u_j-m$. Even if intercepts and slopes correlate, $\operatorname{Cov}(m,u_j)=\Sigma/J=\operatorname{Var}(m)$. The covariance with $c_j$ cancels. Joint normality gives independence.</p>
+      <p>With $K$ coefficients, put $C=[c_1,\ldots,c_J]$. For $\Sigma=LL^\top$ one can generate $C=LZQ^\top$ from $K(J-1)$ independent standard normals. Since multiplying on the right by $Q^\top$ preserves each row’s norm, the log density on the contrast space is, up to a constant,</p>
+      $$-(J-1)\log|L|-\tfrac12\|L^{-1}C\|_F^2.$$
+      <p>Here the squared Frobenius norm sums all squared entries. Evaluating $J$ multivariate normals would require adding $\log|L|$ to restore the scale term.</p>
+      <h3>Match the predictor before moving a slope</h3>
+      <p>Suppose the population line uses $x-\bar x$ and the varying slope multiplies raw $x$. A shift of one unit in slope adds $\bar x$ units at the population line’s origin. The example stacks the school intercept, teacher intercept and teacher slope shifts into $m$. Check the design identity</p>
+      $$H=\begin{pmatrix}1&1&\bar x\\0&0&1\end{pmatrix},\quad
+        (1,x-\bar x)H=(1,1,x).$$
+      <p>Thus $\theta=\beta+Hm$ absorbs all three shifts without changing any fitted value. If both designs center the slope, drop the $\bar x$ entry. With several factors stack their matching maps side by side. Crossed and nested labels both work with unique level IDs. Other likelihood aliases can remain, for instance moving all children of one parent against that parent.</p>
+      <h3>Condition on a shared sum</h3>
+      <p>Independently take $\beta\sim N(\beta_0,V_0)$ and $m\sim N(0,S)$ with one block $\Sigma_f/G_f$ per factor of $G_f$ levels. Here $V_0=I$, $\beta_0=0$, all shift variances are one and only the teacher pair correlates. The fitted slope is 0.5. Define</p>
+      $$W=V_0+HSH^\top,\qquad K_m=SH^\top W^{-1}.$$
+      <p>The induced prior is $\theta\sim N(\beta_0,W)$. Subtract $K_m(\theta-\beta_0)$ from $m$. The residual has zero covariance with $\theta$ and is therefore independent of it. Expanding its variance gives</p>
+      $$\begin{aligned}
+        E[m\mid\theta]&=K_m(\theta-\beta_0),\\
+        \operatorname{Var}(m\mid\theta)&=S-K_mHS.
+      \end{aligned}$$
+      <p>For scalar factors sharing a single intercept, the off-diagonal covariance is $-S_f S_g/W$. With slopes the blocks become matrix products and individual entries can have either sign.</p>
+      <h3>Matheron’s correction</h3>
+      <p>Simulate independent prior draws $\beta^*,m^*$ and compute their implied sum $\theta^*$. The open dot shows the two intercept shifts from one example draw. Reuse its independent residual and replace only the fitted sum. Solve $W\delta=\theta-\theta^*$ and set</p>
+      $$\beta=\beta^*+V_0\delta,\qquad m=m^*+SH^\top\delta.$$
+      <p>The changes add to $W\delta$, exactly the discrepancy. Adding each shift to every contrast of its factor finishes recovery. The solve here has dimension two even if dozens of factors contribute shifts.</p>
+      <details><summary>Choose the smaller Gaussian solve</summary>
+      <p>With independent population priors, solve only on proper rows touched by $H$. Flat rows supply no prior precision. Recover $\beta=\theta-Hm$ afterward, assuming a proper posterior. A fixed-only row can still inform shifts through prior correlations.</p>
+      <p>Alternatively whiten shifts as $m_f=L_f r_f$ where $L_f L_f^\top=\Sigma_f$. Let $T$ be the square root of diagonal population precision and concatenate $F=[TH_fL_f]_f$. Expanding $\|T(\theta-\beta_0)-Fr\|^2$ gives the precision and linear term</p>
+      $$\begin{aligned}
+        P&=F^\top F+\operatorname{blockdiag}(\gamma_f I),\\
+        h&=F^\top T(\theta-\beta_0)+h_{\rm grp}.
+      \end{aligned}$$
+      <p>Gaussian factors give $\gamma_f=G_f$ and zero group term. With level precisions $\lambda_{fg}$ use $\gamma_f=\sum_g\lambda_{fg}$ and $h_{{\rm grp},f}=-\sum_g\lambda_{fg}L_f^{-1}c_g^{(f)}$. Solve for $P^{-1}h$ and use the Cholesky factor for a draw of covariance $P^{-1}$. This route is useful when shifts are fewer than active rows.</p></details>
+      <details><summary>Independent slopes give a rank-one shortcut</summary>
+      <p>With independent slopes and diagonal population precision the only shared row may be the intercept. Write that row as $v^\top$ with precision $q$. The shift precision is $D^{-1}+qvv^\top$, with diagonal $D_{kk}=\tau_k^2/(\gamma+\tau_k^2 q_k)$ and $q_k$ the matched non-intercept precision or zero. Set $a=Dv$ and $\rho=qv^\top a$.</p>
+      <p>Multiplying out verifies the Sherman–Morrison inverse $D-qaa^\top/(1+\rho)$. The determinant gains a factor $1+\rho$ over $|D^{-1}|$. For a zero-mean draw take $\xi\sim N(0,D)$ and subtract</p>
+      $$\frac{q\,a(v^\top\xi)}{\sqrt{1+\rho}(1+\sqrt{1+\rho})}.$$
+      <p>Expanding the variance gives the same inverse. Add the conditional mean. Each step needs just vector operations.</p></details>
+      <details><summary>What if the prior is elliptical?</summary>
+      <p>The exact induced density follows by substituting $\beta=\theta-Hm$ and $u_g^{(f)}=c_g^{(f)}+m_f$ into the independent priors. For $K_f$ varying coefficients multiply by the inverse Jacobian and integrate.</p>
+      $$\left(\prod_f G_f^{K_f/2}\right)
+        \int p_\beta(\theta-Hm)\prod_{f,g}p_f(c_g^{(f)}+m_f)\,dm.$$
+      <p>The conditional density of $m$ is proportional to the integrand. Writing $m_f=L_fr_f$ cancels one determinant per factor, leaving $|L_f|^{-(G_f-1)}$. Gaussian log densities separate because $\sum_g c_g^{(f)}=0$ cancels the cross term. General radial generators can still couple shifts and contrasts. One may retain the shifts, expose scale mixtures or tackle the integral directly. Gaussian correction also requires a Gaussian population law on the conditioned rows.</p></details>`,
+    check: [
+      'If the fixed slope multiplies x − 3 and the group slope multiplies x, where does a mean slope of two go?',
+      'Add two to the population slope and six to its centered intercept. Together they contribute exactly 2x.',
+    ],
+  },
+  {
+    id: 'scales',
+    title: 'Unequal scales and heavy tails',
+    question: 'When does a contrast tell us about the missing mean?',
+    source: 'Paper 1 · §5, Appendices E.1–E.3 and F.2',
+    intro: 'Three groups have a grand mean of one. The first two have unit prior precision. The last can be tightly concentrated or free to wander. When that group is usually near zero, a large positive contrast favors a negative shift.',
+    tryIt: 'Set precision to one and move the contrast. Repeat at eight. Watch the density and the information matrix separately.',
+    figure: scalesFigure,
+    caption(p, r) {
+      return 'The conditional shift has mean <strong>' + fmt(r.conditionalMean) + '</strong> and SD ' + fmt(r.conditionalSD)
+        + '. The matrix entries sum to ' + fmt(r.commonInformation) + ' units of information about a common change in log SD. A logit model gives group 3 probability ' + fmt(r.probability, 3) + ' for every possible shift.';
+    },
+    body: String.raw`
+      <h3>Different prior spreads break independence</h3>
+      <p>Let independent deviations have covariances $\Sigma_j$ and write $m$ for their unweighted average. Then</p>
+      $$\operatorname{Cov}(m,c_j)=\Sigma_j/J-\sum_k\Sigma_k/J^2.$$
+      <p>If the covariances differ, at least one of these terms survives. A group with very low variance needs $a_j=c_j+m$ near zero. It pulls the shift toward $-c_j$. The example sets the first two contrasts to $-c_3/2$.</p>
+      <h3>Integrate the shift anyway</h3>
+      <p>Let $Q_j=\Sigma_j^{-1}$ and $Q_0$ be the population precision. Substitute $\alpha=\theta-m$ and $a_j=c_j+m$ into the normalized Gaussian log priors. Their sum has the form $\ell(0)+m^\top h-m^\top Pm/2$ with</p>
+      $$\begin{aligned}
+        P&=Q_0+\sum_jQ_j,\\
+        h&=Q_0(\theta-\mu_0)-\sum_jQ_jc_j.
+      \end{aligned}$$
+      <p>Completing the square gives $m\mid\theta,C\sim N(\hat m,P^{-1})$ with $\hat m=P^{-1}h$. Integrating the centered Gaussian kernel in $K$ dimensions gives the joint log prior of the fitted coordinates</p>
+      $$\ell(\hat m)+\tfrac K2\log(2\pi J)-\tfrac12\log|P|.$$
+      <p>The $J$ comes from changing ordinary averages into unit mean coordinates. Keep the determinant when learning scales. It changes with them. Here $\mu_0=0$, $\theta=1$ and $q_1=q_2=1$, so the conditional mean is especially simple.</p>
+      $$\hat m=\frac{q_0-(q_3-1)c_3}{q_0+2+q_3}.$$
+      <p>This is why moving the contrast has no effect when $q_3=1$. And when $q_3$ is very large, $\hat m$ approaches $-c_3$.</p>
+      <h3>Turn heavy tails into unequal precisions</h3>
+      <p>Give every level its own independent $\lambda_j\sim\operatorname{Gamma}(\nu/2,\nu/2)$ in shape–rate form. Conditional on it use $N(0,\Sigma_t/\lambda_j)$. Integrating $\lambda_j$ gives a multivariate Student distribution. A small precision allows an unusually large effect. Substituting $Q_j=\lambda_j\Sigma_t^{-1}$ above gives the exact conditional update. Include the gamma densities in the fit.</p>
+      <p>For $\nu>2$ the marginal covariance is $\nu\Sigma_t/(\nu-2)$, so multiply a desired covariance by $(\nu-2)/\nu$ to obtain scatter. A Student population coefficient can likewise use a single mixing variable per coefficient, including the Cauchy case $\nu=1$ where variance is undefined.</p>
+      <details><summary>Why does the mixture give a Student law?</summary>
+      <p>For a $d$-vector $a$ write $r^2=a^\top\Sigma_t^{-1}a$. Multiplying the normal and gamma kernels leaves a gamma integral in the precision, with shape $k=(\nu+d)/2$ and rate $b=(\nu+r^2)/2$.</p>
+      $$\int_0^\infty \lambda^{k-1}e^{-b\lambda}\,d\lambda = \Gamma(k)b^{-k}.$$
+      <p>Only $b$ depends on $a$. Factor $\nu/2$ out of $b$ to get a density proportional to $(1+r^2/\nu)^{-(\nu+d)/2}$.</p>
+      <p>This is the Student kernel. One shared precision, as in <a href="#contrasts">the spherical example</a>, keeps the mean and contrasts independent conditional on that precision. Level-specific precisions generally destroy that separation.</p></details>
+      <h3>Changing the likelihood is easier</h3>
+      <p>For a Bernoulli response, $p_j=\operatorname{logit}^{-1}(\theta+c_j)$ is unchanged by recovery. The same argument works whenever the full likelihood depends on these parameters only through preserved predictors. A missing level can be supplied by its prior. Shared predictors, correlated levels or ordered parameters need separate checks of the mapping and prior.</p>
+      <p>With a logistic <em>population prior</em>, retain an auxiliary shift $m=Lz/\sqrt J$ for homogeneous Gaussian groups. Give $z$ a standard normal density and evaluate the exact population prior at $\theta-Hm$. Its likelihood derivative in $z$ is zero. For a standard logistic prior with $p=\operatorname{logit}^{-1}(\alpha)$ the density is $p(1-p)$, so negative log curvature is $2p(1-p)\le1/2$. A single Bernoulli observation contributes at most $1/4$.</p>
+      <h3>What do the retained locations tell us about scale?</h3>
+      <p>For scalar deviations write $\ell_j=\log s_j$, $q_j=e^{-2\ell_j}$ and $\pi_j=q_j/P$. The matrix above measures expected information about the log SDs in the <em>latent</em> locations $(\theta,c)$ conditional on those scales. Each group provides one latent draw, regardless of pupil counts.</p>
+      $$\mathcal I=2I-4\operatorname{diag}(\pi)+2\pi\pi^\top.$$
+      <details><summary>Derive the missing information with Louis’s identity</summary>
+      <p>The complete score is $S_j=q_ja_j^2-1$. Independent squared standard normals give complete information $2I$. Differentiating under the integral makes the marginal score the conditional expectation of this score. Total variance says to subtract the expected conditional score covariance.</p>
+      <p>Write $a_j=r_j+\epsilon$ where $r_j=c_j+\hat m$ and the same $\epsilon\sim N(0,1/P)$ appears in every group. Since $\epsilon$ and its square are uncorrelated and $\operatorname{Var}(\epsilon^2)=2/P^2$, expansion gives</p>
+      $$\operatorname{Cov}(S_j,S_k\mid\theta,c)
+        =q_jq_k(4r_jr_k/P+2/P^2).$$
+      <p>The conditional mean is orthogonal to the residual, so $E[r_jr_k]=\mathbf1\{j=k\}/q_j-1/P$. Substitute to get missing information $4\operatorname{diag}(\pi)-2\pi\pi^\top$. Subtraction proves the formula. One can also differentiate the Gaussian covariance $V$ of $(\theta,Q^\top c)$ and compute $\tfrac12\operatorname{tr}(V^{-1}V_j'V^{-1}V_k')$.</p></details>
+      <details><summary>Why sweep the log scales too?</summary>
+      <p>Model $\ell_j=\gamma+b_j$ with independent $N(0,\omega^2)$ deviations. Sweep again, adding $\omega^2/J$ to the intercept prior variance. At equal scales $\tau$, the information is an identity multiple plus a constant matrix. Mean and contrast directions diagonalize it. For population SD $s_0$ the common direction carries</p>
+      $$\mathbf1^\top\mathcal I\mathbf1
+        =2(J-1)+2\tau^4/(Js_0^2+\tau^2)^2.$$
+      <p>Integrating out the mean reduces the negative log prior quadratic by $h^2/(2P)$ in the scalar case. Collect coefficients of $\theta^2$, $\theta c_j$ and $c_jc_k$. With group likelihood precisions $w$ the resulting precision for $\theta$ at fixed contrasts is $\sum_j w_j+q_0\sum_j q_j/P$. The cross block between $\theta$ and free contrasts is $(w+q_0q/P)^\top Q$, and the contrast precision is</p>
+      $$Q^\top[\operatorname{diag}(w+q)-qq^\top/P]Q.$$
+      <p>The extra cross term shrinks with a diffuse intercept prior or as $J$ grows with group precisions bounded above and away from zero. For Gaussian <em>residual</em> log SDs every observation contributes two information units, so equal group counts give orthogonality there.</p></details>`,
+    check: [
+      'Why can moving a contrast move the recovered shift without changing the information matrix?',
+      'Recovery conditions on a particular contrast. The information calculation averages over all possible locations at the chosen scales.',
+    ],
+  },
+  {
+    id: 'information',
+    title: 'What sweeping removes',
+    question: 'Can less coupling mean more correlation?',
+    source: 'Paper 1 · §5 and Appendix F.1',
+    intro: 'Take two schools, unit noise variance and fixed scales. How much intercept precision disappears when we let the school effects adjust? The top bars show that loss. The bottom bars divide each loss by its own starting precision.',
+    tryIt: 'Match the counts. Then try counts of 1 and 0, a population prior SD of 0.1 and group SD of 1.',
+    figure: informationFigure,
+    caption(p, r) {
+      const comparison = r.sweptR2 > r.conventionalR2 ? 'rises' : r.sweptR2 < r.conventionalR2 ? 'falls' : 'stays unchanged';
+      return 'Sweeping removes <strong>' + fmt(r.gap, 3) + '</strong> from the cross term. The squared multiple correlation '
+        + comparison + ' as the starting precision changes from ' + fmt(r.A) + ' to ' + fmt(r.inducedA)
+        + '. The upper scale runs to the original cross term and the lower scale runs to one.';
+    },
+    body: String.raw`
+      <h3>Let the group effects respond</h3>
+      <p>Partition a precision matrix into intercept block $A$, cross block $B$ and group block $D$. Move the intercept by $v$. Minimizing the resulting quadratic over group changes $b$ gives $Db=-B^\top v$. Substitution leaves the Schur complement</p>
+      $$A-BD^{-1}B^\top.$$
+      <p>For a scalar intercept and Gaussian posterior the fraction $BD^{-1}B^\top/A$ is the squared multiple correlation. Indeed the intercept variance given groups is $1/A$, while its marginal variance is the reciprocal of the Schur complement.</p>
+      <h3>See the cancellation for two groups</h3>
+      <p>Write $N=n_1+n_2$, $q=\tau^{-2}$ and $s$ for the population prior SD. Originally $B=(n_1,n_2)$ and $D$ has diagonal $n_j+q$. Restricting to the contrast $(1,-1)/\sqrt2$ gives $B_c=(n_1-n_2)/\sqrt2$ and $D_c=N/2+q$. The gap between the cross terms is</p>
+      $$\begin{aligned}
+        \Delta&=\sum_j\frac{n_j^2}{n_j+q}-\frac{(n_1-n_2)^2}{N+2q}\\
+        &=\frac{(Nq+2n_1n_2)^2}{(n_1+q)(n_2+q)(N+2q)}.
+      \end{aligned}$$
+      <p>Equal counts give zero cross block after sweeping. This is Cox–Reid orthogonality in the likelihood, meaning the expected cross derivative vanishes. With slopes, equal weighted design Gram matrices give the same cancellation because the contrast columns sum to zero.</p>
+      <h3>The denominator can fall faster</h3>
+      <p>The original intercept precision is $A=N+s^{-2}$. The grand mean has $A_c=N+(s^2+\tau^2/2)^{-1}$. For counts $(1,0)$, $\tau=1$ and $s=0.1$, the loss decreases from $1/2$ to $1/3$, yet $A$ falls from 101 to about 2.96. The squared correlation rises from about 0.005 to 0.113. One prior already held the population intercept very tightly.</p>
+      <p>These two precisions concern different intercepts. A smaller cross term alone gives no ordering of posterior uncertainty for a common target and no guarantee of faster sampling.</p>
+      <details><summary>Prove the matrix inequality for many factors</summary>
+      <p>Stack the orthonormal contrast maps into a block diagonal matrix $E$ and let $U$ span the complementary mean directions. Assume $D$ is positive definite and use compressed blocks $BE$ and $E^\top DE$. The columns of $R=D^{1/2}E$ and $V=D^{-1/2}U$ span complementary orthogonal spaces since $R^\top V=0$. Their projectors add to the identity.</p>
+      $$I-R(R^\top R)^{-1}R^\top=V(V^\top V)^{-1}V^\top.$$
+      <p>Multiply on the left by $BD^{-1/2}$ and on the right by its transpose. The left side becomes the difference of the two cross terms. The right becomes</p>
+      $$M(U^\top D^{-1}U)^{-1}M^\top,\quad M=BD^{-1}U.$$
+      <p>Every quadratic form of this matrix is nonnegative. This is the Loewner ordering. With a common $A$ it also orders the profiled precisions. A changed prior can alter $A$ or even invalidate compression of the other blocks.</p></details>
+      <details><summary>Handle singular designs and unequal Fisher weights</summary>
+      <p>In a crossed design both sets of indicator columns sum to ones. Their combined likelihood Gram matrix is singular. At the same fitted predictor and positive semidefinite weights $W$, profile the likelihood in a direction $v$ by minimizing</p>
+      $$\|W^{1/2}(Xv+Zb)\|^2.$$
+      <p>Here $X$ is the population design and $Z$ the group design. Restricting $b$ to contrasts reduces the choices, so the minimum can only increase. This argument needs no inverse.</p>
+      <p>The cross block between two factors is $Q_1^\top C Q_2$ with $C$ the table of summed cell Fisher weights. If $C_{ij}=a_i+b_j$ it vanishes. Equal counts alone can fail. For one logistic observation per cell with logits $(0,1,1,2)$, weights $p(1-p)$ give a cross entry about $-0.019$ for aligned unit contrasts.</p></details>`,
+    check: [
+      'Can an exactly balanced Gaussian design still have dependence between contrasts and the unknown group SD?',
+      'Yes. Orthogonality here concerns the intercept and contrasts at fixed scales. The spread of the contrasts still depends on the group SD.',
+    ],
+  },
+  {
+    id: 'centering',
+    title: 'How to scale a contrast',
+    question: 'Which coordinates stay easy to sample as the scale changes?',
+    source: 'Paper 1 · §5, Appendix F.3 and Table 1',
+    intro: 'We have removed the common shift. We can still express the remaining contrasts in score points, in units of their SD, or somewhere between. Here group 2 has data precision one and the outer groups can differ greatly.',
+    tryIt: 'Compare all three modes at a small group SD. In Partial mode, increase group 3 precision and watch the other two contrasts.',
+    figure: centeringFigure,
+    caption(p, r) {
+      return 'The dashed line marks zero. Scaling first leaves an average of <strong>'
+        + fmt((r.scaled[0] + r.scaled[1] + r.scaled[2]) / 3) + '</strong>, then recentering removes it. Along the unit contrast between groups 1 and 3, physical precision is '
+        + fmt(r.physicalPrecision) + ' and standardized precision is ' + fmt(r.unitPrecision)
+        + '. The selected map has log determinant <strong>' + fmt(r.logJacobian) + '</strong>.';
+    },
+    body: String.raw`
+      <h3>Separate the two decisions</h3>
+      <p>Sweeping removes the average effect. Scaling chooses how the remaining effects move when $\tau$ changes. Suppose observed group averages have precisions $w_j$ and set $W=\operatorname{diag}(w)$. Consider the same physical contrast in two coordinate systems.</p>
+      <p><strong>Physical.</strong> Write $c=Qh$ with $h\sim N(0,\tau^2 I)$. The likelihood contributes $Q^\top W Q$ to precision, the prior adds $\tau^{-2}I$. As $\tau$ approaches zero the allowed range of $h$ collapses. A sampler moving between wide and narrow regions encounters a funnel.</p>
+      <p><strong>Standardized.</strong> Write $c=\tau Qz$ with $z\sim N(0,I)$. The precision becomes $I+\tau^2Q^\top WQ$. With weak data it stays near one in each direction. With strong data the product $\tau(Qz)_j$ is pinned near $\bar y_j-\theta$. Increasing $\tau$ forces a compensating decrease in magnitude, tracing a curved path.</p>
+      <p>For $\eta=\log\tau$ the likelihood Fisher cross term is $\tau^2 z^\top Q^\top WQ$. Its prior average vanishes by symmetry even when it is large at individual draws. This helps explain why physical coordinates may suit strong data. Bounded total log-scale curvature near zero also requires bounded log-scale prior curvature.</p>
+      <details><summary>Derive all six location and scale blocks</summary>
+      <p>Cross three choices of group coordinates with keeping or sweeping the shift. In each case the location precision is design transpose times $W$ times design, plus prior precision. Put $q=\tau^{-2}$, $s$ the population prior SD, $V=s^2+\tau^2/J$, and $P=QQ^\top$.</p>
+      <p><strong>Centered group means.</strong> Keep $\alpha$ and the actual means $\mu$. The prior penalty $\|\mu-\alpha\mathbf1\|^2/(2\tau^2)$ gives blocks $s^{-2}+Jq$, $-q\mathbf1^\top$, $W+qI$. After integrating the intercept, the mean component of $\mu$ has variance $V$ for its ordinary average. Its precision matrix becomes</p>
+      $$W+qP+\mathbf1\mathbf1^\top/(J^2V).$$
+      <p>Off-diagonals remain negative even with equal weights. Rotating to mean and contrast coordinates diagonalizes this balanced block.</p>
+      <p><strong>Physical or unit deviations.</strong> Use $B=I$ and $T=s^2$ for conventional effects, $B=Q$ and $T=V$ for swept effects. The predictor is intercept plus $bBu$ with $b=1$ in physical units or $b=\tau$ in standardized units. The four remaining location matrices follow at once.</p>
+      $$\begin{pmatrix}
+       T^{-1}+\sum_j w_j & b w^\top B\\
+       b B^\top w & b^2(B^\top W B+qI)
+      \end{pmatrix}$$
+      <p><strong>Expected log-scale curvature.</strong> Start with the negative second derivative of the log prior on $\eta$. For centered or physical coordinates add two units per Gaussian deviation, giving $2J$ or $2(J-1)$ after sweeping. For standardized coordinates the likelihood derivative of the predictor is $\tau Bu$. Its expected squared weighted norm gives $\tau^2\operatorname{tr}(B^\top WB)$, equal to $\tau^2\sum_j w_j$ times 1 or $(J-1)/J$.</p>
+      <p>In all swept cases add the contribution of $\theta\sim N(0,V)$. With $v=\tau^2/J$, twice differentiating $(\log V+\theta^2/V)/2$ in $\eta$ gives</p>
+      $$\frac{2vs^2}{V^2}-\frac{2\theta^2v(s^2-v)}{V^3}.$$
+      <p>Substitute $E[\theta^2]=V$ to get $2v^2/V^2$, exactly the extra term in the common log-SD information. Location–scale cross terms average to zero under the conditional prior.</p></details>
+      <h3>Let sparse and dense groups use different scales</h3>
+      <p>Choose fixed fractions $f_j=1/(1+\hat\tau^2w_j)$ with a pilot SD $\hat\tau$ of one here. Sparse groups get fractions near one, dense groups near zero. Take $u=Qz_{\rm raw}$ and compute</p>
+      $$\begin{gathered}
+        d_j=\tau(1-f_j)+f_j,\\
+        t_j=\tau u_j/d_j,\qquad c_j=t_j-\bar t.
+      \end{gathered}$$
+      <p>Physical mode sets every fraction to zero. Unit mode sets them all to one. With mixed fractions subtracting the average is essential. A change to one group can move every other group.</p>
+      <details><summary>Invert the map and account for its volume</summary>
+      <p>Undo the scaling with an unknown constant added to $c$. Enforce $\sum u_j=0$ to solve for that constant, yielding</p>
+      $$u_j=\frac{d_j}{\tau}
+        \left(c_j-\frac{\sum_r d_rc_r}{\sum_r d_r}\right),\qquad
+        z_{\rm raw}=Q^\top u.$$
+      <p>For $A=\operatorname{diag}(\tau/d_j)$ the raw-to-physical map is $h=Q^\top A Qz_{\rm raw}$. Complete $Q$ with $\mathbf1/\sqrt J$ to an orthogonal matrix $R$. The last diagonal entry of $(R^\top AR)^{-1}$ is $\bar d/\tau$. By the cofactor formula this is the determinant of the leading block divided by $\det A$, so</p>
+      $$\det(Q^\top AQ)=\tau^{J-1}\bar d/\prod_j d_j.$$
+      <p>The first power cancels the physical prior normalizer. The log density of the raw coordinates up to constants is</p>
+      $$-\tfrac12\|c/\tau\|^2-\sum_j\log d_j+\log\bar d.$$
+      <p>Only the two log terms reduce to $-(J-1)\log\tau$ or zero at the endpoints. The quadratic always remains.</p></details>
+      <details><summary>Choose a pilot from data</summary>
+      <p>One option is the DerSimonian–Laird moment estimate. Let $S=\sum_jw_j$, $\bar y_w=\sum_j w_j\bar y_j/S$ and $C=\sum_jw_j(\bar y_j-\bar y_w)^2$. The weighted spread has expectation $J-1+\tau^2(S-\sum_j w_j^2/S)$ under independent normal means. Solve for the variance and impose a small positive floor.</p>
+      $$\hat\tau^2=\max\left(\tau_{\min}^2,
+        \frac{C-(J-1)}{S-\sum_j w_j^2/S}\right).$$
+      <p>Freeze the pilot before sampling. It sets the coordinates while the posterior still learns $\tau$. Extending this scalar rule to coupled slopes, several factors or predictor-dependent GLM weights needs further derivation and testing.</p></details>
+      <p>These calculations guide a choice of coordinates. Check the resulting sampler on the actual model, especially with a tight population prior. Local curvature alone cannot predict computation time or approximation error.</p>`,
+    check: [
+      'At group SD one all three diagrams coincide. Are the parameterizations interchangeable across the whole posterior?',
+      'They describe the same target with the right Jacobian, but respond differently to changes in scale. A single slice can hide very different geometry.',
+    ],
+  },
+];

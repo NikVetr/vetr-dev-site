@@ -1,0 +1,216 @@
+import { submit } from '../api.js';
+import { bindPair, installApi } from '../lib/page.js';
+import { escapeXml } from '../lib/plot.js';
+import { ENTRY, models } from './compute.js';
+import { lessons as one } from './one-lessons.js';
+import { lessons as theory } from './theory-lessons.js';
+import { lessons as computing } from './computing-lessons.js';
+import { lessons as evidence } from './evidence-lessons.js';
+
+/** @typedef {import('./lesson.js').Lesson} Lesson */
+/** @typedef {ReturnType<import('./compute.js').resolveParams>} Params */
+
+const sections = [
+  { name: 'Means and contrasts', lessons: one },
+  { name: 'Interactions', lessons: theory },
+  { name: 'Checking recovery', lessons: computing.slice(0, 3) },
+  { name: 'Sampling efficiency', lessons: computing.slice(3) },
+  { name: 'Detecting effects', lessons: evidence.slice(0, 4) },
+  { name: 'Applications', lessons: evidence.slice(4) },
+];
+const lessons = sections.flatMap(s => s.lessons);
+const byId = new Map(lessons.map(lesson => [lesson.id, lesson]));
+const saved = new Map();
+const get = (/** @type {string} */ id) => document.getElementById(id);
+const guide = /** @type {HTMLDialogElement} */ (get('guide'));
+const larger = /** @type {HTMLDialogElement} */ (get('larger'));
+const search = /** @type {HTMLInputElement} */ (get('search'));
+/** @param {Lesson} lesson */
+const number = lesson => String(lessons.indexOf(lesson) + 1).padStart(2, '0');
+const here = () => byId.get(location.hash.slice(1)) || lessons[0];
+/** @type {Lesson} */
+let current;
+/** @type {Params} */
+let params;
+
+// Only authored lesson HTML and validated model outputs enter this formatter.
+// Render locally to native MathML so equations also have accessible semantics.
+/** @param {string} html */
+function typeset(html) {
+  return html.replace(/(\${1,2})([^$]+?)\1/g, (_, delimiter, tex) => {
+    const block = delimiter === '$$';
+    const rendered = /** @type {any} */ (window).katex.renderToString(tex.trim(), {
+      output: 'mathml', displayMode: block, throwOnError: true, trust: false,
+    });
+    return block ? `<div class="formula">${rendered}</div>` : rendered;
+  });
+}
+
+/** @param {Lesson} lesson */
+function lessonLink(lesson, detailed = false) {
+  const active = lesson === current ? ' aria-current="page"' : '';
+  return `<a href="#${lesson.id}"${active}><span>${number(lesson)}</span><span>${escapeXml(lesson.title)}
+    ${detailed ? `<small>${escapeXml(lesson.source)}</small>` : ''}</span></a>`;
+}
+
+// Find individual sections inside citations such as B.1–B.2 or Notes 2.6–2.8.
+/** @param {Lesson} lesson @param {string} query */
+function matches(lesson, query) {
+  const section = /^(appendix |notes? )?([a-f1-5])(?:\.(\d+))?$/.exec(query);
+  if (section) {
+    const [, kind, prefix, part] = section;
+    if (kind && !lesson.source.startsWith(kind === 'appendix ' ? 'Paper 1' : 'Paper 2')) return false;
+    for (const [, group, start, end = start] of lesson.source.toLowerCase().matchAll(/\b([a-f1-5])\.(\d+)(?:–\1\.(\d+))?/g)) {
+      if (prefix === group && (!part || (+start <= +part && +part <= +end))) return true;
+    }
+    return false;
+  }
+  return [lesson.title, lesson.source, lesson.question, lesson.intro, lesson.body.replace(/<[^>]+>/g, ' ')]
+    .some(s => s.toLowerCase().includes(query));
+}
+
+function renderContents() {
+  const query = search.value.toLowerCase().trim();
+  get('contents').innerHTML = sections.map(section => {
+    const hits = section.lessons.filter(lesson => section.name.toLowerCase().includes(query) || matches(lesson, query));
+    return hits.length ? `<h3>${section.name}</h3>${hits.map(l => lessonLink(l, true)).join('')}` : '';
+  }).join('');
+  get('empty').hidden = !!get('contents').childElementCount;
+}
+
+function navigation() {
+  const index = lessons.indexOf(current);
+  const section = sections.find(s => s.lessons.includes(current));
+  get('chapters').innerHTML = sections.map(s =>
+    `<details ${s === section ? 'open' : ''}><summary>${s.name}</summary>
+      ${s.lessons.map(l => lessonLink(l)).join('')}</details>`).join('');
+  get('counter').innerHTML = `<span>${number(current)} / ${lessons.length}</span> ${section.name}`;
+  const previous = lessons[index - 1], next = lessons[index + 1];
+  get('arrows').innerHTML = (previous ? `<a href="#${previous.id}" aria-label="Previous lesson" title="${escapeXml(previous.title)}">←</a>` : '') +
+    (next ? `<a href="#${next.id}" aria-label="Next lesson" title="${escapeXml(next.title)}">→</a>` : '');
+  get('adjacent').innerHTML = (previous ? `<a href="#${previous.id}"><small>← Previous</small>${escapeXml(previous.title)}</a>` : '') +
+    (next ? `<a rel="next" href="#${next.id}"><small>Next →</small>${escapeXml(next.title)}</a>` : '<a href="#sweep">Back to the first lesson ↑</a>');
+  document.title = current.title + ' · Sum-to-zero constraints · Statistical Intuitions';
+  get('question').textContent = current.question;
+  get('intro').innerHTML = typeset(current.intro);
+  get('prompt').innerHTML = typeset(current.tryIt);
+  get('reasoning').innerHTML = typeset(current.body);
+  get('source').textContent = current.source;
+  get('challenge').innerHTML = typeset(current.check[0]);
+  get('answer').querySelector('p').innerHTML = typeset(current.check[1]);
+  get('answer').removeAttribute('open');
+  get('answer').querySelector('summary').textContent = 'Show answer';
+}
+
+/** @param {unknown} result */
+function updateFigure(result) {
+  saved.set(current.id, params);
+  get('diagram').innerHTML = current.figure(params, result) +
+    '<button id="zoom" type="button" aria-label="Enlarge figure" title="Enlarge figure"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg></button>';
+  get('caption').innerHTML = typeset(current.caption(params, result));
+}
+
+/** @param {string} key @param {number | string} value */
+function change(key, value) {
+  const response = submit({ entry: ENTRY, params: { ...params, [key]: value } });
+  params = /** @type {Params} */ (response.params);
+  updateFigure(response.result);
+}
+
+function controls() {
+  const box = get('controls');
+  box.replaceChildren();
+  get('issues').hidden = true;
+  for (const [key, spec] of Object.entries(models[current.id].controls)) {
+    const field = document.createElement('div');
+    field.className = 'control';
+    const label = escapeXml(spec.label);
+    const id = 'param-' + key;
+    if ('options' in spec) {
+      const options = Object.entries(spec.options);
+      if (options.length === 2 && options.every(([, name]) => name.length <= 15)) {
+        field.innerHTML = `<fieldset><legend>${label}</legend><div class="toggle">${options.map(([value, name]) =>
+          `<label><input type="radio" name="${id}" value="${escapeXml(value)}" ${value === params[key] ? 'checked' : ''}>${escapeXml(name)}</label>`).join('')}</div></fieldset>`;
+      } else {
+        field.innerHTML = `<label for="${id}">${label}</label><select id="${id}">${options.map(([value, name]) =>
+          `<option value="${escapeXml(value)}" ${value === params[key] ? 'selected' : ''}>${escapeXml(name)}</option>`).join('')}</select>`;
+      }
+      field.addEventListener('change', e => change(key, /** @type {HTMLInputElement} */ (e.target).value));
+    } else {
+      const limits = `min="${spec.min}" max="${spec.max}" value="${params[key]}"`;
+      field.innerHTML = `<div class="control-head"><label for="${id}-number">${label}</label>
+        <input type="number" id="${id}-number" ${limits} step="${spec.step === 1 ? 1 : 'any'}"></div>
+        <input type="range" id="${id}-range" aria-label="${label}, slider" ${limits} step="${spec.step}">`;
+      bindPair({ range: field.querySelector('input[type=range]'), number: field.querySelector('input[type=number]'),
+        integer: spec.step === 1, decimals: 10, onInput: value => change(key, value) });
+    }
+    if (spec.hint) {
+      const hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = spec.hint;
+      field.append(hint);
+    }
+    box.append(field);
+  }
+}
+
+/** @param {Params} resolved @param {unknown} result */
+function load(resolved, result) {
+  const lesson = byId.get(resolved.lesson);
+  const moved = current && current !== lesson;
+  params = resolved;
+  if (current !== lesson) {
+    current = lesson;
+    if (here() !== current) history.replaceState(null, '', '#' + current.id);
+    navigation();
+  }
+  controls();
+  updateFigure(result);
+  if (moved) {
+    get('question').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+}
+
+get('controls').addEventListener('input', () => {
+  const invalid = /** @type {HTMLInputElement} */ (get('controls').querySelector('[aria-invalid=true]'));
+  get('issues').hidden = !invalid;
+  if (invalid) get('issues').textContent = `${invalid.labels[0].textContent} needs ${invalid.step === '1' ? 'a whole number' : 'a value'} from ${invalid.min} to ${invalid.max}. The figure uses the last valid value.`;
+});
+
+const initial = submit({ entry: ENTRY, params: { lesson: here().id } });
+load(/** @type {Params} */ (initial.params), initial.result);
+const api = installApi({ entry: ENTRY, getParams: () => ({ ...params }), load });
+get('reset').addEventListener('click', () => api.submit({ entry: ENTRY, params: { lesson: current.id } }));
+get('answer').addEventListener('toggle', () => {
+  get('answer').querySelector('summary').textContent = get('answer').hasAttribute('open') ? 'Hide answer' : 'Show answer';
+});
+get('open-guide').addEventListener('click', () => {
+  search.value = '';
+  renderContents();
+  guide.showModal();
+  guide.scrollTop = 0;
+});
+search.addEventListener('input', renderContents);
+get('diagram').addEventListener('click', () => {
+  get('larger-title').textContent = current.title;
+  get('enlarged').innerHTML = current.figure(params, api.getResult().result);
+  larger.showModal();
+});
+
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  const link = event.target.closest('a[href^="#"]');
+  if (link && byId.has(link.getAttribute('href').slice(1)) && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    if (guide.open) guide.close();
+    if (link.getAttribute('href') === '#' + current.id) {
+      get('question').focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+});
+window.addEventListener('hashchange', () => {
+  if (location.hash && !byId.has(location.hash.slice(1))) return;
+  const lesson = here().id;
+  if (lesson !== current.id) api.submit({ entry: ENTRY, params: saved.get(lesson) || { lesson } });
+});

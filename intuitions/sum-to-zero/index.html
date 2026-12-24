@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore sum-to-zero constraints in Bayesian models. Move a shared intercept, recover population effects and test how interactions change prediction and sampling.">
+  <link rel="canonical" href="https://vetr.dev/intuitions/sum-to-zero/">
+  <title>Sum-to-zero constraints · Statistical Intuitions</title>
+  <link rel="icon" href="../../favicon.svg">
+  <link rel="stylesheet" href="../../shared/base.css">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../shared/tool-nav.css">
+  <script src="../../shared/theme.js"></script>
+  <script defer src="../../shared/tool-nav.js"></script>
+  <script defer src="../../stan2r/vendor/katex/katex.min.js"></script>
+  <script type="module" src="page.js"></script>
+  <script type="module" src="tutorial.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row tool-header-row">
+      <nav class="site-path" aria-label="Breadcrumb" data-native="none"><a href="/">vetr.dev</a></nav>
+      <div class="tool-header-actions">
+        <button id="theme-toggle" type="button" class="quiet" aria-pressed="false"></button>
+      </div>
+    </div>
+  </header>
+  <main class="container course">
+    <aside>
+      <h1>Sum-to-zero constraints</h1>
+      <button id="open-guide" type="button" aria-haspopup="dialog">
+        <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 4h2m2 0h12M1 9h2m2 0h12M1 14h2m2 0h12"/></svg>
+        <span>All lessons &amp; papers</span>
+      </button>
+      <nav id="chapters" aria-label="Chapters"></nav>
+    </aside>
+    <article>
+      <noscript>Enable JavaScript to use the diagrams, equations and lesson navigation.</noscript>
+      <div class="lesson-bar">
+        <div id="counter"></div>
+        <nav aria-label="Move between lessons" id="arrows"></nav>
+      </div>
+      <h2 id="question" tabindex="-1"></h2>
+      <p class="reading" id="intro"></p>
+      <section class="experiment" aria-label="Interactive example">
+        <div id="diagram"></div>
+        <div class="instruments">
+          <p id="prompt"></p>
+          <div id="controls"></div>
+          <div class="entry-head"><button type="button" id="reset">Reset</button></div>
+          <p id="issues" role="alert" hidden></p>
+        </div>
+        <p id="caption" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <div class="reading text">
+        <div id="reasoning"></div>
+        <section class="recall">
+          <h3>Check your intuition</h3>
+          <p id="challenge"></p>
+          <details id="answer"><summary>Show answer</summary><p></p></details>
+        </section>
+        <p id="source"></p>
+      </div>
+      <nav id="adjacent" aria-label="Continue reading"></nav>
+    </article>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="dialog-head">
+      <h2 id="guide-title">Lessons &amp; papers</h2>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+    <div class="guide-body">
+      <p>Start with five schools. The first three lessons show how to fit their means and recover what those means tell us about a new school. Each experiment leads to a derivation and a question.</p>
+      <details class="key"><summary>The two manuscripts</summary>
+        <p>Section numbers refer to the December 2026 drafts. Worked examples run in your browser. The authors report the study results and timings in the papers.</p>
+        <ol class="papers">
+          <li><cite>Population Effect Estimation in Bayesian Hierarchical Models using Sum-to-Zero Constraints</cite> (Paper 1, December 19)</li>
+          <li><cite>Recovering population effects in Bayesian interaction models with sum-to-zero constraints</cite> (Paper 2, December 22)</li>
+        </ol>
+      </details>
+      <details class="key"><summary>Notation and terms</summary>
+        <dl>
+          <dt>POP</dt><dd>The population model. Each group receives a deviation from a shared baseline.</dd>
+          <dt>S2Z</dt><dd>The sum-to-zero representation. The deviations around the observed groups’ average add to zero. Matching the prior and drawing the missing part recovers POP.</dd>
+          <dt>α, θ</dt><dd>The population intercept and the equally weighted mean of the fitted groups in the one-factor example.</dd>
+          <dt>τ, σ</dt><dd>Typically the population SD of deviations and the residual SD. Normal distributions below take a variance as their second argument.</dd>
+          <dt>q, ω</dt><dd>A coordinate of the fitted table and its prior variance at fixed scales. A contrast compares levels with weights summing to zero.</dd>
+          <dt>GDP</dt><dd>Generalized double Pareto, a heavy-tailed prior that favors many small effects and allows a few large ones.</dd>
+          <dt>ESS</dt><dd>Effective sample size, a way of measuring how much information correlated simulation draws provide about a quantity.</dd>
+        </dl>
+      </details>
+      <label for="search">Find a topic or section</label>
+      <input type="search" id="search" placeholder="e.g. Jacobian, F.2, Note 2.7">
+      <nav aria-label="Paper sections and lessons" id="contents"></nav>
+      <p id="empty" hidden>No lessons match. Try a shorter term or a section number.</p>
+    </div>
+  </dialog>
+  <dialog id="larger" aria-labelledby="larger-title">
+    <div class="dialog-head"><h2 id="larger-title">Figure</h2><form method="dialog"><button>Close</button></form></div>
+    <div id="enlarged"></div>
+  </dialog>
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <a href="../">Statistical Intuitions</a>
+      <a href="../api.md#sum-to-zero">API</a>
+      <time datetime="2026-12-22">2026-12-22</time>
+    </div>
+  </footer>
+  <details id="tool-help" class="tool-help">
+    <summary>Using Sum-to-zero constraints</summary>
+    <p>Open All lessons &amp; papers to find an argument by topic or paper section. Change a slider or enter a value to update the example. Select a figure to enlarge it. Reset restores the current example. Each lesson has its own address.</p>
+  </details>
+</body>
+</html>

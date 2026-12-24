@@ -1,6 +1,6 @@
 # Statistical intuitions API
 
-The gallery's entries are small closed-form (or seeded Monte Carlo) computations, one statistical idea each. They share a single entry point, `submit({entry, params}) → {entry, params, result}`. The request and the response are plain JSON. Every page's `window.Intuitions`, the command line and any script call this same function, and the same request (seed included) always gives the same response.
+The gallery combines interactive figures and longer lessons with small numerical examples and seeded simulations. They share a single entry point, `submit({entry, params}) → {entry, params, result}`. The request and the response are plain JSON. Every page's `window.Intuitions`, the command line and any script call this same function, and the same request (seed included) always gives the same response.
 
 The entries are:
 
@@ -17,6 +17,7 @@ The entries are:
 - [`samplers`](#samplers): Markov chain Monte Carlo on two-dimensional targets, every state, proposal and HMC trajectory returned for playback, in three views: Neal's funnel sampled in centred, non-centred or quantile coordinates by HMC or random-walk Metropolis; a multiplier move whose Hastings ratio is included, left out or reversed, against the targets those chains actually sample; and a correlated normal (with Gibbs) and an evil smiley; with acceptance, divergences, bulk ESS and KS distances to the exact marginals.
 - [`jacobian-adjustment`](#jacobian-adjustment): priors on transformed parameters, in two views: a sum, a sum and a difference, a square and two products, with the Jacobian term included or left out, giving the density over the sampled parameters and each quantity's distribution against the prior stated for it in closed form (or no distribution at all); and two marginal statements against one joint statement, what each makes of the third variable, and its posterior when one variable is data.
 - [`probability-puzzles`](#probability-puzzles): four puzzles with seeded play-throughs, exact answers and seeded simulations: the Kruskal count, hiring the best applicant by a cutoff on ranks or a threshold on known qualities, the 100 prisoners following loops or opening boxes at random, and a coin drawn from fair and two-headed ones that has shown *k* heads.
+- [`sum-to-zero`](#sum-to-zero) explores population effects and Bayesian interactions across 32 lessons.
 
 The gallery also links to [Hypercube rotation](../hypercube/) and [Forecast Calibration](../forecast-calibration/). These retain their standalone URLs and APIs: see [Hypercube API](../hypercube/api.md) and [Forecast Calibration API](../forecast-calibration/api.md). They are not entry names accepted by `Intuitions.submit()`.
 
@@ -44,7 +45,7 @@ Each entry is also importable on its own: `intuitions/<entry>/compute.js` export
 
 | Member | Does |
 | --- | --- |
-| `submit(request)` | Runs the request and returns the response. On an entry's own page it also shows the request there (controls, figures and the matching view: the threshold model's tab, or the panel of correlation-geometry, typical-set, dag-adjustment, null-pvalues, marchenko-pastur, trait-evolution, tree-covariance, backpack-fallacy, samplers, jacobian-adjustment or probability-puzzles, scrolled into view). An invalid request throws and leaves the page unchanged. It runs on the page's thread, so a large simulation blocks the page until it returns; the null-pvalues, marchenko-pastur, backpack-fallacy, samplers and probability-puzzles pages' own controls run theirs in a Web Worker. |
+| `submit(request)` | Runs the request and returns the response. On an entry's own page it also shows the request there (controls, figures and the matching view: the sum-to-zero lesson, the threshold model's tab, or the panel of correlation-geometry, typical-set, dag-adjustment, null-pvalues, marchenko-pastur, trait-evolution, tree-covariance, backpack-fallacy, samplers, jacobian-adjustment or probability-puzzles, scrolled into view). An invalid request throws and leaves the page unchanged. It runs on the page's thread, so a large simulation blocks the page until it returns; the null-pvalues, marchenko-pastur, backpack-fallacy, samplers and probability-puzzles pages' own controls run theirs in a Web Worker. |
 | `getRequest()` | The request the page's controls currently describe (`null` on the index). |
 | `getResult()` | The response for that request (`null` on the index). |
 | `entries` | The entry names. |
@@ -784,6 +785,68 @@ Result: `fair`, `twoHeaded`, `heads`; `exact`, `{prior, evidence, posterior, nex
 - **Simulations.** Seeded with mulberry32: the play-through is the first round, the simulation's follow. Every simulated share agrees with its exact answer within 4 standard errors in the tests.
 - **Against R.** card_trick.R's second block, rerun with 10,000 deals, agrees with the simulation for every number of kids from 1 to 52 (five: 96.5% against 96.6%), and its coupling block's first shared cards (with `catchup = T`) with `pairMeeting`. choice_problem_strategies.R's `sim_apps_canon`, 100,000 runs: 36.97% ± 0.15% against 37.10% exactly. prisonerTicketBoxes.R as written (5 prisoners, 80 boxes): 78.07% ± 0.13% against 77.81%; with 100 and 50, 30.4% ± 0.3% against 31.18%. coinflipping.R's million draws: 89.03% ± 0.09% against 89.02%.
 - **What the scripts do differently.** card_trick.R's first block builds its deck as `c(rep(1:9, 4), rep(rep(1, 5), 4))`, 56 cards, counting the aces twice; its later blocks have 52. Its coupling block's default `catchup = F` counts two kids as coupled only when they stand on the same card after the same number of jumps, 17.5% of pairs, where the trick needs only that their paths meet, 98.4% (`catchup = T`). choice_problem_strategies.R's `sim_apps_omnisc` hires the first applicant with 1 − *x*^(*n*−*i*) < ½ whether or not they are the best so far, though one who is not cannot be the best: 54.1% as written, 58.0% with the condition, as `"half"` here (57.98% exactly). `sim_apps_sample` and `sim_apps_kde` leave out the same condition and estimate the distribution from a sample that includes the applicant; `sim_apps_kde` stops with "object 'i' not found" (it reads `i` outside its loops), and `sim_apps_bayes` repeats `sim_apps_canon`; none is ported. Its cutoff ⌊*n*/e⌋ = 36 for 100 applicants gives 37.101%; 37 gives 37.104%, the best. prisonerTicketBoxes.R and coinflipping.R are right.
+
+## sum-to-zero
+
+The [32 lessons](sum-to-zero/) cover two December 2026 working manuscripts. Paper 1 develops the distinction between a population mean and the mean of a finite set of groups. Paper 2 extends it to interactions, then examines calibration, computation, discovery and prediction. In **All lessons & papers**, search for a term, an appendix (e.g. `Appendix F`) or a section (e.g. `Note 2.7`). Each lesson has a stable URL fragment.
+
+Set `params.lesson` to a lesson ID from the table. It defaults to `sweep`. Omit any controls to use their starting values. A successful request returns the resolved controls in `params` and the quantities used by the figure in `result`. An unknown control, including a control from another lesson, raises a validation error.
+
+```json
+{"entry":"sum-to-zero","params":{"lesson":"sweep","shift":0,"pupils":10}}
+```
+
+Here all five schools have ten pupils, so the pupil and school averages (`pupilMean` and `theta`) both equal 73. Setting the mean deviation to zero also puts the population mean `alpha` at 73. Set `shift` to 7 and `alpha` falls to 66 while `scores` stays fixed.
+
+The same control definitions drive the page and the API. Read the ranges, choices, labels and defaults from the module in Node or the browser.
+
+```js
+import { models, resolveParams, compute } from './intuitions/sum-to-zero/compute.js';
+const controls = models.tensor.controls;
+const params = resolveParams({ lesson: 'tensor', block: '12', draw: 3 });
+const { contributions, covariance } = compute(params);
+```
+
+For choices, supply a string key from `options`, including numeric-looking block names. Numeric limits `min` and `max` are inclusive. A `step` of 1 requires integers. Other step sizes control the slider only. Every control has a default `value`. Seeded examples replay the same draws for the same request.
+
+The examples compute small models or illustrate the papers’ designs. Tables of reported estimates, diagnostics and timings are fixed summaries. Changing a control does not rerun the original fits.
+
+### Lesson and section index
+
+| Lesson and ID | Manuscript references | Controls | Result fields |
+| --- | --- | --- | --- |
+| [Two meanings of the intercept](sum-to-zero/#sweep) `sweep` | Paper 1 · §§1.1, 2–5 | `shift`, `pupils` | `counts`, `scores`, `theta`, `alpha`, `effects`, `contrasts`, `pupilMean` |
+| [Symmetric contrasts](sum-to-zero/#contrasts) `contrasts` | Paper 1 · §1.2, Appendices A.1 and B.1–B.2 | `basis`, `groups`, `shape`, `law` | `Q`, `covariance`, `dimension`, plus `R`, `X`, `interaction` for `tensor` |
+| [Recovering the population](sum-to-zero/#recover) `recover` | Paper 1 · §§2–4, Appendix A.2, Theorem A.1 | `groups`, `prior`, `theta`, `z` | `tau`, `shiftVariance`, `grandVariance`, `weight`, `conditionalMean`, `conditionalSD`, `shift`, `alpha`, `newMean`, `newGroupVariance` |
+| [Joint shifts and slopes](sum-to-zero/#together) `together` | Paper 1 · §5, Appendices C.1–C.2 and D.1–D.2 | `theta`, `innovation`, `xbar`, `rho` | `H`, `S`, `W`, `target`, `priorTotal`, `priorBeta`, `priorMeans`, `beta`, `means`, `conditionalMean`, `covariance` |
+| [Unequal scales and heavy tails](sum-to-zero/#scales) `scales` | Paper 1 · §5, Appendices E.1–E.3 and F.2 | `precision`, `contrast`, `prior` | `theta`, `contrasts`, `q`, `P`, `conditionalMean`, `conditionalSD`, `fisher`, `commonInformation`, `probability` |
+| [What sweeping removes](sum-to-zero/#information) `information` | Paper 1 · §5 and Appendix F.1 | `first`, `second`, `prior`, `tau` | `conventional`, `swept`, `cross`, `gap`, `A`, `inducedA`, `conventionalR2`, `sweptR2` |
+| [How to scale a contrast](sum-to-zero/#centering) `centering` | Paper 1 · §5, Appendix F.3 and Table 1 | `mode`, `tau`, `weak`, `strong` | `weights`, `fractions`, `raw`, `d`, `scaled`, `contrasts`, `logScale`, `logJacobian`, `logPrior`, `physicalPrecision`, `unitPrecision` |
+| [A new setting](sum-to-zero/#row-split) `row-split` | Paper 2 · Fig. 1c, Note 1.1 | `columns`, `rowVariance`, `cellVariance`, `z` | `d`, `fraction`, `mean`, `variance`, `row`, `interaction`, `predictiveVariance`, `probabilityPositive` |
+| [Sources of a contrast](sum-to-zero/#tensor) `tensor` | Paper 2 · Eqs. 1–3, Notes 1.2–1.3, 1.5 and 2.1, Table S1 | `block`, `interaction`, `q`, `draw` | `dimensions`, `omega`, `discrepancy`, `contributions`, `covariance` |
+| [The common logit shift](sum-to-zero/#softmax-shift) `softmax-shift` | Paper 2 · Online Methods, Notes 1.6 and 2.1 | `contrast`, `shift`, `first`, `second` | `logits`, `probability`, `variance`, `covariance`, `conditionalMean`, `conditionalVariance` |
+| [Posterior conditioning](sum-to-zero/#conditioning) `conditioning` | Paper 2 · Fig. 1b,d and Note 1.4 | `replicates`, `variance` | `popBound`, `s2zCondition`, `interceptVariance`, `logInterceptSdInfo` |
+| [Elliptical priors](sum-to-zero/#elliptical) `elliptical` | Paper 2 · Online Methods and Note 1.7 | `law`, `fitted`, `direction` | `density`, `radius`, `residual`, `radius90` |
+| [Shrinkage on cells](sum-to-zero/#sparse-cells) `sparse-cells` | Paper 2 · Fig. 2a,b, Eqs. 4–5 and Note 1.8 | `angle`, `amplitude`, `rotation` | `x`, `y`, `length`, `densityRatio`, `coefficientRatio` |
+| [A matching population model](sum-to-zero/#completion) `completion` | Paper 2 · Fig. 2c–e, Online Methods and Note 1.9 | `contrast`, `h`, `shift`, `scale` | `lower`, `populationLower`, `gamma`, `cells`, `logits`, `populationLogits`, `probabilities`, `cellVariance`, `recovered` |
+| [Independent population cells](sum-to-zero/#independent-cells) `independent-cells` | Paper 2 · Note 1.10, Supplementary Figs. 11 and 15 | `count`, `scale`, `distance` | `logistic`, `weight`, `limit`, `scaleRate` |
+| [Partial centering](sum-to-zero/#partial-scaling) `partial-scaling` | Paper 2 · Notes 2.1–2.3 and Supplementary Fig. 1 | `tau`, `n`, `pilot` | `information`, `multipliers`, `weights`, `groupMatrix`, `groupJacobian`, `contrastJacobian`, `rawSd` |
+| [Testing a joint draw](sum-to-zero/#check-draw) `check-draw` | Paper 2 · Fig. 1, Fig. 2c–e, Notes 2.4 and 2.8, Table S3 | `mode`, `variance`, `seed` | `points`, `means`, `variance`, `covariance`, `sumSD` |
+| [Calibration by ranks](sum-to-zero/#ranks) `ranks` | Paper 2 · Fig. 1, Note 2.5, Supplementary Figs. 10 and 14 | `sampler`, `statistic`, `seed` | `counts`, `distance`, `probability` |
+| [Agreement and precision](sum-to-zero/#agreement) `agreement` | Paper 2 · Fig. 1e, Extended Data Fig. 1, Notes 2.6–2.8, Table S2 | `gap`, `direct`, `recovered` | `se`, `z`, `low`, `high`, `inside`, `precise` |
+| [Choosing a passing fit](sum-to-zero/#retries) `retries` | Paper 2 · Online Methods, Note 3.1 and 3.3, Tables S4–S5, Supplementary Figs. 1–4, 6 and 16–17 | `checks`, `clock`, `summary` | `choices`, `winners`, `ratio` |
+| [Reading the experiments](sum-to-zero/#benchmarks) `benchmarks` | Paper 2 · Figs. 3–4, Notes 2.8 and 3.1–3.4, Tables S4–S5, Supplementary Figs. 7, 11–12 and 16–21 | `design`, `unit` | `rows` |
+| [Refreshing population effects](sum-to-zero/#refresh) `refresh` | Paper 2 · Fig. 4c, Note 3.5, Table S6, Supplementary Figs. 5 and 20 | `rho`, `share`, `seed` | `trace`, `lagOne`, `meanVariance`, `residualVariance`, `inflation` |
+| [The HMC metric](sum-to-zero/#metric) `metric` | Paper 2 · Fig. 4b, Note 3.6, Table S4 | `n`, `fraction` | `sum`, `difference`, `frequencyRatio`, `correlation` |
+| [Integrating Gaussian effects](sum-to-zero/#integrate) `integrate` | Paper 2 · Fig. 4d–e, Extended Data Fig. 5c–d, Note 3.6 | `n`, `m`, `tau` | `cells`, `rotated`, `correlation`, `contrastWeight` |
+| [Planting a pure interaction](sum-to-zero/#signals) `signals` | Paper 2 · Figs. 2 and 5, Note 4.1–4.2 and 4.6, Table S9 | `pattern`, `counts` | `slices`, `active`, `reference`, `medianSE`, `sampleSize`, `reported` |
+| [Which signs would you report?](sum-to-zero/#calls) `calls` | Paper 2 · Fig. 5a,b, Note 4.3, Table S7, Supplementary Figs. 14–15 | `threshold`, `budget` | `ranked`, `count`, `expectedFDP` |
+| [Screening with likelihood ratios](sum-to-zero/#screening) `screening` | Paper 2 · Fig. 5a, Note 4.3 and 4.5, Extended Data Fig. 7, Supplementary Fig. 13 | `count`, `target` | `adjusted`, `estimate`, `profile`, `nullScore`, `curve` |
+| [Whose intervals cover?](sum-to-zero/#coverage) `coverage` | Paper 2 · Fig. 5c–f, Note 4.4 and 4.6, Table S8 | `selection` | `rows` |
+| [A fourth laboratory](sum-to-zero/#laboratory) `laboratory` | Paper 2 · Fig. 6a–c, Note 5.1, Tables S10–11, Supplementary Fig. 9 | `difference`, `labs`, `heterogeneity`, `population` | `mean`, `weight`, `populationMean`, `newLab` |
+| [Predicting drug response](sum-to-zero/#prism) `prism` | Paper 2 · Fig. 6d–f, Notes 5.2 and 5.5, Table S10 | `replicates`, `between`, `noise` | `weight`, `mean`, `raw`, `pooled` |
+| [A gap in household finances](sum-to-zero/#shed) `shed` | Paper 2 · Fig. 6g–i, Note 5.3, Table S10, Supplementary Fig. 8 | `shift`, `interaction`, `respondents` | `groups`, `gap`, `sd` |
+| [Comparing blood pressure gradients](sum-to-zero/#nhanes) `nhanes` | Paper 2 · Fig. 6j–l, Note 5.4, Table S10, Extended Data Fig. 9 | `older`, `change` | `means`, `women`, `men`, `contrast` |
 
 ## Errors
 

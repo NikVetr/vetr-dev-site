@@ -50,6 +50,7 @@ export const APPS = [
     { key: 'backpack-fallacy', name: 'The backpack fallacy', path: '/intuitions/backpack-fallacy/' },
     { key: 'samplers', name: 'Samplers', path: '/intuitions/samplers/' },
     { key: 'jacobian-adjustment', name: 'Jacobian adjustments', path: '/intuitions/jacobian-adjustment/' },
+    { key: 'sum-to-zero', name: 'Sum-to-zero constraints', path: '/intuitions/sum-to-zero/' },
     { key: 'probability-puzzles', name: 'Probability puzzles', path: '/intuitions/probability-puzzles/' },
     // Gallery entries that are tools of their own, at their own addresses.
     { key: 'hypercube', name: 'Hypercube Rotation', path: '/hypercube/' },
