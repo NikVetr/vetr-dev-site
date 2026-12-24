@@ -12,7 +12,8 @@ tutorial({
     {
       target: '#entries', reveal: ['#load-example'], title: 'Answers and clues',
       text: '<p>Each line is a clue, a colon and its answer, such as <code>Feline friend : cat</code>. Keep the example or enter at least three answers that share letters.</p>',
-      done: { when: () => entries() >= 3 },
+      // Loading the example updates the count without firing an input event.
+      done: { when: () => entries() >= 3, watch: '#entry-count' },
       reaction: 'Those are the words to lay out.',
     },
     {

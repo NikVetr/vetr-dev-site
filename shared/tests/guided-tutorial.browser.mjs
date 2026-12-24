@@ -29,9 +29,27 @@ test('every interactive directory page can start its tutorial directly', async (
         if (app.key === 'pocket-language-guide' && ['card', 'sheet'].includes(entry.key)) {
           await page.locator('.face svg').first().waitFor();
         }
+        // Leaving during the example fetch aborts the grid load.
+        if (entry.key === 'crossword') await page.locator('#grid-filled svg').waitFor();
         assert.deepEqual(errors, [], entry.path);
       }
     }
+  } finally { await close(); }
+});
+
+test('a crossword example arriving after the tour opens unlocks Next without an edit', async () => {
+  const { page, errors, close } = await openPage('b64/', { engine });
+  try {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('**/heart-example.json', async (/** @type {{ continue(): Promise<void> }} */ route) => {
+      await page.locator('#entries[data-tour-target]').waitFor();
+      await route.continue();
+    });
+    await page.goto(new URL('/crossword/?tutorial', page.url()).href);
+    await page.locator('#grid-filled svg').waitFor();
+    await page.locator('[data-tour=next][data-tour-target]:enabled').click({ timeout: 5000 });
+    await page.locator('#target-example[data-tour-target]').waitFor();
+    assert.deepEqual(errors, []);
   } finally { await close(); }
 });
 
