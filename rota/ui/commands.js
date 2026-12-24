@@ -15,6 +15,13 @@ export const SUBMIT_A = analysisSubmit('a.txt', 'A', 1024);
 export const SUBMIT_B = analysisSubmit('b.txt', 'B', 1536);
 export const SUBMIT_C = (world) => analysisSubmit('c.txt', 'C', 768, ` --after ${batch(world, 'B') ?? 'B'}`);
 
+export function auditCommands(q) {
+  return [
+    `rota queue-status --batch_dir ${q.batchDir} | grep -E 'share_interrupted|failure_holds|lifecycle'`,
+    `rota reconcile --model_dir ${ANALYSIS} --queue ${q.runName.toLowerCase()}.txt`,
+  ];
+}
+
 /**
  * Groups of {label, command | action, host, needs}. `needs` names the queue that must exist
  * first; such items show, marked, until it does.
@@ -57,12 +64,19 @@ export function commandGroups(world) {
       { label: "The worker's own processes", command: 'ps', host: 'worker' },
       { label: 'Which hosts the coordinator can use', command: 'cat /srv/cluster/.rota/adaptive/coordinator.ready' },
       { label: 'Plug the cable back in', action: 'plug' },
-      { label: "A's interruptions and holds", command: at('A', (x) => `rota queue-status --batch_dir ${x} | grep -E 'share_interrupted|failure_holds|lifecycle'`), needs: 'A' },
-      { label: "The worker's log for A", command: at('A', (x) => `cat ${x}/worker_worker.log`), needs: 'A' },
-      { label: 'Accept verified outputs', command: at('A', (x) => `rota confirm-interrupted-jobs --batch_dir ${x} --reason "checked outputs after cable pull"`), needs: 'A' },
-      { label: "Clear A's hold on worker", command: at('A', (x) => `rota reset-failures --batch_dir ${x} --host_id worker --reason "cable pulled; outputs audited"`), needs: 'A' },
-      { label: 'Audit A against its done markers', command: `rota reconcile --model_dir ${ANALYSIS} --queue a.txt`, needs: 'A' },
-      { label: 'Rerun only the missing jobs (after A finishes)', command: `rota reconcile --model_dir ${ANALYSIS} --queue a.txt --rerun_missing`, needs: 'A' },
+      ...['A', 'B', 'C'].flatMap(run => {
+        const q = latest(world, run);
+        if (!q) return [];
+        const [status, reconcile] = auditCommands(q);
+        return [
+          { label: `${run}'s interruptions and holds`, command: status },
+          { label: `The worker's log for ${run}`, command: `cat ${q.batchDir}/worker_worker.log` },
+          { label: `Accept verified outputs for ${run}`, command: `rota confirm-interrupted-jobs --batch_dir ${q.batchDir} --reason "checked outputs after cable pull"` },
+          { label: `Clear ${run}'s hold on worker`, command: `rota reset-failures --batch_dir ${q.batchDir} --host_id worker --reason "cable pulled; outputs audited"` },
+          { label: `Audit ${run} against its done markers`, command: reconcile },
+          { label: `Rerun missing jobs after ${run} retires`, command: reconcile + ' --rerun_missing' },
+        ];
+      }),
     ] },
     { title: 'Forecasts and the pool', items: [
       { label: 'Both ETAs, in seconds', command: ETA },

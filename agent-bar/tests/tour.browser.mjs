@@ -56,7 +56,7 @@ for (const resetEachStep of [false, true]) {
           case 1: await click(page.locator('[data-fid="quick-sampler-study"]')); break;
           case 2:
             await click(chats);
-            await click(page.locator('.tracker-conversation[data-act="row"][data-key^="claude:5b1c"]'));
+            await click(page.locator('.tracker-conversation[data-act="row"][data-key^="claude:5b1c"] .tracker-title'));
             break;
           case 3: await click(page.locator('.tracker-quick-bubble').first()); break;
           case 4: await click(suggestion); break;
@@ -66,7 +66,7 @@ for (const resetEachStep of [false, true]) {
             await marked(page.locator('.tracker-search'));
             await page.locator('.tracker-search').fill('wrong words');
             assert.ok(await next.isDisabled());
-            await page.locator('.tracker-search').fill('warmup step');
+            await page.locator('.tracker-search').fill('step warmup');
             break;
           case 7: await click(page.locator('[data-act="context"]').first()); break;
           case 8: await click(page.getByRole('button', { name: 'Next match' })); break;
@@ -77,6 +77,8 @@ for (const resetEachStep of [false, true]) {
             break;
           case 10:
             await click(page.locator('[data-win="terminal:4417"] .suggest').first());
+            assert.ok(await next.isDisabled(), 'starting a turn does not read the inbox yet');
+            await page.evaluate(() => /** @type {any} */ (window).AgentBarDemo.tick(4));
             break;
         }
         assert.ok(await next.isEnabled(), 'the requested action unlocks step ' + (i + 1));

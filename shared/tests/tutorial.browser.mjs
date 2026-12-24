@@ -366,7 +366,7 @@ test('restarting during the downward exit restores one usable panel', async () =
     assert.equal(await page.locator('.tour-departure, .tour-unit[inert]').count(), 0);
     assert.equal(await page.locator('.tour-unit:not([hidden])').count(), 1);
     await page.locator('[data-tour="next"]').click();
-    assert.equal(await page.locator('.bubble-title').innerText(), 'An idle pool');
+    assert.equal(await page.locator('.bubble-title').innerText(), 'Inspect the pool');
     assert.deepEqual(app.errors, []);
   } finally { await app.close(); }
 });
