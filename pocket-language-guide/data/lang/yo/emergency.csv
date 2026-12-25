@@ -66,14 +66,13 @@ pharmacy-symptoms.i-feel-dizzy,Orí mi ń yí,,ori˥ mi n̩˥ ji˥,,,2,yo-agent-
 pharmacy-symptoms.ibuprofen,ibuprofen,,ibukprofen,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-have-a-sore-throat,Ọ̀fun mi ń dùn mi,,ɔ˩fũ mi n̩˥ dũ˩ mi,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.can-i-get-this-medicine-here,Ṣé mo lè rí oògùn yìí níbí?,,ʃe˥ mo le˩ ri˥ oo˩ɡũ˩ ji˩i˥ ni˥bi˥,,,2,yo-agent-v1;ipa=yo-g2p
-pharmacy-symptoms.bandage,bandeeji,,bãdeedʒi,,,2,yo-agent-v1;ipa=yo-g2p
+pharmacy-symptoms.bandage,bándéèjì,,bã˥de˥e˩dʒi˩,,,2,yo-agent-v1;text-source=https://www.lingref.com/cpp/acal/35/paper1304.pdf#page=8;ipa=yo-g2p
 pharmacy-symptoms.the-pain-is-severe,Ìrora náà le koko,,i˩rora na˥a˩ le koko,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.antiseptic,oògùn apakòkòrò,,oo˩ɡũ˩ akpako˩ko˩ro˩,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-feel-nauseous,Inú mi ń rirú,,inu˥ mi n̩˥ riru˥,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-have-a-rash,Mo ní ẹyún lára,,mo ni˥ ɛjũ˥ la˥ra,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.before-or-after-food,Ṣáájú tàbí lẹ́yìn oúnjẹ?,,ʃa˥a˥dʒu˥ ta˩bi˥ lɛ˥jĩ˩ oũ˥dʒɛ,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-think-it-is-infected,Mo rò pé kòkòrò àìsàn ti bà á jẹ́,,mo ro˩ kpe˥ ko˩ko˩ro˩ a˩i˩sã˩ ti ba˩ a˥ dʒɛ˥,,,2,yo-agent-v1;ipa=yo-g2p
-pharmacy-symptoms.motion-sickness-tablets,oògùn ìrora ìrìn-àjò,,oo˩ɡũ˩ i˩rora i˩rĩ˩a˩dʒo˩,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-have-a-cut,Mo ní ojú egbò,,mo ni˥ odʒu˥ eɡbo˩,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.antacid,oògùn ọkàn-jíjó,,oo˩ɡũ˩ ɔkã˩dʒi˥dʒo˥,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-have-a-burn,Iná ti jó mi,,ina˥ ti dʒo˥ mi,,,2,yo-agent-v1;ipa=yo-g2p

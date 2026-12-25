@@ -73,7 +73,7 @@ pharmacy-symptoms.i-feel-nauseous,pharmacy-symptoms,refphrase,phrase,i-feel-naus
 pharmacy-symptoms.i-have-a-rash,pharmacy-symptoms,refphrase,phrase,i-have-a-rash,30,0.720,pharmacy-symptoms.i-have-a-rash,0,0,neutral,,
 pharmacy-symptoms.before-or-after-food,pharmacy-symptoms,entry,phrase,before-or-after-food,31,0.710,pharmacy-symptoms.dosage,2,0,neutral,,
 pharmacy-symptoms.i-think-it-is-infected,pharmacy-symptoms,refphrase,phrase,i-think-it-is-infected,32,0.700,pharmacy-symptoms.i-think-it-is-infected,0,0,neutral,,
-pharmacy-symptoms.motion-sickness-tablets,pharmacy-symptoms,refphrase,word,motion-sickness-tablets,33,0.700,pharmacy-symptoms.motion-sickness-tablets,0,0,neutral,,
+pharmacy-symptoms.motion-sickness-tablets,pharmacy-symptoms,refphrase,word,motion-sickness-tablets,33,0.700,pharmacy-symptoms.motion-sickness-tablets,0,0,neutral,,Yoruba withheld. The draft used ìrora (pain) and did not establish motion sickness or tablets. See Odoje and Mawadza s.v. pain (https://repository.ui.edu.ng/server/api/core/bitstreams/3e9ad075-aed5-46d7-8f7b-47306cf6b9a9/content#page=40). Require a source and fluent review of the specific request.
 pharmacy-symptoms.i-have-a-cut,pharmacy-symptoms,refphrase,phrase,i-have-a-cut,34,0.680,pharmacy-symptoms.i-have-a-cut,0,0,neutral,,
 pharmacy-symptoms.antacid,pharmacy-symptoms,ref,word,antacid,35,0.680,pharmacy-symptoms.antacid,0,0,neutral,,For indigestion and heartburn.
 pharmacy-symptoms.i-have-a-burn,pharmacy-symptoms,refphrase,phrase,i-have-a-burn,36,0.660,pharmacy-symptoms.i-have-a-burn,0,0,neutral,,

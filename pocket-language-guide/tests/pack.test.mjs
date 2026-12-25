@@ -43,7 +43,10 @@ test('a saved language cannot restore withdrawn critical wording on either side 
   const corpus = await context();
   const loadText = async (/** @type {string} */ rel) => {
     const csv = await readFile(rel, 'utf8');
-    return rel === 'data/lang/yo/food.csv' ? csv + 'dietary-needs.no-nuts,Láì sí èso,,,,,2,old\r\n' : csv;
+    if (rel === 'data/lang/yo/food.csv') return csv + 'dietary-needs.no-nuts,Láì sí èso,,,,,2,old\r\n';
+    if (rel === 'data/lang/yo/emergency.csv') return csv
+      + 'pharmacy-symptoms.motion-sickness-tablets,oògùn ìrora ìrìn-àjò,,,,,2,old\r\n';
+    return csv;
   };
   for (const [target, source] of [['yo', 'en'], ['en', 'yo']]) {
     const spec = await referenceSpec(target, source);
@@ -51,6 +54,8 @@ test('a saved language cannot restore withdrawn critical wording on either side 
     const rows = target === 'yo' ? content.targetRows : content.sourceRows;
     assert.equal(rows['dietary-needs.no-nuts'], undefined);
     assert.ok(rows['dietary-needs.no-peanuts']);
+    assert.equal(rows['pharmacy-symptoms.motion-sickness-tablets'], undefined);
+    assert.equal(rows['pharmacy-symptoms.bandage'].text, 'bándéèjì');
   }
 });
 
