@@ -32,6 +32,25 @@ test('native downloads survive reload, supply print fonts offline, and can be de
   await expect(page.locator('.board-cell').first()).toBeVisible();
 });
 
+test('the first-launch language chooser clears the status bar and home indicator', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'uses the Chrome safe-area override');
+  await page.setViewportSize({ width: 402, height: 874 });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34, left: 0, right: 0 } });
+  await nativeFixture(page, { firstLaunch: true });
+  await page.goto('/');
+  const setup = page.locator('dialog.native-language-setup');
+  await expect(setup).toBeVisible();
+  const box = await setup.boundingBox();
+  expect(box.y).toBeGreaterThanOrEqual(62);
+  expect(box.y + box.height).toBeLessThanOrEqual(874 - 34);
+  await setup.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  const close = setup.locator('.speaker-close');
+  expect((await close.boundingBox()).y).toBeGreaterThanOrEqual(62);
+  await close.click();
+  await expect(page.locator('.card').first()).toBeVisible();
+});
+
 test('native first launch defaults to on-demand and remembers deferral', async ({ page }) => {
   await nativeFixture(page, { firstLaunch: true, small: true });
   await page.goto('/');

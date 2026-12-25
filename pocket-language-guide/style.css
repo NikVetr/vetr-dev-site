@@ -2364,7 +2364,9 @@ dialog.speaker-settings {
   border: 1px solid var(--line); border-radius: var(--radius);
   padding: var(--space-3); max-width: 34rem; width: calc(100% - 2rem);
   font: inherit; color: var(--ink); background: var(--paper);
-  max-height: calc(100dvh - 4rem); overflow: auto;
+  /* Centered modal dialogs sit above the body's safe-area padding. */
+  --dialog-edge: max(2rem, env(safe-area-inset-top) + var(--space-2), env(safe-area-inset-bottom) + var(--space-2));
+  max-height: calc(100dvh - 2 * var(--dialog-edge)); overflow: auto;
 }
 /* Every dialog's header (`ui/dialog.js`): its name, then whatever belongs to the
    dialog's own chrome -- the dark-mode switch, in a settings dialog -- then the cross,
