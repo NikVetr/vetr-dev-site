@@ -1,5 +1,5 @@
 concept_id,text,text_alt,romanization_rtgs,ipa,literal,note,confidence,provenance
-emergency-medical.help,ช่วยด้วย,,chuai duai,tɕʰua̯j˥˩dua̯j˥˩,,,2,th-agent-v1;ipa=thaig2p
+emergency-medical.help,ช่วยด้วย,,chuai duai,tɕʰua̯j˥˩dua̯j˥˩,,,2,th-agent-v1;text-source=https://www.collinsdictionary.com/dictionary/english-german/help;ipa=thaig2p
 emergency-medical.please-call-an-ambulance,ช่วยเรียกรถพยาบาล,,chuai riak rot phayaban,tɕʰua̯j˥˩ ria̯k˥˩ rot˦˥pʰa˦˥jaː˧baːn˧,,,2,th-agent-v1;ipa=thaig2p
 emergency-medical.i-need-a-doctor,ต้องการหมอ,,tongkan mo,tɔŋ˥˩kaːn˧ mɔː˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 emergency-medical.i-am-sick,ป่วย,,puai,pua̯j˨˩,sick,"the subject is left out, as Thai does; ฉัน (chan), said to an equal or a junior, was dropped",2,th-agent-v1;fix=RID-2554 ฉัน ๑ (คำใช้แทนตัวผู้พูด พูดกับผู้ที่เสมอกันหรือผู้ใหญ่พูดกับผู้น้อย -- said to an equal or a junior) as the pack's introductions.my-name-is cites it and en.wikipedia Thai language rev 1379587877 (Subject pronouns are often omitted -- Pronouns -- when used -- are ranked in honorific registers);rule=drop the pronoun so the row fits any speaker and any listener (in-pack frame building-help.i-am-lost หลงทาง);row-corrections-v11;ipa=thaig2p
@@ -10,7 +10,7 @@ emergency-medical.please-take-me-to-a-hospital,ช่วยพาไปโรง
 emergency-medical.i-feel-unwell,ไม่สบาย,,mai sabai,maj˥˩ sa˧baːj˧,,,2,th-agent-v1;ipa=thaig2p
 emergency-medical.this-is-an-emergency,ฉุกเฉิน,,chukchoen,tɕʰuk˨˩tɕʰɤːn˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 emergency-medical.i-am-having-a-severe-allergic-reaction,มีอาการแพ้รุนแรง,anaphylaxis,mi akan phae runraeng,miː˧ ʔaː˧kaːn˧ pʰɛː˦˥ run˧rɛːŋ˧,,,2,th-agent-v1;ipa=thaig2p
-emergency-medical.i-cannot-breathe,หายใจไม่ออก,,haichai mai ok,haːj˩˩˦tɕaj˧maj˥˩ʔɔːk˨˩,,,2,th-agent-v1;ipa=thaig2p
+emergency-medical.i-cannot-breathe,หายใจไม่ออก,,haichai mai ok,haːj˩˩˦tɕaj˧maj˥˩ʔɔːk˨˩,,,2,th-agent-v1;text-source=https://webportal.bangkok.go.th/msdbangkok/page/sub/23758/Infog/9/info/328186/%E0%B8%A7%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B9%80%E0%B8%81%E0%B8%95%E0%B8%AD%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%9A%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B8%87%E0%B8%95%E0%B9%89%E0%B8%99%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%84%E0%B8%94%E0%B9%89%E0%B8%A3%E0%B8%B1%E0%B8%9A%E0%B8%AA%E0%B8%B1%E0%B8%A1%E0%B8%9C%E0%B8%B1%E0%B8%AA%E0%B8%9D%E0%B8%B8%E0%B9%88%E0%B8%99-PM-25;ipa=thaig2p
 emergency-medical.i-am-bleeding-badly,เลือดออกมาก,,lueat ok mak,lɯa̯t˥˩ ʔɔːk˨˩ maːk˥˩,,,2,th-agent-v1;ipa=thaig2p
 emergency-medical.i-have-chest-pain,เจ็บหน้าอก,,chep na ok,tɕep˨˩ naː˥˩ʔok˨˩,,,2,th-agent-v1;ipa=thaig2p
 emergency-medical.this-person-is-unconscious,คนนี้หมดสติ,,khon ni mot sati,kʰon˧ niː˦˥ mot˨˩sa˨˩tiʔ˨˩,,,2,th-agent-v1;ipa=thaig2p
@@ -44,32 +44,32 @@ medical-conditions.my-injector-is-in-my-bag,ยาฉีดอยู่ในก
 medical-conditions.i-am-allergic-to-sulfa-drugs,แพ้ยาซัลฟา,,phae ya sanfa,pʰɛː˦˥jaː˧ san˧faː˧,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.which-pharmacy-is-open-now,ร้านขายยาไหนเปิดอยู่,,ran khai ya nai poet yu,raːn˦˥kʰaːj˩˩˦jaː˧ naj˩˩˦ pɤːt˨˩ juː˨˩,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-need-medicine-for,ขอยาแก้{},,kho ya kae {},kʰɔː˩˩˦ jaː˧ kɛː˥˩ {},,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.i-have-a-fever,มีไข้,,mi khai,miː˧kʰaj˥˩,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.i-have-a-fever,มีไข้,,mi khai,miː˧kʰaj˥˩,,,2,th-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_06Thai.pdf#page=16;ipa=thaig2p
 pharmacy-symptoms.i-think-i-have-malaria,สงสัยว่าเป็นไข้มาลาเรีย,,songsai wa pen khai malaria,soŋ˩˩˦saj˩˩˦ waː˥˩ pen˧ kʰaj˥˩maː˧laː˧ria̯˧,,,2,malaria-v1;ipa=thaig2p
 pharmacy-symptoms.i-need-a-malaria-test,ขอตรวจมาลาเรีย,ตรวจหาเชื้อมาลาเรีย,kho truat malaria,kʰɔː˩˩˦ trua̯t˨˩ maː˧laː˧ria̯˧,,,2,malaria-v1;ipa=thaig2p
-pharmacy-symptoms.i-have-diarrhea,ท้องเสีย,,thong sia,tʰɔːŋ˦˥sia̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.i-have-diarrhea,ท้องเสีย,,thong sia,tʰɔːŋ˦˥sia̯˩˩˦,,,2,th-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_06Thai.pdf#page=16;ipa=thaig2p
 pharmacy-symptoms.where-is-an-all-night-pharmacy,ร้านขายยาเปิดดึก อยู่ไหน,,ran khai ya poet duek yu nai,raːn˦˥kʰaːj˩˩˦jaː˧ pɤːt˨˩ dɯk˨˩ juː˨˩ naj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.painkiller,ยาแก้ปวด,,ya kae puat,jaː˧kɛː˥˩pua̯t˨˩,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.do-i-need-a-prescription,ต้องมีใบสั่งยาไหม,,tong mi bai sang ya mai,tɔŋ˥˩ miː˧ baj˧saŋ˨˩jaː˧ maj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-have-a-headache,ปวดหัว,,puat hua,pua̯t˨˩hua̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.paracetamol-acetaminophen,พาราเซตามอล,พารา,pharasetamon,pʰaː˧raː˧seː˧taː˧mɔn˧,,,2,th-agent-v1;text-source=https://dis.fda.moph.go.th/detail-infoGraphic?id=1902;ipa=thaig2p
 pharmacy-symptoms.how-much-should-i-take,กินครั้งละเท่าไร,,kin khrang la thaorai,kin˧ kʰraŋ˦˥ laʔ˦˥ tʰaw˥˩raj˧,,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.i-am-vomiting,อาเจียน,,achian,ʔaː˧tɕia̯n˧,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.i-am-vomiting,อาเจียน,,achian,ʔaː˧tɕia̯n˧,,,2,th-agent-v1;text-source=https://ggsec.gg.go.kr/resources/files/%EC%99%B8%EA%B5%AD%EC%9D%B8%EC%9A%A9%20%EA%B5%90%EC%9E%AC_%EC%98%81%EC%96%B4%ED%8C%90_a15c742f-5f11-4166-92ca-55428ec72cb6.pdf#page=37;ipa=thaig2p
 pharmacy-symptoms.rehydration-salts,ผงเกลือแร่,ORS,phong kluea rae,pʰoŋ˩˩˦ klɯa̯˧rɛː˥˩,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.how-many-times-a-day,วันละกี่ครั้ง,,wan la ki khrang,wan˧ laʔ˦˥ kiː˨˩ kʰraŋ˦˥,,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.i-have-a-stomach-ache,ปวดท้อง,,puat thong,pua̯t˨˩tʰɔːŋ˦˥,,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.i-have-a-cough,ไอ,,ai,ʔaj˧,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.i-have-a-stomach-ache,ปวดท้อง,,puat thong,pua̯t˨˩tʰɔːŋ˦˥,,,2,th-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_06Thai.pdf#page=16;ipa=thaig2p
+pharmacy-symptoms.i-have-a-cough,ไอ,,ai,ʔaj˧,,,2,th-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_06Thai.pdf#page=16;ipa=thaig2p
 pharmacy-symptoms.antihistamine,ยาแก้แพ้,,ya kae phae,jaː˧ kɛː˥˩ pʰɛː˦˥,,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.anti-diarrhea-medicine,ยาแก้ท้องเสีย,อิมโมเดียม,ya kae thong sia,jaː˧ kɛː˥˩ tʰɔːŋ˦˥sia̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.anti-diarrhea-medicine,ยาแก้ท้องเสีย,อิมโมเดียม,ya kae thong sia,jaː˧ kɛː˥˩ tʰɔːŋ˦˥sia̯˩˩˦,,,2,th-agent-v1;text-source=https://partners-pamph.jnto.go.jp/simg/pamph/276.pdf#page=25;ipa=thaig2p
 pharmacy-symptoms.is-this-safe-to-take-with,กินกับ {} ได้ไหม,,kin kap {} dai mai,kin˧ kap˨˩ {} daːj˥˩ maj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-feel-dizzy,เวียนหัว,,wian hua,wia̯n˧hua̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.ibuprofen,ไอบูโพรเฟน,,aibuphrofen,ʔaj˧buː˧pʰroː˧feːn˧,,,2,th-agent-v1;text-source=https://dis.fda.moph.go.th/detail-infoGraphic?id=1902;ipa=thaig2p
-pharmacy-symptoms.i-have-a-sore-throat,เจ็บคอ,,chep kho,tɕep˨˩ kʰɔː˧,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.i-have-a-sore-throat,เจ็บคอ,,chep kho,tɕep˨˩ kʰɔː˧,,,2,th-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_06Thai.pdf#page=16;ipa=thaig2p
 pharmacy-symptoms.can-i-get-this-medicine-here,มียานี้ไหม,,mi ya ni mai,miː˧ jaː˧ niː˦˥ maj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.bandage,ผ้าพันแผล,พลาสเตอร์,pha phan phlae,pʰaː˥˩pʰan˧pʰlɛː˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.the-pain-is-severe,ปวดมาก,,puat mak,pua̯t˨˩ maːk˥˩,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.antiseptic,ยาใส่แผล,เบตาดีน,ya sai phlae,jaː˧ saj˨˩ pʰlɛː˩˩˦,,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.i-feel-nauseous,คลื่นไส้,,khluen sai,kʰlɯːn˥˩saj˥˩,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.i-feel-nauseous,คลื่นไส้,,khluen sai,kʰlɯːn˥˩saj˥˩,,,2,th-agent-v1;text-source=https://ggsec.gg.go.kr/resources/files/%EC%99%B8%EA%B5%AD%EC%9D%B8%EC%9A%A9%20%EA%B5%90%EC%9E%AC_%EC%98%81%EC%96%B4%ED%8C%90_a15c742f-5f11-4166-92ca-55428ec72cb6.pdf#page=37;ipa=thaig2p
 pharmacy-symptoms.i-have-a-rash,มีผื่น,,mi phuen,miː˧ pʰɯːn˨˩,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.before-or-after-food,ก่อนหรือหลังอาหาร,,kon rue lang ahan,kɔːn˨˩ rɯː˩˩˦ laŋ˩˩˦ʔaː˧haːn˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-think-it-is-infected,น่าจะติดเชื้อ,,na cha tit chuea,naː˥˩tɕaʔ˨˩ tit˨˩tɕʰɯa̯˦˥,,,2,th-agent-v1;ipa=thaig2p

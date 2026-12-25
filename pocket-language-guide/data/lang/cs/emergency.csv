@@ -14,7 +14,7 @@ emergency-medical.i-cannot-breathe,Nemohu dýchat,,nˈemohu dˈiːxat,,,2,cs-age
 emergency-medical.i-am-bleeding-badly,Silně krvácím,,sˈilɲe kˈr̩vaːtsiːm,,,2,cs-agent-v1;ipa=espeak
 emergency-medical.i-have-chest-pain,Bolí mě na hrudi,,bˈoliː mɲˈe nˈahruɟi,,,2,cs-agent-v1;ipa=espeak
 emergency-medical.this-person-is-unconscious,Tento člověk je v bezvědomí,,tˈento tʃlˈovjek je v bˈezvjedˌomiː,,,2,cs-agent-v1;ipa=espeak
-emergency-medical.where-is-the-nearest-hospital,Kde je nejbližší nemocnice?,,ɡdˈe je nˈeɪbliʃʃiː nˈemotsɲˌitse,,,2,cs-agent-v1;ipa=espeak
+emergency-medical.where-is-the-nearest-hospital,Kde je nejbližší nemocnice?,,ɡdˈe je nˈeɪbliʃʃiː nˈemotsɲˌitse,,,2,cs-agent-v1;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=17;ipa=espeak
 emergency-medical.what-is-the-emergency-number,Jaké je číslo na tísňovou linku?,,jˈakeː je tʃˈiːslo nˈaciːsɲˌovoʊ lˈiŋku,,,2,cs-agent-v1;ipa=espeak
 emergency-medical.is-there-a-doctor-who-speaks-english,"Je tu doktor, který mluví {source}?",,"je tˈu dˈoktor, ktˈeriː mlˈuviː {source}",,,2,cs-agent-v1;ipa=espeak
 emergency-medical.i-think-a-bone-is-broken,"Myslím, že mám zlomenou kost",,"mˈisliːm, ʒe maːm zlˈomenoʊ kˈost",,,2,cs-agent-v1;ipa=espeak
@@ -25,10 +25,10 @@ medical-conditions.i-need-insulin,Potřebuji inzulín,,pˈotr̝ebˌuji ˈinzuli�
 medical-conditions.i-have-asthma,Mám astma,,maːm ˈastma,,,2,cs-agent-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Mám srdeční onemocnění,,maːm sˈr̩detʃɲiː ˈonemˌotsɲeɲiː,,,2,cs-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Jsem alergický na penicilin,,jsem ˈalerɡˌitskiː na pˈeɲitsˌilin,,,2,cs-agent-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,Mám epilepsii,,maːm ˈepilˌepsiji,,,2,cs-agent-v1;ipa=espeak
+medical-conditions.i-have-epilepsy,Mám epilepsii,,maːm ˈepilˌepsiji,,,2,cs-agent-v1;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=17;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Mám nízkou hladinu cukru v krvi,,maːm ɲˈiːskoʊ hlˈaɟinu tsˈukru v kˈr̩vi,,,2,cs-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Potřebuji svůj inhalátor,,pˈotr̝ebˌuji svˈuːj ˈinhalˌaːtor,,,2,cs-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Jsem těhotná,,jsem cˈehotnaː,,,2,cs-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Jsem těhotná,,jsem cˈehotnaː,,,2,cs-agent-v1;text-source=https://www.mzcr.cz/wp-content/uploads/wepub/10053/36114/V%C4%9Bstn%C3%ADk%20MZ%20%C4%8CR%202-2015.pdf#page=11;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Mám u sebe adrenalinový autoinjektor,,maːm ˈu sˈebe ˈadrenˌalinˌoviː ˈaʊtoˌinjektor,,,2,cs-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Beru léky na {},,bˈeru lˈeːki na {},,,2,cs-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Beru léky na ředění krve,,bˈeru lˈeːki nˈar̝eɟˌeɲiː kˈr̩ve,,,2,cs-agent-v1;ipa=espeak
@@ -44,27 +44,27 @@ medical-conditions.my-injector-is-in-my-bag,Můj autoinjektor je v tašce,,mˈu�
 medical-conditions.i-am-allergic-to-sulfa-drugs,Jsem alergický na sulfonamidy,,jsem ˈalerɡˌitskiː na sˈulfonˌamidi,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Která lékárna má teď otevřeno?,,ktˈeraː lˈeːkaːrna maː tˈeɟ ˈotevr̝ˌeno,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Potřebuji lék na {},,pˈotr̝ebˌuji lˈeːk na {},,,2,cs-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Mám horečku,,maːm hˈoretʃku,,,2,cs-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-diarrhea,Mám průjem,,maːm prˈuːjem,,,2,cs-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Mám horečku,,maːm hˈoretʃku,,,2,cs-agent-v1;text-source=https://cestina-pro-cizince.cz/trvaly-pobyt/a1/wp-content/uploads/sites/2/2020/02/A2_Jak_kupovat_leky.pdf#page=1;ipa=espeak
+pharmacy-symptoms.i-have-diarrhea,Mám průjem,,maːm prˈuːjem,,,2,cs-agent-v1;text-source=https://cestina-pro-cizince.cz/trvaly-pobyt/a1/wp-content/uploads/sites/2/2020/02/A2_Jak_kupovat_leky.pdf#page=1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Kde je pohotovostní lékárna?,,ɡdˈe je pˈohotˌovostɲiː lˈeːkaːrna,where is the emergency pharmacy?,"Czech runs a duty-pharmacy rota (lékárenská pohotovostní služba) rather than universal 24h shops, matching the concept's own note",2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.painkiller,lék proti bolesti,,lˈeːk prˌoci bˈolesci,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Potřebuji na to recept?,,pˈotr̝ebˌuji nˈato rˈetsept,,,2,cs-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,Bolí mě hlava,,bˈoliː mɲˈe hlˈava,,,2,cs-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,Bolí mě hlava,,bˈoliː mɲˈe hlˈava,,,2,cs-agent-v1;text-source=https://cestina-pro-cizince.cz/trvaly-pobyt/a1/wp-content/uploads/sites/2/2020/02/A2_Jak_kupovat_leky.pdf#page=1;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈaratsˌetamol,paracetamol,Czech uses only paracetamol; acetaminophen is not a term in local use,2,cs-agent-v1;text-source=https://www.nzip.cz/clanek/1172-domaci-lecba-covid-19-co-si-mam-poridit-do-lekarnicky;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Kolik mám vzít?,,kˈolik maːm vzˈiːt,,,2,cs-agent-v1;ipa=espeak
-pharmacy-symptoms.i-am-vomiting,Zvracím,,zvrˈatsiːm,,,2,cs-agent-v1;ipa=espeak
+pharmacy-symptoms.i-am-vomiting,Zvracím,,zvrˈatsiːm,,,2,cs-agent-v1;text-source=https://cestina-pro-cizince.cz/trvaly-pobyt/a1/wp-content/uploads/sites/2/2020/02/A2_Jak_kupovat_leky.pdf#page=1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,rehydratační soli,,rˈehidrˌatatʃɲiː sˈoli,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Kolikrát denně?,,kˈolikraːd dˈeɲe,,,2,cs-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,Bolí mě břicho,,bˈoliː mɲˈe br̝ˈixo,,,2,cs-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Mám kašel,,maːm kˈaʃel,,,2,cs-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,Bolí mě břicho,,bˈoliː mɲˈe br̝ˈixo,,,2,cs-agent-v1;text-source=https://inkluzivniskola.cz/wp-content/uploads/2015/11/vyukovy-material-kurz-cestiny-pro-zacatecniky.pdf#page=57;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Mám kašel,,maːm kˈaʃel,,,2,cs-agent-v1;text-source=https://cestina-pro-cizince.cz/trvaly-pobyt/a1/wp-content/uploads/sites/2/2020/02/A2_Jak_kupovat_leky.pdf#page=1;ipa=espeak
 pharmacy-symptoms.antihistamine,antihistaminikum,,ˈantihˌistamˌinikum,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,lék proti průjmu,,lˈeːk prˌoci prˈuːjmu,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Je bezpečné brát to s {}?,,je bˈespetʃneː brˈaːt tˈo ˈes {},,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Točí se mi hlava,,tˈotʃiː se mi hlˈava,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.ibuprofen,ibuprofen,,ˈibuprˌofen,,,2,cs-agent-v1;text-source=https://www.nzip.cz/clanek/1172-domaci-lecba-covid-19-co-si-mam-poridit-do-lekarnicky;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,Bolí mě v krku,,bˈoliː mɲˈe v kˈr̩ku,,,2,cs-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,Bolí mě v krku,,bˈoliː mɲˈe v kˈr̩ku,,,2,cs-agent-v1;text-source=https://cestina-pro-cizince.cz/trvaly-pobyt/a1/wp-content/uploads/sites/2/2020/02/A2_Jak_kupovat_leky.pdf#page=1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Mohu zde dostat tento lék?,,mˈohu zdˈe dˈostat tˈento lˈeːk,,,2,cs-agent-v1;ipa=espeak
-pharmacy-symptoms.bandage,obvaz,,ˈobvas,,,2,cs-agent-v1;ipa=espeak
+pharmacy-symptoms.bandage,obvaz,,ˈobvas,,,2,cs-agent-v1;text-source=https://inkluzivniskola.cz/wp-content/uploads/2015/11/vyukovy-material-kurz-cestiny-pro-zacatecniky.pdf#page=57;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Bolest je silná,,bˈolest je sˈilnaː,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.antiseptic,antiseptikum,,ˈantisˌeptikum,,,2,cs-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Je mi na zvracení,,je mi nˈazvratsˌeɲiː,,,2,cs-agent-v1;ipa=espeak

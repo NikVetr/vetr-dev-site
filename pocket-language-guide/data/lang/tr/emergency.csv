@@ -1,5 +1,5 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-emergency-medical.help,İmdat!,Yardım edin!,ɪmdˈat,,,2,tr-agent-v1;ipa=espeak
+emergency-medical.help,İmdat!,Yardım edin!,ɪmdˈat,,,2,tr-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-T%C3%BCrkisch%20Kapitel.pdf#page=40;ipa=espeak
 emergency-medical.please-call-an-ambulance,Lütfen ambulans çağırın.,,løtfˈæn ambuɫˈans tʃaːɯɾˈɯn,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.i-need-a-doctor,Doktora ihtiyacım var.,,dɔktoɾˈa ɪhtijˈadʒɯm vˈar,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.i-am-sick,Hastayım.,,hastajˈɯm,,,2,tr-agent-v1;ipa=espeak
@@ -22,10 +22,10 @@ emergency-medical.please-call-my-emergency-contact,"Yakınımı arayın, lütfen
 emergency-medical.i-have-travel-insurance,Seyahat sigortam var.,,sejahˈat siɡɔrtˈam vˈar,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-am-diabetic,Şeker hastasıyım.,Diyabet hastasıyım.,ʃekˈɛr hastasˈɯjɯm,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-need-insulin,İnsüline ihtiyacım var.,,ɪnsylinˈɛ ɪhtijˈadʒɯm vˈar,,,2,tr-agent-v1;ipa=espeak
-medical-conditions.i-have-asthma,Astımım var.,,ˈastɯmɯm vˈar,,,2,tr-agent-v1;ipa=espeak
+medical-conditions.i-have-asthma,Astımım var.,,ˈastɯmɯm vˈar,,,2,tr-agent-v1;text-source=https://www.education.vic.gov.au/Documents/school/teachers/health/turkishdrugedmanual.pdf#page=6;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Kalp hastalığım var.,,kˈaɫp hastaɫˈɯɯɯm vˈar,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Penisilin alerjim var.,,penisilˈɪn alˈɛrʒɪm vˈar,,,2,tr-agent-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,Epilepsi hastasıyım.,Sara hastasıyım.,epilɛpsˈɪ hastasˈɯjɯm,,,2,tr-agent-v1;ipa=espeak
+medical-conditions.i-have-epilepsy,Epilepsi hastasıyım.,Sara hastasıyım.,epilɛpsˈɪ hastasˈɯjɯm,,,2,tr-agent-v1;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=159;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Kan şekerim düştü.,,kˈan ʃekˈeɾɪm døʃtˈø,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Astım spreyim lazım.,İnhalerim lazım.,ˈastɯm sprˈejɪm ɫˈazɯm,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-am-pregnant,Hamileyim.,,hamilejˈɪm,,,2,tr-agent-v1;ipa=espeak
@@ -44,12 +44,12 @@ medical-conditions.my-injector-is-in-my-bag,Enjektörüm çantamda.,,ænʒɛktˈ
 medical-conditions.i-am-allergic-to-sulfa-drugs,Sülfonamid alerjim var.,Sülfa ilaçları alerjim var.,sølfonamˈɪd alˈɛrʒɪm vˈar,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Nöbetçi eczane hangisi?,Şimdi hangi eczane açık?,nœbɛttʃˈɪ ɛdʒzanˈɛ hanɟisˈɪ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,{} için ilaç lazım.,,{} itʃˈɪn iɫˈatʃ ɫˈazɯm,,,2,tr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Ateşim var.,,atˈeʃɪm vˈar,,,2,tr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Ateşim var.,,atˈeʃɪm vˈar,,,2,tr-agent-v1;text-source=https://ceil.univ-chlef.dz/wp-content/uploads/2020/09/ders-kitabi-A1.pdf#page=90;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,İshalim var.,,ɪshˈaɫɪm vˈar,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Nöbetçi eczane nerede?,,nœbɛttʃˈɪ ɛdʒzanˈɛ nˈeɾedɛ,,,2,tr-agent-v1;ipa=espeak
-pharmacy-symptoms.painkiller,ağrı kesici,,ˈaːɾɯ kesidʒˈɪ,,,2,tr-agent-v1;ipa=espeak
+pharmacy-symptoms.painkiller,ağrı kesici,,ˈaːɾɯ kesidʒˈɪ,,,2,tr-agent-v1;text-source=https://ceil.univ-chlef.dz/wp-content/uploads/2020/09/ders-kitabi-A1.pdf#page=91;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Reçete gerekiyor mu?,,rˈetʃɛtɛ ɟeɾekˈijɔr mʊ,,,2,tr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,Başım ağrıyor.,,bˈaʃɯm aːɾˈɯjɔr,,,2,tr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,Başım ağrıyor.,,bˈaʃɯm aːɾˈɯjɔr,,,2,tr-agent-v1;text-source=https://ceil.univ-chlef.dz/wp-content/uploads/2020/09/ders-kitabi-A1.pdf#page=90;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,parasetamol,Parol,paɾasetamˈɔɫ,,,2,tr-agent-v1;text-source=https://behcetuzch.saglik.gov.tr/TR%2C107618/atesli-havale-febril-konvulsiyon.html;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Ne kadar almalıyım?,,nˈɛ kadˈar aɫmaɫˈɯjɯm,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Kusuyorum.,,kusˈujoɾʊm,,,2,tr-agent-v1;ipa=espeak
@@ -62,7 +62,7 @@ pharmacy-symptoms.anti-diarrhea-medicine,ishal kesici,loperamid,ɪshˈaɫ kesid�
 pharmacy-symptoms.is-this-safe-to-take-with,{} ile birlikte alınır mı?,,{} ˌilɛ bɪrlɪktˈɛ aɫɯnˈɯr mɯ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Başım dönüyor.,,bˈaʃɯm dœnˈyjɔr,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.ibuprofen,ibuprofen,Brufen,ibʊprofˈæn,,,2,tr-agent-v1;text-source=https://behcetuzch.saglik.gov.tr/TR%2C107618/atesli-havale-febril-konvulsiyon.html;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,Boğazım ağrıyor.,,boːˈazɯm aːɾˈɯjɔr,,,2,tr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,Boğazım ağrıyor.,,boːˈazɯm aːɾˈɯjɔr,,,2,tr-agent-v1;text-source=https://ceil.univ-chlef.dz/wp-content/uploads/2020/09/ders-kitabi-A1.pdf#page=90;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Bu ilacı burada alabilir miyim?,,bʊ iɫadʒˈɯ bˈuɾada aɫabilˈɪr mˈijɪm,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,sargı bezi,bandaj,sarɡˈɯ bezˈɪ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Ağrı çok şiddetli.,,ˈaːɾɯ tʃˈɔk ʃidːɛtlˈɪ,,,2,tr-agent-v1;ipa=espeak

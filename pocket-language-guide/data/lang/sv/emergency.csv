@@ -25,7 +25,7 @@ medical-conditions.i-need-insulin,Jag behöver insulin.,,jɑːɡ bəhˈøːvər 
 medical-conditions.i-have-asthma,Jag har astma.,,jɑːɡ hɑːr ˈastma,,,2,sv-agent-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Jag har en hjärtsjukdom.,,jɑːɡ hɑːr ɛn jˈɛtsxʉkdˌɔm,,,2,sv-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Jag är allergisk mot penicillin.,,jɑːɡ ɛːr ˈalərjˌɪsk muːt pˌeːniːsɪlˈiːn,,,2,sv-agent-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,Jag har epilepsi.,,jɑːɡ hɑːr ˈeːpiːlˌɛpsiː,,,2,sv-agent-v1;ipa=espeak
+medical-conditions.i-have-epilepsy,Jag har epilepsi.,,jɑːɡ hɑːr ˈeːpiːlˌɛpsiː,,,2,sv-agent-v1;text-source=https://www.neurologie-zeeland.nl/wp-content/uploads/2020/03/Epilepsie-en-reizen.pdf#page=21;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Mitt blodsocker är lågt.,,mɪt blˈuːdsɔkːər ɛːr lˈoːɡt,,,2,sv-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Jag behöver min inhalator.,,jɑːɡ bəhˈøːvər mɪn ˈɪnhalˌatɔr,,,2,sv-agent-v1;ipa=espeak
 medical-conditions.i-am-pregnant,Jag är gravid.,,jɑːɡ ɛːr ɡrˈɑːviːd,,,2,sv-agent-v1;ipa=espeak

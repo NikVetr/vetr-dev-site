@@ -19,7 +19,7 @@ medical-conditions.i-am-allergic-to-penicillin,Je suis allergique à la pénicil
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Où est la pharmacie de garde de nuit ?,,u ɛ la faʁmasi də ɡaʁd də nyˈi,,,2,fr-agent-v1;ipa=espeak
 police-consulate.someone-is-following-me,Quelqu'un me suit,,kɛlkœ̃ mə syˈi,,,2,fr-agent-v1;ipa=espeak
 body-parts.tooth,la dent,,la dˈɑ̃,,,2,fr-agent-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,Je suis épileptique,,ʒə syiz epilɛptˈik,,,2,fr-agent-v1;ipa=espeak
+medical-conditions.i-have-epilepsy,Je suis épileptique,,ʒə syiz epilɛptˈik,,,2,fr-agent-v1;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=89;ipa=espeak
 pharmacy-symptoms.painkiller,antidouleur,antalgique,ɑ̃tidulˈœʁ,,,2,fr-agent-v1;ipa=espeak
 police-consulate.i-need-a-written-police-report,J'ai besoin d'un récépissé de dépôt de plainte,,ʒe bəzwɛ̃ dœ̃ ʁesepise də depɔ̃ də plˈɛ̃t,,,2,fr-agent-v1;ipa=espeak
 body-parts.chest,la poitrine,,la pwatʁˈin,,,2,fr-agent-v1;ipa=espeak
@@ -28,12 +28,12 @@ pharmacy-symptoms.do-i-need-a-prescription,Faut-il une ordonnance ?,,fotil yn �
 police-consulate.i-want-to-contact-my-embassy,Je veux contacter mon ambassade,,ʒə vø kɔ̃takte mɔ̃n ɑ̃basˈad,,,2,fr-agent-v1;ipa=espeak
 body-parts.eye,l'œil,,lˈœj,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,J'ai besoin de mon inhalateur,ma Ventoline,ʒe bəzwɛ̃ də mɔ̃n inalatˈœʁ,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,J'ai mal à la tête,,ʒe mal a la tˈɛt,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,J'ai mal à la tête,,ʒe mal a la tˈɛt,,,2,fr-agent-v1;text-source=https://resources.mangolanguages.com/Homeschool/guide_french_1.pdf#page=153;ipa=espeak
 police-consulate.i-need-it-for-my-insurance,J'en ai besoin pour mon assurance,,ʒɑ̃n e bəzwɛ̃ puʁ mɔ̃n asyʁˈɑ̃s,,,2,fr-agent-v1;ipa=espeak
 body-parts.ear,l'oreille,,loʁˈɛj,,,2,fr-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Je suis enceinte,,ʒə syiz ɑ̃sˈɛ̃t,,,2,fr-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Je suis enceinte,,ʒə syiz ɑ̃sˈɛ̃t,,,2,fr-agent-v1;text-source=https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse-activite-physique/activite-physique-grossesse-benefices;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,paracétamol (Doliprane),acétaminophène,paʁasetamˈɔl,,,2,fr-agent-v1;ipa=espeak
-police-consulate.i-need-an-interpreter,J'ai besoin d'un interprète,,ʒe bəzwɛ̃ dœ̃n ɛ̃tɛʁpʁˈɛt,,,2,fr-agent-v1;ipa=espeak
+police-consulate.i-need-an-interpreter,J'ai besoin d'un interprète,,ʒe bəzwɛ̃ dœ̃n ɛ̃tɛʁpʁˈɛt,,,2,fr-agent-v1;text-source=https://www.courts.ri.gov/programs-services/Bids/B2024008R.pdf#page=25;ipa=espeak
 body-parts.leg,la jambe,,la ʒˈɑ̃b,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,J'ai un auto-injecteur d'adrénaline,stylo d'adrénaline,ʒe œ̃n otoɛ̃ʒɛktœʁ dadʁenalˈin,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Quelle dose dois-je prendre ?,,kɛl dɔz dwaʒ pʁˈɑ̃dʁ,,,2,fr-agent-v1;ipa=espeak
@@ -52,11 +52,11 @@ pharmacy-symptoms.how-many-times-a-day,Combien de fois par jour ?,,kɔ̃bjɛ̃ 
 police-consulate.please-notify-my-consulate,"Prévenez mon consulat, s'il vous plaît",,"pʁevne mɔ̃ kɔ̃sylˈa, sil vu plˈɛ",,,2,fr-agent-v1;ipa=espeak
 body-parts.knee,le genou,,lə ʒənˈu,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.this-card-lists-my-conditions,Cette carte indique mes problèmes de santé,,sɛt kaʁt ɛ̃dik me pʁɔblɛm də sɑ̃tˈe,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,J'ai mal au ventre,,ʒe mal o vˈɑ̃tʁ,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,J'ai mal au ventre,,ʒe mal o vˈɑ̃tʁ,,,2,fr-agent-v1;text-source=https://resources.mangolanguages.com/Homeschool/guide_french_1.pdf#page=153;ipa=espeak
 police-consulate.i-am-calling-the-police,J'appelle la police,,ʒapɛl la polˈis,,,2,fr-agent-v1;ipa=espeak
 body-parts.ankle,la cheville,,la ʃəvˈil,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.this-is-my-medicine,C'est mon médicament,,sɛ mɔ̃ medikamˈɑ̃,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Je tousse,,ʒə tˈus,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Je tousse,,ʒə tˈus,,,2,fr-agent-v1;text-source=https://curriculumresources.edu.gh/wp-content/uploads/2025/01/French_YR1_Section-6_LV.pdf#page=24;ipa=espeak
 police-consulate.am-i-under-arrest,Suis-je en garde à vue ?,Suis-je en état d'arrestation ?,syiʒ ɑ̃ ɡaʁd a vˈy,,,2,fr-agent-v1;ipa=espeak
 body-parts.skin,la peau,,la pˈo,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.please-give-me-sugar-or-juice,Donnez-moi du sucre ou du jus,,dɔnemwa dy sykʁ u dy ʒˈy,,,2,fr-agent-v1;ipa=espeak
@@ -75,7 +75,7 @@ medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,Je suis allergique à 
 pharmacy-symptoms.ibuprofen,ibuprofène,Advil / Nurofen,ibypʁofˈɛn,,,2,fr-agent-v1;text-source=https://www.ameli.fr/assure/sante/medicaments/utiliser-recycler-medicaments/utiliser-antalgiques;ipa=espeak
 police-consulate.it-happened-here,C'est arrivé ici,,sɛt aʁive isˈi,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.my-injector-is-in-my-bag,Mon injecteur est dans mon sac,,mɔ̃n ɛ̃ʒɛktœʁ ɛ dɑ̃ mɔ̃ sˈak,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,J'ai mal à la gorge,,ʒe mal a la ɡˈɔʁʒ,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,J'ai mal à la gorge,,ʒe mal a la ɡˈɔʁʒ,,,2,fr-agent-v1;text-source=https://curriculumresources.edu.gh/wp-content/uploads/2025/01/French_YR1_Section-6_LV.pdf#page=19;ipa=espeak
 police-consulate.may-i-have-a-copy-of-the-report,Puis-je avoir une copie de la plainte ?,,pyiʒ avwaʁ yn kopi də la plˈɛ̃t,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-sulfa-drugs,Je suis allergique aux sulfamides,,ʒə syiz alɛʁʒik o sylfamˈid,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Puis-je obtenir ce médicament ici ?,,pyiʒ ɔbtniʁ sə medikamɑ̃ isˈi,,,2,fr-agent-v1;ipa=espeak
@@ -98,7 +98,7 @@ pharmacy-symptoms.cough-medicine,sirop contre la toux,,siʁo kɔ̃tʁ la tˈu,,,
 pharmacy-symptoms.is-this-safe-during-pregnancy,Est-ce sans danger pendant la grossesse ?,,ɛs sɑ̃ dɑ̃ʒe pɑ̃dɑ̃ la ɡʁosˈɛs,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Je pense que j'ai le paludisme,,ʒə pɑ̃s kə ʒe lə palydˈism,,,2,malaria-reader-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,J'ai besoin d'un test de paludisme,,ʒe bəzwɛ̃ dœ̃ tɛst də palydˈism,,,2,malaria-reader-v1;ipa=espeak
-emergency-medical.help,Au secours !,,o səkˈuʁ,,,2,fr-agent-v1;ipa=espeak
+emergency-medical.help,Au secours !,,o səkˈuʁ,,,2,fr-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-Franz%C3%B6sisch%20Kapitel.pdf#page=42;ipa=espeak
 emergency-medical.please-call-an-ambulance,"Appelez une ambulance, s'il vous plaît",Appelez le SAMU,"aplez yn ɑ̃bylˈɑ̃s, sil vu plˈɛ",,,2,fr-agent-v1;ipa=espeak
 emergency-medical.i-need-a-doctor,J'ai besoin d'un médecin,,ʒe bəzwɛ̃ dœ̃ medəsˈɛ̃,,,2,fr-agent-v1;ipa=espeak
 emergency-medical.i-am-sick,Je suis malade,,ʒə syi malˈad,,,2,fr-agent-v1;ipa=espeak
@@ -119,21 +119,21 @@ emergency-medical.is-there-a-doctor-who-speaks-english,Y a-t-il un médecin qui 
 emergency-medical.i-think-a-bone-is-broken,Je crois avoir une fracture,,ʒə kʁwaz avwaʁ yn fʁaktˈyʁ,,,2,fr-agent-v1;ipa=espeak
 emergency-medical.please-call-my-emergency-contact,Appelez mon contact d'urgence,,aple mɔ̃ kɔ̃takt dyʁʒˈɑ̃s,,,2,fr-agent-v1;ipa=espeak
 emergency-medical.i-have-travel-insurance,J'ai une assurance voyage,,ʒe yn asyʁɑ̃s vwajˈaʒ,,,2,fr-agent-v1;ipa=espeak
-lost-rescue.i-lost-my-passport,J'ai perdu mon passeport,,ʒe pɛʁdy mɔ̃ paspˈɔʁ,,,2,fr-agent-v1;ipa=espeak
+lost-rescue.i-lost-my-passport,J'ai perdu mon passeport,,ʒe pɛʁdy mɔ̃ paspˈɔʁ,,,2,fr-agent-v1;text-source=https://resources.mangolanguages.com/Homeschool/guide_french_1.pdf#page=153;ipa=espeak
 lost-rescue.i-lost-my-phone,J'ai perdu mon téléphone,,ʒe pɛʁdy mɔ̃ telefˈɔn,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.please-call-the-police,"Appelez la police, s'il vous plaît",,"aple la polˈis, sil vu plˈɛ",,,2,fr-agent-v1;ipa=espeak
 lost-rescue.we-are-here,Nous sommes ici,,nu sɔmz isˈi,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.please-look-at-my-location-pin,Regardez mon point sur la carte,,ʁəɡaʁde mɔ̃ pwɛ̃ syʁ la kˈaʁt,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.i-cannot-walk,Je ne peux pas marcher,,ʒə nə pø pa maʁʃˈe,,,2,fr-agent-v1;ipa=espeak
-lost-rescue.i-sprained-my-ankle,Je me suis foulé la cheville,,ʒə mə syi fule la ʃəvˈil,,,2,fr-agent-v1;ipa=espeak
+lost-rescue.i-sprained-my-ankle,Je me suis foulé la cheville,,ʒə mə syi fule la ʃəvˈil,,,2,fr-agent-v1;text-source=https://simcoe.ca/wp-content/uploads/2024/03/LTC-Medical-Terms-English-and-French-Booklet-1-1.pdf#page=1;ipa=espeak
 lost-rescue.please-contact-rescue,Contactez les secours,,kɔ̃takte le səkˈuʁ,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.my-companion-is-missing,Mon compagnon a disparu,Ma compagne a disparu,mɔ̃ kɔ̃panjɔ̃ a dispaʁˈy,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.please-look-at-my-current-location,Regardez ma position actuelle,,ʁəɡaʁde ma pozisjɔ̃ aktyˈɛl,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.my-child-is-missing,Mon enfant a disparu,,mɔ̃n ɑ̃fɑ̃ a dispaʁˈy,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.i-do-not-know-where-i-am,Je ne sais pas où je suis,,ʒə nə sɛ paz u ʒə syˈi,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.my-friend-is-hurt,Mon ami est blessé,,mɔ̃n ami ɛ blɛsˈe,,,2,fr-agent-v1;ipa=espeak
-lost-rescue.i-lost-my-wallet,J'ai perdu mon portefeuille,,ʒe pɛʁdy mɔ̃ pɔʁtəfˈœj,,,2,fr-agent-v1;ipa=espeak
-lost-rescue.i-lost-my-bag,J'ai perdu mon sac,,ʒe pɛʁdy mɔ̃ sˈak,,,2,fr-agent-v1;ipa=espeak
+lost-rescue.i-lost-my-wallet,J'ai perdu mon portefeuille,,ʒe pɛʁdy mɔ̃ pɔʁtəfˈœj,,,2,fr-agent-v1;text-source=https://resources.mangolanguages.com/Homeschool/guide_french_1.pdf#page=153;ipa=espeak
+lost-rescue.i-lost-my-bag,J'ai perdu mon sac,,ʒe pɛʁdy mɔ̃ sˈak,,,2,fr-agent-v1;text-source=https://resources.mangolanguages.com/Homeschool/guide_french_1.pdf#page=153;ipa=espeak
 lost-rescue.where-is-lost-and-found,Où sont les objets trouvés ?,,u sɔ̃ lez ɔbʒɛ tʁuvˈe,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.i-cannot-find-my-hotel,Je ne trouve pas mon hôtel,,ʒə nə tʁuv pa mɔ̃n otˈɛl,,,2,fr-agent-v1;ipa=espeak
 lost-rescue.i-left-it-on-the-train,Je l'ai laissé dans le train,,ʒə le lɛse dɑ̃ lə tʁˈɛ̃,,,2,fr-agent-v1;ipa=espeak

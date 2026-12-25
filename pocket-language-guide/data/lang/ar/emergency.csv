@@ -33,7 +33,7 @@ police-consulate.i-need-it-for-my-insurance,أحتاجه للتأمين,,aḥtā
 body-parts.ear,أذن,,udhun,ʔˈuðun,,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.i-am-pregnant,أنا حامل,,anā ḥāmil,ʔˈanaː ħˈaːmil,,,2,ar-agent-v1;ipa=ala-lc
 pharmacy-symptoms.paracetamol-acetaminophen,باراسيتامول,بنادول,bārāsītāmūl,baːraːsiːtaːmˈuːl,,,2,ar-agent-v1;text-source=https://oldsfda.sfda.gov.sa/ar/awarenessarticle/80716;ipa=ala-lc
-police-consulate.i-need-an-interpreter,أحتاج إلى مترجم,مترجم فوري,aḥtāj ilá mutarjim,ʔaħtˈaːdʒ ʔˈilaː mutˈardʒim,,,2,ar-agent-v1;ipa=ala-lc
+police-consulate.i-need-an-interpreter,أحتاج إلى مترجم,مترجم فوري,aḥtāj ilá mutarjim,ʔaħtˈaːdʒ ʔˈilaː mutˈardʒim,,,2,ar-agent-v1;text-source=https://www.nyc.gov/assets/immigrants/downloads/pdf/KYR-with-ICE_Booklet_2025_Arabic.pdf#page=11;ipa=ala-lc
 body-parts.leg,ساق,رجل,sāq,sˈaːq,,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.i-carry-an-adrenaline-injector,أحمل قلم أدرينالين,حاقن الأدرينالين التلقائي,aḥmil qalam adrīnālīn,ʔˈaħmil qˈalam ʔadriːnaːlˈiːn,,,2,ar-agent-v1;ipa=ala-lc
 pharmacy-symptoms.how-much-should-i-take,ما الجرعة؟,,mā al-jurʿah?,mˈal dʒˈurʕa,what is the dose,,2,ar-agent-v1;ipa=ala-lc
@@ -85,7 +85,7 @@ police-consulate.am-i-free-to-go,هل يمكنني الذهاب؟,,hal yumkinun�
 pharmacy-symptoms.the-pain-is-severe,الألم شديد,,al-alam shadīd,ʔalʔˈalam ʃadˈiːd,,,2,ar-agent-v1;ipa=ala-lc
 police-consulate.i-do-not-want-to-go-with-you,لا أريد الذهاب معك,,lā urīd al-dhahāb maʿak,lˈaː ʔurˈiːd ʔaððahˈaːb mˈaʕak,,,2,ar-agent-v1;ipa=ala-lc
 pharmacy-symptoms.antiseptic,مطهّر للجروح,بيتادين,muṭahhir lil-jurūḥ,mutˤˈahhir lildʒurˈuːħ,wound antiseptic,,2,ar-agent-v1;ipa=ala-lc
-pharmacy-symptoms.i-feel-nauseous,أشعر بالغثيان,,ashʿur bi-al-ghathayān,ʔˈaʃʕur bilɣaθajˈaːn,,,2,ar-agent-v1;ipa=ala-lc
+pharmacy-symptoms.i-feel-nauseous,أشعر بالغثيان,,ashʿur bi-al-ghathayān,ʔˈaʃʕur bilɣaθajˈaːn,,,2,ar-agent-v1;text-source=https://repositori.kemendikdasmen.go.id/25570/1/Mari%20Berbahasa%20Indonesia%20Antologi%20Bahan%20Siaran%20Bahasa%20Indonesia%20bagi%20Penutur%20Asing%20untuk%20Luar%20Negeri%20Arab.pdf#page=124;ipa=ala-lc
 pharmacy-symptoms.i-have-a-rash,عندي طفح جلدي,,ʿindī ṭafḥ jildī,ʕˈindiː tˤˈafħ dʒˈildiː,,,2,ar-agent-v1;ipa=ala-lc
 pharmacy-symptoms.before-or-after-food,قبل الأكل أم بعده؟,,qabl al-akl am baʿdah?,qˈabl ʔalʔˈakl ʔˈam bˈaʕdah,,,2,ar-agent-v1;ipa=ala-lc
 pharmacy-symptoms.i-think-it-is-infected,أظنّ أنّ الجرح ملتهب,,aẓunn anna al-jurḥ multahib,ʔaðˤˈunn ʔˈannal dʒˈurħ mˈultahib,,,2,ar-agent-v1;ipa=ala-lc

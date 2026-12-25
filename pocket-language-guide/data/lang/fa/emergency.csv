@@ -49,7 +49,7 @@ pharmacy-symptoms.i-have-diarrhea,اسهال دارم,,es·hāl dāram,eshɑl d�
 pharmacy-symptoms.where-is-an-all-night-pharmacy,داروخانهٔ شبانه‌روزی کجاست؟,,dārukhāne-ye shabāne-ruzi kojāst?,dɑruxɑneje ʃabɑneruzi kodʒɑst,"Iran really does run 24-hour pharmacies, so unlike the French pharmacie de garde this asks for a shop and not for a duty rota",,2,fa-med-v1;ipa=espeak
 pharmacy-symptoms.painkiller,مسکّن,,mosakken,mosakken,painkiller,"written with the tashdid: unpointed مسکن is also maskan, 'housing'",2,fa-med-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,نسخه لازم است؟,,noskhe lāzem ast?,nosxe lɑzem ast,,,2,fa-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,سردرد دارم,,sardard dāram,sardard dɑram,,,2,fa-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,سردرد دارم,,sardard dāram,sardard dɑram,,,2,fa-agent-v1;text-source=https://www.intertaalmateriaal.nl/media/Een_goed_begin/Een_goed_begin_Woordenlijst_NL-Farsi.pdf#page=9;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,استامینوفن,,estāminofen,estɑminofen,Iranian pharmacies stock and answer to estāminofen,the US name -- not to paracetamol,2,fa-med-v1;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,چقدر بخورم؟,,cheqadr bekhoram?,tʃeqadr boxoram,,,2,fa-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,بالا می‌آورم,,bālā miyāvaram,bɑlɑ miɑvaram,,,2,fa-med-v1;ipa=espeak

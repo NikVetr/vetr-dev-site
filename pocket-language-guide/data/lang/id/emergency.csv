@@ -44,7 +44,7 @@ medical-conditions.my-injector-is-in-my-bag,Suntikan saya ada di tas,,suntˈikan
 medical-conditions.i-am-allergic-to-sulfa-drugs,Saya alergi obat sulfa,Saya alergi sulfonamida,sˈaja alˈɛrɡi ˈobat sˈulfa,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Apotek mana yang buka sekarang?,,apˈotək mˈana jaŋ bˈuka səkˈaraŋ,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Saya perlu obat untuk {},,sˈaja pˈɛrlu ˈobat ˌuntuk {},,,2,id-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Saya demam,,sˈaja dˈɛmam,,,2,id-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Saya demam,,sˈaja dˈɛmam,,,2,id-agent-v1;text-source=https://repositori.kemendikdasmen.go.id/25570/1/Mari%20Berbahasa%20Indonesia%20Antologi%20Bahan%20Siaran%20Bahasa%20Indonesia%20bagi%20Penutur%20Asing%20untuk%20Luar%20Negeri%20Arab.pdf#page=124;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Sepertinya saya kena malaria,,səpərtˈiɲa sˈaja kənˈa mˌalarˈia,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Saya perlu tes malaria,pemeriksaan darah malaria,sˈaja pˈɛrlu tˈɛs mˌalarˈia,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Saya diare,Mencret,sˈaja diˈarə,,,2,id-agent-v1;ipa=espeak
@@ -57,7 +57,7 @@ pharmacy-symptoms.how-much-should-i-take,Dosisnya berapa?,,dosˈisɲa bərˈapa,
 pharmacy-symptoms.i-am-vomiting,Saya muntah,,sˈaja mˈuntah,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,Oralit,,ɔrˈalit,"the generic name here, not a brand",,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Berapa kali sehari?,,bərˈapa kˈali səhˈari,,,2,id-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,Perut saya sakit,Sakit perut,pˈɛrut sˈaja sˈakit,,,2,id-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,Perut saya sakit,Sakit perut,pˈɛrut sˈaja sˈakit,,,2,id-agent-v1;text-source=https://repositori.kemendikdasmen.go.id/25570/1/Mari%20Berbahasa%20Indonesia%20Antologi%20Bahan%20Siaran%20Bahasa%20Indonesia%20bagi%20Penutur%20Asing%20untuk%20Luar%20Negeri%20Arab.pdf#page=124;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Saya batuk,,sˈaja bˈatuk,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.antihistamine,Antihistamin,CTM · cetirizine,ˌantihistˈamin,CTM never needs a prescription,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,Obat diare,Entrostop · Norit,ˈobat diˈarə,,,2,id-agent-v1;ipa=espeak

@@ -25,10 +25,11 @@ There is no per-pair file to write and none to keep in sync.
      production run. The `ipa=reviewed` marker covers pronunciation only.
      Raise the translation tier only when the recorded evidence supports it.
    - Use `text-source=<URL>` for a reference that confirms the exact primary
-     wording in context. Keep the generation label and put the source before
-     the final `ipa=` field. Check `text_alt`, variants and pronunciation
-     independently. Remove or replace the citation if the wording changes.
-     Adding a source does not record fluent review.
+     wording in context. When a source also supports the wording of `text_alt`,
+     record that evidence separately with `alt-source=<URL>`. Keep the generation
+     label and put each citation before the final `ipa=` field. Encode semicolons
+     in URLs as `%3B`. Check variants and pronunciation independently. Remove or
+     replace a citation if its wording changes. Record fluent review separately.
 3. Set `status` to `draft` while coverage is partial. The gallery shows real
    coverage from `data/coverage.json` rather than the declared status, so a
    language with no rows never offers a button that would produce an empty sheet.

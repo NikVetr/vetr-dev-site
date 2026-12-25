@@ -6402,9 +6402,9 @@ source and rest on rule 22 alone. `AR_WASL` was checked after the pausal -ah had
 stripped, so no -ah stem could match; it is now checked against the word as written
 (Equatorial Guinea's al-Istiwāʾīyah).
 
-Language coverage: every natural language has 1006–1012 of the 1012 concepts, and each
-blank is a finding its concept's note records (kosher in 16 languages, the strongest
-expletive in 23, Khmer's platform, the reader-side notes), not an omission.
+See [current language coverage](../data/coverage.json) for the per-language counts.
+The [concept notes](../data/concepts/) document gaps in dietary requests and
+optional expressions where evidence for the wording or register is missing.
 
 ## The owner's choices, and the literal that is only word for word
 

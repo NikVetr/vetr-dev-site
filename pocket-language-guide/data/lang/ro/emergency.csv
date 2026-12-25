@@ -1,13 +1,13 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-emergency-medical.help,Ajutor!,,ˌaʒutˈor,,,2,ro-agent-v1;ipa=espeak
+emergency-medical.help,Ajutor!,,ˌaʒutˈor,,,2,ro-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-Rum%C3%A4nisch%20Kapitel.pdf#page=41;ipa=espeak
 emergency-medical.please-call-an-ambulance,Vă rog chemați o ambulanță,,və rˈoɡ kemˈatsʲ o ˌambulˈantsə,,,2,ro-agent-v1;ipa=espeak
-emergency-medical.i-need-a-doctor,Am nevoie de un doctor,,am nevˈoje de un dˈoktor,,,2,ro-agent-v1;ipa=espeak
+emergency-medical.i-need-a-doctor,Am nevoie de un doctor,,am nevˈoje de un dˈoktor,,,2,ro-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital.pdf?download=true#page=8;ipa=espeak
 emergency-medical.i-am-sick,Sunt bolnav,,sunt bolnˈav,,,2,ro-agent-v1;fix=variants.csv speaker_gender=feminine Sunt bolnavă (the same wording);was=text_alt Sunt bolnavă (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;ipa=espeak
 emergency-medical.i-am-injured,Sunt rănit,,sunt rənˈit,,,2,ro-agent-v1;fix=variants.csv speaker_gender=feminine Sunt rănită (the same wording);was=text_alt Sunt rănită (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;ipa=espeak
 emergency-medical.it-hurts-here,Mă doare aici,,mə dˈɔaɾe aˈitʃʲ,,,2,ro-agent-v1;ipa=espeak
 emergency-medical.where-is-a-pharmacy,Unde este o farmacie?,,ˈunde jˌeste o fˌarmatʃˈie,,,2,ro-agent-v1;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,Vă rog duceți-mă la spital,,və rˈoɡ dˈutʃetsʲimə la spitˈal,,,2,ro-agent-v1;ipa=espeak
-emergency-medical.i-feel-unwell,Mă simt rău,,mə sˈimt rˈəʊ,,,2,ro-agent-v1;ipa=espeak
+emergency-medical.i-feel-unwell,Mă simt rău,,mə sˈimt rˈəʊ,,,2,ro-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital-rom.pdf?download=true#page=8;ipa=espeak
 emergency-medical.this-is-an-emergency,Este o urgență,,jˌeste o urdʒˈentsə,,,2,ro-agent-v1;ipa=espeak
 emergency-medical.i-am-having-a-severe-allergic-reaction,Am șoc anafilactic,Reacție alergică severă,am ʃˈok ˌanafilˈaktik,,,2,ro-agent-v1;ipa=espeak
 emergency-medical.i-cannot-breathe,Nu pot respira,,nu pot rˌespiɾˈa,,,2,ro-agent-v1;ipa=espeak
@@ -21,14 +21,14 @@ emergency-medical.i-think-a-bone-is-broken,Cred că am un os rupt,,krˈed kə am
 emergency-medical.please-call-my-emergency-contact,Vă rog sunați persoana mea de contact în caz de urgență,,və rˈoɡ sunˈatsʲ persˈɔana mea de kontˈakt ɨn kˈaz de urdʒˈentsə,,,2,ro-agent-v1;ipa=espeak
 emergency-medical.i-have-travel-insurance,Am asigurare de călătorie,,am ˌasiɡuɾˈaɾe de kˌələtˈoɾje,,,2,ro-agent-v1;ipa=espeak
 medical-conditions.i-am-diabetic,Sunt diabetic,,sunt djabˈetik,,,2,ro-agent-v1;fix=variants.csv speaker_gender=feminine Sunt diabetică (the same wording);was=text_alt Sunt diabetică (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;ipa=espeak
-medical-conditions.i-need-insulin,Am nevoie de insulină,,am nevˈoje de ˌinsulˈinə,,,2,ro-agent-v1;ipa=espeak
+medical-conditions.i-need-insulin,Am nevoie de insulină,,am nevˈoje de ˌinsulˈinə,,,2,ro-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital.pdf?download=true#page=8;ipa=espeak
 medical-conditions.i-have-asthma,Am astm,,am ˈastm,,,2,ro-agent-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Am o afecțiune cardiacă,,am o ˌafektsjˈune kardjˈakə,,,2,ro-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Sunt alergic la penicilină,,sunt alˈerdʒik la pˌenitʃilˈinə,,,2,ro-agent-v1;fix=variants.csv speaker_gender=feminine Sunt alergică la penicilină (the same wording);was=text_alt Sunt alergică la penicilină (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;ipa=espeak
 medical-conditions.i-have-epilepsy,Am epilepsie,,am ˌepilˈepsje,,,2,ro-agent-v1;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Am glicemia scăzută,,am ɡlˌitʃemˈia skəzˈutə,,,2,ro-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Am nevoie de inhalatorul meu,,am nevˈoje de ˌinhalatˈorul mˈeu,,,2,ro-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Sunt însărcinată,,sunt ˌɨnsərtʃinˈatə,,,2,ro-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Sunt însărcinată,,sunt ˌɨnsərtʃinˈatə,,,2,ro-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital-rom.pdf?download=true#page=8;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Am un autoinjector cu adrenalină,,am un ˌaʊtoˌinʒektˈor ku ˌadrenalˈinə,,,2,ro-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Iau medicamente pentru {},,jˈaʊ mˌedikamˈente pˌentru {},,,2,ro-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Iau anticoagulante,,jˈaʊ antikˌɔaɡulˈante,,,2,ro-agent-v1;ipa=espeak
@@ -50,7 +50,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Unde este o farmacie de gardă?
 pharmacy-symptoms.painkiller,calmant,,kalmˈant,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Am nevoie de rețetă?,,am nevˈoje de retsˈetə,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Am dureri de cap,,am duɾˈeɾʲ de kˈap,,,2,ro-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofen,pˌaɾatʃˌetamˈol,,,2,ro-agent-v1;text-source=https://www.anm.ro/_/_RCP/RCP_16897_09.09.26.pdf#page=2;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofen,pˌaɾatʃˌetamˈol,,,2,ro-agent-v1;text-source=https://www.anm.ro/_/_RCP/RCP_16897_09.09.26.pdf#page=2;alt-source=https://www.anm.ro/_/_RCP/RCP_16800_28.07.26.pdf#page=5;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Cât trebuie să iau?,,kˈɨt trˈebwiˌe sə jˈaʊ,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Vomit,,vomˈit,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,săruri de rehidratare,,səɾˈurʲ de rehˌidratˈaɾe,,,2,ro-agent-v1;ipa=espeak
@@ -64,7 +64,7 @@ pharmacy-symptoms.i-feel-dizzy,Mă simt amețit,,mə sˈimt ˌametsˈit,,,2,ro-a
 pharmacy-symptoms.ibuprofen,ibuprofen,,ˌibuprofˈen,,,2,ro-agent-v1;text-source=https://www.anm.ro/_/_RCP/RCP_16897_09.09.26.pdf#page=2;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Mă doare gâtul,,mə dˈɔaɾe ɡˈɨtul,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Pot obține acest medicament aici?,,pot obtsˈine atʃˌest mˌedikamˈent aˈitʃʲ,,,2,ro-agent-v1;ipa=espeak
-pharmacy-symptoms.bandage,bandaj,,bandˈaʒ,,,2,ro-agent-v1;ipa=espeak
+pharmacy-symptoms.bandage,bandaj,,bandˈaʒ,,,2,ro-agent-v1;text-source=https://mec.gov.md/sites/default/files/manual_limba_romana_a1_complet_compressed.pdf#page=151;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Durerea este severă,,duɾˈeɾea jˌeste sˈeveɾˌə,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.antiseptic,antiseptic,,antisˈeptik,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Am greață,,am ɡrˈeatsə,,,2,ro-agent-v1;ipa=espeak
@@ -76,7 +76,7 @@ pharmacy-symptoms.i-have-a-cut,Am o tăietură,,am o tˌəjetˈuɾə,,,2,ro-agen
 pharmacy-symptoms.antacid,antiacid,,antiatʃˈid,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Am o arsură,,am o arsˈuɾə,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Număr de zile de la început: {},,nˈumər de zˈile dˌela ˌɨntʃepˈut {},number of days since the start: {},"a label, so the number agrees with nothing",2,ro-agent-v1;fix=DEX '09 început 2 (Punct de plecare -- moment inițial ... De la (bun) început = din primele momente);fix=ro.wikipedia Numeral rev 17766397 (mai mult de 30 de oameni);was=A început acum {} zile (the plural -- wrong for one: o zi -- and from twenty: 20 de zile);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Alergie la medicamente: {} and Număr de nopți: {});row-corrections-v14;ipa=espeak
-pharmacy-symptoms.cough-medicine,sirop de tuse,,siɾˈop de tˈuse,,,2,ro-agent-v1;ipa=espeak
+pharmacy-symptoms.cough-medicine,sirop de tuse,,siɾˈop de tˈuse,,,2,ro-agent-v1;text-source=https://mec.gov.md/sites/default/files/manual_limba_romana_a1_complet_compressed.pdf#page=151;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Este sigur în timpul sarcinii?,,jˌeste sˈiɡur ɨn tˈimpul sˈartʃinˌiɪ,,,2,ro-agent-v1;ipa=espeak
 body-parts.head,cap,,kˈap,,,2,ro-agent-v1;ipa=espeak
 body-parts.stomach,stomac,,stomˈak,,,2,ro-agent-v1;ipa=espeak

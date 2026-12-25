@@ -1,5 +1,5 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-emergency-medical.help,Aiuto!,,ajˈuto,,,2,it-agent-v1;ipa=espeak
+emergency-medical.help,Aiuto!,,ajˈuto,,,2,it-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-Italienisch%20Kapitel.pdf#page=42;ipa=espeak
 emergency-medical.please-call-an-ambulance,"Chiami un'ambulanza, per favore",,"kjˈamɪ ʊnambʊlˈantsa, per favˈore",,,2,it-agent-v1;ipa=espeak
 emergency-medical.i-need-a-doctor,Ho bisogno di un medico,,o bizˈoɲɲo dɪ ʊn mˈɛdiko,,,2,it-agent-v1;ipa=espeak
 emergency-medical.i-am-sick,Sono malato,,sˌono malˈato,,,2,it-agent-v1;ipa=espeak
@@ -7,7 +7,7 @@ emergency-medical.i-am-injured,Sono ferito,,sˌono ferˈito,,,2,it-agent-v1;ipa=
 emergency-medical.it-hurts-here,Mi fa male qui,,mɪ fˈa mˈale kwˈi,,,2,it-agent-v1;ipa=espeak
 emergency-medical.where-is-a-pharmacy,Dov'è una farmacia?,,dovˈɛ ˌʊna farmatʃˈiːa,,,2,it-agent-v1;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,"Mi porti in ospedale, per favore",,"mɪ pˈɔrtɪ in ospedˈale, per favˈore",,,2,it-agent-v1;ipa=espeak
-lost-rescue.i-lost-my-passport,Ho perso il passaporto,,o pˈɛrso il passapˈɔrto,,,2,it-agent-v1;ipa=espeak
+lost-rescue.i-lost-my-passport,Ho perso il passaporto,,o pˈɛrso il passapˈɔrto,,,2,it-agent-v1;text-source=https://consstoccarda.esteri.it/wp-content/uploads/2023/06/FAQ-Passaporti.06.23.pdf#page=3;ipa=espeak
 lost-rescue.i-lost-my-phone,Ho perso il telefono,,o pˈɛrso il telˈɛfono,,,2,it-agent-v1;ipa=espeak
 lost-rescue.please-call-the-police,"Chiami la polizia, per favore",,"kjˈamɪ la politsˈia, per favˈore",,,2,it-agent-v1;ipa=espeak
 lost-rescue.we-are-here,Siamo qui,,sjˌamo kwˈi,,,2,it-agent-v1;ipa=espeak
@@ -47,7 +47,7 @@ medical-conditions.i-am-allergic-to-penicillin,Ho un'allergia alla penicillina,,
 medical-conditions.i-have-epilepsy,Ho l'epilessia,,o lepilessˈia,,,2,"it-agent-v1;was=text_alt Sono epilettico/a (the speaker's gender as a slash in a second wording; the text Ho l'epilessia is the same for every speaker);rule=a slash is not a wording -- the row's text already serves a woman and a man alike, so the slashed alternative is cleared rather than given a variant (speaker-variants.md);gender-alternatives-v1;ipa=espeak"
 medical-conditions.my-blood-sugar-is-low,Ho la glicemia bassa,Ho un'ipoglicemia,o la ɡlitʃemˈia bˈassa,,,2,it-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Mi serve il mio inalatore,Mi serve lo spray per l'asma,mɪ sˈɛrve il mˌio inalatˈore,,,2,it-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Sono incinta,,sˌono intʃˈinta,,,2,it-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Sono incinta,,sˌono intʃˈinta,,,2,it-agent-v1;text-source=https://www.scuolesenzapermesso.org/wp/wp-content/uploads/2013/05/CorsoEducCitt-ItaInglFranc.pdf#page=28;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Ho un autoiniettore di adrenalina,,o ʊn aʊtoinjettˈore dɪ adrenalˈina,,,2,it-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Prendo medicine per {},,prˈɛndo meditʃˈine pˈer {},,,2,it-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Prendo anticoagulanti,,prˈɛndo antikoaɡʊlˈantɪ,,,2,it-agent-v1;ipa=espeak
@@ -63,25 +63,25 @@ medical-conditions.my-injector-is-in-my-bag,Il mio autoiniettore è nella borsa,
 medical-conditions.i-am-allergic-to-sulfa-drugs,Ho un'allergia ai sulfamidici,,o ʊnallerdʒˈia aj sʊlfamˈiditʃɪ,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Quale farmacia è aperta adesso?,,kwˈale farmatʃˈiːa e apˈɛrta adˈɛsso,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Mi serve un farmaco per {},,mɪ sˈɛrve ʊn fˈarmako pˈer {},,,2,it-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Ho la febbre,,o la fˈɛbbre,,,2,it-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Ho la febbre,,o la fˈɛbbre,,,2,it-agent-v1;text-source=https://italiano-bello.com/wp-content/uploads/2022/10/Edilingua-VDC-A2-EN-specimen.pdf#page=30;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Ho la diarrea,,o la djarɾˈɛa,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Dov'è la farmacia di turno?,Dov'è una farmacia notturna?,dovˈɛ la farmatʃˈiːa dɪ tˈurno,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.painkiller,un antidolorifico,un analgesico,ʊn antidolorˈifiko,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Serve la ricetta?,,sˈɛrve la ritʃˈɛtta,,,2,it-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,Ho mal di testa,,o mˈal dɪ tˈɛsta,,,2,it-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,Ho mal di testa,,o mˈal dɪ tˈɛsta,,,2,it-agent-v1;text-source=https://italiano-bello.com/wp-content/uploads/2022/10/Edilingua-VDC-A2-EN-specimen.pdf#page=30;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,paracetamolo (Tachipirina),acetaminofene,paɾatʃetamˈolo,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Quanto devo prenderne?,,kwˈanto dˈɛvo prˈɛnderne,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Sto vomitando,,stˈɔ vomitˈando,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,sali reidratanti,soluzione reidratante orale,sˈalɪ rejdratˈantɪ,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Quante volte al giorno?,,kwˈante vˈɔlte al dʒˈorno,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Ho mal di stomaco,,o mˈal dɪ stˈɔmako,,,2,it-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Ho la tosse,,o la tˈosse,,,2,it-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Ho la tosse,,o la tˈosse,,,2,it-agent-v1;text-source=https://italiano-bello.com/wp-content/uploads/2022/10/Edilingua-VDC-A2-EN-specimen.pdf#page=30;ipa=espeak
 pharmacy-symptoms.antihistamine,un antistaminico,,ʊn antistamˈiniko,,,2,it-agent-v1;text-source=https://www.msdmanuals.com/it/casa/disturbi-immunitari/reazioni-allergiche-e-altri-disturbi-da-ipersensibilit%C3%A0/panoramica-sulle-reazioni-allergiche#:~:text=un%20antistaminico;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,un antidiarroico (loperamide),Imodium,ʊn antidjarɾˈɔiko,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Posso prenderlo insieme a {}?,,pˈɔsso prˈɛnderlo insɪˈɛme ˈaː {},,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Ho le vertigini,Mi gira la testa,o le vertˈidʒinɪ,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.ibuprofen,ibuprofene,Moment / Brufen,ibʊprofˈɛne,,,2,it-agent-v1;text-source=https://www.epicentro.iss.it/influenza/influenza;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,Ho mal di gola,,o mˈal dɪ ɡˈola,,,2,it-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,Ho mal di gola,,o mˈal dɪ ɡˈola,,,2,it-agent-v1;text-source=https://italiano-bello.com/wp-content/uploads/2022/10/Edilingua-VDC-A2-EN-specimen.pdf#page=30;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Avete questo farmaco?,,avˌete kwˌɛsto fˈarmako,,,2,it-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,una benda,un cerotto,ˌʊna bˈɛnda,,,2,it-agent-v1;text-source=https://www.msdmanuals.com/it/casa/patologie-della-cute/prurito-e-dermatite/dermatite-da-stasi#:~:text=una%20benda;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Il dolore è molto forte,,il dolˈore e mˈolto fˈɔrte,,,2,it-agent-v1;ipa=espeak
@@ -102,7 +102,7 @@ pharmacy-symptoms.i-need-a-malaria-test,Mi serve un test per la malaria,,mɪ sˈ
 police-consulate.where-is-the-police-station,Dov'è il commissariato?,Dov'è la stazione dei carabinieri?,dovˈɛ il kommissariˈato,,,2,it-agent-v1;ipa=espeak
 police-consulate.i-want-to-report-a-theft,Voglio denunciare un furto,,vˈoʎo denʊntʃˈare ʊn fˈurto,,,2,it-agent-v1;ipa=espeak
 police-consulate.my-bag-was-stolen,Mi hanno rubato la borsa,,mɪ ˌanno rʊbˈato la bˈorsa,,,2,it-agent-v1;ipa=espeak
-police-consulate.my-passport-was-stolen,Mi hanno rubato il passaporto,,mɪ ˌanno rʊbˈato il passapˈɔrto,,,2,it-agent-v1;ipa=espeak
+police-consulate.my-passport-was-stolen,Mi hanno rubato il passaporto,,mɪ ˌanno rʊbˈato il passapˈɔrto,,,2,it-agent-v1;text-source=https://it.usembassy.gov/wp-content/uploads/sites/230/2025/06/9-17-24-Emergency-Phrases-in-Italian.pdf#page=1;ipa=espeak
 police-consulate.someone-is-following-me,Qualcuno mi sta seguendo,,kwalkˈuno mɪ stˈa seɡwˈɛndo,,,2,it-agent-v1;ipa=espeak
 police-consulate.i-need-a-written-police-report,Mi serve la denuncia scritta,,mɪ sˈɛrve la denˈuntʃa skrˈitta,,,2,it-agent-v1;ipa=espeak
 police-consulate.i-want-to-contact-my-embassy,Voglio contattare la mia ambasciata,,vˈoʎo kontattˈare la mˌia ambaʃˈata,,,2,it-agent-v1;ipa=espeak

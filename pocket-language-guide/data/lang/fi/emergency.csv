@@ -28,7 +28,7 @@ medical-conditions.i-am-allergic-to-penicillin,Olen allerginen penisilliinille.,
 medical-conditions.i-have-epilepsy,Minulla on epilepsia.,,mˈinulla ˈon ˈepilˌepsia,I have epilepsy,epilepsia is the ordinary neutral Finnish word and carries no stigma,2,fi-agent-v1;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Verensokerini on matala.,,vˈerensˌokerˌini ˈon mˈatala,,,2,fi-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Tarvitsen inhalaattorini.,,tˈarvitsen ˈinhalˌaːttorˌini,,,2,fi-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Olen raskaana.,,ˈolen rˈaskaːna,,,2,fi-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Olen raskaana.,,ˈolen rˈaskaːna,,,2,fi-agent-v1;text-source=https://www.terveyskyla.fi/naistalo/gynekologinen-terveys/kohdunsuun-irtosolumuutokset-papa/usein-kysyttya-kohdunsuun-irtosolumuutoksista/usein-kysyttyja-kysymyksia-papa-naytteesta;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Minulla on adrenaliinikynä.,,mˈinulla ˈon ˈadrenalˌiːnikˌynæ,I have an adrenaline pen,"adrenaliinikynä is the Finnish generic; EpiPen, Jext and Emerade are the three brands sold in Finland, so no brand name would be right",2,fi-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Käytän lääkettä tähän: {}.,,kˈæytæn lˈæːkettæ tˈæhæn {},"lääke johonkin governs the illative, so the frame carries it on tähän",,2,fi-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Käytän verenohennuslääkettä.,,kˈæytæn vˈerenohˌennuslˌæːkettæ,I use blood-thinning medicine,verenohennuslääke is what patients and nurses say; antikoagulantti is the label term,2,fi-agent-v1;ipa=espeak
@@ -44,10 +44,10 @@ medical-conditions.my-injector-is-in-my-bag,Adrenaliinikynäni on laukussani.,,�
 medical-conditions.i-am-allergic-to-sulfa-drugs,Olen allerginen sulfalääkkeille.,,ˈolen ˈallerɡinen sˈulfalˌæːkkeille,sulfalääke is the Finnish name for a sulfonamide antibiotic,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Mikä apteekki on nyt auki?,,mˈikæ ˈapteːkki ˈon nˈyt ˈauki,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Tarvitsen lääkettä tähän: {}.,,tˈarvitsen lˈæːkettæ tˈæhæn {},,,2,fi-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Minulla on kuumetta.,,mˈinulla ˈoŋ kˈuːmetta,,,2,fi-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Minulla on kuumetta.,,mˈinulla ˈoŋ kˈuːmetta,,,2,fi-agent-v1;text-source=https://linnas.fi/wp-content/uploads/2019/09/Oikeesti_aikuisten_1.pdf#page=61;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Minulla on ripulia.,,mˈinulla ˈon rˈipulˌia,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Missä on päivystävä apteekki?,,mˈissæ ˈom pˈæivystˌævæ ˈapteːkki,where is the on-duty pharmacy?,"Finland runs a duty rota rather than 24-hour shops outside Helsinki, and päivystävä apteekki is the term a pharmacist answers to",2,fi-agent-v1;ipa=espeak
-pharmacy-symptoms.painkiller,särkylääke,kipulääke,sˈærkylˌæːke,painkiller,särkylääke is the over-the-counter shelf word,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/khp00010/ihoinfektiot#:~:text=s%C3%A4rkyl%C3%A4%C3%A4ke;ipa=espeak
+pharmacy-symptoms.painkiller,särkylääke,kipulääke,sˈærkylˌæːke,painkiller,särkylääke is the over-the-counter shelf word,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/khp00010/ihoinfektiot#:~:text=s%C3%A4rkyl%C3%A4%C3%A4ke;alt-source=https://www.terveyskirjasto.fi/ltt00186;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Tarvitaanko resepti?,,tˈarvitˌaːŋko rˈesepti,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Minulla on päänsärkyä.,,mˈinulla ˈom pˈæːnsærkˌyæ,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,parasetamoli,Panadol,pˈarasˌetamˌoli,Panadol and Para-Tabs are the names on Finnish shelves,,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/dlk00147;ipa=espeak
@@ -68,7 +68,7 @@ pharmacy-symptoms.bandage,haavaside,,hˈaːvasˌide,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Kipu on kova.,,kˈipu ˈoŋ kˈova,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.antiseptic,desinfiointiaine,,dˈesinfiˌointiˌaine,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Minulla on pahoinvointia.,,mˈinulla ˈom pˈahoinvˌointia,,,2,fi-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-rash,Minulla on ihottumaa.,,mˈinulla ˈon ˈihottumaː,,,2,fi-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-rash,Minulla on ihottumaa.,,mˈinulla ˈon ˈihottumaː,,,2,fi-agent-v1;text-source=https://linnas.fi/wp-content/uploads/2019/09/Oikeesti_aikuisten_1.pdf#page=61;ipa=espeak
 pharmacy-symptoms.before-or-after-food,Ennen ruokaa vai ruoan jälkeen?,,ˈennen rˈuokaː vˈai rˈuːan jˈælkeːn,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-think-it-is-infected,"Luulen, että se on tulehtunut.",,"lˈuːlen, ˈettæ sˈe ˈon tˈulehtunut",,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.motion-sickness-tablets,matkapahoinvointilääke,,mˈatkapahˌoinvointilˌæːke,,,2,fi-agent-v1;ipa=espeak
@@ -120,7 +120,7 @@ police-consulate.someone-is-following-me,Joku seuraa minua.,,jˈoku sˈeuraː m�
 police-consulate.i-need-a-written-police-report,Tarvitsen kirjallisen rikosilmoituksen.,,tˈarvitseŋ kˈirjallisen rˈikosˌilmoitˌuksen,,,2,fi-agent-v1;ipa=espeak
 police-consulate.i-want-to-contact-my-embassy,Haluan ottaa yhteyttä suurlähetystöön.,,hˈaluan ˈottaː ˈyhteyttæ sˈuːrlæhetˌystøːn,,,2,fi-agent-v1;ipa=espeak
 police-consulate.i-need-it-for-my-insurance,Tarvitsen sen vakuutusta varten.,,tˈarvitsen sˈen vˈakuːtˌusta vˈarten,,,2,fi-agent-v1;ipa=espeak
-police-consulate.i-need-an-interpreter,Tarvitsen tulkin.,,tˈarvitsen tˈulkin,,,2,fi-agent-v1;ipa=espeak
+police-consulate.i-need-an-interpreter,Tarvitsen tulkin.,,tˈarvitsen tˈulkin,,,2,fi-agent-v1;text-source=https://www.outokummunkaupunki.fi/wp-content/uploads/2024/05/%D0%9D%D0%B0%D1%88-%D0%BC%D1%83%D0%BD%D0%B8%D1%86%D0%B8%D0%BF%D0%B0%D0%BB%D0%B8%D1%82%D0%B5%D1%82-%E2%80%93-%D1%81%D0%BF%D1%80%D0%B0%D0%B2%D0%BE%D1%87%D0%BD%D0%B8%D0%BA-%D0%B4%D0%BB%D1%8F-%D0%B8%D0%BD%D0%BE%D1%81%D1%82%D1%80%D0%B0%D0%BD%D1%86%D0%B5%D0%B2-%D0%BA%D0%BE%D1%82%D0%BE%D1%80%D1%8B%D0%B5-%D0%BF%D0%B5%D1%80%D0%B5%D0%B5%D1%85%D0%B0%D0%BB%D0%B8-%D0%B2-%D0%A4%D0%B8%D0%BD%D0%BB%D1%8F%D0%BD%D0%B4%D0%B8%D1%8E-%D0%B8%D0%B7-%D0%B7%D0%B0-%D1%80%D1%83%D0%B1%D0%B5%D0%B6%D0%B0.pdf#page=32;ipa=espeak
 police-consulate.please-leave-me-alone,Jättäkää minut rauhaan.,,jˈættækæː mˈinut rˈauhaːn,,,2,fi-agent-v1;ipa=espeak
 police-consulate.i-was-robbed,Minut ryöstettiin.,,mˈinut rˈyøstettiːn,,,2,fi-agent-v1;ipa=espeak
 police-consulate.i-want-a-lawyer,Haluan asianajajan.,,hˈaluan ˈasiˌanajajan,,,2,fi-agent-v1;ipa=espeak

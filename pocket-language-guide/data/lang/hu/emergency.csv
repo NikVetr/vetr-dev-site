@@ -28,7 +28,7 @@ medical-conditions.i-am-allergic-to-penicillin,Allergiás vagyok a penicillinre,
 medical-conditions.i-have-epilepsy,Epilepsziás vagyok,,ˈɛpilɛpsiaːʃ vˈɑɟok,,,2,hu-agent-v1;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Alacsony a vércukorszintem,,ˈɑlɑtʃoɲ ˈɑ vˈeːrtsukorsintɛm,,,2,hu-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Szükségem van az inhalátoromra,,sˈykʃeːɡɛm vˈɑn ˈɑz ˈinhɑlaːtoromrɑ,,,2,hu-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Terhes vagyok,,tˈɛrhɛʃ vˈɑɟok,,,2,hu-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Terhes vagyok,,tˈɛrhɛʃ vˈɑɟok,,,2,hu-agent-v1;text-source=https://neak.gov.hu/pfile/file?inline=true&path=%2Fletoltheto%2FEOSZEF_letoltheto_doku%2F002254-2025-a-fej-nyaki-daganatok-kepalkoto-diagnosztikai-vizsgalatairol#page=85;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Adrenalin autoinjektort hordok magamnál,,ˈɑdrɛnɑlin ˈɑutoiɲɲɛktort hˈordok mˈɑɡɑmnaːl,"the descriptive term, not the EpiPen brand",,2,hu-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Gyógyszert szedek a következőre: {},,ɟˈoːɟsɛrt sˈɛdɛk ˈɑ kˈøvɛtkɛzøːrɛ {},,,2,hu-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Véralvadásgátlót szedek,,vˈeːrɑlvɑdaːʃɡaːtloːt sˈɛdɛk,,,2,hu-agent-v1;ipa=espeak
@@ -44,25 +44,25 @@ medical-conditions.my-injector-is-in-my-bag,Az injekciós tollam a táskámban v
 medical-conditions.i-am-allergic-to-sulfa-drugs,Allergiás vagyok a szulfonamidokra,,ˈɑllɛrɡiaːʃ vˈɑɟok ˈɑ sˈulfonɑmidokrɑ,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Melyik gyógyszertár van most nyitva?,,mˈɛjik ɟˈoːɟsɛrtaːr vˈɑn mˈoʃt ɲˈitvɑ,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Gyógyszert kérek a következőre: {},,ɟˈoːɟsɛrt kˈeːrɛk ˈɑ kˈøvɛtkɛzøːrɛ {},,,2,hu-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Lázam van,,lˈaːzɑm vˈɑn,,,2,hu-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Lázam van,,lˈaːzɑm vˈɑn,,,2,hu-agent-v1;text-source=https://www.hungarianpod101.com/lesson/absolute-beginner-14-i-have-a-sore-throat#:~:text=L%C3%A1zam%20van;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Hasmenésem van,,hˈɑʃmɛneːʃɛm vˈɑn,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Hol van ügyeletes gyógyszertár?,,hˈol vˈɑn ˈyɟɛlɛtɛʃ ɟˈoːɟsɛrtaːr,where is [an] on-duty pharmacy?,Hungary runs an ügyelet duty rota rather than 24h shops,2,hu-agent-v1;ipa=espeak
-pharmacy-symptoms.painkiller,fájdalomcsillapító,,fˈaːjdɑlomtʃillɑpiːtoː,,,2,hu-agent-v1;ipa=espeak
+pharmacy-symptoms.painkiller,fájdalomcsillapító,,fˈaːjdɑlomtʃillɑpiːtoː,,,2,hu-agent-v1;text-source=https://kme.org.ua/?dl=736082#page=56;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Kell hozzá recept?,,kˈɛll hˈozzaː rˈɛtsɛpt,,,2,hu-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,Fáj a fejem,,fˈaːj ˈɑ fˈɛjɛm,,,2,hu-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,Fáj a fejem,,fˈaːj ˈɑ fˈɛjɛm,,,2,hu-agent-v1;text-source=https://kme.org.ua/?dl=736082#page=58;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈɑrɑtsɛtɑmol,,,2,hu-agent-v1;text-source=https://egeszsegvonal.gov.hu/gyogyszerek-a-z/h/hazi-patika.html;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Mennyit kell bevennem?,,mˈɛɲɲit kˈɛll bˈɛvɛnnɛm,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Hányok,,hˈaːɲok,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,rehidráló só,,rˈɛhidraːloː ʃˈoː,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Napi hányszor?,,nˈɑpi hˈaːɲsor,,,2,hu-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,Fáj a hasam,,fˈaːj ˈɑ hˈɑʃɑm,,,2,hu-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Köhögök,,kˈøhøɡøk,,,2,hu-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,Fáj a hasam,,fˈaːj ˈɑ hˈɑʃɑm,,,2,hu-agent-v1;text-source=https://www.hungarianpod101.com/lesson/absolute-beginner-14-i-have-a-sore-throat#:~:text=F%C3%A1j%20a%20hasam;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Köhögök,,kˈøhøɡøk,,,2,hu-agent-v1;text-source=https://www.hungarianpod101.com/lesson/absolute-beginner-14-i-have-a-sore-throat#:~:text=K%C3%B6h%C3%B6g%C3%B6k;ipa=espeak
 pharmacy-symptoms.antihistamine,antihisztamin,,ˈɑntihistɑmin,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,hasmenés elleni gyógyszer,,hˈɑʃmɛneːʃ ˈɛllɛni ɟˈoːɟsɛr,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Szedhető ez együtt a következővel: {}?,,sˈɛdhɛtøː ˈɛz ˈɛɟɟytt ˈɑ kˈøvɛtkɛzøːvɛl {},,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Szédülök,,sˈeːdyløk,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.ibuprofen,ibuprofén,,ˈibuprofeːn,,,2,hu-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,Fáj a torkom,,fˈaːj ˈɑ tˈorkom,,,2,hu-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,Fáj a torkom,,fˈaːj ˈɑ tˈorkom,,,2,hu-agent-v1;text-source=https://kme.org.ua/?dl=736082#page=59;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Megkaphatom itt ezt a gyógyszert?,,mˈɛkkɑphɑtom ˈitt ˈɛst ˈɑ ɟˈoːɟsɛrt,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,kötszer,,kˈøtstsɛr,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Erős a fájdalom,,ˈɛrøːʃ ˈɑ fˈaːjdɑlom,,,2,hu-agent-v1;ipa=espeak

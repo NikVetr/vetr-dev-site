@@ -14,13 +14,13 @@ body-parts.stomach,お腹,,onaka,onaka,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.please-call-the-police,警察を呼んでください,,keisatsu o yonde kudasai,keisatsɯ o joɴde kɯdasai,,,2,japanese-reviewed-v6;ipa=hepburn
 emergency-medical.i-need-a-doctor,医者が必要です,,isha ga hitsuyō desu,iɕa ɡa çitsɯjoː desɯ,,,2,japanese-reviewed-v6;ipa=hepburn
 medical-conditions.i-have-asthma,喘息があります,,zensoku ga arimasu,zeɴsokɯ ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-have-a-fever,熱があります,,netsu ga arimasu,netsɯ ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-have-a-fever,熱があります,,netsu ga arimasu,netsɯ ɡa aɾimasɯ,,,2,ja-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=hepburn
 police-consulate.my-bag-was-stolen,かばんを盗まれました,,kaban o nusumaremashita,kabaɴ o nɯsɯmaɾemaɕita,,,2,ja-agent-v1;ipa=hepburn
 body-parts.back,背中,,senaka,senaka,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.we-are-here,私たちはここにいます,,watashitachi wa koko ni imasu,wataɕitatɕi wa koko ɲi imasɯ,,,2,japanese-reviewed-v6;ipa=hepburn
 emergency-medical.i-am-sick,病気です,,byōki desu,bjoːki desɯ,,,2,japanese-reviewed-v6;ipa=hepburn
 medical-conditions.i-have-a-heart-condition,心臓病があります,,shinzōbyō ga arimasu,ɕiɴzoːbjoː ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-have-diarrhea,下痢をしています,,geri o shiteimasu,ɡeɾi o ɕiteimasɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-have-diarrhea,下痢をしています,,geri o shiteimasu,ɡeɾi o ɕiteimasɯ,,,2,ja-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=hepburn
 police-consulate.my-passport-was-stolen,パスポートを盗まれました,,pasupōto o nusumaremashita,pasɯpoːto o nɯsɯmaɾemaɕita,,,2,ja-agent-v1;ipa=hepburn
 body-parts.throat,喉,,nodo,nodo,,,2,ja-agent-v1;ipa=hepburn
 emergency-medical.i-am-injured,けがをしました,,kega o shimashita,keɡa o ɕimaɕita,,,2,japanese-reviewed-v6;ipa=hepburn
@@ -44,7 +44,7 @@ body-parts.eye,目,,me,me,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.please-contact-rescue,救助隊に連絡してください,,kyūjotai ni renraku shite kudasai,kjɯːdʑotai ɲi ɾeɴɾakɯ ɕite kɯdasai,,,2,japanese-reviewed-v6;ipa=hepburn
 emergency-medical.please-take-me-to-a-hospital,病院に連れて行ってください,,byōin ni tsurete itte kudasai,bjoːiɴ ɲi tsɯɾete itte kɯdasai,,,2,japanese-reviewed-v6;ipa=hepburn
 medical-conditions.i-need-my-inhaler,吸入器が必要です,,kyūnyūki ga hitsuyō desu,kjɯːɲɯːki ɡa çitsɯjoː desɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-have-a-headache,頭が痛いです,,atama ga itai desu,atama ɡa itai desɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-have-a-headache,頭が痛いです,,atama ga itai desu,atama ɡa itai desɯ,,,2,ja-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=hepburn
 police-consulate.i-need-it-for-my-insurance,保険の手続きに必要です,,hoken no tetsuzuki ni hitsuyō desu,hokeɴ no tetsɯzɯki ɲi çitsɯjoː desɯ,,,2,ja-agent-v1;ipa=hepburn
 body-parts.ear,耳,,mimi,mimi,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.my-companion-is-missing,仲間が見つかりません,,nakama ga mitsukarimasen,nakama ɡa mitsɯkaɾimaseɴ,,,2,japanese-reviewed-v6;ipa=hepburn
@@ -69,30 +69,30 @@ pharmacy-symptoms.how-many-times-a-day,一日何回飲みますか？,,ichinichi
 police-consulate.please-notify-my-consulate,領事館に連絡してください,,ryōjikan ni renraku shite kudasai,ɾjoːdʑikaɴ ɲi ɾeɴɾakɯ ɕite kɯdasai,,,2,ja-agent-v1;ipa=hepburn
 body-parts.knee,膝,,hiza,çiza,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.this-card-lists-my-conditions,このカードに病名が書いてあります,,kono kādo ni byōmei ga kaite arimasu,kono kaːdo ɲi bjoːmei ɡa kaite aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-have-a-stomach-ache,お腹が痛いです,,onaka ga itai desu,onaka ɡa itai desɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-have-a-stomach-ache,お腹が痛いです,,onaka ga itai desu,onaka ɡa itai desɯ,,,2,ja-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=hepburn
 police-consulate.i-am-calling-the-police,警察を呼びます,,keisatsu o yobimasu,keisatsɯ o jobimasɯ,,,2,ja-agent-v1;ipa=hepburn
 body-parts.ankle,足首,,ashikubi,aɕikɯbi,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.this-is-my-medicine,これが私の薬です,,kore ga watashi no kusuri desu,koɾe ɡa wataɕi no kɯsɯɾi desɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-have-a-cough,咳が出ます,,seki ga demasu,seki ɡa demasɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-have-a-cough,咳が出ます,,seki ga demasu,seki ɡa demasɯ,,,2,ja-agent-v1;text-source=https://social-b.net/baiyu/en/conversationinhospitals20230325en/#:~:text=%E5%92%B3%E3%81%8C%E5%87%BA%E3%81%BE%E3%81%99;ipa=hepburn
 police-consulate.am-i-under-arrest,逮捕されているのですか？,,taiho sareteiru no desu ka?,taiho saɾeteiɾɯ no desɯ ka,,,2,ja-agent-v1;ipa=hepburn
 body-parts.skin,皮膚,肌,hifu,çiɸɯ,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.please-give-me-sugar-or-juice,砂糖かジュースをください,,satō ka jūsu o kudasai,satoː ka dʑɯːsɯ o kɯdasai,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.antihistamine,抗ヒスタミン薬,,kō hisutamin yaku,koː çisɯtamiɴ jakɯ,,,2,ja-agent-v1;text-source=https://www.msdmanuals.com/ja-jp/home/15-%E5%85%8D%E7%96%AB%E3%81%AE%E7%97%85%E6%B0%97/%E3%82%A2%E3%83%AC%E3%83%AB%E3%82%AE%E3%83%BC%E5%8F%8D%E5%BF%9C%E3%81%8A%E3%82%88%E3%81%B3%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE%E9%81%8E%E6%95%8F%E6%80%A7%E7%96%BE%E6%82%A3/%E3%82%A2%E3%83%AC%E3%83%AB%E3%82%AE%E3%83%BC%E5%8F%8D%E5%BF%9C%E3%81%AE%E5%A4%A7%E3%81%BE%E3%81%8B%E3%81%AA%E8%AA%AC%E6%98%8E#:~:text=%E6%8A%97%E3%83%92%E3%82%B9%E3%82%BF%E3%83%9F%E3%83%B3%E8%96%AC;ipa=hepburn
 police-consulate.no-thank-you-i-am-not-interested,いいえ、結構です,,"iie, kekkō desu","iːe, kekkoː desɯ",,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.inject-it-into-my-outer-thigh,太ももの外側に注射してください,,futomomo no sotogawa ni chūsha shite kudasai,ɸɯtomomo no sotoɡawa ɲi tɕɯːɕa ɕite kɯdasai,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.anti-diarrhea-medicine,下痢止め,,geridome,ɡeɾidome,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.anti-diarrhea-medicine,下痢止め,,geridome,ɡeɾidome,,,2,ja-agent-v1;text-source=https://partners-pamph.jnto.go.jp/simg/pamph/276.pdf#page=25;ipa=hepburn
 police-consulate.someone-attacked-me,誰かに襲われました,,dareka ni osowaremashita,daɾeka ɲi osowaɾemaɕita,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.my-blood-type-is,血液型は{}です,,ketsuekigata wa {} desu,ketsɯekiɡata wa {} desɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.is-this-safe-to-take-with,{}と一緒に飲んでも大丈夫ですか？,,{} to issho ni nonde mo daijōbu desu ka?,{} to iɕɕo ɲi noɴde mo daidʑoːbɯ desɯ ka,,,2,ja-agent-v1;ipa=hepburn
 police-consulate.i-did-not-agree-to-this-price,この値段には同意していません,,kono nedan ni wa dōi shiteimasen,kono nedaɴ ɲi wa doːi ɕiteimaseɴ,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.do-not-give-me,{}は使わないでください,,{} wa tsukawanaide kudasai,{} wa tsɯkawanaide kɯdasai,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-feel-dizzy,めまいがします,,memai ga shimasu,memai ɡa ɕimasɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-feel-dizzy,めまいがします,,memai ga shimasu,memai ɡa ɕimasɯ,,,2,ja-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=hepburn
 police-consulate.please-write-the-report-number,受理番号を書いてください,,juri bangō o kaite kudasai,dʑɯɾi baɴɡoː o kaite kɯdasai,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,アスピリンとイブプロフェンにアレルギーがあります,,asupirin to ibupurofen ni arerugī ga arimasu,asɯpiɾiɴ to ibɯpɯɾoɸeɴ ɲi aɾeɾɯɡiː ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.ibuprofen,イブプロフェン,,ibupurofen,ibɯpɯɾoɸeɴ,,,2,ja-agent-v1;text-source=https://www.mhlw.go.jp/content/001478036.pdf#page=76;ipa=hepburn
 police-consulate.it-happened-here,ここで起きました,,koko de okimashita,koko de okimaɕita,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.my-injector-is-in-my-bag,自己注射薬はかばんの中にあります,,jiko chūshayaku wa kaban no naka ni arimasu,dʑiko tɕɯːɕajakɯ wa kabaɴ no naka ɲi aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-have-a-sore-throat,喉が痛いです,,nodo ga itai desu,nodo ɡa itai desɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-have-a-sore-throat,喉が痛いです,,nodo ga itai desu,nodo ɡa itai desɯ,,,2,ja-agent-v1;text-source=https://social-b.net/baiyu/en/conversationinhospitals20230325en/#:~:text=%E5%96%89%E3%81%8C%E7%97%9B%E3%81%84%E3%81%A7%E3%81%99;ipa=hepburn
 police-consulate.may-i-have-a-copy-of-the-report,被害届のコピーをもらえますか？,,higai todoke no kopī o moraemasu ka?,çiɡai todoke no kopiː o moɾaemasɯ ka,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.i-am-allergic-to-sulfa-drugs,サルファ剤にアレルギーがあります,,sarufazai ni arerugī ga arimasu,saɾɯɸazai ɲi aɾeɾɯɡiː ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.can-i-get-this-medicine-here,この薬はここで買えますか？,,kono kusuri wa koko de kaemasu ka?,kono kɯsɯɾi wa koko de kaemasɯ ka,,,2,ja-agent-v1;ipa=hepburn
@@ -101,15 +101,15 @@ pharmacy-symptoms.bandage,包帯,,hōtai,hoːtai,,,2,ja-agent-v1;text-source=htt
 police-consulate.am-i-free-to-go,もう帰ってもいいですか？,,mō kaette mo ii desu ka?,moː kaette mo iː desɯ ka,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.the-pain-is-severe,痛みが強いです,,itami ga tsuyoi desu,itami ɡa tsɯjoi desɯ,,,2,ja-agent-v1;ipa=hepburn
 police-consulate.i-do-not-want-to-go-with-you,一緒に行きたくありません,,issho ni ikitaku arimasen,iɕɕo ɲi ikitakɯ aɾimaseɴ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.antiseptic,消毒薬,消毒液,shōdokuyaku,ɕoːdokɯjakɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-feel-nauseous,吐き気がします,,hakike ga shimasu,hakike ɡa ɕimasɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.antiseptic,消毒薬,消毒液,shōdokuyaku,ɕoːdokɯjakɯ,,,2,ja-agent-v1;text-source=https://partners-pamph.jnto.go.jp/simg/pamph/276.pdf#page=25;ipa=hepburn
+pharmacy-symptoms.i-feel-nauseous,吐き気がします,,hakike ga shimasu,hakike ɡa ɕimasɯ,,,2,ja-agent-v1;text-source=https://www.nara-edu.ac.jp/files/2022HandbookforInternationalStudents.pdf#page=38;ipa=hepburn
 pharmacy-symptoms.i-have-a-rash,発疹が出ています,,hasshin ga deteimasu,haɕɕiɴ ɡa deteimasɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.before-or-after-food,食前ですか、食後ですか？,,"shokuzen desu ka, shokugo desu ka?","ɕokɯzeɴ desɯ ka, ɕokɯɡo desɯ ka",,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.i-think-it-is-infected,感染しているかもしれません,,kansen shiteiru kamo shiremasen,kaɴseɴ ɕiteiɾɯ kamo ɕiɾemaseɴ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.motion-sickness-tablets,酔い止め,,yoidome,joidome,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.i-have-a-cut,切り傷があります,,kirikizu ga arimasu,kiɾikizɯ ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.antacid,胃薬,制酸薬,igusuri,iɡɯsɯɾi,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.i-have-a-burn,やけどをしました,,yakedo o shimashita,jakedo o ɕimaɕita,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.i-have-a-burn,やけどをしました,,yakedo o shimashita,jakedo o ɕimaɕita,,,2,ja-agent-v1;text-source=https://resources.mangolanguages.com/Homeschool/guide_japanese_1.pdf#page=156;ipa=hepburn
 pharmacy-symptoms.it-started-days-ago,{}日前からです,,{} nichi mae kara desu,{} ɲitɕi mae kaɾa desɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.cough-medicine,咳止め,,sekidome,sekidome,,,2,ja-agent-v1;text-source=https://www.msdmanuals.com/ja-jp/home/23-%E5%B0%8F%E5%85%90%E3%81%AE%E5%81%A5%E5%BA%B7%E4%B8%8A%E3%81%AE%E5%95%8F%E9%A1%8C/%E4%B9%B3%E5%85%90%E3%81%A8%E5%B9%BC%E5%85%90%E3%81%AE%E7%97%87%E7%8A%B6/%E5%B0%8F%E5%85%90%E3%81%AE%E3%81%9B%E3%81%8D#:~:text=%E5%92%B3%E6%AD%A2%E3%82%81;ipa=hepburn
 pharmacy-symptoms.is-this-safe-during-pregnancy,妊娠中でも飲めますか？,,ninshinchū demo nomemasu ka?,ɲiɴɕiɴtɕɯː demo nomemasɯ ka,,,2,ja-agent-v1;ipa=hepburn
@@ -125,7 +125,7 @@ lost-rescue.i-do-not-know-where-i-am,ここがどこかわかりません,,koko 
 emergency-medical.i-am-bleeding-badly,ひどく出血しています,,hidoku shukketsu shiteimasu,çidokɯ ɕɯkketsɯ ɕiteimasɯ,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.my-friend-is-hurt,友達がけがをしました,,tomodachi ga kega o shimashita,tomodatɕi ɡa keɡa o ɕimaɕita,,,2,ja-agent-v1;ipa=hepburn
 emergency-medical.i-have-chest-pain,胸が痛いです,,mune ga itai desu,mɯne ɡa itai desɯ,,,2,ja-agent-v1;ipa=hepburn
-lost-rescue.i-lost-my-wallet,財布をなくしました,,saifu o nakushimashita,saiɸɯ o nakɯɕimaɕita,,,2,ja-agent-v1;ipa=hepburn
+lost-rescue.i-lost-my-wallet,財布をなくしました,,saifu o nakushimashita,saiɸɯ o nakɯɕimaɕita,,,2,ja-agent-v1;text-source=https://www.lang.nagoya-u.ac.jp/nichigen/menu5_folder/jisshu/2016/2016.pdf#page=103;ipa=hepburn
 emergency-medical.this-person-is-unconscious,この人は意識がありません,,kono hito wa ishiki ga arimasen,kono çito wa iɕiki ɡa aɾimaseɴ,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.i-lost-my-bag,かばんをなくしました,,kaban o nakushimashita,kabaɴ o nakɯɕimaɕita,,,2,ja-agent-v1;ipa=hepburn
 emergency-medical.where-is-the-nearest-hospital,一番近い病院はどこですか？,,ichiban chikai byōin wa doko desu ka?,itɕibaɴ tɕikai bjoːiɴ wa doko desɯ ka,,,2,ja-agent-v1;ipa=hepburn

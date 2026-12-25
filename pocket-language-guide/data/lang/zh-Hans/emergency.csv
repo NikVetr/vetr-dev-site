@@ -1,7 +1,7 @@
 concept_id,text,text_alt,romanization_pinyin,ipa,literal,note,confidence,provenance
 emergency-medical.help,救命！,,jiùmìng!,tɕjoʊ˥˩miŋ˥˩,,,2,latex-reference-v2;ipa=pinyin
 lost-rescue.i-lost-my-passport,我的护照丢了,,wǒ de hùzhào diū le,wɔ˧˩˧ tɤ xu˥˩ʈʂɑʊ˥˩ tjoʊ˥ lɤ,,,2,latex-reference-v2;ipa=pinyin
-medical-conditions.i-am-diabetic,我有糖尿病,,wǒ yǒu tángniàobìng,wɔ˧˩˧ joʊ˧˩˧ tʰɑŋ˧˥njɑʊ˥˩piŋ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
+medical-conditions.i-am-diabetic,我有糖尿病,,wǒ yǒu tángniàobìng,wɔ˧˩˧ joʊ˧˩˧ tʰɑŋ˧˥njɑʊ˥˩piŋ˥˩,,,2,zh-Hans-agent-v1;text-source=https://wjw.hubei.gov.cn/bmdt/ztzl/fkxxgzbdgrfyyq/jkkp/202002/t20200218_2104396.shtml;ipa=pinyin
 pharmacy-symptoms.which-pharmacy-is-open-now,现在哪家药店开门？,,xiànzài nǎ jiā yàodiàn kāimén?,ɕjɛn˥˩tsaɪ˥˩ na˧˩˧ tɕja˥ jɑʊ˥˩tjɛn˥˩ kʰaɪ˥mən˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 police-consulate.where-is-the-police-station,派出所在哪里？,,pàichūsuǒ zài nǎlǐ?,pʰaɪ˥˩ʈʂʰu˥swɔ˧˩˧ tsaɪ˥˩ na˧˩˧li˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.head,头,,tóu,tʰoʊ˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
@@ -44,7 +44,7 @@ body-parts.eye,眼睛,,yǎnjing,jɛn˧˩˧tɕiŋ,,,2,zh-Hans-agent-v1;ipa=pinyin
 emergency-medical.please-take-me-to-a-hospital,请带我去医院,,qǐng dài wǒ qù yīyuàn,tɕʰiŋ˧˩˧ taɪ˥˩ wɔ˧˩˧ tɕʰy˥˩ i˥ɥœn˥˩,,,2,latex-reference-v2;ipa=pinyin
 lost-rescue.please-contact-rescue,请联系救援队,,qǐng liánxì jiùyuánduì,tɕʰiŋ˧˩˧ ljɛn˧˥ɕi˥˩ tɕjoʊ˥˩ɥœn˧˥tweɪ˥˩,,,2,latex-reference-v2;ipa=pinyin
 medical-conditions.i-need-my-inhaler,我需要哮喘喷雾,,wǒ xūyào xiàochuǎn pēnwù,wɔ˧˩˧ ɕy˥jɑʊ˥˩ ɕjɑʊ˥˩ʈʂʰwan˧˩˧ pʰən˥u˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.i-have-a-headache,我头疼,,wǒ tóu téng,wɔ˧˩˧ tʰoʊ˧˥ tʰɤŋ˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.i-have-a-headache,我头疼,,wǒ tóu téng,wɔ˧˩˧ tʰoʊ˧˥ tʰɤŋ˧˥,,,2,zh-Hans-agent-v1;text-source=https://www.kpic.or.jp/content/files/shichoson/nihongo/nihongo_class1-chinese.pdf#page=19;ipa=pinyin
 police-consulate.i-need-it-for-my-insurance,我的保险需要这个,,wǒ de bǎoxiǎn xūyào zhège,wɔ˧˩˧ tɤ pɑʊ˧˩˧ɕjɛn˧˩˧ ɕy˥jɑʊ˥˩ ʈʂɤ˥˩kɤ,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.ear,耳朵,,ěrduo,ɑɻ˧˩˧twɔ,,,2,zh-Hans-agent-v1;ipa=pinyin
 lost-rescue.my-companion-is-missing,我的同伴不见了,,wǒ de tóngbàn bú jiàn le,wɔ˧˩˧ tɤ tʰʊŋ˧˥pan˥˩ pu˧˥ tɕjɛn˥˩ lɤ,,,2,latex-reference-v2;ipa=pinyin
@@ -69,7 +69,7 @@ pharmacy-symptoms.how-many-times-a-day,一天吃几次？,,yì tiān chī jǐ c�
 police-consulate.please-notify-my-consulate,请通知我的领事馆,,qǐng tōngzhī wǒ de lǐngshìguǎn,tɕʰiŋ˧˩˧ tʰʊŋ˥ʈʂɨ˥ wɔ˧˩˧ tɤ liŋ˧˩˧ʂɨ˥˩kwan˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.knee,膝盖,,xīgài,ɕi˥kaɪ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.this-card-lists-my-conditions,这张卡上有我的病史,,zhè zhāng kǎ shàng yǒu wǒ de bìngshǐ,ʈʂɤ˥˩ ʈʂɑŋ˥ kʰa˧˩˧ ʂɑŋ˥˩ joʊ˧˩˧ wɔ˧˩˧ tɤ piŋ˥˩ʂɨ˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.i-have-a-stomach-ache,我肚子疼,,wǒ dùzi téng,wɔ˧˩˧ tu˥˩tsɯ tʰɤŋ˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.i-have-a-stomach-ache,我肚子疼,,wǒ dùzi téng,wɔ˧˩˧ tu˥˩tsɯ tʰɤŋ˧˥,,,2,zh-Hans-agent-v1;text-source=https://www.kpic.or.jp/content/files/shichoson/nihongo/nihongo_class1-chinese.pdf#page=19;ipa=pinyin
 police-consulate.i-am-calling-the-police,我要报警了,,wǒ yào bàojǐng le,wɔ˧˩˧ jɑʊ˥˩ pɑʊ˥˩tɕiŋ˧˩˧ lɤ,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.ankle,脚踝,,jiǎohuái,tɕjɑʊ˧˩˧xwaɪ˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.this-is-my-medicine,这是我的药,,zhè shì wǒ de yào,ʈʂɤ˥˩ ʂɨ˥˩ wɔ˧˩˧ tɤ jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin

@@ -1,7 +1,7 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-emergency-medical.help,Pomocy!,,pɔmˈɔtsɨ,,,2,pl-agent-v1;ipa=espeak
+emergency-medical.help,Pomocy!,,pɔmˈɔtsɨ,,,2,pl-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-Polnisch%20Kapitel.pdf#page=41;ipa=espeak
 emergency-medical.please-call-an-ambulance,Proszę wezwać pogotowie,,prˈɔʃɛ vˈɛzvatɕ pˌɔɡɔtˈɔvʲɛ,,,2,pl-agent-v1;ipa=espeak
-emergency-medical.i-need-a-doctor,Potrzebuję lekarza,,pˌɔtʃɛbˈujɛ lɛkˈaʒa,,,2,pl-agent-v1;ipa=espeak
+emergency-medical.i-need-a-doctor,Potrzebuję lekarza,,pˌɔtʃɛbˈujɛ lɛkˈaʒa,,,2,pl-agent-v1;text-source=https://cdn.who.int/media/docs/librariesprovider2/country-sites/poland/my-health-booklet-companion-uk-po-ruc583a68a031a4b7ea17ae6d5412193e0.pdf?download=true#page=8;ipa=espeak
 emergency-medical.i-am-sick,Jestem chory,,jˌɛstɛm xˈɔrɨ,I am ill,,2,"pl-agent-v1;fix=variants.csv speaker_gender=feminine Jestem chora (the same wording);was=text_alt Jestem chora (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;fix=Słownik języka polskiego PWN (sjp.pwn.pl) chory I 1 (dotknięty chorobą);was=literal masculine -- a woman says chora (a translator's note on the speaker's gender, printed where a back-translation belongs -- variants.csv speaker_gender=feminine Jestem chora serves a woman);rule=literal prints on the card as a back-translation of the base row's own words, which the speaker_gender=feminine variant inherits (its literal is blank) -- the speaker's gender is the variants' to serve, not a note in a printed column;row-corrections-v17;ipa=espeak"
 emergency-medical.i-am-injured,Jestem ranny,,jˌɛstɛm rˈannɨ,I am wounded,,2,"pl-agent-v1;fix=variants.csv speaker_gender=feminine Jestem ranna (the same wording);was=text_alt Jestem ranna (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;fix=Słownik języka polskiego PWN (sjp.pwn.pl) ranny I (taki, który odniósł rany);was=literal masculine -- a woman says ranna (a translator's note on the speaker's gender, printed where a back-translation belongs -- variants.csv speaker_gender=feminine Jestem ranna serves a woman);rule=literal prints on the card as a back-translation of the base row's own words, which the speaker_gender=feminine variant inherits (its literal is blank) -- the speaker's gender is the variants' to serve, not a note in a printed column;row-corrections-v17;ipa=espeak"
 emergency-medical.it-hurts-here,Tutaj boli,,tˈutaj bˈɔli,,,2,pl-agent-v1;ipa=espeak
@@ -28,7 +28,7 @@ medical-conditions.i-am-allergic-to-penicillin,Mam alergię na penicylinę,,mˈa
 medical-conditions.i-have-epilepsy,Mam padaczkę,,mˈam padˈatʃkɛ,,,2,pl-med-v1;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Mam niski poziom cukru,,mˈam ɲˈiski pˈɔʑɔm tsˈukru,,,2,pl-med-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Potrzebuję inhalatora,,pˌɔtʃɛbˈujɛ ˌinxalatˈɔra,,,2,pl-med-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Jestem w ciąży,,jˌɛstɛm f tɕˈɔ̃ʒɨ,"a prepositional phrase, so it carries no gender agreement",,2,pl-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Jestem w ciąży,,jˌɛstɛm f tɕˈɔ̃ʒɨ,"a prepositional phrase, so it carries no gender agreement",,2,pl-agent-v1;text-source=https://cdn.who.int/media/docs/librariesprovider2/country-sites/poland/my-health-booklet-companion-uk-po-ruc583a68a031a4b7ea17ae6d5412193e0.pdf?download=true#page=8;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Mam przy sobie wstrzykiwacz z adrenaliną,,mˈam pʃɨ sˈɔbjɛ fstʃɨkˈivadʒ z ˌadrɛnalˈinɔ̃,I have an adrenaline auto-injector with me,,2,pl-med-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Biorę leki na to: {},,bjˈɔrɛ lˈɛki nˈatɔ {},,,2,pl-med-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Biorę leki przeciwzakrzepowe,,bjˈɔrɛ lˈɛki pʃˌɛtɕivzˌakʃɛpˈɔvɛ,,,2,pl-med-v1;ipa=espeak
@@ -44,27 +44,27 @@ medical-conditions.my-injector-is-in-my-bag,Wstrzykiwacz jest w mojej torbie,,fs
 medical-conditions.i-am-allergic-to-sulfa-drugs,Mam alergię na sulfonamidy,,mˈam alˈɛrɡjɛ na sˌulfɔnamˈidɨ,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Która apteka jest teraz otwarta?,,ktˌura aptˈɛka jɛst tˈɛras ɔtfˈarta,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Potrzebuję leku na to: {},,pˌɔtʃɛbˈujɛ lˈɛku nˈatɔ {},,,2,pl-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Mam gorączkę,,mˈam ɡɔrˈɔntʃkɛ,,,2,pl-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Mam gorączkę,,mˈam ɡɔrˈɔntʃkɛ,,,2,pl-agent-v1;text-source=https://en.ug.edu.pl/study/study-guide/basic-expressions#:~:text=Mam%20gor%C4%85czk%C4%99;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Chyba mam malarię,,xˈɨba mˈam malˈarjɛ,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Potrzebuję testu na malarię,,pˌɔtʃɛbˈujɛ tˈɛstu na malˈarjɛ,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Mam biegunkę,,mˈam bjɛɡˈuŋkɛ,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Gdzie jest apteka całodobowa?,,ɡdʑˈɛ jɛst aptˈɛka tsˌawɔdɔbˈɔva,Poland has round-the-clock pharmacies as well as a duty rota,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.painkiller,lek przeciwbólowy,,lˈɛk pʃˌɛtɕivbulˈɔvɨ,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Czy potrzebna jest recepta?,,tʃɨ pɔtʃˈɛbna jɛst rɛtsˈɛpta,,,2,pl-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,Boli mnie głowa,,bˈɔli mɲɛ ɡwˈɔva,,,2,pl-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,Boli mnie głowa,,bˈɔli mɲɛ ɡwˈɔva,,,2,pl-agent-v1;text-source=https://startpolish.pl/wp-content/uploads/2017/12/START-3-Zeszyt-lektora-pdf.pdf#page=147;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˌaratsɛtˈamɔl,the Polish name for acetaminophen,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Ile mam brać?,,ˈilɛ mˈam brˈatɕ,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Wymiotuję,,vˌɨmjɔtˈujɛ,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,elektrolity,,ˌɛlɛktrɔlˈitɨ,what Polish pharmacies sell oral rehydration salts as,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Ile razy dziennie?,,ˈilɛ rˈazɨ dʑˈɛnɲɛ,,,2,pl-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,Boli mnie brzuch,,bˈɔli mɲɛ bʒˈux,,,2,pl-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Mam kaszel,,mˈam kˈaʃɛl,,,2,pl-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,Boli mnie brzuch,,bˈɔli mɲɛ bʒˈux,,,2,pl-agent-v1;text-source=https://startpolish.pl/wp-content/uploads/2017/12/START-3-Zeszyt-lektora-pdf.pdf#page=147;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Mam kaszel,,mˈam kˈaʃɛl,,,2,pl-agent-v1;text-source=https://en.ug.edu.pl/study/study-guide/basic-expressions#:~:text=Mam%20kaszel;ipa=espeak
 pharmacy-symptoms.antihistamine,lek przeciwhistaminowy,,lˈɛk pʃˌɛtɕifxˌistaminˈɔvɨ,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,lek na biegunkę,,lˈɛk na bjɛɡˈuŋkɛ,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Czy można to brać z tym: {},,tʃɨ mˈɔʒna tɔ brˈatɕ s tˈɨm {},,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Kręci mi się w głowie,,krˈɛɲtɕi mi ɕɛ w ɡwˈɔvʲɛ,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.ibuprofen,ibuprofen,,ˌibuprˈɔfɛn,,,2,pl-med-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,Boli mnie gardło,,bˈɔli mɲɛ ɡˈardwɔ,,,2,pl-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,Boli mnie gardło,,bˈɔli mɲɛ ɡˈardwɔ,,,2,pl-agent-v1;text-source=https://startpolish.pl/wp-content/uploads/2017/12/START-3-Zeszyt-lektora-pdf.pdf#page=147;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Czy dostanę tu ten lek?,,tʃɨ dɔstˈanɛ tˈu tɛn lˈɛk,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,bandaż,,bˈandaʃ,,,2,pl-agent-v1;text-source=https://static.zpe.gov.pl/portal/f/res/R3A1eMulXuqhw/1/28eqMqpIsOJihgXy9W64FFsyTizI0tD3/Pakiet-edukacyjny_-_I-III.pdf#page=16;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Ból jest silny,,bˈul jɛst ɕˈilnɨ,,,2,pl-agent-v1;ipa=espeak
@@ -122,7 +122,7 @@ police-consulate.someone-is-following-me,Ktoś mnie śledzi,,ktˈɔɕ mɲɛ ɕl�
 police-consulate.i-need-a-written-police-report,Potrzebuję protokołu z policji,,pˌɔtʃɛbˈujɛ prˌɔtɔkˈɔwu s pɔlˈitsji,,,2,pl-agent-v1;ipa=espeak
 police-consulate.i-want-to-contact-my-embassy,Chcę się skontaktować z moją ambasadą,,xtsˈɛ ɕɛ skˌɔntaktˈɔvadʑ z mˈɔjɔ̃ ˌambasˈadɔ̃,,,2,pl-agent-v1;ipa=espeak
 police-consulate.i-need-it-for-my-insurance,Potrzebuję tego do ubezpieczenia,,pˌɔtʃɛbˈujɛ tˌɛɡɔ dɔ ˌubɛspʲɛtʃˈɛɲa,,,2,pl-agent-v1;ipa=espeak
-police-consulate.i-need-an-interpreter,Potrzebuję tłumacza,,pˌɔtʃɛbˈujɛ twumˈatʃa,,,2,pl-agent-v1;ipa=espeak
+police-consulate.i-need-an-interpreter,Potrzebuję tłumacza,,pˌɔtʃɛbˈujɛ twumˈatʃa,,,2,pl-agent-v1;text-source=https://www.nyc.gov/assets/immigrants/downloads/pdf/KYR-with-ICE_Booklet_2025_PO.pdf#page=11;ipa=espeak
 police-consulate.please-leave-me-alone,Proszę mnie zostawić w spokoju,,prˈɔʃɛ mɲɛ zɔstˈavitɕ f spɔkˈɔju,,,2,pl-agent-v1;ipa=espeak
 police-consulate.i-was-robbed,Okradli mnie,,ɔkrˈadli mɲɛ,they robbed me,,2,pl-agent-v1;ipa=espeak
 police-consulate.i-want-a-lawyer,Chcę adwokata,,xtsˈɛ ˌadvɔkˈata,,,2,pl-agent-v1;ipa=espeak

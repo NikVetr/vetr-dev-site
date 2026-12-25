@@ -10,7 +10,7 @@ emergency-medical.please-take-me-to-a-hospital,"Leve-me a um hospital, por favor
 emergency-medical.i-feel-unwell,Sinto-me mal,Estou me sentindo mal,sˈiŋtʊmy mˈaʊ,,,2,pt-agent-v1;ipa=espeak
 emergency-medical.this-is-an-emergency,É uma emergência,,ɛ ˌumæ ˌemeɾəʒˈeɪŋsjæ,,,2,pt-agent-v1;ipa=espeak
 emergency-medical.i-am-having-a-severe-allergic-reaction,Estou com anafilaxia: reação alérgica grave,Reação alérgica grave!,estˌow koŋ ˌænafˌilaksˈiæ xˌeasˈɐ̃ʊ̃ ˌalˈɛɾəʒikæ ɡrˈavy,,,2,pt-agent-v1;ipa=espeak
-emergency-medical.i-cannot-breathe,Não consigo respirar,,nˌɐ̃ʊ̃ kˌoŋsˈiɡʊ xˌespiɾˈar,,,2,pt-agent-v1;ipa=espeak
+emergency-medical.i-cannot-breathe,Não consigo respirar,,nˌɐ̃ʊ̃ kˌoŋsˈiɡʊ xˌespiɾˈar,,,2,pt-agent-v1;text-source=https://goiaslibras.educacao.go.gov.br/sinal/respirar;ipa=espeak
 emergency-medical.i-am-bleeding-badly,Estou a sangrar muito,Estou sangrando muito,estˌow a sɐ̃ŋɡrˈar mwˈiŋtʊ,,,2,pt-agent-v1;ipa=espeak
 emergency-medical.i-have-chest-pain,Tenho dor no peito,,tˌeɲʊ dˈor nʊ pˈeɪtʊ,,,2,pt-agent-v1;ipa=espeak
 emergency-medical.this-person-is-unconscious,Esta pessoa está inconsciente,,ˌɛstæ pˌesˈoæ estˌa ˌiŋkoŋsiˈeɪŋtʃy,,,2,pt-agent-v1;ipa=espeak
@@ -44,27 +44,27 @@ medical-conditions.my-injector-is-in-my-bag,A minha caneta de adrenalina está n
 medical-conditions.i-am-allergic-to-sulfa-drugs,Sou alérgico a sulfamidas,,sow ˌalˈɛɾəʒikw a sˌuwfæmˈidæs,,,2,pt-agent-v1;fix=variants.csv speaker_gender=feminine Sou alérgica a sulfamidas (the woman's whole sentence -- its own row);fix=Priberam sulfa (nome feminino -- Nome genérico dos compostos orgânicos azotados e sulfurados utilizados em medicina contra as doenças infecciosas = SULFAMIDA -- redução de sulfamida);was=text_alt Sou alérgica · sulfas (the feminine adjective alone and a second word for the same drugs joined by a middle dot -- not a sentence anyone says -- the feminine is the variant row's and sulfa is the text's sulfamida shortened);rule=the speaker's gender is the variants' to serve (speaker-variants.md cleanup table) -- text_alt holds a second whole wording or nothing;row-corrections-v17;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Que farmácia está aberta agora?,,ky fˌaɾəmˈasjæ estˌa ˌabˈɛɾətæ ˌaɡˈɔɾæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Preciso de um medicamento para {},,prˌesˈizʊ dʒj ũŋ mˌedʒikæmˈeɪŋtʊ pˌaɾæ {},,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Tenho febre,,tˌeɲʊ fˈɛbry,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Tenho febre,,tˌeɲʊ fˈɛbry,,,2,pt-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Acho que tenho malária,paludismo,ˈaʃʊ ky tˌeɲʊ mˌalˈaɾjæ,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Preciso de um teste de malária,,prˌesˈizʊ dʒj ũŋ tˈɛstʃy dʒy mˌalˈaɾjæ,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Tenho diarreia,,tˌeɲʊ dʒˌiaxˈɛɪæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Onde há uma farmácia de serviço?,farmácia 24 horas · de plantão,ˌoŋdʒy a ˌumæ fˌaɾəmˈasjæ dʒy sˌeɾəvˈisʊ,night/weekend duty rota,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.painkiller,analgésico,comprimido para as dores,ˌænaʊʒˈɛzikʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/assuntos-especiais/cirurgia/cirurgia#:~:text=analg%C3%A9sico;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,É preciso receita médica?,,ɛ prˌesˈizʊ xˌesˈeɪtæ mˈɛdʒikæ,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,Tenho dor de cabeça,,tˌeɲʊ dˈor dʒy kˌabˈesæ,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofeno,pˌaɾasˌetɐ̃mˈɔl,,,2,pt-agent-v1;text-source=https://www.sns24.gov.pt/pt/tema/sintomas/febre/;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,Tenho dor de cabeça,,tˌeɲʊ dˈor dʒy kˌabˈesæ,,,2,pt-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofeno,pˌaɾasˌetɐ̃mˈɔl,,,2,pt-agent-v1;text-source=https://www.sns24.gov.pt/pt/tema/sintomas/febre/;alt-source=https://bvsms.saude.gov.br/bvs/publicacoes/relacao_nac_med_essenciais.pdf#page=17;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Que quantidade devo tomar?,,ky kwˌɐ̃ŋtʃidˈadʒy dˈevʊ tomˈar,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Estou a vomitar,Estou vomitando,estˌow a vˌomitˈar,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,sais de reidratação oral,soro de reidratação oral,sˈaɪz dʒy xˌeidrˌatasˈɐ̃ʊ̃ oɾˈaʊ,,,2,pt-agent-v1;text-source=https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha/publicacoes/manejo-do-paciente-com-diarreia-cartaz#page=1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Quantas vezes por dia?,,kwˈɐ̃ŋtæz vˈezys por dʒˈiæ,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,Tenho dor de barriga,,tˌeɲʊ dˈor dʒy bˌaxˈiɡæ,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Tenho tosse,,tˌeɲʊ tˈɔsy,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,Tenho dor de barriga,,tˌeɲʊ dˈor dʒy bˌaxˈiɡæ,,,2,pt-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Tenho tosse,,tˌeɲʊ tˈɔsy,,,2,pt-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=espeak
 pharmacy-symptoms.antihistamine,anti-histamínico,,ɐ̃ŋtʃˈiˌistæminikʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/doen%C3%A7as-imunol%C3%B3gicas/rea%C3%A7%C3%B5es-al%C3%A9rgicas-e-outras-doen%C3%A7as-relacionadas-%C3%A0-hipersensibilidade/considera%C3%A7%C3%B5es-gerais-sobre-rea%C3%A7%C3%B5es-al%C3%A9rgicas#:~:text=anti-histam%C3%ADnico;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,antidiarreico,loperamida,ˌɐ̃ŋtʃidʒˌiaxˈeɪkʊ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Posso tomar isto com {}?,,pˌɔsʊ tomˈaɾ ˈistʊ koŋ {},,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Estou com tonturas,,estˌow koŋ tˌoŋtˈuɾæs,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.ibuprofen,ibuprofeno,,ˌibuprofˈenʊ,,,2,pt-agent-v1;text-source=https://www.sns24.gov.pt/pt/tema/sintomas/febre/;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,Tenho dor de garganta,,tˌeɲʊ dˈor dʒy ɡˌaɾəɡˈɐ̃ŋtæ,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,Tenho dor de garganta,,tˌeɲʊ dˈor dʒy ɡˌaɾəɡˈɐ̃ŋtæ,,,2,pt-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/7.pdf#page=2;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Posso comprar este medicamento aqui?,,pˌɔsʊ komprˈaɾ ˌestʃy mˌedʒikæmˈeɪŋtw akˈi,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,ligadura,atadura · penso · curativo,lˌiɡadˈuɾæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,A dor é muito forte,,a dˈoɾ ɛ mwˈiŋtʊ fˈɔɾətʃy,,,2,pt-agent-v1;ipa=espeak
@@ -122,7 +122,7 @@ police-consulate.someone-is-following-me,Alguém está a seguir-me,Alguém está
 police-consulate.i-need-a-written-police-report,Preciso da queixa por escrito,boletim de ocorrência,prˌesˈizʊ da kˈeɪʃæ poɾ ˌeskrˈitʊ,,,2,pt-agent-v1;ipa=espeak
 police-consulate.i-want-to-contact-my-embassy,Quero contactar a minha embaixada,contatar,kˈɛɾʊ kˌoŋtaktˈaɾ a mˌiɲæ ˌeɪmbaɪʃˈadæ,,,2,pt-agent-v1;ipa=espeak
 police-consulate.i-need-it-for-my-insurance,Preciso disto para o seguro,,prˌesˈizʊ dʒˈistʊ pˌaɾæ ʊ sˌeɡˈuɾʊ,,,2,pt-agent-v1;ipa=espeak
-police-consulate.i-need-an-interpreter,Preciso de um intérprete,,prˌesˈizʊ dʒj ũŋ ˌiŋtˈɛɾəpretʃy,,,2,pt-agent-v1;ipa=espeak
+police-consulate.i-need-an-interpreter,Preciso de um intérprete,,prˌesˈizʊ dʒj ũŋ ˌiŋtˈɛɾəpretʃy,,,2,pt-agent-v1;text-source=https://globalappliedhealth.asu.edu/sites/g/files/litvpz1201/files/2025-09/other-resources-updated.pdf#page=3;ipa=espeak
 police-consulate.please-leave-me-alone,Deixe-me em paz,Me deixe em paz,dˈeɪʃymj ˈeɪŋ pˈas,,,2,pt-agent-v1;ipa=espeak
 police-consulate.i-was-robbed,Fui roubado,,fuɪ xˌowbˈadʊ,,,2,pt-agent-v1;fix=variants.csv speaker_gender=feminine Fui roubada (the same wording);was=text_alt Fui roubada (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;ipa=espeak
 police-consulate.i-want-a-lawyer,Quero um advogado,,kˈɛɾw ũŋ ˌadvoɡˈadʊ,,,2,pt-agent-v1;ipa=espeak

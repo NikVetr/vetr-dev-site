@@ -44,21 +44,21 @@ medical-conditions.my-injector-is-in-my-bag,Sindano yangu iko mkobani,,sindˈano
 medical-conditions.i-am-allergic-to-sulfa-drugs,Nina mzio wa dawa za sulfa,,nˈina m̩zˈio wa dˈawa za sˈulfa,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Duka gani la dawa liko wazi sasa?,,dˈuka ɡˈani la dˈawa lˈiko wˈazi sˈasa,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Nahitaji dawa ya {},,nˌahitˈaɟi dˈawa ja {},,,2,sw-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Nina homa,,nˈina hˈoma,,,2,sw-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Nina homa,,nˈina hˈoma,,,2,sw-agent-v1;text-source=https://fluechtlingshilfe-muenchen.de/wp-content/uploads/2021/09/Fl%C3%BCchtlingshilfe_Deutschheft_Suaheli_klein.pdf#page=24;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Nadhani nina malaria,,naðˈani nˈina mˌalarˈia,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Nahitaji kipimo cha malaria,,nˌahitˈaɟi kipˈimo tʃa mˌalarˈia,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Nina kuhara,Naharisha,nˈina kuhˈara,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Duka la dawa la usiku liko wapi?,,dˈuka la dˈawa la usˈiku lˈiko wˈapi,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.painkiller,Dawa ya maumivu,,dˈawa ja mˌaumˈivu,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Nahitaji agizo la daktari?,,nˌahitˈaɟi aɡˈizo la daktˈari,,,2,sw-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,Nina maumivu ya kichwa,,nˈina mˌaumˈivu ja kˈitʃwa,,,2,sw-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,Nina maumivu ya kichwa,,nˈina mˌaumˈivu ja kˈitʃwa,,,2,sw-agent-v1;text-source=https://fluechtlingshilfe-muenchen.de/wp-content/uploads/2021/09/Fl%C3%BCchtlingshilfe_Deutschheft_Suaheli_klein.pdf#page=24;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,Parasetamoli,Panadol,pˌarasˌetamˈoli,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Nitumie kiasi gani?,,nˌitumˈie kiˈasi ɡˈani,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Natapika,,nˌatapˈika,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,ORS,Chumvi za kurejesha maji mwilini,ˈors,salts to put water back in the body,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Mara ngapi kwa siku?,,mˈara ŋɡˈapi kwa sˈiku,,,2,sw-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,Nina maumivu ya tumbo,,nˈina mˌaumˈivu ja tˈumbo,,,2,sw-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Nina kikohozi,,nˈina kˌikohˈozi,,,2,sw-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,Nina maumivu ya tumbo,,nˈina mˌaumˈivu ja tˈumbo,,,2,sw-agent-v1;text-source=https://fluechtlingshilfe-muenchen.de/wp-content/uploads/2021/09/Fl%C3%BCchtlingshilfe_Deutschheft_Suaheli_klein.pdf#page=24;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Nina kikohozi,,nˈina kˌikohˈozi,,,2,sw-agent-v1;text-source=https://fluechtlingshilfe-muenchen.de/wp-content/uploads/2021/09/Fl%C3%BCchtlingshilfe_Deutschheft_Suaheli_klein.pdf#page=24;ipa=espeak
 pharmacy-symptoms.antihistamine,Dawa ya mzio,Antihistamine,dˈawa ja m̩zˈio,allergy medicine,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,Dawa ya kuhara,Loperamide,dˈawa ja kuhˈara,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,"Je, ni salama kutumia na {}?",,"ɟˈe, ni salˈama kˌutumˈia na {}",,,2,sw-agent-v1;ipa=espeak

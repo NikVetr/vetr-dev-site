@@ -1,5 +1,5 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-medical-conditions.i-am-diabetic,Tengo diabetes,,tˈeŋɡo djabˈetes,,,2,es-agent-v1;ipa=espeak
+medical-conditions.i-am-diabetic,Tengo diabetes,,tˈeŋɡo djabˈetes,,,2,es-agent-v1;text-source=https://www.fadex.org/bddocumentos/WNTAX-LibroManejoDiabetes_v9.pdf#page=53;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,¿Qué farmacia está abierta ahora?,,kˈe faɾmˈasja estˈa abjˈeɾta aˈoɾa,,,2,es-agent-v1;ipa=espeak
 police-consulate.where-is-the-police-station,¿Dónde está la comisaría?,la estación de policía,dˈonde estˈa la kˌomisaɾˈia,,,2,es-agent-v1;ipa=espeak
 body-parts.head,la cabeza,,la kabˈesa,,,2,es-agent-v1;ipa=espeak
@@ -8,20 +8,20 @@ pharmacy-symptoms.i-need-medicine-for,Necesito un medicamento para {},,nˌesesˈ
 police-consulate.i-want-to-report-a-theft,Quiero denunciar un robo,,kjˈeɾo dˌenunsjˈaɾ ˈun rˈobo,,,2,es-agent-v1;ipa=espeak
 body-parts.stomach,el estómago,la barriga · el vientre,el estˈomaɡo,,,2,es-agent-v1;ipa=espeak
 medical-conditions.i-have-asthma,Tengo asma,,tˈeŋɡo ˈasma,,,2,es-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Tengo fiebre,,tˈeŋɡo fjˈebɾe,,,2,es-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Tengo fiebre,,tˈeŋɡo fjˈebɾe,,,2,es-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/5.pdf#page=2;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Creo que tengo malaria,paludismo,kɾˈeo ke tˈeŋɡo malˈaɾja,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Necesito una prueba de malaria,,nˌesesˈito ˈuna pɾuˈeba de malˈaɾja,,,2,malaria-v1;ipa=espeak
 police-consulate.my-bag-was-stolen,Me robaron el bolso,Me robaron la mochila,me robˈaɾon el bˈolso,,,2,es-agent-v1;ipa=espeak
 body-parts.back,la espalda,,la espˈalda,,,2,es-agent-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Tengo una enfermedad del corazón,Tengo una cardiopatía,tˈeŋɡo ˈuna ˌemfeɾmedˈad del kˌoɾasˈon,,,2,es-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-diarrhea,Tengo diarrea,,tˈeŋɡo djarˈea,,,2,es-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-diarrhea,Tengo diarrea,,tˈeŋɡo djarˈea,,,2,es-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/5.pdf#page=2;ipa=espeak
 police-consulate.my-passport-was-stolen,Me robaron el pasaporte,,me robˈaɾon el pˌasapˈoɾte,,,2,es-agent-v1;ipa=espeak
 body-parts.throat,la garganta,,la ɡaɾɡˈanta,,,2,es-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Soy alérgico a la penicilina,,sˈoɪ alˈeɾxiko a la pˌenisilˈina,,,2,es-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,¿Dónde hay una farmacia de guardia?,farmacia de turno,dˈonde ˈaɪ ˈuna faɾmˈasja de ɡwˈaɾdja,,,2,es-agent-v1;ipa=espeak
 police-consulate.someone-is-following-me,Alguien me está siguiendo,,ˈalɡjen me estˈa siɡjˈendo,,,2,es-agent-v1;ipa=espeak
 body-parts.tooth,el diente,,el djˈente,,,2,es-agent-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,Tengo epilepsia,,tˈeŋɡo ˌepilˈepsja,,,2,es-agent-v1;ipa=espeak
+medical-conditions.i-have-epilepsy,Tengo epilepsia,,tˈeŋɡo ˌepilˈepsja,,,2,es-agent-v1;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=35;ipa=espeak
 pharmacy-symptoms.painkiller,un analgésico,un calmante,ˈun ˌanalxˈesiko,,,2,es-agent-v1;text-source=https://www.msdmanuals.com/es/hogar/f%C3%A1rmacos-o-sustancias/f%C3%A1rmacos-sin-receta-m%C3%A9dica/precauciones-con-los-f%C3%A1rmacos-sin-receta-m%C3%A9dica#:~:text=un%20analg%C3%A9sico;ipa=espeak
 police-consulate.i-need-a-written-police-report,Necesito la denuncia por escrito,,nˌesesˈito la denˈunsja poɾ eskɾˈito,,,2,es-agent-v1;ipa=espeak
 body-parts.chest,el pecho,,el pˈetʃo,,,2,es-agent-v1;ipa=espeak
@@ -33,9 +33,9 @@ medical-conditions.i-need-my-inhaler,Necesito mi inhalador,,nˌesesˈito mi ˌin
 pharmacy-symptoms.i-have-a-headache,Me duele la cabeza,,me dwˈele la kabˈesa,,,2,es-agent-v1;ipa=espeak
 police-consulate.i-need-it-for-my-insurance,Lo necesito para el seguro,,lo nˌesesˈito pˌaɾa el seɡˈuɾo,,,2,es-agent-v1;ipa=espeak
 body-parts.ear,el oído,la oreja,el oˈido,,,2,es-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Estoy embarazada,,estˈoɪ ˌembaɾasˈada,,,2,es-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofén,pˌaɾasˌetamˈol,,,2,es-agent-v1;text-source=https://www.medlineplus.gov/spanish/ency/article/002208.htm;ipa=espeak
-police-consulate.i-need-an-interpreter,Necesito un intérprete,,nˌesesˈito ˈun intˈeɾpɾete,,,2,es-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Estoy embarazada,,estˈoɪ ˌembaɾasˈada,,,2,es-agent-v1;text-source=https://www.cdc.gov/hearher/spanish/docs/pdf/hearher_women_palmcard_5x7-spanish-508c.pdf#page=2;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofén,pˌaɾasˌetamˈol,,,2,es-agent-v1;text-source=https://www.medlineplus.gov/spanish/ency/article/002208.htm;alt-source=https://medlineplus.gov/spanish/ency/patientinstructions/000800.htm;ipa=espeak
+police-consulate.i-need-an-interpreter,Necesito un intérprete,,nˌesesˈito ˈun intˈeɾpɾete,,,2,es-agent-v1;text-source=https://globalappliedhealth.asu.edu/sites/g/files/litvpz1201/files/2025-09/other-resources-updated.pdf#page=3;ipa=espeak
 body-parts.leg,la pierna,,la pjˈeɾna,,,2,es-agent-v1;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Llevo un autoinyector de adrenalina,,ʝˈebo ˈun ˌaʊtoɪɲektˈoɾ de ˌadɾenalˈina,,,2,es-agent-v1;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,¿Cuánto debo tomar?,,kwˈanto dˈebo tomˈaɾ,,,2,es-agent-v1;ipa=espeak
@@ -47,7 +47,7 @@ police-consulate.i-was-robbed,Me robaron,,me robˈaɾon,,,2,es-agent-v1;ipa=espe
 body-parts.foot,el pie,,el pjˈe,,,2,es-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Tomo anticoagulantes,,tˈomo ˌantikˌoaɡulˈantes,,,2,es-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,sales de rehidratación oral,suero oral,sˈales de rˌeidɾˌatasjˈon oɾˈal,,,2,es-agent-v1;text-source=https://www.unicef.org/venezuela/media/831/file/Para%20la%20vida.pdf#page=10;ipa=espeak
-police-consulate.i-want-a-lawyer,Quiero un abogado,,kjˈeɾo ˈun ˌaboɡˈado,,,2,es-agent-v1;ipa=espeak
+police-consulate.i-want-a-lawyer,Quiero un abogado,,kjˈeɾo ˈun ˌaboɡˈado,,,2,es-agent-v1;text-source=https://www.aclu-co.org/app/uploads/2024/11/spanish_kyr_bustcard_police_2024revamp.pdf#page=1;ipa=espeak
 body-parts.hand,la mano,,la mˈano,,,2,es-agent-v1;ipa=espeak
 medical-conditions.medicine-allergy,Alergia a medicamentos: {},,alˈeɾxja a mˌedikamˈentos {},,,2,es-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,¿Cuántas veces al día?,,kwˈantas bˈeses al dˈia,,,2,es-agent-v1;ipa=espeak
@@ -58,7 +58,7 @@ pharmacy-symptoms.i-have-a-stomach-ache,Me duele el estómago,,me dwˈele el est
 police-consulate.i-am-calling-the-police,Voy a llamar a la policía,,bˈoɪ a ʝamˈaɾ a la pˌolisˈia,,,2,es-agent-v1;ipa=espeak
 body-parts.ankle,el tobillo,,el tobˈiʝo,,,2,es-agent-v1;ipa=espeak
 medical-conditions.this-is-my-medicine,Este es mi medicamento,,ˈeste ˈes mi mˌedikamˈento,,,2,es-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Tengo tos,,tˈeŋɡo tˈos,,,2,es-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Tengo tos,,tˈeŋɡo tˈos,,,2,es-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/5.pdf#page=2;ipa=espeak
 police-consulate.am-i-under-arrest,¿Estoy detenido?,,estˈoɪ dˌetenˈido,,,2,es-agent-v1;fix=content/PROMPTS/speaker-variants.md cleanup table (a slash inside text: text becomes the masculine alone -- the feminine is a variant row) -- the feminine ¿Estoy detenida? is already es/variants.csv's;rule=one reading on the card -- the speaker axis carries the other;row-corrections-v11;ipa=espeak
 body-parts.skin,la piel,,la pjˈel,,,2,es-agent-v1;ipa=espeak
 medical-conditions.please-give-me-sugar-or-juice,"Deme azúcar o jugo, por favor",Deme azúcar o zumo,"dˈeme asˈukaɾ o xˈuɡo, poɾ fabˈoɾ",,,2,es-agent-v1;ipa=espeak
@@ -83,7 +83,7 @@ medical-conditions.i-am-allergic-to-sulfa-drugs,Soy alérgico a las sulfamidas,S
 pharmacy-symptoms.can-i-get-this-medicine-here,¿Tienen este medicamento?,,tjˈenen ˈeste mˌedikamˈento,,,2,es-agent-v1;ipa=espeak
 police-consulate.i-will-not-sign-anything-i-cannot-read,No firmaré nada que no pueda leer,,nˈo fˌiɾmaɾˈe nˈada ke nˈo pwˈeda leˈeɾ,,,2,es-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,una venda,una tirita · una curita,ˈuna bˈenda,,,2,es-agent-v1;text-source=https://www.msdmanuals.com/es/professional/cuidados-cr%C3%ADticos/c%C3%B3mo-hacer-procedimientos-vasculares-perif%C3%A9ricos/c%C3%B3mo-hacer-una-muestra-de-sangre-venosa#:~:text=una%20venda;ipa=espeak
-police-consulate.am-i-free-to-go,¿Puedo irme?,,pwˈedo ˈiɾme,,,2,es-agent-v1;ipa=espeak
+police-consulate.am-i-free-to-go,¿Puedo irme?,,pwˈedo ˈiɾme,,,2,es-agent-v1;text-source=https://www.aclu-co.org/app/uploads/2024/11/spanish_kyr_bustcard_police_2024revamp.pdf#page=1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,El dolor es muy fuerte,,el dolˈoɾ ˈes mˈuʝ fwˈeɾte,,,2,es-agent-v1;ipa=espeak
 police-consulate.i-do-not-want-to-go-with-you,No quiero ir con usted,,nˈo kjˈeɾo ˈiɾ kon ustˈed,,,2,es-agent-v1;ipa=espeak
 pharmacy-symptoms.antiseptic,un antiséptico,,ˈun ˌantisˈepːtiko,,,2,es-agent-v1;text-source=https://www.msdmanuals.com/es/hogar/trastornos-de-la-piel/tratamiento-de-los-trastornos-cut%C3%A1neos/tratamiento-de-los-trastornos-cut%C3%A1neos#:~:text=un%20antis%C3%A9ptico;ipa=espeak
@@ -109,7 +109,7 @@ emergency-medical.please-take-me-to-a-hospital,"Lléveme a un hospital, por favo
 emergency-medical.i-feel-unwell,Me siento mal,,me sjˈento mˈal,,,2,es-agent-v1;ipa=espeak
 emergency-medical.this-is-an-emergency,Es una emergencia,,ˈes ˈuna ˌemeɾxˈensja,,,2,es-agent-v1;ipa=espeak
 emergency-medical.i-am-having-a-severe-allergic-reaction,"Tengo anafilaxia, reacción alérgica grave",choque anafiláctico,"tˈeŋɡo ˌanafilˈaksja, rˌeaksjˈon alˈeɾxika ɡɾˈabe",,,2,es-agent-v1;ipa=espeak
-emergency-medical.i-cannot-breathe,No puedo respirar,,nˈo pwˈedo rˌespiɾˈaɾ,,,2,es-agent-v1;ipa=espeak
+emergency-medical.i-cannot-breathe,No puedo respirar,,nˈo pwˈedo rˌespiɾˈaɾ,,,2,es-agent-v1;text-source=https://es.ict.edu/es/vesl-lecciones-houston-frases-para-comunicar-que-tienes-una-emergencia/;ipa=espeak
 emergency-medical.i-am-bleeding-badly,Estoy sangrando mucho,,estˈoɪ saŋɡɾˈando mˈutʃo,,,2,es-agent-v1;ipa=espeak
 emergency-medical.i-have-chest-pain,Tengo dolor en el pecho,,tˈeŋɡo dolˈoɾ en el pˈetʃo,,,2,es-agent-v1;ipa=espeak
 emergency-medical.this-person-is-unconscious,Esta persona está inconsciente,,ˈesta peɾsˈona estˈa ˌinkonsjˈente,,,2,es-agent-v1;ipa=espeak
@@ -119,7 +119,7 @@ emergency-medical.is-there-a-doctor-who-speaks-english,¿Hay un médico que habl
 emergency-medical.i-think-a-bone-is-broken,Creo que tengo un hueso roto,,kɾˈeo ke tˈeŋɡo ˈun wˈeso rˈoto,,,2,es-agent-v1;ipa=espeak
 emergency-medical.please-call-my-emergency-contact,Llame a mi contacto de emergencia,,ʝˈame a mi kontˈakto de ˌemeɾxˈensja,,,2,es-agent-v1;ipa=espeak
 emergency-medical.i-have-travel-insurance,Tengo seguro de viaje,,tˈeŋɡo seɡˈuɾo de bjˈaxe,,,2,es-agent-v1;ipa=espeak
-lost-rescue.i-lost-my-passport,Perdí mi pasaporte,,peɾdˈi mi pˌasapˈoɾte,,,2,es-agent-v1;ipa=espeak
+lost-rescue.i-lost-my-passport,Perdí mi pasaporte,,peɾdˈi mi pˌasapˈoɾte,,,2,es-agent-v1;text-source=https://mx.usembassy.gov/wp-content/uploads/sites/15/2026/04/FIFA-World-Cup-2026-Phrases_MM.pdf#page=1;ipa=espeak
 lost-rescue.i-lost-my-phone,Perdí mi teléfono,,peɾdˈi mi telˈefono,,,2,es-agent-v1;ipa=espeak
 lost-rescue.please-call-the-police,"Llame a la policía, por favor",,"ʝˈame a la pˌolisˈia, poɾ fabˈoɾ",,,2,es-agent-v1;ipa=espeak
 lost-rescue.we-are-here,Estamos aquí,,estˈamos akˈi,,,2,es-agent-v1;ipa=espeak

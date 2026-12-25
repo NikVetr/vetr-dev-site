@@ -1,7 +1,7 @@
 concept_id,text,text_alt,romanization_bgn,ipa,literal,note,confidence,provenance
 emergency-medical.help,Допоможіть!,,Dopomozhit!,dopomˈoʒiːt,,,2,uk-agent-v1;ipa=espeak
 emergency-medical.please-call-an-ambulance,Викличте швидку!,Викличте швидку допомогу!,Vyklychte shvydku!,ʋɪklˈɪtʃtɛ ʃʋˈɪtku,,,2,uk-agent-v1;ipa=espeak
-emergency-medical.i-need-a-doctor,Мені потрібен лікар.,,Meni potriben likar.,mˈɛɲiː potrˈiːbɛn ʎˈiːkar,,,2,uk-agent-v1;ipa=espeak
+emergency-medical.i-need-a-doctor,Мені потрібен лікар.,,Meni potriben likar.,mˈɛɲiː potrˈiːbɛn ʎˈiːkar,,,2,uk-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital-rom.pdf?download=true#page=8;ipa=espeak
 emergency-medical.i-am-sick,Я хворий.,,Ya khvoryi.,jˈa ɣʋˈorɪj,,,2,uk-agent-v1;fix=variants.csv speaker_gender=feminine Я хвора. (the same wording);was=text_alt Я хвора. (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;ipa=espeak
 emergency-medical.i-am-injured,У мене травма.,,U mene travma.,ˈu mˈɛnɛ trˈaʋma,I have an injury,,2,uk-agent-v1;ipa=espeak
 emergency-medical.it-hurts-here,Болить тут.,,Bolyt tut.,bˈolɪt tˈut,,,2,uk-agent-v1;ipa=espeak
@@ -20,15 +20,15 @@ emergency-medical.is-there-a-doctor-who-speaks-english,"Є лікар, який 
 emergency-medical.i-think-a-bone-is-broken,"Здається, у мене перелом.",,"Zdaietsia, u mene perelom.","zdajˈɛtsja, ˈu mˈɛnɛ pɛrˈɛlom",,,2,uk-agent-v1;ipa=espeak
 emergency-medical.please-call-my-emergency-contact,Зателефонуйте на мій екстрений контакт.,Зателефонуйте моїм родичам.,Zatelefonuite na mii ekstrenyi kontakt.,zatɪlˈɛfonujtɛ nˈa mˈiːj ɛkstrˈɛnɪj kontˈakt,,,2,uk-agent-v1;ipa=espeak
 emergency-medical.i-have-travel-insurance,У мене є туристична страховка.,,U mene ye turystychna strakhovka.,ˈu mˈɛnɛ jˈɛ turˈɪstɪtʃna straxˈofka,,,2,uk-agent-v1;ipa=espeak
-medical-conditions.i-am-diabetic,У мене діабет.,,U mene diabet.,ˈu mˈɛnɛ diːabˈɛt,,,2,uk-agent-v1;ipa=espeak
-medical-conditions.i-need-insulin,Мені потрібен інсулін.,,Meni potriben insulin.,mˈɛɲiː potrˈiːbɛn iːnsˈuʎiːn,,,2,uk-agent-v1;ipa=espeak
+medical-conditions.i-am-diabetic,У мене діабет.,,U mene diabet.,ˈu mˈɛnɛ diːabˈɛt,,,2,uk-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital-rom.pdf?download=true#page=8;ipa=espeak
+medical-conditions.i-need-insulin,Мені потрібен інсулін.,,Meni potriben insulin.,mˈɛɲiː potrˈiːbɛn iːnsˈuʎiːn,,,2,uk-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital-rom.pdf?download=true#page=8;ipa=espeak
 medical-conditions.i-have-asthma,У мене астма.,,U mene astma.,ˈu mˈɛnɛ ˈastma,,,2,uk-agent-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,У мене хвороба серця.,,U mene khvoroba sertsia.,ˈu mˈɛnɛ ɣʋorˈoba sˈɛrtsja,,,2,uk-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,У мене алергія на пеніцилін.,,U mene alerhiia na penitsylin.,ˈu mˈɛnɛ alˈɛrhiːja nˈa pɛɲiːtsˈɪʎiːn,,,2,uk-agent-v1;ipa=espeak
 medical-conditions.i-have-epilepsy,У мене епілепсія.,,U mene epilepsiia.,ˈu mˈɛnɛ ɛpiːlˈɛpsiːja,,,2,uk-agent-v1;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,У мене низький цукор у крові.,,U mene nyzkyi tsukor u krovi.,ˈu mˈɛnɛ nˈɪzkɪj tsˈukor ˈu krˈoʋiː,,,2,uk-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Мені потрібен мій інгалятор.,,Meni potriben mii inhaliator.,mˈɛɲiː potrˈiːbɛn mˈiːj iːnhaʎˈator,,,2,uk-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Я вагітна.,,Ya vahitna.,jˈa ʋahˈiːtna,,,2,uk-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Я вагітна.,,Ya vahitna.,jˈa ʋahˈiːtna,,,2,uk-agent-v1;text-source=https://www.who.int/docs/librariesprovider2/default-document-library/my-health-booklet_en_rom_2025.08.15---digital-rom.pdf?download=true#page=8;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,У мене є автоін'єктор з адреналіном.,шприц-ручка з адреналіном,U mene ye avtoiniektor z adrenalinom.,ˈu mˈɛnɛ jˈɛ aftoˈiːnjɛktor z adrənˈaʎiːnom,,,2,uk-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Я приймаю ліки від {}.,,Ya pryimaiu liky vid {}.,jˈa prɪjmˈaju ʎˈiːkɪ ʋˈiːd {},,,2,uk-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Я приймаю антикоагулянти.,,Ya pryimaiu antykoahulianty.,jˈa prɪjmˈaju antɪkoˈahuʎantɪ,,,2,uk-agent-v1;ipa=espeak
@@ -120,7 +120,7 @@ police-consulate.someone-is-following-me,За мною хтось йде.,,Za mn
 police-consulate.i-need-a-written-police-report,Мені потрібна довідка з поліції.,,Meni potribna dovidka z politsii.,mˈɛɲiː potrˈiːbna doʋˈiːtka s poʎiːtsˈiːjiː,,,2,uk-agent-v1;ipa=espeak
 police-consulate.i-want-to-contact-my-embassy,Я хочу зв'язатися з посольством.,,Ya khochu zviazatysia z posolstvom.,jˈa xˈotʃu zˌɛʋˈɛjazatɪsja s posˈoʎzdʋom,,,2,uk-agent-v1;ipa=espeak
 police-consulate.i-need-it-for-my-insurance,Це потрібно для страховки.,,Tse potribno dlia strakhovky.,tsˈɛ potrˈiːbno dʎˈa straxˈofkɪ,,,2,uk-agent-v1;ipa=espeak
-police-consulate.i-need-an-interpreter,Мені потрібен перекладач.,,Meni potriben perekladach.,mˈɛɲiː potrˈiːbɛn pɛrɪklˈadatʃ,,,2,uk-agent-v1;ipa=espeak
+police-consulate.i-need-an-interpreter,Мені потрібен перекладач.,,Meni potriben perekladach.,mˈɛɲiː potrˈiːbɛn pɛrɪklˈadatʃ,,,2,uk-agent-v1;text-source=https://files.peacecorps.gov/documents/open-government/PC_Ukrainian_Language_Manual_Part_II.pdf#page=122;ipa=espeak
 police-consulate.please-leave-me-alone,Залиште мене у спокої.,,Zalyshte mene u spokoi.,zalˈɪʃtɛ mˈɛnɛ ˈu spokˈojiː,,,2,uk-agent-v1;ipa=espeak
 police-consulate.i-was-robbed,Мене пограбували.,,Mene pohrabuvaly.,mˈɛnɛ pohrabˈuʋalɪ,they robbed me,,2,uk-agent-v1;ipa=espeak
 police-consulate.i-want-a-lawyer,Я хочу адвоката.,,Ya khochu advokata.,jˈa xˈotʃu adʋˈokata,,,2,uk-agent-v1;ipa=espeak

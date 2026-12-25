@@ -51,7 +51,7 @@ pharmacy-symptoms.i-have-diarrhea,எனக்கு வயிற்றுப்
 pharmacy-symptoms.where-is-an-all-night-pharmacy,இரவு முழுவதும் திறந்திருக்கும் மருந்துக் கடை எங்கே?,,iravu muḻuvatum tiṟantirukkum maruntuk kaṭai eṅkē?,iɾʌvɯ muɻɯvʌdɯm tirʌndiɾɯkkɯm mʌɾɯndɯk kʌɖaɪ eŋɡeː,,,2,ta-agent-v1;ipa=espeak
 pharmacy-symptoms.painkiller,வலி நிவாரண மாத்திரை,,vali nivāraṇa māttirai,vʌli nivaːɾʌɳʌ maːttiɾaɪ,,,2,ta-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,மருந்துச் சீட்டு தேவையா?,,maruntuc cīṭṭu tēvaiyā?,mʌɾɯndɯtʃːiːʈʈɯ teːvaɪjaː,,,2,ta-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,எனக்குத் தலைவலி,,eṉakkut talaivali,enʌkkɯt tʌlaɪvʌli,,,2,ta-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,எனக்குத் தலைவலி,,eṉakkut talaivali,enʌkkɯt tʌlaɪvʌli,,,2,ta-agent-v1;text-source=https://tamilcourse.uchicago.edu/node/39#:~:text=%E0%AE%8E%E0%AE%A9%E0%AE%95%E0%AF%8D%E0%AE%95%E0%AF%81%E0%AE%A4%E0%AF%8D%20%E0%AE%A4%E0%AE%B2%E0%AF%88%E0%AE%B5%E0%AE%B2%E0%AE%BF;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,பாராசிட்டமால்,,pārāciṭṭamāl,paːɾaːsiʈʈʌmaːl,,,2,ta-agent-v1;text-source=https://www.health.nsw.gov.au/Infectious/factsheets/Pages/dengue-translations/tamil.aspx;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,எவ்வளவு எடுத்துக் கொள்ள வேண்டும்?,,evvaḷavu eṭuttuk koḷḷa vēṇṭum?,evvʌɭʌvɯ eɖɯttɯk koɭɭʌ veːɳɖɯm,,,2,ta-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,எனக்கு வாந்தி வருகிறது,,eṉakku vānti varukiṟatu,enʌkkɯ vaːndi vʌɾɯɡirʌdɯ,,,2,ta-agent-v1;ipa=espeak

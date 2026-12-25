@@ -28,7 +28,7 @@ medical-conditions.i-am-allergic-to-penicillin,Tôi dị ứng penicillin,,t̪oj
 medical-conditions.i-have-epilepsy,Tôi bị động kinh,,t̪oj˧ bi˨˩ˀ ɗoŋ˨˩ˀ kiɲ˧,,,2,vi-agent-v1;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Tôi bị hạ đường huyết,,t̪oj˧ bi˨˩ˀ haː˨˩ˀ ɗyə̯ŋ˨˩ hwiɛ̯t̪˧˥,,,2,vi-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Tôi cần bình xịt hen,Tôi cần thuốc xịt hen,t̪oj˧ kən˨˩ biɲ˨˩ sit̪˨˩ˀ hɛn˧,,,2,vi-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Tôi đang mang thai,Tôi có thai,t̪oj˧ ɗaːŋ˧ maːŋ˧ taːj˧,,,2,vi-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Tôi đang mang thai,Tôi có thai,t̪oj˧ ɗaːŋ˧ maːŋ˧ taːj˧,,,2,vi-agent-v1;text-source=https://www.health.nsw.gov.au/sexualhealth/Documents/syphilis-translations/vietnamese.pdf#page=1;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Tôi có bút tiêm adrenalin,Bút tiêm tự động epinephrine,t̪oj˧ kɔ˧˥ but̪˧˥ t̪iɛ̯m˧ ɐdɹɛnɐlɪn˧,,,2,vi-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Tôi uống thuốc trị {},,t̪oj˧ uə̯ŋ˧˥ tuə̯c˧˥ tʃi˨˩ˀ {},,,2,vi-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Tôi dùng thuốc chống đông máu,,t̪oj˧ zuŋ˨˩ tuə̯c˧˥ tʃoŋ˧˥ ɗoŋ˧ maw˧˥,,,2,vi-agent-v1;ipa=espeak
@@ -44,7 +44,7 @@ medical-conditions.my-injector-is-in-my-bag,Bút tiêm của tôi ở trong túi
 medical-conditions.i-am-allergic-to-sulfa-drugs,Tôi dị ứng thuốc sulfa,Kháng sinh nhóm sulfamid,t̪oj˧ zi˨˩ˀ yŋ˧˥ tuə̯c˧˥ sʌlfə˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Nhà thuốc nào đang mở cửa ạ?,,ɲaː˨˩ tuə̯c˧˥ naːw˨˩ ɗaːŋ˧ məː˧˩˧ kyə̯˧˩˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Tôi cần thuốc trị {},,t̪oj˧ kən˨˩ tuə̯c˧˥ tʃi˨˩ˀ {},,,2,vi-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Tôi bị sốt,,t̪oj˧ bi˨˩ˀ sot̪˧˥,,,2,vi-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Tôi bị sốt,,t̪oj˧ bi˨˩ˀ sot̪˧˥,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Tôi nghĩ tôi bị sốt rét,,t̪oj˧ ŋi˧ˀ˥ t̪oj˧ bi˨˩ˀ sot̪˧˥ zɛt̪˧˥,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Tôi cần xét nghiệm sốt rét,,t̪oj˧ kən˨˩ sɛt̪˧˥ ŋiɛ̯m˨˩ˀ sot̪˧˥ zɛt̪˧˥,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Tôi bị tiêu chảy,,t̪oj˧ bi˨˩ˀ t̪iɛ̯w˧ tʃaj˧˩˧,,,2,vi-agent-v1;ipa=espeak
@@ -57,14 +57,14 @@ pharmacy-symptoms.how-much-should-i-take,Uống bao nhiêu ạ?,,uə̯ŋ˧˥ ba�
 pharmacy-symptoms.i-am-vomiting,Tôi bị nôn,Tôi bị ói,t̪oj˧ bi˨˩ˀ non˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,Oresol,Gói bù nước điện giải,ɔːsɒl˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Ngày uống mấy lần ạ?,,ŋaj˨˩ uə̯ŋ˧˥ məɪ˧˥ lən˨˩ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-stomach-ache,Tôi bị đau bụng,,t̪oj˧ bi˨˩ˀ ɗaw˧ buŋ˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,Tôi bị ho,,t̪oj˧ bi˨˩ˀ hɔ˧,,,2,vi-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-stomach-ache,Tôi bị đau bụng,,t̪oj˧ bi˨˩ˀ ɗaw˧ buŋ˨˩ˀ,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,Tôi bị ho,,t̪oj˧ bi˨˩ˀ hɔ˧,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
 pharmacy-symptoms.antihistamine,Thuốc chống dị ứng,Thuốc kháng histamin,tuə̯c˧˥ tʃoŋ˧˥ zi˨˩ˀ yŋ˧˥,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,Thuốc cầm tiêu chảy,Loperamid · Berberin,tuə̯c˧˥ kəm˨˩ t̪iɛ̯w˧ tʃaj˧˩˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Uống chung với {} được không ạ?,,uə̯ŋ˧˥ tʃuŋ˧ vəːj˧˥ {} ɗyə̯c˨˩ˀ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Tôi bị chóng mặt,,t̪oj˧ bi˨˩ˀ tʃɔŋ˧˥ mat̪˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.ibuprofen,Ibuprofen,,aɪbjuːpɹəʊfən˧,,,2,vi-agent-v1;text-source=https://benhviennhitrunguong.gov.vn/wp-content/uploads/2022/02/New-SO-TAY-CHAM-SOC-TRE-MAC-COVID19-TAI-NHA-BENH-VIEN-NHI-TRUNG-UONG-26-FEB_compressed.pdf#page=7;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,Tôi bị đau họng,,t̪oj˧ bi˨˩ˀ ɗaw˧ hɔŋ˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,Tôi bị đau họng,,t̪oj˧ bi˨˩ˀ ɗaw˧ hɔŋ˨˩ˀ,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Ở đây có thuốc này không ạ?,,əː˧˩˧ ɗəɪ˧ kɔ˧˥ tuə̯c˧˥ naj˨˩ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,Băng gạc,Băng y tế,baŋ˧ ɣaːc˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Tôi đau dữ dội,,t̪oj˧ ɗaw˧ zy˧ˀ˥ zoj˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
@@ -76,7 +76,7 @@ pharmacy-symptoms.i-think-it-is-infected,Tôi nghĩ nó bị nhiễm trùng,,t̪
 pharmacy-symptoms.motion-sickness-tablets,Thuốc chống say xe,,tuə̯c˧˥ tʃoŋ˧˥ saj˧ sɛ˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cut,Tôi có vết cắt,Tôi bị đứt tay,t̪oj˧ kɔ˧˥ vet̪˧˥ kat̪˧˥,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.antacid,Thuốc đau dạ dày,Thuốc trung hòa axit,tuə̯c˧˥ ɗaw˧ zaː˨˩ˀ zaj˨˩,,,2,vi-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-burn,Tôi bị bỏng,Tôi bị phỏng,t̪oj˧ bi˨˩ˀ bɔŋ˧˩˧,,,2,vi-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-burn,Tôi bị bỏng,Tôi bị phỏng,t̪oj˧ bi˨˩ˀ bɔŋ˧˩˧,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Bị từ {} ngày trước,,bi˨˩ˀ t̪y˨˩ {} ŋaj˨˩ tʃyə̯c˧˥,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.cough-medicine,Thuốc ho,,tuə̯c˧˥ hɔ˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Đang mang thai uống được không ạ?,,ɗaːŋ˧ maːŋ˧ taːj˧ uə̯ŋ˧˥ ɗyə̯c˨˩ˀ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
