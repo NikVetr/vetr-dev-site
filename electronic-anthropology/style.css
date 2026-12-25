@@ -20,9 +20,7 @@ header { border-bottom: 1px solid var(--border); justify-content: space-between;
 .brand,.actions,.switch { display: flex; align-items: center; gap: 6px; }
 .brand { gap: 12px; }
 .brand,.actions { flex: 1; }
-.site-home { display: flex; align-items: center; font-size: 14px; color: var(--muted); text-decoration: none; }
-.brand .site-home::before { margin-inline-end: .45em; }
-.slash { color: var(--border); font-weight: 500; font-size: 19px; }
+.site-path { color: var(--muted); }
 h1 { font-size: 20px; font-weight: 640; letter-spacing: -.04em; }
 .switch { gap: 3px; border: 1px solid var(--border); padding: 3px; border-radius: 9px; background: var(--surface-2); }
 .switch button { background: transparent; border-color: transparent; gap: 8px; min-height: 29px; padding: 4px 13px; color: var(--muted); }
@@ -167,7 +165,7 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 }
 @media(max-width:460px) { .switch b {display:none;} #time small {font-size:11px;} }
 @media(max-height:550px) {
-  header {display:flex; padding:3px 8px; gap:6px;} .brand {flex:1;} .site-home,.slash,.switch b,.actions button:not(#theme-toggle) span {display:none;}
+  header {display:flex; padding:3px 8px; gap:6px;} .brand {flex:1;} .switch b,.actions button:not(#theme-toggle) span {display:none;}
   h1 {font-size:15px;} .actions {flex:0;}
   .switch {padding:0;} .switch button {padding-inline:5px;}
   #summary h2,#groups,#size-key,.line-key:not([hidden]),#time small {display:none;}
@@ -345,8 +343,13 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 
 #views { display:flex; margin:0 0 15px; gap:2px; }
 #views button { flex:1; padding:6px 2px; font-size:13px; }
-#projection .switch { margin-bottom:10px; width:100%; }
-#projection button { flex:1; font-size:13px; padding-inline:6px; }
+.map-switches {display:contents;}
+#projection button { font-size:13px; padding-inline:8px; }
+#org-nodes span:last-child {display:none;}
+@media(min-width:565px) and (max-width:980px) {
+  #org-nodes span:first-child {display:none;}
+  #org-nodes span:last-child {display:inline;}
+}
 #swap-nodes { font-size:13px; margin-bottom:6px; }
 #records .peer { display:block; text-align:left; width:100%; margin:4px 0; }
 #records .peer small { display:block; color:var(--muted); font-size:12px; }
@@ -423,7 +426,6 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 }
 @media (max-width:1140px) {
   #scope button { gap:4px; padding-inline:7px; }
-  .site-home,.slash {display:none;}
 }
 @media (max-width:920px) {
   #scope b {display:none;}

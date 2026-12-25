@@ -34,8 +34,8 @@ function textColor(color) {
   return 'rgb('+rgb.map(c=>Math.round(dark()?c*.76+61:c*.69)).join(',')+')';
 }
 
-export function palette() {
-  return dark() ? ['#75bbff','#eec261','#b194f8','#f58c54','#3dc6af','#92a8b9','#ee8ead','#86ccdf','#b4d675'] :
+export function palette(night=dark()) {
+  return night ? ['#75bbff','#eec261','#b194f8','#f58c54','#3dc6af','#92a8b9','#ee8ead','#86ccdf','#b4d675'] :
     ['#2878ba','#bb881e','#8656b1','#dc6931','#15927f','#8499a9','#bc5175','#45899b','#729628'];
 }
 export function agePalette() {

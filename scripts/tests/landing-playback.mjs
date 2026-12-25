@@ -79,6 +79,37 @@ test('canvas previews retain their image on exit, resize and resume', async () =
   } finally { await browser.close(); }
 });
 
+test('Electronic Anthropology expands through both scopes and returns to Core', async () => {
+  const browser = await openPage('#electronic-anthropology-title', { engine });
+  const { page, errors } = browser;
+  try {
+    const art = page.locator('[data-art="electronic-anthropology"]');
+    const canvas = art.locator('canvas');
+    await art.hover();
+    await canvas.waitFor();
+    const picture = () => canvas.evaluate((/** @type {HTMLCanvasElement} */ el) => el.toDataURL());
+    const core = await picture();
+    const at = (/** @type {number} */ x) => page.waitForFunction(
+      x => Number(document.querySelector('.scope-mark')?.getAttribute('x')) === x, x);
+    await at(84);
+    const adjacent = await picture();
+    assert.ok(adjacent !== core);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(1100);
+    assert.ok(await picture() === adjacent, 'leaving the card holds the current frame');
+    await art.hover();
+    await at(190);
+    const all = await picture();
+    assert.ok(all !== adjacent && all !== core);
+    await at(10);
+    assert.ok(await picture() === core, 'the last frame matches the first');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await canvas.waitFor({ state: 'detached' });
+    await art.locator('.player-still').waitFor();
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+});
+
 test('desktop keyboard blur pauses; reduced motion resets; touch entry does not start previews', async () => {
   const browser = await openPage('', { engine });
   const { page, errors } = browser;

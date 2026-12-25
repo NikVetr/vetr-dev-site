@@ -43,6 +43,16 @@ try {
   await input.fill(password);
   await input.press('Enter');
   await page.locator('#personal-options').waitFor();
+  const peopleSwitch=page.locator('header #people-nodes');
+  await page.locator('#views button[value=overlap]').click();
+  await peopleSwitch.press('Enter');
+  assert.ok(await page.locator('#map').isVisible());
+  assert.equal(await peopleSwitch.getAttribute('aria-pressed'),'true');
+  await page.locator('#story-nav [href="#story/causes"]').click();
+  await page.locator('#story-title').waitFor();
+  await page.locator('header #org-nodes').click();
+  assert.ok(await page.locator('#stories').isHidden());
+  assert.equal(await peopleSwitch.getAttribute('aria-pressed'),'false');
   await page.locator('#roles summary').click();
   assert.ok(await page.locator('#path-list [value=friends]').isChecked());
   const find=async(/** @type {string} */ query)=>{
@@ -158,6 +168,7 @@ try {
   await page.locator('#person-return').click();
   assert.equal(await page.locator('#name').textContent(),names[0]);
   await page.setViewportSize({width:390,height:844});
+  assert.ok(await peopleSwitch.isVisible());
   await page.locator('#person-map').click();
   assert.ok(await page.locator('#inspect').isHidden());
   await page.locator('#resume').click();

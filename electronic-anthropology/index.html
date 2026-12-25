@@ -7,27 +7,33 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Explore how recorded professional affiliations connect effective altruism organizations over time.">
   <title>Electronic Anthropology — EA organization network</title>
+  <link rel="canonical" href="https://vetr.dev/electronic-anthropology/">
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
   <link rel="stylesheet" href="stories.css">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=17"></script>
+  <script type="module" src="app.js?v=18"></script>
 </head>
 <body>
 <header>
   <div class="brand">
-    <nav class="site-path" aria-label="Breadcrumb" hidden></nav>
-    <a href="/" class="site-home">vetr.dev</a><span class="slash" aria-hidden="true">/</span>
+    <nav class="site-path" aria-label="Breadcrumb" data-fold="wide" hidden></nav>
     <h1>Electronic Anthropology</h1>
   </div>
-  <div id="scope" class="switch" role="group" aria-label="Organization coverage">
-    <button id="core" aria-pressed="false" title="Tiers 1–3">Core <b></b></button>
-    <button id="adjacent" aria-pressed="true" title="Core plus adjacent organizations">+ Adjacent <b></b></button>
-    <button id="all" aria-pressed="false">All <b></b></button>
+  <div class="map-switches">
+    <div id="projection" class="switch" role="group" aria-label="Map nodes" hidden>
+      <button id="org-nodes" aria-pressed="true" aria-label="Organizations"><span>Organizations</span><span>Orgs</span></button>
+      <button id="people-nodes" aria-pressed="false">People</button>
+    </div>
+    <div id="scope" class="switch" role="group" aria-label="Organization coverage">
+      <button id="core" aria-pressed="false" title="Tiers 1–3">Core <b></b></button>
+      <button id="adjacent" aria-pressed="true" title="Core plus adjacent organizations">+ Adjacent <b></b></button>
+      <button id="all" aria-pressed="false">All <b></b></button>
+    </div>
   </div>
   <nav id="story-nav" aria-label="Explore and research stories">
     <a href="#explore" aria-current="page">Explore</a>
@@ -105,13 +111,7 @@
         <button value="timing" aria-pressed="false">Timing</button>
       </div>
       <div class="map-controls">
-        <div id="projection" hidden>
-          <div class="switch" role="group" aria-label="Map nodes">
-            <button id="org-nodes" aria-pressed="true">Organizations</button>
-            <button id="people-nodes" aria-pressed="false">People</button>
-          </div>
-          <p class="note" id="people-note" hidden>Each line counts shared organizations, possibly in different years. Each cluster groups people by their largest recorded roster in this scope across all years. Cause and tier refer to that organization.</p>
-        </div>
+        <p class="note" id="people-note" hidden>Each line counts shared organizations, possibly in different years. Each cluster groups people by their largest recorded roster in this scope across all years. Cause and tier refer to that organization.</p>
       </div>
       <details id="org-filters">
         <summary>Organizations<span id="org-summary"></span></summary>
@@ -357,7 +357,7 @@
     <h3>Scope and measurement</h3>
     <p>The Other category can include advisory roles, participation in programs, scholarships and pledges. Uncheck Other to focus on staff, leadership and board roles. “Index-only” means evidence from a search index.</p>
     <p>Circle area starts with distinct people. Connections count neighbors. Weighted connections sum the shared-person counts across neighbors. Katz centrality also credits indirect connections. It uses the same attenuation across organization views. Scores cover the filtered network before selecting a circle. Small outlines mark zero scores.</p>
-    <p>After unlocking, choose People under Map. Each circle is one person. Circle area starts with distinct organizations. A line counts organizations where both people have records and at least one has a checked role there. Pin a person and select a line to inspect both sets of roles and sources. In dense views, lines for a single shared organization appear on focus. The map cannot establish that two people worked together or knew each other.</p>
+    <p>After unlocking, choose People in the top bar. Each circle is one person. Circle area starts with distinct organizations. A line counts organizations where both people have records and at least one has a checked role there. Pin a person and select a line to inspect both sets of roles and sources. In dense views, lines for a single shared organization appear on focus. The map cannot establish that two people worked together or knew each other.</p>
     <h3>What proximity means</h3>
     <p>Positions stay fixed across years and filters. SMACOF fits distances across the whole map. Core and + Adjacent share one fit to direct overlap. All uses Katz proximity, including indirect connections. Movement between these two layouts shows the change in fit. The full 2D fit reached its iteration limit. Both catalog fits and the full 3D fit converged. Well-connected organizations often sit near the middle.</p>
     <p>The 2.5D sphere projects each 3D SMACOF point outward from the center onto a common surface. It preserves directions and discards radial distance. Links follow shorter great-circle arcs along the surface. Fainter circles lie on the far side. Two circles can overlap on screen even if they lie on opposite sides. In either 3D view, drag to rotate, right-drag or Shift-drag to pan, and middle-drag up to zoom in or down to zoom out. Rotation keeps the pin stationary. On dense 3D maps the faintest background links return when you release the drag.</p>

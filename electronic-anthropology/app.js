@@ -157,8 +157,13 @@ function run(data,profiles) {
     if(people?.nodes[person]?.people)map.center(person);
     else map.fit();
   }
-  field('people-nodes').onclick=()=>projection(true);
-  field('org-nodes').onclick=()=>projection(false);
+  for(const button of field('projection').querySelectorAll('button')){
+    button.onclick=()=>{
+      stories.explore();
+      if(view!=='map')switchView('map');
+      projection(button.id==='people-nodes');
+    };
+  }
   field('swap-nodes').onclick=()=>projection(!byPerson);
   function switchView(/** @type {string} */ next){
     if(byPerson && next!=='map')projection(false);

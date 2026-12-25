@@ -31,6 +31,7 @@ export const APPS = [
   // The catalogs' modules live in media-ratings/, whose old address forwards here.
   { key: 'media-ratings', group: 'everyday', name: 'Rating Prediction', path: '/rating-prediction/', aliases: ['/media-ratings/'] },
   { key: 'sankey', group: 'everyday', name: 'Sankey Diagrams', path: '/sankey/' },
+  { key: 'electronic-anthropology', group: 'everyday', name: 'Electronic Anthropology', path: '/electronic-anthropology/' },
   // Its role pages are served at /<role>-salary-benchmark/ and declare data-app.
   { key: 'ceo-salary-benchmark', group: 'everyday', name: 'Nonprofit Salary Benchmark', path: '/ceo-salary-benchmark/' },
   { key: 'agendamatic', group: 'everyday', name: 'autoCHAIR', path: '/agendamatic/' },
