@@ -76,7 +76,7 @@ pharmacy-symptoms.i-think-it-is-infected,Tôi nghĩ nó bị nhiễm trùng,,t̪
 pharmacy-symptoms.motion-sickness-tablets,Thuốc chống say xe,,tuə̯c˧˥ tʃoŋ˧˥ saj˧ sɛ˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cut,Tôi có vết cắt,Tôi bị đứt tay,t̪oj˧ kɔ˧˥ vet̪˧˥ kat̪˧˥,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.antacid,Thuốc đau dạ dày,Thuốc trung hòa axit,tuə̯c˧˥ ɗaw˧ zaː˨˩ˀ zaj˨˩,,,2,vi-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-burn,Tôi bị bỏng,Tôi bị phỏng,t̪oj˧ bi˨˩ˀ bɔŋ˧˩˧,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
+pharmacy-symptoms.i-have-a-burn,Tôi bị bỏng,Tôi bị phỏng,t̪oj˧ bi˨˩ˀ bɔŋ˧˩˧,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;alt-source=https://tuoitre.vn/chua-seo-phong-de-va-re-365749.htm;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Bị từ {} ngày trước,,bi˨˩ˀ t̪y˨˩ {} ŋaj˨˩ tʃyə̯c˧˥,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.cough-medicine,Thuốc ho,,tuə̯c˧˥ hɔ˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Đang mang thai uống được không ạ?,,ɗaːŋ˧ maːŋ˧ taːj˧ uə̯ŋ˧˥ ɗyə̯c˨˩ˀ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak

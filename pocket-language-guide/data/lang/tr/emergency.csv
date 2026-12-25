@@ -1,5 +1,5 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-emergency-medical.help,İmdat!,Yardım edin!,ɪmdˈat,,,2,tr-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-T%C3%BCrkisch%20Kapitel.pdf#page=40;ipa=espeak
+emergency-medical.help,İmdat!,Yardım edin!,ɪmdˈat,,,2,tr-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-T%C3%BCrkisch%20Kapitel.pdf#page=40;alt-source=https://products.innovativelanguage.com/books/findaway_PDFs/Turkish/turkish_survival_phrases_2_audiobook.pdf#page=100;ipa=espeak
 emergency-medical.please-call-an-ambulance,Lütfen ambulans çağırın.,,løtfˈæn ambuɫˈans tʃaːɯɾˈɯn,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.i-need-a-doctor,Doktora ihtiyacım var.,,dɔktoɾˈa ɪhtijˈadʒɯm vˈar,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.i-am-sick,Hastayım.,,hastajˈɯm,,,2,tr-agent-v1;ipa=espeak

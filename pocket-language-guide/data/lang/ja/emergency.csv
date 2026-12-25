@@ -101,7 +101,7 @@ pharmacy-symptoms.bandage,包帯,,hōtai,hoːtai,,,2,ja-agent-v1;text-source=htt
 police-consulate.am-i-free-to-go,もう帰ってもいいですか？,,mō kaette mo ii desu ka?,moː kaette mo iː desɯ ka,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.the-pain-is-severe,痛みが強いです,,itami ga tsuyoi desu,itami ɡa tsɯjoi desɯ,,,2,ja-agent-v1;ipa=hepburn
 police-consulate.i-do-not-want-to-go-with-you,一緒に行きたくありません,,issho ni ikitaku arimasen,iɕɕo ɲi ikitakɯ aɾimaseɴ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.antiseptic,消毒薬,消毒液,shōdokuyaku,ɕoːdokɯjakɯ,,,2,ja-agent-v1;text-source=https://partners-pamph.jnto.go.jp/simg/pamph/276.pdf#page=25;ipa=hepburn
+pharmacy-symptoms.antiseptic,消毒薬,消毒液,shōdokuyaku,ɕoːdokɯjakɯ,,,2,ja-agent-v1;text-source=https://partners-pamph.jnto.go.jp/simg/pamph/276.pdf#page=25;alt-source=https://openjicareport.jica.go.jp/pdf/12391983.pdf#page=162;ipa=hepburn
 pharmacy-symptoms.i-feel-nauseous,吐き気がします,,hakike ga shimasu,hakike ɡa ɕimasɯ,,,2,ja-agent-v1;text-source=https://www.nara-edu.ac.jp/files/2022HandbookforInternationalStudents.pdf#page=38;ipa=hepburn
 pharmacy-symptoms.i-have-a-rash,発疹が出ています,,hasshin ga deteimasu,haɕɕiɴ ɡa deteimasɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.before-or-after-food,食前ですか、食後ですか？,,"shokuzen desu ka, shokugo desu ka?","ɕokɯzeɴ desɯ ka, ɕokɯɡo desɯ ka",,,2,ja-agent-v1;ipa=hepburn

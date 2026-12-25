@@ -3,7 +3,7 @@ emergency-medical.help,Help!,,hˈɛlp,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.please-call-an-ambulance,Please call an ambulance,,plˈiːz kˈɔːl ɐn ˈæmbjʊləns,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.i-need-a-doctor,I need a doctor,,aɪ nˈiːd ɐ dˈɑːktɚ,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.i-am-sick,I am sick,,aɪɐm sˈɪk,,,2,latex-reference-v2;ipa=espeak
-emergency-medical.i-am-injured,I am injured,,aɪɐm ˈɪndʒɚd,,,2,latex-reference-v2;ipa=espeak
+emergency-medical.i-am-injured,I am injured,,aɪɐm ˈɪndʒɚd,,,2,latex-reference-v2;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 emergency-medical.it-hurts-here,It hurts here,,ɪt hˈɜːts hˈɪɹ,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.where-is-a-pharmacy,Where is a pharmacy?,,wˌɛɹ ɪz ɐ fˈɑːɹməsi,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,Please take me to a hospital,,plˈiːz tˈeɪk mˌiː tʊ ɐ hˈɑːspɪɾəl,,,2,latex-reference-v2;ipa=espeak
@@ -44,7 +44,7 @@ medical-conditions.i-need-insulin,I need insulin,,aɪ nˈiːd ˈɪnsəlˌɪn,,,2
 medical-conditions.i-have-asthma,I have asthma,,aɪ hæv ˈæzmə,,,2,expansion-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,I have a heart condition,,aɪ hæv ɐ hˈɑːɹt kəndˈɪʃən,,,2,expansion-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,I am allergic to penicillin,,aɪɐm ɐlˈɜːdʒɪk tə pˌɛnɪsˈɪlɪn,,,2,expansion-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,I have epilepsy,,aɪ hæv ˈɛpɪlˌɛpsi,,,2,expansion-v1;ipa=espeak
+medical-conditions.i-have-epilepsy,I have epilepsy,,aɪ hæv ˈɛpɪlˌɛpsi,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,My blood sugar is low,,maɪ blˈʌd ʃˈʊɡɚɹ ɪz lˈoʊ,,,2,expansion-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,I need my inhaler,,aɪ nˈiːd maɪ ɪnhˈeɪlɚ,,,2,expansion-v1;ipa=espeak
 medical-conditions.i-am-pregnant,I am pregnant,,aɪɐm pɹˈɛɡnənt,,,2,expansion-v1;ipa=espeak
@@ -63,32 +63,32 @@ medical-conditions.my-injector-is-in-my-bag,My injector is in my bag,,maɪ ɪnd�
 medical-conditions.i-am-allergic-to-sulfa-drugs,I am allergic to sulfa drugs,,aɪɐm ɐlˈɜːdʒɪk tə sˈʌlfə dɹˈʌɡz,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Which pharmacy is open now?,,wˌɪtʃ fˈɑːɹməsi ɪz ˈoʊpən nˈaʊ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,I need medicine for {},,aɪ nˈiːd mˈɛdəsən fɔːɹ {},,,2,expansion-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,I have a fever,,aɪ hæv ɐ fˈiːvɚ,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,I have a fever,,aɪ hæv ɐ fˈiːvɚ,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,I think I have malaria,,aɪ θˈɪŋk aɪ hæv mælˈɛɹiə,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,I need a malaria test,,aɪ nˈiːd ɐ mælˈɛɹiə tˈɛst,,,2,malaria-v1;ipa=espeak
-pharmacy-symptoms.i-have-diarrhea,I have diarrhea,,aɪ hæv dˌaɪɚɹˈiə,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.i-have-diarrhea,I have diarrhea,,aɪ hæv dˌaɪɚɹˈiə,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Where is an all-night pharmacy?,,wˌɛɹ ɪz ɐn ˈɔːlnaɪt fˈɑːɹməsi,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.painkiller,painkiller,,pˈeɪŋkɪlɚ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Do I need a prescription?,,dˈuː aɪ nˈiːd ɐ pɹɪskɹˈɪpʃən,,,2,expansion-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-headache,I have a headache,,aɪ hæv ɐ hˈɛdeɪk,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-headache,I have a headache,,aɪ hæv ɐ hˈɛdeɪk,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.paracetamol-acetaminophen,paracetamol / acetaminophen,,pˈæɹəsˌɛɾɐmˌɑːl / ˈæsɪtˌæmɪnˌɑːfən,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,How much should I take?,,hˌaʊ mˈʌtʃ ʃˌʊd aɪ tˈeɪk,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,I am vomiting,,aɪɐm vˈɑːmɪɾɪŋ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,rehydration salts,,ɹɪhaɪdɹˈeɪʃən sˈɔlts,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,How many times a day?,,hˌaʊ mˈɛni tˈaɪmz ɐ dˈeɪ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,I have a stomach ache,,aɪ hæv ɐ stˈʌmək ˈeɪk,,,2,expansion-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-cough,I have a cough,,aɪ hæv ɐ kˈɔf,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-cough,I have a cough,,aɪ hæv ɐ kˈɔf,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.antihistamine,antihistamine,,ˌæntɪhˈɪstɐmˌiːn,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,anti-diarrhea medicine,,ˈæntaɪdˌaɪɚɹiə mˈɛdəsən,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Is this safe to take with {}?,,ɪz ðɪs sˈeɪf tə tˈeɪk wɪð {},,,2,expansion-v1;ipa=espeak
-pharmacy-symptoms.i-feel-dizzy,I feel dizzy,,aɪ fˈiːl dˈɪzi,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.i-feel-dizzy,I feel dizzy,,aɪ fˈiːl dˈɪzi,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.ibuprofen,ibuprofen,,ˌaɪbjuːpɹˈoʊfən,,,2,expansion-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-sore-throat,I have a sore throat,,aɪ hæv ɐ sˈoːɹ θɹˈoʊt,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-sore-throat,I have a sore throat,,aɪ hæv ɐ sˈoːɹ θɹˈoʊt,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Can I get this medicine here?,,kæn aɪ ɡɛt ðɪs mˈɛdəsən hˈɪɹ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.bandage,bandage,,bˈændɪdʒ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,The pain is severe,,ðə pˈeɪn ɪz sɪvˈɪɹ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.antiseptic,antiseptic,,ˌæntɪsˈɛptɪk,,,2,expansion-v1;ipa=espeak
-pharmacy-symptoms.i-feel-nauseous,I feel nauseous,,aɪ fˈiːl nˈɔːsɪəs,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.i-feel-nauseous,I feel nauseous,,aɪ fˈiːl nˈɔːsɪəs,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.i-have-a-rash,I have a rash,,aɪ hæv ɐ ɹˈæʃ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.before-or-after-food,Before or after food?,,bɪfˌoːɹ ɔːɹ ˈæftɚ fˈuːd,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-think-it-is-infected,I think it is infected,,aɪ θˈɪŋk ɪɾ ɪz ɪnfˈɛktɪd,,,2,expansion-v1;ipa=espeak

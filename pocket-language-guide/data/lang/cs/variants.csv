@@ -2,7 +2,7 @@ variant,concept_id,text,text_alt,ipa,literal,note,confidence,provenance
 speaker_gender=feminine,building-help.i-am-lost,Ztratila jsem se,,strˈacila jsem se,,,2,cs-variants-v1;rule=past-tense-verb-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,accessibility.hard-of-hearing,Jsem nedoslýchavá,,jsem nˈedoslˌiːxavaː,,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,accessibility.visually-impaired,Jsem zrakově postižená,,jsem zrˈakovje pˈosciʒˌenaː,,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
-speaker_gender=feminine,emergency-medical.i-am-sick,Jsem nemocná,,jsem nˈemotsnaː,,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
+speaker_gender=feminine,emergency-medical.i-am-sick,Jsem nemocná,,jsem nˈemotsnaː,,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;text-source=https://www.cicops.cz/images/cestina_pro_cizince/materialy_ke_stazeni/cestina_do_prace.pdf#page=195;ipa=espeak
 speaker_gender=feminine,emergency-medical.i-am-injured,Jsem zraněná,,jsem zrˈaɲenaː,,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,medical-conditions.i-am-diabetic,Jsem diabetička,,jsem dˈijabˌecitʃka,,,2,cs-variants-v1;rule=role-noun-has-feminine-derivational-suffix;ipa=espeak
 speaker_gender=feminine,medical-conditions.i-am-allergic-to-penicillin,Jsem alergická na penicilin,,jsem ˈalerɡˌitskaː na pˈeɲitsˌilin,,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
@@ -18,7 +18,7 @@ speaker_gender=feminine,police-consulate.i-was-robbed,Byla jsem okradena,,bˌila
 speaker_gender=feminine,police-consulate.am-i-under-arrest,Jsem zatčena?,,jsem zˈattʃena,,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,police-consulate.i-did-not-agree-to-this-price,S touto cenou jsem nesouhlasila,,s tˈoʊto tsˈenoʊ jsem nˈesoʊhlˌasila,,,2,cs-variants-v1;rule=past-tense-verb-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,dietary-needs.i-am-vegetarian,Jsem vegetariánka,,jsem vˈeɡetˌariˌaːŋka,,,2,cs-variants-v1;rule=role-noun-has-feminine-derivational-suffix;ipa=espeak
-speaker_gender=feminine,dietary-needs.i-am-vegan,Jsem veganka,,jsem vˈeɡaŋka,,,2,cs-variants-v1;rule=role-noun-has-feminine-derivational-suffix;ipa=espeak
+speaker_gender=feminine,dietary-needs.i-am-vegan,Jsem veganka,,jsem vˈeɡaŋka,,,2,cs-variants-v1;rule=role-noun-has-feminine-derivational-suffix;text-source=https://www.jimejinak.cz/jsem-veganka-holka-krev-a-mliko-monika-27-let/;ipa=espeak
 speaker_gender=feminine,dietary-needs.i-am-allergic-to,Jsem alergická na {},,jsem ˈalerɡˌitskaː na {},,,2,cs-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,hotel-basics.i-would-like-a-non-smoking-room,Chtěla bych nekuřácký pokoj,,xcˈela bix nˈekur̝ˌaːtskiː pˈokoj,,,2,cs-variants-v1;rule=past-tense-verb-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,hotel-basics.i-would-like-a-quiet-room,Chtěla bych tichý pokoj,,xcˈela bix cˈixiː pˈokoj,,,2,cs-variants-v1;rule=past-tense-verb-agrees-in-gender;ipa=espeak

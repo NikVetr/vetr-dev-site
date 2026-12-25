@@ -1,5 +1,5 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-medical-conditions.i-am-diabetic,Ich habe Diabetes.,Ich bin Diabetiker.,ɪç hɑːbə dˌiːabˈeːtəs,,,2,de-agent-v1;text-source=https://www.fadex.org/bddocumentos/WNTAX-LibroManejoDiabetes_v9.pdf#page=53;ipa=espeak
+medical-conditions.i-am-diabetic,Ich habe Diabetes.,Ich bin Diabetiker.,ɪç hɑːbə dˌiːabˈeːtəs,,,2,de-agent-v1;text-source=https://www.fadex.org/bddocumentos/WNTAX-LibroManejoDiabetes_v9.pdf#page=53;alt-source=https://www.dexcel-pharma.de/pdf/service/Dexcel-Diabetes-Tagebuch.pdf#page=1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Welche Apotheke hat jetzt offen?,Welche Apotheke hat Notdienst?,vˈɛlçə ˌapoːtˈeːkə hat jˌɛtst ˈɔfən,,,2,de-agent-v1;ipa=espeak
 police-consulate.where-is-the-police-station,Wo ist die Polizeiwache?,Wo ist der Polizeiposten?,vˌoː ɪst diː pˈoːliːtsˌaɪvaxə,,,2,de-agent-v1;ipa=espeak
 body-parts.head,Kopf,,kˈɔpf,,,2,de-agent-v1;ipa=espeak
@@ -94,7 +94,7 @@ pharmacy-symptoms.i-have-a-cut,Ich habe eine Schnittwunde.,,ɪç hɑːbə ˌaɪn
 pharmacy-symptoms.antacid,Antazidum,Mittel gegen Sodbrennen,ˈantˌɑtsiːdˌʊm,,,2,de-agent-v1;text-source=https://www.msdmanuals.com/de/profi/herz-kreislauf-krankheiten/symptome-kardiovaskul%C3%A4rer-erkrankungen/thoraxschmerz#:~:text=Antazidum;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Ich habe eine Verbrennung.,,ɪç hɑːbə ˌaɪnə fɛɾbɾˈɛnʊŋ,,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Tage seit Beginn: {},,tˈɑːɡə zaɪt bəɡˈɪn {},days since it began: {},"a label, so the number agrees with nothing",2,de-agent-v1;fix=Duden Beginn (Augenblick -- in dem etwas einsetzt -- beginnt: Beginn des Konzerts: 20 Uhr -- seit ... Beginn);was=Es hat vor {} Tagen angefangen. (the plural -- wrong for one: vor einem Tag);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Medikamentenallergie: {} and Anzahl der Nächte: {});row-corrections-v14;ipa=espeak
-pharmacy-symptoms.cough-medicine,Hustensaft,Hustenmittel,hˈʊstənzˌaft,,,2,de-agent-v1;text-source=https://www.graz.at/cms/dokumente/10349173_12602760/ef748a91/Lernheft_Gesundheit_2025.pdf#page=6;ipa=espeak
+pharmacy-symptoms.cough-medicine,Hustensaft,Hustenmittel,hˈʊstənzˌaft,,,2,de-agent-v1;text-source=https://www.graz.at/cms/dokumente/10349173_12602760/ef748a91/Lernheft_Gesundheit_2025.pdf#page=6;alt-source=https://www.gesundheitsinformation.de/lungenentzuendung.html;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Ist das in der Schwangerschaft sicher?,,ɪst das ɪn dɛɾ ʃvˈaŋɜʃˌaft zˈɪçɜ,,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,"Ich glaube, ich habe Malaria.",,"ɪç ɡlˈaʊbə, ɪç hɑːbə mˈɑlarˌiːɑː",,,2,malaria-reader-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Ich brauche einen Malaria-Test.,,ɪç bɾˈaʊxə ˌaɪnən mˈɑlarˌiːɑːtɛst,,,2,malaria-reader-v1;ipa=espeak

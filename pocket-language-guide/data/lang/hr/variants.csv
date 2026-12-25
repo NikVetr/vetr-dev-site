@@ -5,7 +5,7 @@ speaker_gender=feminine,accessibility.hard-of-hearing,Nagluha sam,,naɡluxa sam,
 speaker_gender=feminine,accessibility.visually-impaired,Slabovidna sam,,slabovidna sam,,,2,hr-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,emergency-medical.i-am-sick,Bolesna sam,,bolesna sam,,,2,hr-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,emergency-medical.i-am-injured,Povrijeđena sam,,povrijedʑena sam,,,2,hr-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
-speaker_gender=feminine,medical-conditions.i-am-allergic-to-penicillin,Alergična sam na penicilin,,alerɡitʃna sam nˈa penitsilin,,,2,hr-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
+speaker_gender=feminine,medical-conditions.i-am-allergic-to-penicillin,Alergična sam na penicilin,,alerɡitʃna sam nˈa penitsilin,,,2,hr-variants-v1;rule=predicative-adjective-agrees-in-gender;text-source=https://ordinacija.vecernji.hr/halo-doktore/pitanja/sitne-bubuljice-na-celu-1/;ipa=espeak
 speaker_gender=feminine,medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,Alergična sam na aspirin i ibuprofen,,alerɡitʃna sam nˈa aspirin i ibuprofen,,,2,hr-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,medical-conditions.i-am-allergic-to-sulfa-drugs,Alergična sam na sulfonamide,,alerɡitʃna sam nˈa sulfonamide,,,2,hr-variants-v1;rule=predicative-adjective-agrees-in-gender;ipa=espeak
 speaker_gender=feminine,lost-rescue.i-lost-my-passport,Izgubila sam putovnicu,,izɡubila sam putovnitsu,,,2,hr-variants-v1;rule=past-tense-verb-agrees-in-gender;ipa=espeak

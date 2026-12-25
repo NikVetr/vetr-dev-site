@@ -25,10 +25,10 @@ medical-conditions.i-need-insulin,Preciso de insulina,,prˌesˈizʊ dʒj ˌiŋsu
 medical-conditions.i-have-asthma,Tenho asma,,tˌeɲʊ ˈazmæ,,,2,pt-agent-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Tenho um problema cardíaco,,tˌeɲʊ ũŋ prˌoblˈemæ kˌaɾədʒˈiækʊ,,,2,pt-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Sou alérgico à penicilina,,sow ˌalˈɛɾəʒikw ˌaː pˌenisilˈinæ,,,2,pt-agent-v1;fix=variants.csv speaker_gender=feminine Sou alérgica à penicilina (the woman's whole sentence -- its own row);was=text_alt Sou alérgica (the feminine of the text's first two words alone -- not a second wording -- the feminine is the variant row's);rule=the speaker's gender is the variants' to serve (speaker-variants.md cleanup table: the feminine parked in text_alt -- clear text_alt) -- text_alt holds a second whole wording or nothing;row-corrections-v18;ipa=espeak
-medical-conditions.i-have-epilepsy,Tenho epilepsia,,tˌeɲʊ ˌepilepsˈiæ,,,2,pt-agent-v1;ipa=espeak
+medical-conditions.i-have-epilepsy,Tenho epilepsia,,tˌeɲʊ ˌepilepsˈiæ,,,2,pt-agent-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=26;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,O meu açúcar no sangue está baixo,Estou com hipoglicemia,ʊ meʊ ˌasˈukar nʊ sˈɐ̃ŋɡj estˌa bˈaɪʃʊ,,,2,pt-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Preciso do meu inalador,da minha bombinha,prˌesˈizʊ dʊ meʊ ˌinaladˈor,,,2,pt-agent-v1;ipa=espeak
-medical-conditions.i-am-pregnant,Estou grávida,,estˌow ɡrˈavidæ,,,2,pt-agent-v1;ipa=espeak
+medical-conditions.i-am-pregnant,Estou grávida,,estˌow ɡrˈavidæ,,,2,pt-agent-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=26;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Tenho uma caneta de adrenalina,autoinjetor de adrenalina,tˌeɲʊ ˌumæ kˌænˈetæ dʒj ˌadrenalˈinæ,,,2,pt-agent-v1;ipa=espeak
 medical-conditions.i-take-medicine-for,Tomo medicação para {},,tˈomʊ mˌedʒikasˈɐ̃ʊ̃ pˌaɾæ {},,,2,pt-agent-v1;ipa=espeak
 medical-conditions.i-take-blood-thinners,Tomo anticoagulantes,,tˈomw ˌɐ̃ŋtʃikˌoaɡulˈɐ̃ŋtʃys,,,2,pt-agent-v1;ipa=espeak
