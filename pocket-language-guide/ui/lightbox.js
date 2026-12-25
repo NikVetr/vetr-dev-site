@@ -14,6 +14,7 @@ import { languagePicker } from './language-picker.js';
 import { nextIndex } from './keys.js';
 import { languageName, t } from './i18n.js';
 import { readProfile } from './speaker-settings.js';
+import { isAndroid } from './platform/shell.js';
 import { variantKey } from '../core/speaker.js';
 // `./app.js` is a static import and costs nothing: it loads the typesetting engine
 // on demand, so the four helpers below arrive without it. The three heavy modules in
@@ -128,9 +129,11 @@ async function keep(key, svgs, stacks) {
  * 50MB. One face is the one the lightbox opens on.
  * @param {string} target @param {string} source @returns {Promise<string|null>}
  */
-async function firstFace(target, source) {
+export async function firstFace(target, source) {
   try {
-    const res = await fetch(`packs/${target}__${source}/face-1.svg.gz`);
+    // Android's asset packager expands .gz files and strips that suffix.
+    const file = isAndroid() ? 'face-1.svg' : 'face-1.svg.gz';
+    const res = await fetch(`packs/${target}__${source}/${file}`);
     if (!res.ok) return null;
     const bytes = new Uint8Array(await res.arrayBuffer());
     // Inflate only if it arrived compressed. Some hosts answer a `.gz` with
