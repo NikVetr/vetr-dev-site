@@ -11,6 +11,30 @@ import { nativeFixture } from './native-fixture.js';
 
 const SIGNAL = '/signal.html?target=morse&source=en';
 
+test('a slow startup preserves typed Morse and enables the controls only when wired @smoke', async ({ page }) => {
+  let release;
+  const waiting = new Promise(resolve => { release = resolve; });
+  await page.route('**/data/coverage.json', async route => { await waiting; await route.continue(); });
+  const loading = page.waitForRequest('**/data/coverage.json');
+  await page.goto(SIGNAL);
+  await loading;
+  await page.fill('#signal-text', 'SOS');
+  await page.fill('#signal-received', '.... . .-.. .--.');
+  try {
+    for (const id of ['signal-start', 'signal-sos', 'signal-speed']) {
+      expect(await page.locator('#' + id).isDisabled(), id).toBe(true);
+    }
+  } finally {
+    release();
+  }
+  await expect(page.locator('#signal-sos')).toBeEnabled();
+  await expect(page.locator('#signal-speed')).toBeEnabled();
+  await expect(page.locator('#signal-code')).toHaveText('... --- ...');
+  await expect(page.locator('#signal-decoded')).toHaveText('HELP');
+  await page.click('#signal-start');
+  await expect(page.locator('.beacon')).toBeVisible();
+});
+
 test('what you type is shown as code, and what Morse cannot say is named @smoke', async ({ page }) => {
   await page.goto(SIGNAL);
   const text = page.locator('#signal-text');

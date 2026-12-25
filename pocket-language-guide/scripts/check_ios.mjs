@@ -378,7 +378,7 @@ await p.until("document.querySelector('#saved-images figcaption')?.textContent.i
 check('save-png-to-photos', true, await p.evaluate("document.querySelector('#saved-images figcaption').textContent"));
 
 // --- 7. the life cycle --------------------------------------------------------------
-await p.open('signal.html', '#signal-sos');
+await p.open('signal.html', '#signal-sos:enabled');
 await p.evaluate('window.__marker = 42; 0');
 await p.touch(`document.getElementById('signal-sos')`);
 await sleep(1200);

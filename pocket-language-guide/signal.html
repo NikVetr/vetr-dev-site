@@ -43,7 +43,7 @@
     <div class="row signal-actions">
       <label class="signal-speed">
         <span data-i18n="signal.speed">Speed</span>
-        <select id="signal-speed">
+        <select id="signal-speed" disabled>
           <!-- Up to 7 wpm is under the beacon's flash ceiling: a 171ms unit against a
                170ms floor. The group after it is faster than three flashes a second,
                and choosing one asks first (`ui/signal.js`); it is never clamped
@@ -62,8 +62,8 @@
         </select>
       </label>
       <span class="spacer"></span>
-      <button type="button" id="signal-sos" class="signal-sos">SOS</button>
-      <button type="button" id="signal-start" class="primary" data-i18n="signal.start">Signal</button>
+      <button type="button" id="signal-sos" class="signal-sos" disabled>SOS</button>
+      <button type="button" id="signal-start" class="primary" data-i18n="signal.start" disabled>Signal</button>
     </div>
   </section>
 

@@ -60,8 +60,8 @@ async function main() {
     start.disabled = !c;
   };
   text.addEventListener('input', show);
-  show();
-  received.addEventListener('input', () => { decoded.value = decode(received.value); });
+  const showDecoded = () => { decoded.value = decode(received.value); };
+  received.addEventListener('input', showDecoded);
 
   /**
    * Flash a message. The beacon owns the screen and the lamp while it runs and hands
@@ -126,6 +126,11 @@ async function main() {
   // is what says so; the units passed alongside are ignored for it.
   sos.addEventListener('click', () => signal('SOS'));
 
+  // Either field may already contain input by the time language loading finishes.
+  show();
+  showDecoded();
+  speed.disabled = false;
+  sos.disabled = false;
   registerOffline();
 }
 
