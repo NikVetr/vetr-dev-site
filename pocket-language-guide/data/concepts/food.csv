@@ -4,7 +4,7 @@ dietary-needs.no-eggs,dietary-needs,refphrase,word,no-eggs,2,0.780,dietary-needs
 dietary-needs.not-spicy,dietary-needs,refphrase,word,not-spicy,3,0.760,dietary-needs.not-spicy,0,0,neutral,,
 dietary-needs.less-spicy,dietary-needs,refphrase,word,less-spicy,4,0.740,dietary-needs.less-spicy,0,0,neutral,,
 dietary-needs.no-peanuts,dietary-needs,refphrase,word,no-peanuts,5,0.720,dietary-needs.no-peanuts,0,0,neutral,,
-dietary-needs.no-nuts,dietary-needs,refphrase,word,no-nuts,6,0.700,dietary-needs.no-nuts,0,0,neutral,,
+dietary-needs.no-nuts,dietary-needs,refphrase,word,no-nuts,6,0.700,dietary-needs.no-nuts,0,0,neutral,,Nuts are separate from peanuts. Yoruba èso can mean fruit (https://ede.app/w/835/eso/). Leave this restriction unavailable until a source and a fluent reviewer confirm wording that specifically excludes nuts.
 dietary-needs.no-seafood,dietary-needs,refphrase,word,no-seafood,7,0.680,dietary-needs.no-seafood,0,0,neutral,,
 dietary-needs.i-am-vegetarian,dietary-needs,entry,phrase,i-am-vegetarian,9,0.660,dietary-needs.i-am-vegetarian,0,0,neutral,,
 dietary-needs.i-am-vegan,dietary-needs,entry,phrase,i-am-vegan,10,0.640,dietary-needs.i-am-vegan,0,0,neutral,,

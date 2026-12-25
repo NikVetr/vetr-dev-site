@@ -1,5 +1,6 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
 profanity.oh-my-god,Mungu wangu!,,mˈuŋɡu wˈaŋɡu,my God,mild,1,profanity-v1;src=TUKI-KKS;ipa=espeak
+profanity.damn,Al-la!,,ˈalla,,Exclamation of frustration.,1,"profanity-v1;src=TUKI English-Swahili Dictionary, dammit, interjection, first form, https://somabiblia.com/wp-content/uploads/2019/12/kamusi-tuki-english-swahili-1.pdf#page=148;ipa=espeak"
 profanity.expletive,Mavi!,,mˈavi,dung,coarse,1,profanity-v1;src=TUKI-KKS;ipa=espeak
 profanity.frustration,Hii ni takataka,,hˌii ni tˌakatˈaka,this is rubbish,mild,1,profanity-v1;src=TUKI-KKS;ipa=espeak
 profanity.thats-rude,Hayo ni matusi,,hˈajo ni matˈusi,those are insults,,1,profanity-v1;src=TUKI-KKS;ipa=espeak

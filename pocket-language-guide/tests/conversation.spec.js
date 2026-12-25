@@ -3333,7 +3333,7 @@ test('a context of your own is made from the list, filled like a board, and dele
 test('a saved diet missing a translation can neither display nor speak a partial message', async ({ page }) => {
   await fakeVoice(page, 'yo-NG');
   await page.goto('/');
-  const diet = 'dietary-needs.no-peanuts,dietary-needs.no-onion-garlic';
+  const diet = 'dietary-needs.no-peanuts,dietary-needs.no-nuts,dietary-needs.no-onion-garlic';
   await page.evaluate((diet) => localStorage.setItem('plg.about', JSON.stringify({ diet })), diet);
   const food = '/conversation.html?source=en&board=food&target=';
   await page.goto(food + 'yo');
@@ -3343,6 +3343,8 @@ test('a saved diet missing a translation can neither display nor speak a partial
   await page.locator('#board-tap-bar').click();
   await cell.click();
   const dialog = page.locator('dialog.about-diet');
+  await expect(dialog.getByRole('alert')).toContainText('No nuts');
+  await expect(dialog.getByRole('checkbox', { name: /No nuts/ })).toBeChecked();
   await expect(dialog.getByRole('alert')).toContainText('No onion or garlic');
   await expect(dialog.getByRole('checkbox', { name: /No onion or garlic/ })).toBeChecked();
   await expect(page.locator('.board-message')).toHaveCount(0);
@@ -3354,7 +3356,7 @@ test('a saved diet missing a translation can neither display nor speak a partial
   await page.locator('[data-button="avoid"]').click();
   await expect(cell).toHaveClass(/board-cell-set/);
   await cell.click();
-  await expect(page.locator('.board-message-gloss .gloss-own')).toHaveText('No peanuts. No onion or garlic');
+  await expect(page.locator('.board-message-gloss .gloss-own')).toHaveText('No peanuts. No nuts. No onion or garlic');
 });
 
 test('"My diet" is chosen once from a checklist, and says all of it at once', async ({ page }) => {
