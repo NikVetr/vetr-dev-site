@@ -47,21 +47,21 @@ pharmacy-symptoms.i-need-medicine-for,Tarvitsen lääkettä tähän: {}.,,tˈarv
 pharmacy-symptoms.i-have-a-fever,Minulla on kuumetta.,,mˈinulla ˈoŋ kˈuːmetta,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Minulla on ripulia.,,mˈinulla ˈon rˈipulˌia,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Missä on päivystävä apteekki?,,mˈissæ ˈom pˈæivystˌævæ ˈapteːkki,where is the on-duty pharmacy?,"Finland runs a duty rota rather than 24-hour shops outside Helsinki, and päivystävä apteekki is the term a pharmacist answers to",2,fi-agent-v1;ipa=espeak
-pharmacy-symptoms.painkiller,särkylääke,kipulääke,sˈærkylˌæːke,painkiller,särkylääke is the over-the-counter shelf word,2,fi-agent-v1;ipa=espeak
+pharmacy-symptoms.painkiller,särkylääke,kipulääke,sˈærkylˌæːke,painkiller,särkylääke is the over-the-counter shelf word,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/khp00010/ihoinfektiot#:~:text=s%C3%A4rkyl%C3%A4%C3%A4ke;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Tarvitaanko resepti?,,tˈarvitˌaːŋko rˈesepti,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Minulla on päänsärkyä.,,mˈinulla ˈom pˈæːnsærkˌyæ,,,2,fi-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,parasetamoli,Panadol,pˈarasˌetamˌoli,Panadol and Para-Tabs are the names on Finnish shelves,,2,fi-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,parasetamoli,Panadol,pˈarasˌetamˌoli,Panadol and Para-Tabs are the names on Finnish shelves,,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/dlk00147;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Kuinka paljon pitää ottaa?,,kˈuiŋka pˈaljom pˈitæː ˈottaː,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Oksentelen.,,ˈoksentelen,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,ripulijuoma,Osmosal,rˈipulijˌuoma,diarrhea drink,"Osmosal is the name on the Finnish pharmacy shelf; the descriptive term alone gets a blank look, which is the Russian pack's own brand-over-description decision",2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Kuinka monta kertaa päivässä?,,kˈuiŋka mˈonta kˈertaː pˈæivæssæ,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Minulla on vatsakipua.,,mˈinulla ˈon vˈatsakˌipua,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Minulla on yskää.,,mˈinulla ˈon ˈyskæː,,,2,fi-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,antihistamiini,,ˈantihˌistamˌiːni,,,2,fi-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,antihistamiini,,ˈantihˌistamˌiːni,,,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/ltt00237#:~:text=antihistamiini;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,ripulilääke,loperamidi,rˈipulilˌæːke,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Voiko tätä ottaa yhdessä tämän kanssa: {}?,,vˈoiko tˈætæ ˈottaː ˈyhdessæ tˈæmæŋ kˈanssa {},can this be taken together with this: {}?,"kanssa governs the genitive, so the case sits on tämän",2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Minua huimaa.,,mˈinua hˈuimaː,the Finnish idiom takes the sufferer in the partitive,,2,fi-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofeeni,Burana,ˈibuprofˌeːni,Burana is the brand a Finn will name,,2,fi-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofeeni,Burana,ˈibuprofˌeːni,Burana is the brand a Finn will name,,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/dlk00147;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Kurkkuni on kipeä.,,kˈurkkuni ˈoŋ kˈipeæ,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Saako tätä lääkettä täältä?,,sˈaːko tˈætæ lˈæːkettæ tˈæːltæ,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,haavaside,,hˈaːvasˌide,,,2,fi-agent-v1;ipa=espeak
@@ -76,7 +76,7 @@ pharmacy-symptoms.i-have-a-cut,Minulla on haava.,,mˈinulla ˈon hˈaːva,,,2,fi
 pharmacy-symptoms.antacid,närästyslääke,antasidi,nˈæræstˌyslæːke,heartburn medicine,"närästyslääke is the everyday word, antasidi the technical one",2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Minulla on palovamma.,,mˈinulla ˈom pˈalovˌamma,,,2,fi-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Päiviä oireiden alkamisesta: {},,pˈæiviæ ˈoireiden ˈalkamisˌesta {},days since the symptoms began: {},"a label, so the number agrees with nothing",2,fi-agent-v1;fix=Kielitoimiston sanakirja päivä (Vuodessa on 365 päivää);fix=fi.wikipedia Aivokalvontulehdus rev 24023810 (muutaman tunnin kuluessa ensimmäisten oireiden alkamisesta);was=Se alkoi {} päivää sitten. (the partitive a numeral from two governs -- wrong for one: päivä sitten);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Lääkeallergia: {});row-corrections-v14;ipa=espeak
-pharmacy-symptoms.cough-medicine,yskänlääke,,ˈyskænlˌæːke,,,2,fi-agent-v1;ipa=espeak
+pharmacy-symptoms.cough-medicine,yskänlääke,,ˈyskænlˌæːke,,,2,fi-agent-v1;text-source=https://www.terveyskirjasto.fi/far05160/mucomyst#:~:text=ysk%C3%A4nl%C3%A4%C3%A4ke;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Sopiiko tämä raskauden aikana?,,sˈopiːko tˈæmæ rˈaskauden ˈaikana,,,2,fi-agent-v1;ipa=espeak
 body-parts.head,pää,,pˈæː,,,2,fi-agent-v1;ipa=espeak
 body-parts.stomach,vatsa,,vˈatsa,"the belly, not the organ, which is mahalaukku",,2,fi-agent-v1;ipa=espeak

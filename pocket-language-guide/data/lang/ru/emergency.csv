@@ -50,7 +50,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Где круглосуточн
 pharmacy-symptoms.painkiller,обезболивающее,,obezbolivayushcheye,ʌbʲizbˈoɭʲivʌjuɕijɪ,,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Нужен рецепт?,,Nuzhen retsept?,nˈuʒɨn rʲitsˈɛpt,,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,У меня болит голова.,,U menya bolit golova.,ˈu mʲinʲˈɑ bʌɭʲˈit ɡʌɭʌvˈɑ,,,2,ru-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,парацетамол,,paratsetamol,pʌratsˈɛtʌmʌɭ,,,2,ru-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,парацетамол,,paratsetamol,pʌratsˈɛtʌmʌɭ,,,2,ru-agent-v1;text-source=https://79cge.rospotrebnadzor.ru/node/1522/printable/print;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Сколько принимать?,,Skolʼko prinimatʼ?,skˈoɭkʌ prʲinʲimˈɑtʲ,,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,У меня рвота.,,U menya rvota.,ˈu mʲinʲˈɑ rvˈota,,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,Регидрон,соли для регидратации,Regidron,rʲiɡʲˈidrʌn,,,2,ru-agent-v1;ipa=espeak
@@ -61,12 +61,12 @@ pharmacy-symptoms.antihistamine,средство от аллергии,анти�
 pharmacy-symptoms.anti-diarrhea-medicine,средство от диареи,лоперамид,sredstvo ot diarei,srʲˈedstvʌ ot dʲiˈɑrʲiɪ,,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Это можно принимать с {}?,,Eto mozhno prinimatʼ s {}?,ˈɛtʌ mˈoʒnʌ prʲinʲimˈɑtʲ ˈɛs {},,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,У меня кружится голова.,,U menya kruzhitsya golova.,ˈu mʲinʲˈɑ krˈuʒɨtsʌ ɡʌɭʌvˈɑ,,,2,ru-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ибупрофен,,ibuprofen,ɪbuprˈofʲin,,,2,ru-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ибупрофен,,ibuprofen,ɪbuprˈofʲin,,,2,ru-agent-v1;text-source=https://79cge.rospotrebnadzor.ru/node/1522/printable/print;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,У меня болит горло.,,U menya bolit gorlo.,ˈu mʲinʲˈɑ bʌɭʲˈit ɡˈorɭʌ,,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Это лекарство у вас есть?,,Eto lekarstvo u vas yestʼ?,ˈɛtʌ ɭʲikˈɑrstvʌ ˈu vˈɑs jestʲ,,,2,ru-agent-v1;ipa=espeak
-pharmacy-symptoms.bandage,бинт,пластырь,bint,bʲˈint,,,2,ru-agent-v1;ipa=espeak
+pharmacy-symptoms.bandage,бинт,пластырь,bint,bʲˈint,,,2,ru-agent-v1;text-source=https://24.mchs.gov.ru/deyatelnost/press-centr/novosti/5054926#:~:text=%D0%B1%D0%B8%D0%BD%D1%82;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Боль очень сильная.,,Bolʼ ochenʼ silʼnaya.,bˈoɭʲ ˈotʃʲin sʲˈiɭnʌja,,,2,ru-agent-v1;ipa=espeak
-pharmacy-symptoms.antiseptic,антисептик,хлоргексидин,antiseptik,antʲisʲˈeptʲik,,,2,ru-agent-v1;ipa=espeak
+pharmacy-symptoms.antiseptic,антисептик,хлоргексидин,antiseptik,antʲisʲˈeptʲik,,,2,ru-agent-v1;text-source=https://24.mchs.gov.ru/deyatelnost/press-centr/novosti/5054926#:~:text=%D0%B0%D0%BD%D1%82%D0%B8%D1%81%D0%B5%D0%BF%D1%82%D0%B8%D0%BA;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Меня тошнит.,,Menya toshnit.,mʲinʲˈɑ tʌʃnʲˈit,it nauseates me,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-rash,У меня сыпь.,,U menya sypʼ.,ˈu mʲinʲˈɑ sˈɨp,,,2,ru-agent-v1;ipa=espeak
 pharmacy-symptoms.before-or-after-food,До еды или после?,,Do yedy ili posle?,dˈo jɪdˈɨ ˈiɭʲɪ pˈosɭʲi,,,2,ru-agent-v1;ipa=espeak

@@ -52,7 +52,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Apotek 24 jam di mana?,,apˈot�
 pharmacy-symptoms.painkiller,Obat pereda nyeri,,ˈobat pərˈɛda ɲˈɛri,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Perlu resep dokter?,,pˈɛrlu rˈɛsəp dˈoktər,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Kepala saya sakit,Sakit kepala,kəpˈala sˈaja sˈakit,,,2,id-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,Parasetamol,Panadol · Bodrex,pˌarasətˈamol,,,2,id-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,Parasetamol,Panadol · Bodrex,pˌarasətˈamol,,,2,id-agent-v1;text-source=https://www.badankebijakan.kemkes.go.id/repositori/id/eprint/5330/1/20690-bahan-aktif-dalam-kombinasi-obat-flu-dan-0f777750.pdf#page=4;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Dosisnya berapa?,,dosˈisɲa bərˈapa,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Saya muntah,,sˈaja mˈuntah,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,Oralit,,ɔrˈalit,"the generic name here, not a brand",,2,id-agent-v1;ipa=espeak
@@ -63,7 +63,7 @@ pharmacy-symptoms.antihistamine,Antihistamin,CTM · cetirizine,ˌantihistˈamin,
 pharmacy-symptoms.anti-diarrhea-medicine,Obat diare,Entrostop · Norit,ˈobat diˈarə,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Ini aman diminum bersama {}?,,ˈini ˈaman dimˈinum bərsˈama {},,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Saya pusing,Kepala saya berputar,sˈaja pˈusiŋ,"pusing = lightheaded, not headache",,2,id-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,Ibuprofen,Proris,ˌibuprˈofən,,,2,id-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,Ibuprofen,Proris,ˌibuprˈofən,,,2,id-agent-v1;text-source=https://www.badankebijakan.kemkes.go.id/repositori/id/eprint/5330/1/20690-bahan-aktif-dalam-kombinasi-obat-flu-dan-0f777750.pdf#page=4;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Tenggorokan saya sakit,Radang tenggorokan,tˌɛŋɡɔrˈokan sˈaja sˈakit,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Obat ini ada di sini?,,ˈobat ˈini ˈada di sˈini,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,Perban,Plester · Kain kasa,pˈɛrban,bandage,"perban, the cloth for binding a wound; plester, the old text, is the adhesive strip and moves to text_alt beside gauze. Not pembalut alone, which is said for a sanitary pad",2,"id-agent-v1;fix=KBBI perban (n kain pembalut (luka dan sebagainya)) and plester 1 (perekat untuk menampal (menutup) luka), read on kbbi.web.id;in-pack-frame=the other packs' bandage rows (de Verband / Pflaster, ru бинт / пластырь, th ผ้าพันแผล / พลาสเตอร์: the cloth in text, the plaster in text_alt);rule=word-for-the-concept;row-corrections-v7;ipa=espeak"
@@ -75,7 +75,7 @@ pharmacy-symptoms.before-or-after-food,Sebelum atau sesudah makan?,,səbˈɛlum 
 pharmacy-symptoms.i-think-it-is-infected,Sepertinya infeksi,,səpərtˈiɲa infˈɛksi,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.motion-sickness-tablets,Obat mabuk perjalanan,Antimo,ˈobat mˈabuk pərdʒalˈanan,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cut,Saya ada luka sayat,,sˈaja ˈada lˈuka sˈajat,,,2,id-agent-v1;ipa=espeak
-pharmacy-symptoms.antacid,Antasida,Promag · obat maag,ˌantasˈida,maag = stomach acid trouble,,2,id-agent-v1;ipa=espeak
+pharmacy-symptoms.antacid,Antasida,Promag · obat maag,ˌantasˈida,maag = stomach acid trouble,,2,id-agent-v1;text-source=https://keslan.kemkes.go.id/view_artikel/2998/mengenal-obat-gatritis-antasida-antagonis-reseptor-h2#:~:text=Antasida;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Saya luka bakar,,sˈaja lˈuka bˈakar,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Mulai {} hari lalu,,mˈulaɪ {} hˈari lˈalu,,,2,id-agent-v1;ipa=espeak
 pharmacy-symptoms.cough-medicine,Obat batuk,,ˈobat bˈatuk,,,2,id-agent-v1;ipa=espeak

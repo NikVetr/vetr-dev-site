@@ -32,7 +32,7 @@ pharmacy-symptoms.i-have-a-headache,عندي صداع,,ʿindī ṣudāʿ,ʕˈind
 police-consulate.i-need-it-for-my-insurance,أحتاجه للتأمين,,aḥtājuh lil-taʾmīn,ʔaħtˈaːdʒuh littaʔmˈiːn,,,2,ar-agent-v1;ipa=ala-lc
 body-parts.ear,أذن,,udhun,ʔˈuðun,,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.i-am-pregnant,أنا حامل,,anā ḥāmil,ʔˈanaː ħˈaːmil,,,2,ar-agent-v1;ipa=ala-lc
-pharmacy-symptoms.paracetamol-acetaminophen,باراسيتامول,بنادول,bārāsītāmūl,baːraːsiːtaːmˈuːl,,,2,ar-agent-v1;ipa=ala-lc
+pharmacy-symptoms.paracetamol-acetaminophen,باراسيتامول,بنادول,bārāsītāmūl,baːraːsiːtaːmˈuːl,,,2,ar-agent-v1;text-source=https://oldsfda.sfda.gov.sa/ar/awarenessarticle/80716;ipa=ala-lc
 police-consulate.i-need-an-interpreter,أحتاج إلى مترجم,مترجم فوري,aḥtāj ilá mutarjim,ʔaħtˈaːdʒ ʔˈilaː mutˈardʒim,,,2,ar-agent-v1;ipa=ala-lc
 body-parts.leg,ساق,رجل,sāq,sˈaːq,,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.i-carry-an-adrenaline-injector,أحمل قلم أدرينالين,حاقن الأدرينالين التلقائي,aḥmil qalam adrīnālīn,ʔˈaħmil qˈalam ʔadriːnaːlˈiːn,,,2,ar-agent-v1;ipa=ala-lc
@@ -72,7 +72,7 @@ medical-conditions.do-not-give-me,لا تعطني {},ممنوع إعطائي {},
 pharmacy-symptoms.i-feel-dizzy,أشعر بدوار,عندي دوخة,ashʿur bi-duwār,ʔˈaʃʕur biduwˈaːr,,,2,ar-agent-v1;ipa=ala-lc
 police-consulate.please-write-the-report-number,اكتب رقم المحضر من فضلك,,uktub raqm al-maḥḍar min faḍlak,ʔˈuktub rˈaqm ʔalmˈaħdˤar mˈin fˈadˤlak,,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,عندي حساسية من الأسبرين والإيبوبروفين,,ʿindī ḥasāsīyah min al-asbirīn wa-al-ībūbrūfīn,ʕˈindiː ħasaːsˈijja mˈin ʔalʔasbirˈiːn walʔiːbuːbruːfˈiːn,,,2,ar-agent-v1;ipa=ala-lc
-pharmacy-symptoms.ibuprofen,إيبوبروفين,بروفين,ībūbrūfīn,ʔiːbuːbruːfˈiːn,,,2,ar-agent-v1;ipa=ala-lc
+pharmacy-symptoms.ibuprofen,إيبوبروفين,بروفين,ībūbrūfīn,ʔiːbuːbruːfˈiːn,,,2,ar-agent-v1;text-source=https://oldsfda.sfda.gov.sa/ar/awarenessarticle/80716;ipa=ala-lc
 police-consulate.it-happened-here,حدث هنا,,ḥadath hunā,ħˈadaθ hˈunaː,,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.my-injector-is-in-my-bag,قلم الأدرينالين في حقيبتي,,qalam al-adrīnālīn fī ḥaqībatī,qˈalam ʔalʔadriːnaːlˈiːn fˈiː ħaqˈiːbatiː,,,2,ar-agent-v1;ipa=ala-lc
 pharmacy-symptoms.i-have-a-sore-throat,عندي التهاب في الحلق,,ʿindī iltihāb fī al-ḥalq,ʕˈindiː ʔiltihˈaːb fˈil ħˈalq,,,2,ar-agent-v1;ipa=ala-lc

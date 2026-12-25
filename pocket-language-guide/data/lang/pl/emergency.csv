@@ -66,7 +66,7 @@ pharmacy-symptoms.i-feel-dizzy,Kręci mi się w głowie,,krˈɛɲtɕi mi ɕɛ w 
 pharmacy-symptoms.ibuprofen,ibuprofen,,ˌibuprˈɔfɛn,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Boli mnie gardło,,bˈɔli mɲɛ ɡˈardwɔ,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Czy dostanę tu ten lek?,,tʃɨ dɔstˈanɛ tˈu tɛn lˈɛk,,,2,pl-agent-v1;ipa=espeak
-pharmacy-symptoms.bandage,bandaż,,bˈandaʃ,,,2,pl-agent-v1;ipa=espeak
+pharmacy-symptoms.bandage,bandaż,,bˈandaʃ,,,2,pl-agent-v1;text-source=https://static.zpe.gov.pl/portal/f/res/R3A1eMulXuqhw/1/28eqMqpIsOJihgXy9W64FFsyTizI0tD3/Pakiet-edukacyjny_-_I-III.pdf#page=16;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Ból jest silny,,bˈul jɛst ɕˈilnɨ,,,2,pl-agent-v1;ipa=espeak
 pharmacy-symptoms.antiseptic,środek dezynfekujący,,ɕrˈɔdɛɡ dˌɛzɨnfˌɛkujˈɔntsɨ,,,2,pl-med-v1;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Mam nudności,,mˈam nudnˈɔɕtɕi,,,2,pl-agent-v1;ipa=espeak

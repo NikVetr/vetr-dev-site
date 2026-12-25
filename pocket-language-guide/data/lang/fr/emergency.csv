@@ -60,7 +60,7 @@ pharmacy-symptoms.i-have-a-cough,Je tousse,,ʒə tˈus,,,2,fr-agent-v1;ipa=espea
 police-consulate.am-i-under-arrest,Suis-je en garde à vue ?,Suis-je en état d'arrestation ?,syiʒ ɑ̃ ɡaʁd a vˈy,,,2,fr-agent-v1;ipa=espeak
 body-parts.skin,la peau,,la pˈo,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.please-give-me-sugar-or-juice,Donnez-moi du sucre ou du jus,,dɔnemwa dy sykʁ u dy ʒˈy,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,antihistaminique,,ɑ̃tjistaminˈik,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,antihistaminique,,ɑ̃tjistaminˈik,,,2,fr-agent-v1;text-source=https://www.msdmanuals.com/fr/accueil/troubles-immunitaires/r%C3%A9actions-allergiques-et-autres-troubles-d-hypersensibilit%C3%A9/pr%C3%A9sentation-des-r%C3%A9actions-allergiques#:~:text=antihistaminique;ipa=espeak
 police-consulate.no-thank-you-i-am-not-interested,"Non merci, ça ne m'intéresse pas",,"nɔ̃ mɛʁsˈi, sa nə mɛ̃teʁɛs pˈa",,,2,fr-agent-v1;ipa=espeak
 medical-conditions.inject-it-into-my-outer-thigh,Injectez-le dans la face externe de la cuisse,,ɛ̃ʒɛktelə dɑ̃ la fas ɛkstɛʁn də la kyˈis,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,antidiarrhéique (lopéramide),Imodium,ɑ̃tidjaʁeˈik,,,2,fr-agent-v1;ipa=espeak
@@ -72,7 +72,7 @@ medical-conditions.do-not-give-me,Ne me donnez pas de {},,nə mə dɔne pa də {
 pharmacy-symptoms.i-feel-dizzy,J'ai des vertiges,,ʒe de vɛʁtˈiʒ,,,2,fr-agent-v1;ipa=espeak
 police-consulate.please-write-the-report-number,Écrivez le numéro de la plainte,,ekʁive lə nymeʁo də la plˈɛ̃t,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,Je suis allergique à l'aspirine et à l'ibuprofène,,ʒə syiz alɛʁʒik a laspiʁin e a libypʁofˈɛn,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofène,Advil / Nurofen,ibypʁofˈɛn,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofène,Advil / Nurofen,ibypʁofˈɛn,,,2,fr-agent-v1;text-source=https://www.ameli.fr/assure/sante/medicaments/utiliser-recycler-medicaments/utiliser-antalgiques;ipa=espeak
 police-consulate.it-happened-here,C'est arrivé ici,,sɛt aʁive isˈi,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.my-injector-is-in-my-bag,Mon injecteur est dans mon sac,,mɔ̃n ɛ̃ʒɛktœʁ ɛ dɑ̃ mɔ̃ sˈak,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,J'ai mal à la gorge,,ʒe mal a la ɡˈɔʁʒ,,,2,fr-agent-v1;ipa=espeak
@@ -84,14 +84,14 @@ pharmacy-symptoms.bandage,pansement,bande,pɑ̃smˈɑ̃,,,2,fr-agent-v1;ipa=espe
 police-consulate.am-i-free-to-go,Suis-je libre de partir ?,,syiʒ libʁ də paʁtˈiʁ,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,La douleur est très forte,,la dulœʁ ɛ tʁɛ fˈɔʁt,,,2,fr-agent-v1;ipa=espeak
 police-consulate.i-do-not-want-to-go-with-you,Je ne veux pas vous suivre,,ʒə nə vø pa vu syˈivʁ,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.antiseptic,antiseptique,Bétadine,ɑ̃tisɛptˈik,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.antiseptic,antiseptique,Bétadine,ɑ̃tisɛptˈik,,,2,fr-agent-v1;text-source=https://www.msdmanuals.com/fr/accueil/troubles-cutan%C3%A9s/traitement-des-troubles-cutan%C3%A9s/traitement-des-troubles-cutan%C3%A9s#:~:text=antiseptique;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,J'ai la nausée,,ʒe la nozˈe,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-rash,J'ai une éruption cutanée,des plaques rouges,ʒe yn eʁypsjɔ̃ kytanˈe,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.before-or-after-food,Avant ou après les repas ?,,avɑ̃ u apʁɛ le ʁəpˈa,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-think-it-is-infected,Je pense que c'est infecté,,ʒə pɑ̃s kə sɛt ɛ̃fɛktˈe,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.motion-sickness-tablets,comprimés contre le mal des transports,Nautamine,kɔ̃pʁime kɔ̃tʁ lə mal de tʁɑ̃spˈɔʁ,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cut,J'ai une coupure,,ʒe yn kupˈyʁ,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.antacid,antiacide,Gaviscon,ɑ̃tjasˈid,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.antacid,antiacide,Gaviscon,ɑ̃tjasˈid,,,2,fr-agent-v1;text-source=https://www.msdmanuals.com/fr/professional/troubles-gastro-intestinaux/gastrite-et-ulc%C3%A8re-gastroduod%C3%A9nal/traitement-m%C3%A9dicamenteux-de-l-acidit%C3%A9-gastrique#:~:text=antiacide;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,J'ai une brûlure,,ʒe yn bʁylˈyʁ,,,2,fr-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Nombre de jours depuis le début : {},,nɔ̃bʁ də ʒuʁ dəpyi lə debˈy {},number of days since it began: {},"a label, so the number agrees with nothing",2,fr-agent-v1;fix=Larousse début 1 (Fait de commencer ... -- commencement d'un état ... : Le début d'une maladie);was=Ça a commencé il y a {} jours (the plural -- wrong for one: un jour);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Allergie médicamenteuse : {} and Nombre de nuits : {});row-corrections-v14;ipa=espeak
 pharmacy-symptoms.cough-medicine,sirop contre la toux,,siʁo kɔ̃tʁ la tˈu,,,2,fr-agent-v1;ipa=espeak

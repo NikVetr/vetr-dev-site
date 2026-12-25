@@ -20,7 +20,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Wo ist die Notdienstapotheke?,W
 police-consulate.someone-is-following-me,Jemand folgt mir.,,jˈeːmant fˈɔlkt mˈiːɾ,,,2,de-agent-v1;ipa=espeak
 body-parts.tooth,Zahn,,tsˈɑːn,,,2,de-agent-v1;ipa=espeak
 medical-conditions.i-have-epilepsy,Ich habe Epilepsie.,,ɪç hɑːbə ˌeːpiːlɛpsˈiː,,,2,de-agent-v1;ipa=espeak
-pharmacy-symptoms.painkiller,Schmerzmittel,,ʃmˈɛɾtsmɪtəl,,,2,de-agent-v1;ipa=espeak
+pharmacy-symptoms.painkiller,Schmerzmittel,,ʃmˈɛɾtsmɪtəl,,,2,de-agent-v1;text-source=https://www.msdmanuals.com/de/heim/verletzungen-und-vergiftung/verbrennungen/verbrennungen#:~:text=Schmerzmittel;ipa=espeak
 police-consulate.i-need-a-written-police-report,Ich brauche eine schriftliche Anzeige.,Ich brauche einen Polizeibericht.,ɪç bɾˈaʊxə ˌaɪnə ʃrˈɪftlɪçə ˈantsˌaɪɡə,,,2,de-agent-v1;ipa=espeak
 body-parts.chest,Brust,,bɾˈʊst,,,2,de-agent-v1;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Mein Blutzucker ist zu niedrig.,,maɪn blˈʊtsʊkɜ ɪst tsuː nˈiːdɾɪç,,,2,de-agent-v1;ipa=espeak
@@ -32,7 +32,7 @@ pharmacy-symptoms.i-have-a-headache,Ich habe Kopfschmerzen.,,ɪç hɑːbə kˈɔ
 police-consulate.i-need-it-for-my-insurance,Ich brauche es für meine Versicherung.,,ɪç bɾˈaʊxə ɛs fyːɾ mˌaɪnə fɛɾzˈɪçərˌʊŋ,,,2,de-agent-v1;ipa=espeak
 body-parts.ear,Ohr,,ˈoːɾ,,,2,de-agent-v1;ipa=espeak
 medical-conditions.i-am-pregnant,Ich bin schwanger.,,ɪç bɪn ʃvˈaŋɜ,,,2,de-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,Paracetamol,,pˌarakˌeːtamˈoːl,,,2,de-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,Paracetamol,,pˌarakˌeːtamˈoːl,,,2,de-agent-v1;text-source=https://www.gesundheitsinformation.de/glossar/paracetamol.html;ipa=espeak
 police-consulate.i-need-an-interpreter,Ich brauche einen Dolmetscher.,,ɪç bɾˈaʊxə ˌaɪnən dˈɔlmɛtʃɜ,,,2,de-agent-v1;ipa=espeak
 body-parts.leg,Bein,,bˈaɪn,,,2,de-agent-v1;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Ich habe einen Adrenalin-Autoinjektor.,Ich habe einen Adrenalin-Pen.,ɪç hɑːbə ˌaɪnən ˌadɾənˈɑːliːnˌaʊtoːɪnjɛktoːɾ,,,2,de-agent-v1;ipa=espeak
@@ -60,7 +60,7 @@ pharmacy-symptoms.i-have-a-cough,Ich habe Husten.,,ɪç hɑːbə hˈuːstən,,,2
 police-consulate.am-i-under-arrest,Bin ich verhaftet?,Werde ich festgenommen?,bɪn ɪç fɛɾhˈaftət,,,2,de-agent-v1;ipa=espeak
 body-parts.skin,Haut,,hˈaʊt,,,2,de-agent-v1;ipa=espeak
 medical-conditions.please-give-me-sugar-or-juice,Bitte geben Sie mir Zucker oder Saft.,,bˈɪtə ɡˈeːbən ziː miːɾ tsˈʊkɜ ˌoːdɜ zˈaft,,,2,de-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,Antihistaminikum,Antiallergikum,ˌantiːhˈɪstamˌiːniːkˌʊm,,,2,de-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,Antihistaminikum,Antiallergikum,ˌantiːhˈɪstamˌiːniːkˌʊm,,,2,de-agent-v1;text-source=https://www.msdmanuals.com/de/heim/immunst%C3%B6rungen/allergische-reaktionen-und-andere-hypersensitivit%C3%A4tsst%C3%B6rungen/%C3%BCbersicht-%C3%BCber-allergische-reaktionen#:~:text=Antihistaminikum;ipa=espeak
 police-consulate.no-thank-you-i-am-not-interested,"Nein danke, kein Interesse.",,"nˈaɪn dˈaŋkə, kˈaɪn ˌɪntərˈɛsə",,,2,de-agent-v1;ipa=espeak
 medical-conditions.inject-it-into-my-outer-thigh,Bitte spritzen Sie es mir in den äußeren Oberschenkel.,,bˈɪtə ʃpɾˈɪtsən ziː ɛs miːɾ ɪn deːn ˈɔɪsərən ˌoːbɜʃˈɛŋkəl,,,2,"de-agent-v1;fix=Duden Sprachwissen Bildung des Imperativs (Der Imperativ dient in seiner Grundfunktion dazu -- eine Aufforderung -- einen Befehl oder eine Bitte auszudrücken. Er ist unmittelbar an eine Person ... gerichtet ... Gerade in offiziellen Aufforderungen wird oft der Infinitiv verwendet: Auf spielende Kinder achten! Nur hinten einsteigen!);fix=de.wikipedia Imperativ (Modus) rev 265581360 (In Anleitungen -- die den Anwender nicht persönlich anreden ... In öffentlichen Anzeigeschildern wird der Infinitiv oft gebraucht: ... Bitte hinten aussteigen! ... der Infinitiv als Ersatz für den Imperativ bei echten Aufforderungen (keine Bitten ...) allgemein üblich);fix=Duden spritzen 10 (injizieren: der Arzt spritzte ihm ein Schmerzmittel [in die Vene] -- the person in the dative -- the place with in);was=text Bitte in den äußeren Oberschenkel spritzen. (bitte with the bare infinitive -- the form of a notice or an instruction to no one in particular -- on a request said to a person);rule=a request said to a person is the Sie imperative with bitte, as the pack's other requests are (communication.please-write-it-down Bitte schreiben Sie es auf. -- phone-text-power.please-type-it-for-me Bitte tippen Sie es ein.);row-corrections-v17;ipa=espeak"
 pharmacy-symptoms.anti-diarrhea-medicine,Mittel gegen Durchfall,Loperamid,mˈɪtəl ɡˌeːɡən dʊɾçfˈal,,,2,de-agent-v1;ipa=espeak
@@ -72,7 +72,7 @@ medical-conditions.do-not-give-me,Bitte geben Sie mir kein {}.,,bˈɪtə ɡˈeː
 pharmacy-symptoms.i-feel-dizzy,Mir ist schwindelig.,,miːɾ ɪst ʃvˈɪndəlˌɪç,,,2,de-agent-v1;ipa=espeak
 police-consulate.please-write-the-report-number,Bitte notieren Sie das Aktenzeichen.,,bˈɪtə noːtˈiːrən ziː das ˈaktəntsˌaɪçən,,,2,de-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,Ich bin allergisch gegen Aspirin und Ibuprofen.,,ɪç bɪn ˈalɜɡˌɪʃ ɡˌeːɡən ˈaspiːrˌɪn ʊnt ˈiːbʊpɾˌoːfən,,,2,de-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,Ibuprofen,,ˈiːbʊpɾˌoːfən,,,2,de-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,Ibuprofen,,ˈiːbʊpɾˌoːfən,,,2,de-agent-v1;text-source=https://www.gesundheitsinformation.de/glossar/paracetamol.html;ipa=espeak
 police-consulate.it-happened-here,Es ist hier passiert.,,ɛsɪst hˈiːɾ pasˈiːɾt,,,2,de-agent-v1;ipa=espeak
 medical-conditions.my-injector-is-in-my-bag,Mein Autoinjektor ist in meiner Tasche.,,maɪn ˌaʊtoːɪnjˈɛktoːɾ ɪst ɪn mˌaɪnɜ tˈaʃə,,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Ich habe Halsschmerzen.,,ɪç hɑːbə hˈalsçmɜtsən,,,2,de-agent-v1;ipa=espeak
@@ -80,7 +80,7 @@ police-consulate.may-i-have-a-copy-of-the-report,Bekomme ich eine Kopie der Anze
 medical-conditions.i-am-allergic-to-sulfa-drugs,Ich bin allergisch gegen Sulfonamide.,,ɪç bɪn ˈalɜɡˌɪʃ ɡˌeːɡən zˌʊlfoːnamˈiːdə,,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Bekomme ich dieses Medikament hier?,,bəkˈɔmə ɪç dˌiːzəs mˌeːdiːkamˈɛnt hˈiːɾ,,,2,de-agent-v1;ipa=espeak
 police-consulate.i-will-not-sign-anything-i-cannot-read,"Ich unterschreibe nichts, was ich nicht lesen kann.",,"ɪç ˌʊntɜʃrˈaɪbə nˈɪçts, vˈas ɪç nˈɪçt lˈeːzən kˌan",,,2,de-agent-v1;ipa=espeak
-pharmacy-symptoms.bandage,Verband,Pflaster,fɛɾbˈant,,,2,de-agent-v1;ipa=espeak
+pharmacy-symptoms.bandage,Verband,Pflaster,fɛɾbˈant,,,2,de-agent-v1;text-source=https://www.msdmanuals.com/de/heim/verletzungen-und-vergiftung/verbrennungen/verbrennungen#:~:text=Verband;ipa=espeak
 police-consulate.am-i-free-to-go,Darf ich gehen?,,dˈaɾf ɪç ɡˈeːən,,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Die Schmerzen sind stark.,,diː ʃmˈɛɾtsən zɪnt ʃtˈaɾk,,,2,de-agent-v1;ipa=espeak
 police-consulate.i-do-not-want-to-go-with-you,Ich möchte nicht mitkommen.,,ɪç mˈœçtə nˈɪçt mˈɪtkˌɔmən,,,2,de-agent-v1;ipa=espeak
@@ -91,7 +91,7 @@ pharmacy-symptoms.before-or-after-food,Vor oder nach dem Essen?,,fˌɔɾ ˌoːd�
 pharmacy-symptoms.i-think-it-is-infected,"Ich glaube, es ist infiziert.",Es ist entzündet.,"ɪç ɡlˈaʊbə, ɛsɪst ˌɪnfiːtsˈiːɾt",,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.motion-sickness-tablets,Reisetabletten,Mittel gegen Reisekrankheit,rˌaɪzeːtablˈɛtən,,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cut,Ich habe eine Schnittwunde.,,ɪç hɑːbə ˌaɪnə ʃnˈɪtvʊndə,,,2,de-agent-v1;ipa=espeak
-pharmacy-symptoms.antacid,Antazidum,Mittel gegen Sodbrennen,ˈantˌɑtsiːdˌʊm,,,2,de-agent-v1;ipa=espeak
+pharmacy-symptoms.antacid,Antazidum,Mittel gegen Sodbrennen,ˈantˌɑtsiːdˌʊm,,,2,de-agent-v1;text-source=https://www.msdmanuals.com/de/profi/herz-kreislauf-krankheiten/symptome-kardiovaskul%C3%A4rer-erkrankungen/thoraxschmerz#:~:text=Antazidum;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Ich habe eine Verbrennung.,,ɪç hɑːbə ˌaɪnə fɛɾbɾˈɛnʊŋ,,,2,de-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Tage seit Beginn: {},,tˈɑːɡə zaɪt bəɡˈɪn {},days since it began: {},"a label, so the number agrees with nothing",2,de-agent-v1;fix=Duden Beginn (Augenblick -- in dem etwas einsetzt -- beginnt: Beginn des Konzerts: 20 Uhr -- seit ... Beginn);was=Es hat vor {} Tagen angefangen. (the plural -- wrong for one: vor einem Tag);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Medikamentenallergie: {} and Anzahl der Nächte: {});row-corrections-v14;ipa=espeak
 pharmacy-symptoms.cough-medicine,Hustensaft,Hustenmittel,hˈʊstənzˌaft,,,2,de-agent-v1;ipa=espeak

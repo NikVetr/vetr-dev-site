@@ -50,18 +50,18 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Var finns ett apotek som har ö
 pharmacy-symptoms.painkiller,smärtstillande,,smˈɛtstɪlˌandə,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Behöver jag recept?,,bəhˈøːvər jɑːɡ rˈɛsəpt,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Jag har huvudvärk.,,jɑːɡ hɑːr hˈʉvɵdvˌɛrk,,,2,sv-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈɑːrasˌɛtamˌuːl,,,2,sv-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈɑːrasˌɛtamˌuːl,,,2,sv-agent-v1;text-source=https://www.1177.se/Blekinge/undersokning-behandling/behandling-med-lakemedel/lakemedel-utifran-diagnos/receptfria-lakemedel-vid-tillfallig-smarta---vad-ska-jag-valja/;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Hur mycket ska jag ta?,,hˈʉr mˈykət skɑː jɑːɡ tˈɑː,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Jag kräks.,,jɑːɡ krˈɛːks,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,vätskeersättning,,vˈɛtsxəˌeːʂətnˌɪŋ,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Hur många gånger om dagen?,,hˈʉr mˈɔŋa ɡˈɔŋər ɔm dˈɑːɡən,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Jag har ont i magen.,,jɑːɡ hɑːr ˈʊnt iː mˈɑːɡən,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Jag har hosta.,,jɑːɡ hɑːr hˈɔsta,,,2,sv-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,antihistamin,,ˌantiːhˌɪstamˈiːn,,,2,sv-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,antihistamin,,ˌantiːhˌɪstamˈiːn,,,2,sv-agent-v1;text-source=https://www.1177.se/stockholm/undersokning-behandling/behandling-med-lakemedel/lakemedel-utifran-diagnos/lakemedel-vid-allergiska-besvar-i-nasan-och-ogonen/#:~:text=antihistamin;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,diarrémedicin,,dˌiːarˈeːmədiːsiːn,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Är det säkert att ta tillsammans med {}?,,ɛːr deːt sˈɛːkət at tˈɑː tˌɪlsamˈans meːd {},,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Jag känner mig yr.,,jɑːɡ ɕˈɛnər mˈɛj ˈyːr,,,2,sv-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofen,,ˈiːbɵprˌuːfən,,,2,sv-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofen,,ˈiːbɵprˌuːfən,,,2,sv-agent-v1;text-source=https://www.1177.se/Blekinge/undersokning-behandling/behandling-med-lakemedel/lakemedel-utifran-diagnos/receptfria-lakemedel-vid-tillfallig-smarta---vad-ska-jag-valja/;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Jag har ont i halsen.,,jɑːɡ hɑːr ˈʊnt iː hˈalsən,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Kan jag få den här medicinen här?,,kan jɑːɡ fˈoː dɛn hˈɛːr mˌeːdiːsˈiːnən hˈɛːr,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,förband,,fˈœrband,,,2,sv-agent-v1;ipa=espeak
@@ -76,7 +76,7 @@ pharmacy-symptoms.i-have-a-cut,Jag har ett skärsår.,,jɑːɡ hɑːr ˈɛt sxˈ
 pharmacy-symptoms.antacid,syraneutraliserande medel,,sˈyːranəˌʉtralˌiːseːrˌandə mˈeːdəl,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Jag har ett brännsår.,,jɑːɡ hɑːr ˈɛt brˈɛnsoːr,,,2,sv-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Dagar sedan det började: {},,dˈɑːɡar sˈeːdan deːt bˈœrjadə {},days since it began: {},"a label, so the number agrees with nothing",2,sv-agent-v1;fix=Svenska Akademiens ordböcker (svenska.se) SO sedan 2 subjunktion (under den tid eller vid en tidpunkt som följde efter det att viss händelse etc. inträffat);was=Det började för {} dagar sedan. (the plural -- wrong for one: en dag);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Läkemedelsallergi: {} and Antal nätter: {});row-corrections-v14;ipa=espeak
-pharmacy-symptoms.cough-medicine,hostmedicin,,hˌɔstmədiːsˈiːn,,,2,sv-agent-v1;ipa=espeak
+pharmacy-symptoms.cough-medicine,hostmedicin,,hˌɔstmədiːsˈiːn,,,2,sv-agent-v1;text-source=https://www.1177.se/Kalmar-lan/sjukdomar--besvar/lungor-och-luftvagar/hosta-och-slem-i-luftvagarna/hosta/#:~:text=hostmedicin;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Är det säkert under graviditet?,,ɛːr deːt sˈɛːkət ˈɵndər ɡrˈɑːviːdˌiːteːt,,,2,sv-agent-v1;ipa=espeak
 body-parts.head,huvud,,hˈʉvʉd,,,2,sv-agent-v1;ipa=espeak
 body-parts.stomach,mage,,mˈɑːɡə,,,2,sv-agent-v1;ipa=espeak

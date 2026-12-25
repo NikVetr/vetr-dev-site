@@ -61,7 +61,7 @@ pharmacy-symptoms.antihistamine,antihistamine,,antihistaminɛ,,,2,fil-agent-v1;i
 pharmacy-symptoms.anti-diarrhea-medicine,gamot sa pagtatae,,ɡamot sa paɡtataɛ,,,2,fil-agent-v1;ipa=fil-g2p
 pharmacy-symptoms.is-this-safe-to-take-with,Ligtas po ba itong inumin kasabay ng {}?,,liɡtas po ba itoŋ inumin kasabaj naŋ {},,,2,fil-agent-v1;ipa=fil-g2p
 pharmacy-symptoms.i-feel-dizzy,Nahihilo po ako,,nahihilo po ako,,,2,fil-agent-v1;ipa=fil-g2p
-pharmacy-symptoms.ibuprofen,ibuprofen,,ibupɾofɛn,,,2,fil-agent-v1;ipa=fil-g2p
+pharmacy-symptoms.ibuprofen,ibuprofen,,ibupɾofɛn,,,2,fil-agent-v1;text-source=https://www.healthlinkbc.ca/sites/default/files/documents/filipino_bccdc-immunization-aftercare-infants-young-children.pdf#page=2;ipa=fil-g2p
 pharmacy-symptoms.i-have-a-sore-throat,Masakit po ang lalamunan ko,,masakit po aŋ lalamunan ko,,,2,fil-agent-v1;ipa=fil-g2p
 pharmacy-symptoms.can-i-get-this-medicine-here,Mabibili ko po ba ang gamot na ito dito?,,mabibili ko po ba aŋ ɡamot na ito dito,,,2,fil-agent-v1;ipa=fil-g2p
 pharmacy-symptoms.bandage,benda,,bɛnda,,,2,fil-agent-v1;ipa=fil-g2p

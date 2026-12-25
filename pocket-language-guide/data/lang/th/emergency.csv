@@ -52,7 +52,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,ร้านขายยาเ�
 pharmacy-symptoms.painkiller,ยาแก้ปวด,,ya kae puat,jaː˧kɛː˥˩pua̯t˨˩,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.do-i-need-a-prescription,ต้องมีใบสั่งยาไหม,,tong mi bai sang ya mai,tɔŋ˥˩ miː˧ baj˧saŋ˨˩jaː˧ maj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-have-a-headache,ปวดหัว,,puat hua,pua̯t˨˩hua̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.paracetamol-acetaminophen,พาราเซตามอล,พารา,pharasetamon,pʰaː˧raː˧seː˧taː˧mɔn˧,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.paracetamol-acetaminophen,พาราเซตามอล,พารา,pharasetamon,pʰaː˧raː˧seː˧taː˧mɔn˧,,,2,th-agent-v1;text-source=https://dis.fda.moph.go.th/detail-infoGraphic?id=1902;ipa=thaig2p
 pharmacy-symptoms.how-much-should-i-take,กินครั้งละเท่าไร,,kin khrang la thaorai,kin˧ kʰraŋ˦˥ laʔ˦˥ tʰaw˥˩raj˧,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-am-vomiting,อาเจียน,,achian,ʔaː˧tɕia̯n˧,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.rehydration-salts,ผงเกลือแร่,ORS,phong kluea rae,pʰoŋ˩˩˦ klɯa̯˧rɛː˥˩,,,2,th-agent-v1;ipa=thaig2p
@@ -63,7 +63,7 @@ pharmacy-symptoms.antihistamine,ยาแก้แพ้,,ya kae phae,jaː˧ kɛ
 pharmacy-symptoms.anti-diarrhea-medicine,ยาแก้ท้องเสีย,อิมโมเดียม,ya kae thong sia,jaː˧ kɛː˥˩ tʰɔːŋ˦˥sia̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.is-this-safe-to-take-with,กินกับ {} ได้ไหม,,kin kap {} dai mai,kin˧ kap˨˩ {} daːj˥˩ maj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-feel-dizzy,เวียนหัว,,wian hua,wia̯n˧hua̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p
-pharmacy-symptoms.ibuprofen,ไอบูโพรเฟน,,aibuphrofen,ʔaj˧buː˧pʰroː˧feːn˧,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.ibuprofen,ไอบูโพรเฟน,,aibuphrofen,ʔaj˧buː˧pʰroː˧feːn˧,,,2,th-agent-v1;text-source=https://dis.fda.moph.go.th/detail-infoGraphic?id=1902;ipa=thaig2p
 pharmacy-symptoms.i-have-a-sore-throat,เจ็บคอ,,chep kho,tɕep˨˩ kʰɔː˧,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.can-i-get-this-medicine-here,มียานี้ไหม,,mi ya ni mai,miː˧ jaː˧ niː˦˥ maj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.bandage,ผ้าพันแผล,พลาสเตอร์,pha phan phlae,pʰaː˥˩pʰan˧pʰlɛː˩˩˦,,,2,th-agent-v1;ipa=thaig2p

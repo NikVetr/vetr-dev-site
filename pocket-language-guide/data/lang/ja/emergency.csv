@@ -32,7 +32,7 @@ lost-rescue.please-look-at-my-location-pin,地図のピンを見てください,
 lost-rescue.i-cannot-walk,歩けません,,arukemasen,aɾɯkemaseɴ,,,2,japanese-reviewed-v6;ipa=hepburn
 emergency-medical.it-hurts-here,ここが痛いです,,koko ga itai desu,koko ɡa itai desɯ,,,2,japanese-reviewed-v6;ipa=hepburn
 medical-conditions.i-have-epilepsy,てんかんがあります,,tenkan ga arimasu,teɴkaɴ ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.painkiller,痛み止め,,itamidome,itamidome,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.painkiller,痛み止め,,itamidome,itamidome,,,2,ja-agent-v1;text-source=https://www.msdmanuals.com/ja-jp/home/25-%E5%A4%96%E5%82%B7%E3%81%A8%E4%B8%AD%E6%AF%92/%E7%86%B1%E5%82%B7/%E7%86%B1%E5%82%B7#:~:text=%E7%97%9B%E3%81%BF%E6%AD%A2%E3%82%81;ipa=hepburn
 police-consulate.i-need-a-written-police-report,被害届の受理証明書が必要です,,higai todoke no juri shōmeisho ga hitsuyō desu,çiɡai todoke no dʑɯɾi ɕoːmeiɕo ɡa çitsɯjoː desɯ,,,2,ja-agent-v1;ipa=hepburn
 body-parts.chest,胸,,mune,mɯne,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.i-sprained-my-ankle,足首をひねりました,,ashikubi o hinerimashita,aɕikɯbi o çineɾimaɕita,,,2,japanese-reviewed-v6;ipa=hepburn
@@ -49,7 +49,7 @@ police-consulate.i-need-it-for-my-insurance,保険の手続きに必要です,,h
 body-parts.ear,耳,,mimi,mimi,,,2,ja-agent-v1;ipa=hepburn
 lost-rescue.my-companion-is-missing,仲間が見つかりません,,nakama ga mitsukarimasen,nakama ɡa mitsɯkaɾimaseɴ,,,2,japanese-reviewed-v6;ipa=hepburn
 medical-conditions.i-am-pregnant,妊娠しています,,ninshin shiteimasu,ɲiɴɕiɴ ɕiteimasɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.paracetamol-acetaminophen,アセトアミノフェン,,asetoaminofen,asetoaminoɸeɴ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.paracetamol-acetaminophen,アセトアミノフェン,,asetoaminofen,asetoaminoɸeɴ,,,2,ja-agent-v1;text-source=https://www.mhlw.go.jp/content/001478036.pdf#page=76;ipa=hepburn
 police-consulate.i-need-an-interpreter,通訳が必要です,,tsūyaku ga hitsuyō desu,tsɯːjakɯ ɡa çitsɯjoː desɯ,,,2,ja-agent-v1;ipa=hepburn
 body-parts.leg,脚,足,ashi,aɕi,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.i-carry-an-adrenaline-injector,アドレナリン自己注射薬があります,,adorenarin jiko chūshayaku ga arimasu,adoɾenaɾiɴ dʑiko tɕɯːɕajakɯ ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
@@ -77,7 +77,7 @@ pharmacy-symptoms.i-have-a-cough,咳が出ます,,seki ga demasu,seki ɡa demas�
 police-consulate.am-i-under-arrest,逮捕されているのですか？,,taiho sareteiru no desu ka?,taiho saɾeteiɾɯ no desɯ ka,,,2,ja-agent-v1;ipa=hepburn
 body-parts.skin,皮膚,肌,hifu,çiɸɯ,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.please-give-me-sugar-or-juice,砂糖かジュースをください,,satō ka jūsu o kudasai,satoː ka dʑɯːsɯ o kɯdasai,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.antihistamine,抗ヒスタミン薬,,kō hisutamin yaku,koː çisɯtamiɴ jakɯ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.antihistamine,抗ヒスタミン薬,,kō hisutamin yaku,koː çisɯtamiɴ jakɯ,,,2,ja-agent-v1;text-source=https://www.msdmanuals.com/ja-jp/home/15-%E5%85%8D%E7%96%AB%E3%81%AE%E7%97%85%E6%B0%97/%E3%82%A2%E3%83%AC%E3%83%AB%E3%82%AE%E3%83%BC%E5%8F%8D%E5%BF%9C%E3%81%8A%E3%82%88%E3%81%B3%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE%E9%81%8E%E6%95%8F%E6%80%A7%E7%96%BE%E6%82%A3/%E3%82%A2%E3%83%AC%E3%83%AB%E3%82%AE%E3%83%BC%E5%8F%8D%E5%BF%9C%E3%81%AE%E5%A4%A7%E3%81%BE%E3%81%8B%E3%81%AA%E8%AA%AC%E6%98%8E#:~:text=%E6%8A%97%E3%83%92%E3%82%B9%E3%82%BF%E3%83%9F%E3%83%B3%E8%96%AC;ipa=hepburn
 police-consulate.no-thank-you-i-am-not-interested,いいえ、結構です,,"iie, kekkō desu","iːe, kekkoː desɯ",,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.inject-it-into-my-outer-thigh,太ももの外側に注射してください,,futomomo no sotogawa ni chūsha shite kudasai,ɸɯtomomo no sotoɡawa ɲi tɕɯːɕa ɕite kɯdasai,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.anti-diarrhea-medicine,下痢止め,,geridome,ɡeɾidome,,,2,ja-agent-v1;ipa=hepburn
@@ -89,7 +89,7 @@ medical-conditions.do-not-give-me,{}は使わないでください,,{} wa tsukaw
 pharmacy-symptoms.i-feel-dizzy,めまいがします,,memai ga shimasu,memai ɡa ɕimasɯ,,,2,ja-agent-v1;ipa=hepburn
 police-consulate.please-write-the-report-number,受理番号を書いてください,,juri bangō o kaite kudasai,dʑɯɾi baɴɡoː o kaite kɯdasai,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,アスピリンとイブプロフェンにアレルギーがあります,,asupirin to ibupurofen ni arerugī ga arimasu,asɯpiɾiɴ to ibɯpɯɾoɸeɴ ɲi aɾeɾɯɡiː ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.ibuprofen,イブプロフェン,,ibupurofen,ibɯpɯɾoɸeɴ,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.ibuprofen,イブプロフェン,,ibupurofen,ibɯpɯɾoɸeɴ,,,2,ja-agent-v1;text-source=https://www.mhlw.go.jp/content/001478036.pdf#page=76;ipa=hepburn
 police-consulate.it-happened-here,ここで起きました,,koko de okimashita,koko de okimaɕita,,,2,ja-agent-v1;ipa=hepburn
 medical-conditions.my-injector-is-in-my-bag,自己注射薬はかばんの中にあります,,jiko chūshayaku wa kaban no naka ni arimasu,dʑiko tɕɯːɕajakɯ wa kabaɴ no naka ɲi aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.i-have-a-sore-throat,喉が痛いです,,nodo ga itai desu,nodo ɡa itai desɯ,,,2,ja-agent-v1;ipa=hepburn
@@ -97,7 +97,7 @@ police-consulate.may-i-have-a-copy-of-the-report,被害届のコピーをもら�
 medical-conditions.i-am-allergic-to-sulfa-drugs,サルファ剤にアレルギーがあります,,sarufazai ni arerugī ga arimasu,saɾɯɸazai ɲi aɾeɾɯɡiː ɡa aɾimasɯ,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.can-i-get-this-medicine-here,この薬はここで買えますか？,,kono kusuri wa koko de kaemasu ka?,kono kɯsɯɾi wa koko de kaemasɯ ka,,,2,ja-agent-v1;ipa=hepburn
 police-consulate.i-will-not-sign-anything-i-cannot-read,読めない書類にはサインしません,,yomenai shorui ni wa sain shimasen,jomenai ɕoɾɯi ɲi wa saiɴ ɕimaseɴ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.bandage,包帯,,hōtai,hoːtai,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.bandage,包帯,,hōtai,hoːtai,,,2,ja-agent-v1;text-source=https://www.msdmanuals.com/ja-jp/home/25-%E5%A4%96%E5%82%B7%E3%81%A8%E4%B8%AD%E6%AF%92/%E7%86%B1%E5%82%B7/%E7%86%B1%E5%82%B7#:~:text=%E5%8C%85%E5%B8%AF;ipa=hepburn
 police-consulate.am-i-free-to-go,もう帰ってもいいですか？,,mō kaette mo ii desu ka?,moː kaette mo iː desɯ ka,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.the-pain-is-severe,痛みが強いです,,itami ga tsuyoi desu,itami ɡa tsɯjoi desɯ,,,2,ja-agent-v1;ipa=hepburn
 police-consulate.i-do-not-want-to-go-with-you,一緒に行きたくありません,,issho ni ikitaku arimasen,iɕɕo ɲi ikitakɯ aɾimaseɴ,,,2,ja-agent-v1;ipa=hepburn
@@ -111,7 +111,7 @@ pharmacy-symptoms.i-have-a-cut,切り傷があります,,kirikizu ga arimasu,ki�
 pharmacy-symptoms.antacid,胃薬,制酸薬,igusuri,iɡɯsɯɾi,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.i-have-a-burn,やけどをしました,,yakedo o shimashita,jakedo o ɕimaɕita,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.it-started-days-ago,{}日前からです,,{} nichi mae kara desu,{} ɲitɕi mae kaɾa desɯ,,,2,ja-agent-v1;ipa=hepburn
-pharmacy-symptoms.cough-medicine,咳止め,,sekidome,sekidome,,,2,ja-agent-v1;ipa=hepburn
+pharmacy-symptoms.cough-medicine,咳止め,,sekidome,sekidome,,,2,ja-agent-v1;text-source=https://www.msdmanuals.com/ja-jp/home/23-%E5%B0%8F%E5%85%90%E3%81%AE%E5%81%A5%E5%BA%B7%E4%B8%8A%E3%81%AE%E5%95%8F%E9%A1%8C/%E4%B9%B3%E5%85%90%E3%81%A8%E5%B9%BC%E5%85%90%E3%81%AE%E7%97%87%E7%8A%B6/%E5%B0%8F%E5%85%90%E3%81%AE%E3%81%9B%E3%81%8D#:~:text=%E5%92%B3%E6%AD%A2%E3%82%81;ipa=hepburn
 pharmacy-symptoms.is-this-safe-during-pregnancy,妊娠中でも飲めますか？,,ninshinchū demo nomemasu ka?,ɲiɴɕiɴtɕɯː demo nomemasɯ ka,,,2,ja-agent-v1;ipa=hepburn
 pharmacy-symptoms.i-think-i-have-malaria,マラリアかもしれません,,mararia kamoshiremasen,maɾaɾia kamoɕiɾemaseɴ,,,2,malaria-reader-v1;roman=generated;ipa=hepburn
 pharmacy-symptoms.i-need-a-malaria-test,マラリアの検査が必要です,,mararia no kensa ga hitsuyō desu,maɾaɾia no keɴsa ɡa çitsɯjoː desɯ,,,2,malaria-reader-v1;roman=generated;ipa=hepburn

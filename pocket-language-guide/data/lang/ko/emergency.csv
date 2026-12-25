@@ -26,24 +26,24 @@ pharmacy-symptoms.i-need-medicine-for,{} 약이 필요해요,,{} yagi piryohaeyo
 pharmacy-symptoms.i-have-a-fever,열이 나요,,yeori nayo,jʌɾi najo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-have-diarrhea,설사를 해요,,seolsareul haeyo,sʌlsaɾɯl hɛjo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.where-is-an-all-night-pharmacy,심야약국이 어디예요?,,simyayakgugi eodiyeyo?,simjajakkuɡi ʌdijejo,,,2,ko-agent-v1;ipa=rr
-pharmacy-symptoms.painkiller,진통제,,jintongje,tɕintʰoŋdʑe,,,2,ko-agent-v1;ipa=rr
+pharmacy-symptoms.painkiller,진통제,,jintongje,tɕintʰoŋdʑe,,,2,ko-agent-v1;text-source=https://www.msdmanuals.com/ko/home/%EB%B6%80%EC%83%81-%EB%B0%8F-%EC%A4%91%EB%8F%85/%ED%83%88%EA%B5%AC/%EC%96%B4%EA%B9%A8-%ED%83%88%EA%B5%AC#:~:text=%EC%A7%84%ED%86%B5%EC%A0%9C;ipa=rr
 pharmacy-symptoms.do-i-need-a-prescription,처방전이 필요해요?,,cheobangjeoni piryohaeyo?,tɕʰʌbaŋdʑʌni pʰiɾjohɛjo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-have-a-headache,머리가 아파요,,meoriga apayo,mʌɾiɡa apʰajo,,,2,ko-agent-v1;ipa=rr
-pharmacy-symptoms.paracetamol-acetaminophen,아세트아미노펜,타이레놀,aseteuaminopen,asetʰɯaminopʰen,,,2,ko-agent-v1;ipa=rr
+pharmacy-symptoms.paracetamol-acetaminophen,아세트아미노펜,타이레놀,aseteuaminopen,asetʰɯaminopʰen,,,2,ko-agent-v1;text-source=https://www.korea.kr/news/cultureColumnView.do?newsId=148864564;ipa=rr
 pharmacy-symptoms.how-much-should-i-take,얼마나 먹어야 해요?,,eolmana meogeoya haeyo?,ʌlmana mʌɡʌja hɛjo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-am-vomiting,토해요,,tohaeyo,tʰohɛjo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.rehydration-salts,경구수액,경구수분보충용액,gyeonggusuaek,kjʌŋɡusuɛk,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.how-many-times-a-day,하루에 몇 번이에요?,,harue myeot beonieyo?,haɾue mjʌt pʌniejo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-have-a-stomach-ache,배가 아파요,,baega apayo,pɛɡa apʰajo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-have-a-cough,기침이 나요,,gichimi nayo,kitɕʰimi najo,,,2,ko-agent-v1;ipa=rr
-pharmacy-symptoms.antihistamine,항히스타민제,,hanghiseutaminje,haŋhisɯtʰamindʑe,,,2,ko-agent-v1;ipa=rr
-pharmacy-symptoms.anti-diarrhea-medicine,지사제,설사약,jisaje,tɕisadʑe,,,2,ko-agent-v1;ipa=rr
+pharmacy-symptoms.antihistamine,항히스타민제,,hanghiseutaminje,haŋhisɯtʰamindʑe,,,2,ko-agent-v1;text-source=https://www.msdmanuals.com/ko/home/%EB%A9%B4%EC%97%AD-%EC%A7%88%ED%99%98/%EC%95%8C%EB%A0%88%EB%A5%B4%EA%B8%B0-%EB%B0%98%EC%9D%91%EA%B3%BC-%EA%B8%B0%ED%83%80-%EA%B3%BC%EB%AF%BC%EC%84%B1-%EC%A7%88%ED%99%98/%EC%95%8C%EB%A0%88%EB%A5%B4%EA%B8%B0-%EB%B0%98%EC%9D%91%EC%9D%98-%EA%B0%9C%EC%9A%94#:~:text=%ED%95%AD%ED%9E%88%EC%8A%A4%ED%83%80%EB%AF%BC%EC%A0%9C;ipa=rr
+pharmacy-symptoms.anti-diarrhea-medicine,지사제,설사약,jisaje,tɕisadʑe,,,2,ko-agent-v1;text-source=https://www.msdmanuals.com/ko/home/%EC%86%8C%ED%99%94-%EC%9E%A5%EC%95%A0/%EC%86%8C%ED%99%94-%EC%9E%A5%EC%95%A0-%EC%A6%9D%EC%83%81/%EC%84%B1%EC%9D%B8%EC%9D%98-%EC%84%A4%EC%82%AC#:~:text=%EC%A7%80%EC%82%AC%EC%A0%9C;ipa=rr
 pharmacy-symptoms.is-this-safe-to-take-with,{}와 같이 먹어도 돼요?,,{}wa gachi meogeodo dwaeyo?,{} wa katɕʰi mʌɡʌdo twɛjo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-feel-dizzy,어지러워요,,eojireowoyo,ʌdʑiɾʌwʌjo,,,2,ko-agent-v1;ipa=rr
-pharmacy-symptoms.ibuprofen,이부프로펜,,ibupeuropen,ibupʰɯɾopʰen,,,2,ko-agent-v1;ipa=rr
+pharmacy-symptoms.ibuprofen,이부프로펜,,ibupeuropen,ibupʰɯɾopʰen,,,2,ko-agent-v1;text-source=https://www.korea.kr/news/cultureColumnView.do?newsId=148864564;ipa=rr
 pharmacy-symptoms.i-have-a-sore-throat,목이 아파요,,mogi apayo,moɡi apʰajo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.can-i-get-this-medicine-here,이 약 여기서 살 수 있어요?,,i yak yeogiseo sal su isseoyo?,i jak jʌɡisʌ sal su is͈ʌjo,,,2,ko-agent-v1;ipa=rr
-pharmacy-symptoms.bandage,붕대,밴드,bungdae,puŋdɛ,,,2,ko-agent-v1;ipa=rr
+pharmacy-symptoms.bandage,붕대,밴드,bungdae,puŋdɛ,,,2,ko-agent-v1;text-source=https://www.msdmanuals.com/ko/home/%EB%B6%80%EC%83%81-%EB%B0%8F-%EC%A4%91%EB%8F%85/%ED%83%88%EA%B5%AC/%EC%96%B4%EA%B9%A8-%ED%83%88%EA%B5%AC#:~:text=%EB%B6%95%EB%8C%80;ipa=rr
 pharmacy-symptoms.the-pain-is-severe,많이 아파요,,mani apayo,mani apʰajo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.antiseptic,소독약,소독제,sodongnyak,sodoŋnjak,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-feel-nauseous,메스꺼워요,,meseukkeowoyo,mesɯk͈ʌwʌjo,,,2,ko-agent-v1;ipa=rr
@@ -52,7 +52,7 @@ pharmacy-symptoms.before-or-after-food,"식전이에요, 식후예요?",,"sikjeo
 pharmacy-symptoms.i-think-it-is-infected,감염된 것 같아요,,gamyeomdoen geot gatayo,kamjʌmdwen kʌt katʰajo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.motion-sickness-tablets,멀미약,,meolmiyak,mʌlmijak,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.i-have-a-cut,베였어요,,beyeosseoyo,pejʌs͈ʌjo,,,2,ko-agent-v1;ipa=rr
-pharmacy-symptoms.antacid,제산제,,jesanje,tɕesandʑe,,,2,ko-agent-v1;ipa=rr
+pharmacy-symptoms.antacid,제산제,,jesanje,tɕesandʑe,,,2,ko-agent-v1;text-source=https://www.msdmanuals.com/ko/home/%EC%86%8C%ED%99%94-%EC%9E%A5%EC%95%A0/%EC%9C%84%EC%97%BC-%EB%B0%8F-%EC%86%8C%ED%99%94%EC%84%B1-%EA%B6%A4%EC%96%91-%EC%A7%88%ED%99%98/%EC%9C%84%EC%82%B0-%EC%B9%98%EB%A3%8C%EB%A5%BC-%EC%9C%84%ED%95%9C-%EC%95%BD%EB%AC%BC#:~:text=%EC%A0%9C%EC%82%B0%EC%A0%9C;ipa=rr
 pharmacy-symptoms.i-have-a-burn,화상 입었어요,,hwasang ibeosseoyo,hwasaŋ ibʌs͈ʌjo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.it-started-days-ago,{}일 전에 시작됐어요,,{}il jeone sijakdwaesseoyo,{} il tɕʌne sidʑaktwɛs͈ʌjo,,,2,ko-agent-v1;ipa=rr
 pharmacy-symptoms.cough-medicine,기침약,,gichimnyak,kitɕʰimnjak,,,2,ko-agent-v1;ipa=rr

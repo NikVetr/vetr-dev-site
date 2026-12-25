@@ -61,7 +61,7 @@ pharmacy-symptoms.antihistamine,אנטיהיסטמין,אַנְטִיהִיסְ�
 pharmacy-symptoms.anti-diarrhea-medicine,תרופה נגד שלשול,תְּרוּפָה נֶגֶד שִׁלְשׁוּל,terufa néged shilshul,teʁufˈa nˈeɡed ʃilʃˈul,medicine against diarrhea,,2,he-agent-v1;ipa=bgn
 pharmacy-symptoms.is-this-safe-to-take-with,מותר לקחת את זה עם {}?,מוּתָּר לָקַחַת אֶת זֶה עִם {}?,mutar laqáẖat et ze ‘im {}?,mutˈaʁ lakˈaxat ˈet zˈe ˈim {},is it permitted to take this with {}?,,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (כל תנועת u תסומן באות ו' כולל אות המנוקדת בקובוץ);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
 pharmacy-symptoms.i-feel-dizzy,יש לי סחרחורת,יֵשׁ לִי סְחַרְחוֹרֶת,yesh li seẖarẖóret,jˈeʃ lˈi sexaʁxˈoʁet,I have dizziness,,2,he-agent-v1;ipa=bgn
-pharmacy-symptoms.ibuprofen,איבופרופן,אִיבּוּפְרוֹפֵן,ibufrófen,ibufʁˈofen,,,2,he-agent-v1;ipa=bgn
+pharmacy-symptoms.ibuprofen,איבופרופן,אִיבּוּפְרוֹפֵן,ibufrófen,ibufʁˈofen,,,2,he-agent-v1;text-source=https://pharmaceuticalreg.health.gov.il/api/pharmaregistration/IsraelDrugs/Rishum_21_751530621.pdf#page=1;ipa=bgn
 pharmacy-symptoms.i-have-a-sore-throat,כואב לי הגרון,כּוֹאֵב לִי הַגָּרוֹן,ko’ev li hagaron,koˈev lˈi haɡaʁˈon,my throat hurts,,2,he-agent-v1;ipa=bgn
 pharmacy-symptoms.can-i-get-this-medicine-here,אפשר לקבל כאן את התרופה הזאת?,אֶפְשָׁר לְקַבֵּל כָּאן אֶת הַתְּרוּפָה הַזֹּאת?,efshar leqabel kan et hatrufa hazot?,efʃˈaʁ lekabˈel kˈan ˈet hatʁufˈa hazˈot,,,2,he-agent-v1;ipa=bgn
 pharmacy-symptoms.bandage,תחבושת,תַּחְבּוֹשֶׁת,taẖbóshet,taxbˈoʃet,,,2,he-agent-v1;ipa=bgn

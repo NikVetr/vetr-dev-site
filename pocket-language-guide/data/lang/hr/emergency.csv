@@ -52,7 +52,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Gdje je dežurna ljekarna?,,ɡd
 pharmacy-symptoms.painkiller,lijek za bolove,,lˈijek zˈa bolove,,,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Treba li mi recept?,,trˈeba li mˈi rˈetsept,,,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Boli me glava,,bˈoli mˈe ɡlˈava,,,2,hr-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,paratsetamol,,,2,hr-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,paratsetamol,,,2,hr-agent-v1;text-source=https://www.hzjz.hr/wp-content/uploads/2013/11/cijepljenje_pitanja.pdf#page=35;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Koliko trebam uzeti?,,koliko trˈebam uzeti,,,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Povraćam,,povratɕam,,,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,soli za rehidraciju,elektroliti,sˈoli zˈa rexidratsiju,,,2,hr-agent-v1;ipa=espeak
@@ -63,7 +63,7 @@ pharmacy-symptoms.antihistamine,antihistaminik,,antixistaminik,,,2,hr-agent-v1;i
 pharmacy-symptoms.anti-diarrhea-medicine,lijek za proljev,,lˈijek zˈa prˈoʎev,,,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Je li ovo sigurno uzimati s ovim: {}?,,je li ˈovo siɡurno uzimati s ˈovim {},"'s takes the instrumental, which a bare drug name in the slot cannot carry",,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Vrti mi se,,vrti mˈi sˈe,,,2,hr-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofen,,ibuprofen,,,2,hr-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofen,,ibuprofen,,,2,hr-agent-v1;text-source=https://www.hzjz.hr/wp-content/uploads/2013/11/cijepljenje_pitanja.pdf#page=35;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Boli me grlo,,bˈoli mˈe ɡrlo,,,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Mogu li ovdje dobiti ovaj lijek?,,mˈoɡu li ˈovdje dobiti ˈovaj lˈijek,,,2,hr-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,zavoj,,zˈavoj,,,2,hr-agent-v1;ipa=espeak
