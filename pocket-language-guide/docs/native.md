@@ -312,9 +312,15 @@ is installed but no longer needed, since Capacitor 8 builds with Swift Package
 Manager. The Mac keeps its own checkout of the same commit (`~/repos/vetr-dev-site-ios`),
 never the working copy, so what it builds is what was pushed.
 
-`npm run ios` (`scripts/build_ios.sh`) is written for a non-interactive shell: it
-names Homebrew's tools by path, runs under macOS's own bash 3.2, checks Xcode's
-first-launch state, and fails loudly. `--run` boots the simulator, installs and
+`npm run ios -- --sync` updates the web files, plugins and native project on the
+Mac without compiling, signing or launching the app. This works while Xcode
+first-launch setup is pending. For a build, open Xcode and complete any setup
+prompts on the Mac. Installing required packages may need an administrator.
+Check readiness with `xcodebuild -checkFirstLaunchStatus` before retrying.
+
+`npm run ios` (`scripts/build_ios.sh`) uses Homebrew's tools by path, runs under
+macOS's own bash 3.2 and checks Xcode's first-launch state before building.
+`--run` boots the simulator, installs and
 launches; the version is `package.json`'s and the build number the commit count, so
 one commit always builds the same numbers. `npm run check:ios`
 (`scripts/check_ios.mjs`) drives the running app three ways -- `simctl` for launch,
@@ -381,9 +387,6 @@ account in Accounts settings". What is left is the owner's:
    the file and re-run to change them), screenshots and store text are not written, and the
    privacy answers -- the app collects nothing and sends nothing -- are what App
    Store Connect records as "Data Not Collected".
-
-No administrator password is needed for any of this: Xcode's licence and first
-launch are already done.
 
 ## An Android release
 

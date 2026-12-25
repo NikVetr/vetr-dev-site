@@ -22,12 +22,17 @@ cd "$(dirname "$0")/.."
 export PATH="/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 export LANG="${LANG:-en_US.UTF-8}"
 export CI=1 HOMEBREW_NO_AUTO_UPDATE=1
-for tool in node npm npx xcodebuild xcrun; do
+MODE="${1:-}"
+tools=(node npm npx plutil)
+if [ "$MODE" != "--sync" ]; then tools+=(xcodebuild xcrun); fi
+for tool in "${tools[@]}"; do
   command -v "$tool" >/dev/null || { echo "missing $tool on PATH ($PATH)"; exit 1; }
 done
-xcodebuild -checkFirstLaunchStatus || { echo "Xcode's first-launch setup or licence is not done: run 'sudo xcodebuild -license accept' and 'xcodebuild -runFirstLaunch' once, as an admin"; exit 1; }
+if [ "$MODE" != "--sync" ] && ! xcodebuild -checkFirstLaunchStatus; then
+  echo "Open Xcode on the Mac and complete first-launch setup with an administrator. To update project files only, run npm run ios -- --sync." >&2
+  exit 1
+fi
 
-MODE="${1:-}"
 if [ "$MODE" = "--device" ] || [ "$MODE" = "--archive" ]; then
   [ -n "${TEAM_ID:-}" ] || { echo "TEAM_ID is not set: signing needs the ten-character Apple team ID (Xcode > Settings > Accounts, or developer.apple.com > Membership)"; exit 1; }
 fi
