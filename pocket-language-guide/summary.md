@@ -163,9 +163,9 @@ Opening a language caches its requested files; subsequent opens
 reuse them without downloading again. Settings can save every language or explicitly
 refresh saved languages. Shell upgrades retain saved packs and use content hashes
 to refresh only changed cached files. Failed refreshes keep their previous bytes
-for offline use and retry when opened. The validator lists unavailable critical
-phrases by language in `data/coverage.json`. Sheets, boards and diet settings use
-that list from the active shell to exclude withdrawn phrases even when an older
+for offline use and retry when opened. The validator lists unavailable phrases
+by language in `data/coverage.json`, separating critical entries from other gaps.
+Sheets, boards and diet settings use both lists to exclude withdrawn phrases when an older
 language file is the only one available offline. The pack cache cannot overwrite
 shell files.
 

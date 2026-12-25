@@ -429,6 +429,7 @@ def main():
     batch_only = defaultdict(int)
     critical_wording = defaultdict(dict)
     missing_critical = {}
+    missing_other = {}
     for code in ready + partial:
         # Whether this language reads right to left, which decides whether a digit
         # in its text is a bidi hazard.
@@ -557,6 +558,9 @@ def main():
             critical = sorted(cid for cid in missing if concepts[cid]["section_id"] in SAFETY_CRITICAL)
             if critical:
                 missing_critical[code] = critical
+            other = sorted(missing.difference(critical))
+            if other:
+                missing_other[code] = other
             detail = f", missing critical entries: {', '.join(critical[:5])}" if critical else ""
             if len(critical) > 5:
                 detail += f" and {len(critical) - 5} more"
@@ -1002,7 +1006,7 @@ def main():
     # `emphasis`: the languages with key words, so a board asks only for files that
     # exist -- offline, asking for one that does not is a failed load.
     coverage = {"total": len(concepts), "languages": {}, "emphasis": sorted(keyed),
-                "missingCritical": missing_critical}
+                "missingCritical": missing_critical, "missingOther": missing_other}
     for code in languages:
         have = 0
         for group in groups:

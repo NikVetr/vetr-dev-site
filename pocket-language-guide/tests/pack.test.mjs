@@ -17,7 +17,7 @@ test('language loads share in-flight reads but never mutable rows or failed read
     if (fail) throw new Error('connection lost');
     return 'concept_id,text\nhello,Hello\n';
   };
-  const corpus = { groups: ['core'], coverage: { missingCritical: {} } };
+  const corpus = { groups: ['core'], coverage: { missingCritical: {}, missingOther: {} } };
   const [a, b] = await Promise.all([loadLanguage(loadText, 'en', corpus), loadLanguage(loadText, 'en', corpus)]);
   assert.equal(reads, 1);
   a.hello.text = 'changed';
@@ -38,6 +38,20 @@ const context = async () => {
   held ??= await loadCorpus((rel) => readFile(rel, 'utf8'));
   return held;
 };
+
+test('a saved pack cannot restore unavailable food questions outside critical sections', async () => {
+  const loadText = async (/** @type {string} */ rel) => {
+    const csv = await readFile(rel, 'utf8');
+    return rel === 'data/lang/am/food.csv' ? csv
+      + 'food-ordering.is-this-vegetarian,old question,,,,,,2,old\r\n'
+      + 'dietary-needs.i-am-vegan,old declaration,,,,,,2,old\r\n' : csv;
+  };
+  const rows = await loadLanguage(loadText, 'am', await context());
+  assert.equal(rows['food-ordering.is-this-vegetarian'], undefined);
+  assert.equal(rows['dietary-needs.i-am-vegan'], undefined);
+  assert.ok(rows['dietary-needs.no-meat']);
+  assert.ok(rows['food-ordering.water-please']);
+});
 
 test('a saved language cannot restore withdrawn critical wording on either side of a sheet', async () => {
   const corpus = await context();

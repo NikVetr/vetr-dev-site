@@ -13,7 +13,7 @@ const disk = new Map();
 const { dietOptions, readAbout, setDetail, writeAbout } = await import('../ui/about.js');
 
 test('reader settings exclude withdrawn diet options in a saved pack', async () => {
-  const coverage = JSON.stringify({ missingCritical: { yo: ['dietary-needs.no-nuts'] } });
+  const coverage = JSON.stringify({ missingCritical: { yo: ['dietary-needs.no-nuts'] }, missingOther: {} });
   const food = 'concept_id,text\ndietary-needs.no-nuts,withdrawn\ndietary-needs.no-peanuts,available\n';
   assert.deepEqual(await dietOptions(async (path) => path === 'data/coverage.json' ? coverage : food, 'yo'),
     [{ value: 'dietary-needs.no-peanuts', label: 'available' }]);

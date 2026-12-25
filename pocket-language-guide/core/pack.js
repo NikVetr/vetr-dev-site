@@ -210,10 +210,11 @@ export function isMissingFile(err) {
  * One language's realizations, keyed by concept_id. Missing concepts are simply
  * absent -- draft languages are legitimately partial.
  * @param {LoadText} loadText @param {string} bcp47
- * @param {{groups:string[], coverage:{missingCritical:Record<string,string[]>}}} corpus
+ * @param {{groups:string[], coverage:{missingCritical:Record<string,string[]>, missingOther:Record<string,string[]>}}} corpus
  */
 export async function loadLanguage(loadText, bcp47, { groups, coverage }) {
   if (!coverage?.missingCritical) throw new Error('data/coverage.json lacks the list of missing critical phrases');
+  if (!coverage.missingOther) throw new Error('data/coverage.json lacks the list of other missing phrases');
   let cache = languagesByLoader.get(loadText);
   if (!cache) { cache = new Map(); languagesByLoader.set(loadText, cache); }
   const key = JSON.stringify([bcp47, groups]);
@@ -227,8 +228,10 @@ export async function loadLanguage(loadText, bcp47, { groups, coverage }) {
   // Slots and speaker variants modify rows; cached corpus rows never escape.
   const copy = Object.fromEntries(Object.entries(rows).map(([id, row]) => [id, { ...row }]));
   // A failed offline refresh can leave an older language file in the pack cache.
-  // The current shell decides which critical phrases must stay unavailable.
-  for (const id of coverage.missingCritical[bcp47] ?? []) delete copy[id];
+  // A withdrawn restaurant question can matter just as much as a dietary declaration.
+  for (const missing of [coverage.missingCritical, coverage.missingOther]) {
+    for (const id of missing[bcp47] ?? []) delete copy[id];
+  }
   return copy;
 }
 
