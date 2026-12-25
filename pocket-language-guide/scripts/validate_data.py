@@ -238,6 +238,31 @@ def check_confidence(row, section, where):
                       f"confidence {value!r} (need >= {MIN_SAFE_CONFIDENCE})")
 
 
+def check_ipa(row, where, unread):
+    """Validate each supplied pronunciation independently of translation confidence."""
+    ipa = row.get("ipa") or ""
+    provenance = row.get("provenance") or ""
+    methods = [p[len("ipa="):] for p in provenance.split(";") if p.startswith("ipa=")]
+    if ipa.strip():
+        check_drawable(ipa, "latin", f"{where} ipa")
+        check_ipa_symbols(ipa, where)
+    # build_ipa.py protects cells explicitly marked reviewed from regeneration.
+    if len(methods) > 1:
+        errors.append(f"{where} has multiple ipa= tags in its provenance ({provenance!r})")
+    elif not ipa.strip():
+        return
+    elif not methods or not methods[0].strip():
+        errors.append(f"{where} has an ipa but its provenance ({provenance!r}) does not "
+                      "say where it came from -- want an `ipa=<method>` element")
+    elif methods[0] != "reviewed":
+        unread[methods[0]] += 1
+
+
+def warn_unreviewed_ipa(where, unread):
+    for method, n in sorted(unread.items()):
+        warnings.append(f"{where}: {n} ipa cells from {method!r} without recorded fluent review")
+
+
 def generation_only(provenance):
     """A versioned batch label and technical tags provide no primary citation."""
     return bool(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9-]*-v[0-9]+"
@@ -497,30 +522,9 @@ def main():
                                    f"{rel}:{line} {cid} {col}", fatal=is_note)
                 for col, value in row.items():
                     # `col` is None for a row with extra cells, which `load` reports.
-                    if col and (col.startswith("romanization_") or col == "ipa"):
+                    if col and col.startswith("romanization_"):
                         check_drawable(value or "", "latin", f"{rel}:{line} {cid} {col}")
-                check_ipa_symbols(row.get("ipa") or "", f"{rel}:{line} {cid}")
-                # `ipa` is the one column in the corpus that no human wrote, so a
-                # cell has to say which route produced it -- `provenance` carries an
-                # `ipa=<method>` element, and `ipa=reviewed` is the only value that
-                # means a person has read it. `scripts/build_ipa.py` has the grammar
-                # and is the only thing that writes the machine values; it refuses to
-                # touch a cell marked `reviewed`, so the tag is what protects a
-                # reviewer's work from the next regeneration.
-                #
-                # `confidence` deliberately says nothing about this: it is a claim
-                # about the source tier of the *translation*, and moving it to admit that
-                # the transcription is machine output would both misreport `text` and
-                # trip the safety-critical gate above on every allergy row.
-                if (row.get("ipa") or "").strip():
-                    method = next((p[len("ipa="):] for p in row["provenance"].split(";")
-                                   if p.startswith("ipa=")), "")
-                    if not method:
-                        errors.append(f"{rel}: {cid} has an ipa but its provenance "
-                                      f"({row['provenance']!r}) does not say where it "
-                                      "came from -- want an `ipa=<method>` element")
-                    elif method != "reviewed":
-                        unread[method] += 1
+                check_ipa(row, f"{rel}:{line} {cid}", unread)
                 # A right-to-left row carrying more than one digit will print with
                 # the digits reversed -- 10 as 01, 1/2 as 2/1. The renderer shapes
                 # a run right-to-left as a whole and nothing here implements the
@@ -540,16 +544,8 @@ def main():
                 if (section in SAFETY_CRITICAL and applies_to(concepts[cid], code)
                         and generation_only(row.get("provenance"))):
                     batch_only[code] += 1
-        # A concept scoped to other languages is not a gap in this one: the won is
-        # only ever on a Korean card, and counting it against Spanish said 755 of
-        # 757 about a pack with nothing missing at all.
-        # The reviewer queue, and the only place it is visible: every one of these
-        # cells is a machine transcription nobody has read, and a wrong one is a
-        # wrong pronunciation said out loud. Not an error -- the alternative is the
-        # empty column this replaced -- but it should not go quiet either.
-        for method, n in sorted(unread.items()):
-            warnings.append(f"lang/{code}: {n} ipa cells from {method!r} that no "
-                            "fluent speaker has read")
+        warn_unreviewed_ipa(f"lang/{code}", unread)
+        # A concept scoped to other languages is not a gap in this one.
         applicable = {cid for cid, c in concepts.items() if applies_to(c, code)}
         missing = applicable - seen
         if missing:
@@ -658,11 +654,13 @@ def main():
                     if a.split("=")[0] != b.split("=")[0] and f"{a}|{b}" not in have:
                         errors.append(f"{rel}: {cid} has rows for {a} and {b} but none for "
                                       f"{a}|{b}, so one of them would answer for both")
+        variant_unread = defaultdict(int)
         for line, row in enumerate(variants, start=2):
             where = f"{rel}:{line}"
             check_confidence(row, concepts.get(row["concept_id"], {}).get("section_id"), where)
             check_phrase_sources(row, where)
             check_diet_wording(row, diet_wording[code], where)
+            check_ipa(row, f"{where} {row['concept_id']}", variant_unread)
             if row["variant"] not in keys:
                 errors.append(f"{where}: variant {row['variant']!r} is not a key "
                               f"{code} can produce -- want one of {sorted(keys)}")
@@ -683,6 +681,7 @@ def main():
                 got = row["text"].count("{}")
                 if got != want:
                     errors.append(f"{where}: has {got} slots, concept declares {want}")
+        warn_unreviewed_ipa(rel, variant_unread)
         # **A variant that changes the wording and not the pronunciation.** `ipa`
         # feeds the respelling column, which is what the reader actually says out
         # loud, so a blank cell here inherits the other gender's pronunciation and

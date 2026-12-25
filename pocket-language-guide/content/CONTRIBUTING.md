@@ -22,7 +22,8 @@ There is no per-pair file to write and none to keep in sync.
      A tier alone cannot establish whether a fluent speaker checked the text.
    - `provenance` should identify the source and entry. Record any fluent review
      separately with its date and scope. A generation label identifies the
-     production run. The `ipa=reviewed` marker covers pronunciation only.
+     production run. Each nonempty `ipa` cell, including in `variants.csv`, needs
+     exactly one `ipa=<method>` tag. The `ipa=reviewed` marker covers pronunciation only.
      Raise the translation tier only when the recorded evidence supports it.
    - Use `text-source=<URL>` for a reference that confirms the exact primary
      wording in context. When a source also supports the wording of `text_alt`,

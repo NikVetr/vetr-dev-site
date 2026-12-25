@@ -49,6 +49,27 @@ test('metadata and alternate citations cannot stand in for a source for the prim
   assert.deepEqual(output.trim().split('\n'), ['True', 'True', 'True', 'True', 'False', 'False', 'False']);
 });
 
+test('variant IPA checks symbols and provenance and counts only unreviewed pronunciations', () => {
+  const result = execFileSync('python3', ['-c', [
+    'from collections import Counter',
+    'from validate_data import check_ipa, warn_unreviewed_ipa, errors, warnings',
+    'path = "lang/el/variants.csv"',
+    'counts = Counter()',
+    'for line, (ipa, tags) in enumerate([("α", "ipa=reviewed"), ("a", "batch"),',
+    '        ("i", "ipa=reviewed;ipa=espeak"), ("a", "batch;ipa=espeak"),',
+    '        ("i", "ipa=espeak"), ("u", "ipa=reviewed"), ("", "")], 2):',
+    '    check_ipa({"ipa": ipa, "provenance": tags}, f"{path}:{line}", counts)',
+    'warn_unreviewed_ipa(path, counts)',
+    'for message in errors + warnings: print(message)',
+  ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
+  const [symbol, provenance, duplicate, count, ...rest] = result.trim().split('\n');
+  assert.match(symbol, /variants.csv:2 .*U\+03B1/);
+  assert.match(provenance, /variants.csv:3 .*ipa=<method>/);
+  assert.match(duplicate, /variants.csv:4 .*multiple ipa= tags/);
+  assert.match(count, /variants.csv: 2 ipa cells from 'espeak'/);
+  assert.deepEqual(rest, []);
+});
+
 test('a phrase citation needs a URL and its own wording, and only a primary source clears the batch warning', () => {
   const result = execFileSync('python3', ['-c', [
     'from validate_data import check_phrase_sources, generation_only, errors',
