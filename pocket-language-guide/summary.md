@@ -157,7 +157,9 @@ adaptations are documented in `LICENSE-DATA` and on the cards.
 `scripts/build_shell.mjs` generates `data/shell.json`, `data/offline.json` and the
 service-worker version. The worker installs a complete versioned shell, including
 the default conversation corpus, and keeps downloaded language files in a separate
-persistent cache. Opening a language caches its requested files; subsequent opens
+persistent cache. During installation it revalidates shell files and retries up
+to eight failed downloads once. An incomplete install leaves the old shell active.
+Opening a language caches its requested files; subsequent opens
 reuse them without downloading again. Settings can save every language or explicitly
 refresh saved languages. Shell upgrades retain saved packs and use content hashes
 to refresh only changed cached files. Failed refreshes keep their previous bytes

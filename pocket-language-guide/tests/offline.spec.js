@@ -327,6 +327,49 @@ for (const path of ['data/lang/ja/social.csv', 'data/fonts/cjk-jp-400.woff2']) {
   });
 }
 
+for (const recovers of [true, false]) {
+  test(`a shell download retries once and ${recovers ? 'recovers' : 'rejects a partial install'} @smoke`, async ({ page, context, browserName }) => {
+    let attempts = 0;
+    let styles = 0;
+    const { base } = await offlineHarness(browserName, context, [(req, res) => {
+      if (req.url === '/data/shell.json') {
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ files: ['data/offline.json', 'style.css', 'data/i18n/ta.json'] }));
+      }
+      if (req.url === '/style.css') {
+        res.setHeader('Cache-Control', 'public, max-age=600');
+        return res.end(++styles === 1 ? 'previous' : 'updated');
+      }
+      if (req.url === '/data/i18n/ta.json' && (++attempts === 1 || !recovers)) {
+        res.statusCode = 503;
+        return res.end('temporarily unavailable');
+      }
+      res.emit('next');
+    }]);
+    await page.goto(base + '/favicon.svg');
+    const result = await page.evaluate(async () => {
+      // The old deploy is still fresh in the browser's HTTP cache.
+      await (await fetch('style.css')).text();
+      await caches.open('plg-previous-shell');
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      const worker = registration.installing || registration.active;
+      if (!worker) throw new Error('Worker missing during install');
+      while (!['activated', 'redundant'].includes(worker.state)) {
+        await new Promise(resolve => worker.addEventListener('statechange', resolve, { once: true }));
+      }
+      return { state: worker.state, caches: await caches.keys(), saved: !!await caches.match('data/i18n/ta.json'),
+        style: await (await caches.match('style.css'))?.text() };
+    });
+    expect(attempts).toBe(2);
+    expect(styles).toBe(2); // warmup, then one revalidation, with no retry
+    expect(result.style).toBe(recovers ? 'updated' : undefined);
+    expect(result.state).toBe(recovers ? 'activated' : 'redundant');
+    expect(result.saved).toBe(recovers);
+    if (recovers) expect(result.caches).not.toContain('plg-previous-shell');
+    else expect(result.caches).toEqual(['plg-previous-shell']);
+  });
+}
+
 test('a saved pack survives a shell change', async ({ page, context, browserName }) => {
   test.skip(!HAS_PACKS, NEEDS_PACKS);
   // Start under a different worker and catalogue, then serve the current build.
