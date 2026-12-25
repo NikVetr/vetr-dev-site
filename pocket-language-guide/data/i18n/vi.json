@@ -964,7 +964,7 @@
   "recitation.stop": "Dừng và chỉnh sửa",
   "recitation.state.preparing": "Đang chuẩn bị âm thanh: {prepared} / {preparingTotal}",
   "recitation.state.playing": "Đang phát bước {current} / {total}",
-  "recitation.state.paused": "Đã tạm dừng — nhấn Tiếp tục để nghe tiếp",
+  "recitation.state.paused": "Đã tạm dừng — nhấn “Tiếp tục” để tập tiếp",
   "recitation.state.stopped": "Đã dừng",
   "recitation.state.ended": "Đã xong",
   "recitation.state.error": "Không phát được"

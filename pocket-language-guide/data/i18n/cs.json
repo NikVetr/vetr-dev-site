@@ -906,7 +906,7 @@
   "quiz.makePrompt": "Vytvořit zadání překladu",
   "quiz.prompt": "Zadání překladu",
   "quiz.copyPrompt": "Kopírovat zadání",
-  "quiz.externalHint": "Zkopírujte zadání, otevřete vybraný model a vložte ho tam. Otevřením odkazu se vaše údaje neodešlou.",
+  "quiz.externalHint": "Zkopírujte zadání, otevřete vybraný jazykový model a vložte do něj zadání. Otevřením odkazu se vaše údaje neodešlou.",
   "quiz.copied": "Zadání zkopírováno.",
   "quiz.copyFailed": "Kopírování se nezdařilo. Zadání je označené, takže ho můžete zkopírovat ručně.",
   "quiz.pasteResponse": "Vložte odpověď modelu ve formátu CSV",
