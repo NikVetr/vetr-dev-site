@@ -2,7 +2,7 @@ concept_id,text,text_alt,ipa,literal,note,confidence,provenance
 emergency-medical.help,Aiuto!,,ajˈuto,,,2,it-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-Italienisch%20Kapitel.pdf#page=42;ipa=espeak
 emergency-medical.please-call-an-ambulance,"Chiami un'ambulanza, per favore",,"kjˈamɪ ʊnambʊlˈantsa, per favˈore",,,2,it-agent-v1;ipa=espeak
 emergency-medical.i-need-a-doctor,Ho bisogno di un medico,,o bizˈoɲɲo dɪ ʊn mˈɛdiko,,,2,it-agent-v1;ipa=espeak
-emergency-medical.i-am-sick,Sono malato,,sˌono malˈato,,,2,it-agent-v1;ipa=espeak
+emergency-medical.i-am-sick,Sono malato,,sˌono malˈato,,,2,it-agent-v1;text-source=https://www.mcgill.ca/mcgillabroad/files/mcgillabroad/universita_iuav_di_venezia_welcome_guide.pdf#page=58;ipa=espeak
 emergency-medical.i-am-injured,Sono ferito,,sˌono ferˈito,,,2,it-agent-v1;ipa=espeak
 emergency-medical.it-hurts-here,Mi fa male qui,,mɪ fˈa mˈale kwˈi,,,2,it-agent-v1;ipa=espeak
 emergency-medical.where-is-a-pharmacy,Dov'è una farmacia?,,dovˈɛ ˌʊna farmatʃˈiːa,,,2,it-agent-v1;ipa=espeak

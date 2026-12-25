@@ -6,8 +6,8 @@ dietary-needs.less-spicy,Meno piccante,,mˈeno pikkˈante,,,2,it-agent-v1;ipa=es
 dietary-needs.no-peanuts,Senza arachidi,Senza noccioline,sˌɛntsa aɾˈakidɪ,,,2,it-agent-v1;ipa=espeak
 dietary-needs.no-nuts,Senza frutta a guscio né noci,"Senza noci, mandorle o nocciole",sˌɛntsa frˈutta a ɡˈuʃo nˈe nˈotʃɪ,,,2,it-agent-v1;ipa=espeak
 dietary-needs.no-seafood,Senza pesce né frutti di mare,,sˌɛntsa pˈeʃe nˈe frˈuttɪ dɪ mˈare,,,2,it-agent-v1;ipa=espeak
-dietary-needs.i-am-vegetarian,Sono vegetariano,,sˌono vedʒetariˈano,,,2,it-agent-v1;ipa=espeak
-dietary-needs.i-am-vegan,Sono vegano,,sˌono veɡˈano,,,2,it-agent-v1;ipa=espeak
+dietary-needs.i-am-vegetarian,Sono vegetariano,,sˌono vedʒetariˈano,,,2,it-agent-v1;text-source=https://www.mcgill.ca/mcgillabroad/files/mcgillabroad/universita_iuav_di_venezia_welcome_guide.pdf#page=58;ipa=espeak
+dietary-needs.i-am-vegan,Sono vegano,,sˌono veɡˈano,,,2,it-agent-v1;text-source=https://www.vegolosi.it/news/enrico-montesano-vegano-sono-egoista-sto-meglio/;ipa=espeak
 dietary-needs.i-do-not-eat,Non mangio {},,non mˈandʒo {},,,2,it-agent-v1;ipa=espeak
 dietary-needs.i-am-allergic-to,Ho un'allergia a {},,o ʊnallerdʒˈia ˈaː {},,,2,it-agent-v1;ipa=espeak
 food-ordering.table-for-two,Un tavolo per due,,ʊn tˈavolo per dˈue,,,2,it-agent-v1;ipa=espeak

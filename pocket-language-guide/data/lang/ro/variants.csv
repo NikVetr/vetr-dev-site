@@ -9,7 +9,7 @@ speaker_gender=feminine,etiquette.dressed-appropriately,Sunt îmbrăcată potriv
 speaker_gender=feminine,introductions.i-am-a-tourist,Sunt turistă,,sunt tuɾˈistə,,,2,ro-variants-v1;rule=agent-noun-has-distinct-feminine-form;ipa=espeak
 speaker_gender=feminine,introductions.i-am-traveling-alone,Călătoresc singură,,kˌələtoɾˈesk sˈiŋɡuɾˌə,,,2,ro-variants-v1;rule=predicative-adjective-agrees-with-speaker;ipa=espeak
 speaker_gender=feminine,medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,Sunt alergică la aspirină și ibuprofen,,sunt ˌalerdʒˈikə la ˌaspiɾˈinə ʃi ˌibuprofˈen,,,2,ro-variants-v1;rule=predicative-adjective-agrees-with-speaker;ipa=espeak
-speaker_gender=feminine,medical-conditions.i-am-allergic-to-penicillin,Sunt alergică la penicilină,,sunt ˌalerdʒˈikə la pˌenitʃilˈinə,,,2,ro-variants-v1;rule=predicative-adjective-agrees-with-speaker;ipa=espeak
+speaker_gender=feminine,medical-conditions.i-am-allergic-to-penicillin,Sunt alergică la penicilină,,sunt ˌalerdʒˈikə la pˌenitʃilˈinə,,,2,ro-variants-v1;rule=predicative-adjective-agrees-with-speaker;text-source=https://www.pro-saeculum.ro/arhiva/pdf/saeculum29.pdf#page=35;ipa=espeak
 speaker_gender=feminine,medical-conditions.i-am-allergic-to-sulfa-drugs,Sunt alergică la sulfamide,,sunt ˌalerdʒˈikə la sˌulfamˈide,,,2,ro-variants-v1;rule=predicative-adjective-agrees-with-speaker;ipa=espeak
 speaker_gender=feminine,medical-conditions.i-am-diabetic,Sunt diabetică,,sunt djˌabetˈikə,,,2,ro-variants-v1;rule=predicative-adjective-agrees-with-speaker;ipa=espeak
 speaker_gender=feminine,pharmacy-symptoms.i-feel-dizzy,Mă simt amețită,,mə sˈimt ˌametsˈitə,,,2,ro-variants-v1;rule=predicative-adjective-agrees-with-speaker;ipa=espeak

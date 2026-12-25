@@ -20,8 +20,8 @@ emergency-medical.is-there-a-doctor-who-speaks-english,Czy jest lekarz mówiący
 emergency-medical.i-think-a-bone-is-broken,Chyba mam złamanie,,xˈɨba mˈam zwamˈaɲɛ,I think I have a fracture,,2,pl-agent-v1;ipa=espeak
 emergency-medical.please-call-my-emergency-contact,Proszę zadzwonić do mojej osoby kontaktowej,,prˈɔʃɛ zadʑvˈɔɲidʑ dɔ mˈɔjɛj ɔsˈɔbɨ kˌɔntaktˈɔvɛj,,,2,pl-agent-v1;ipa=espeak
 emergency-medical.i-have-travel-insurance,Mam ubezpieczenie podróżne,,mˈam ˌubɛspʲɛtʃˈɛɲɛ pɔdrˈuʒnɛ,,,2,pl-agent-v1;ipa=espeak
-medical-conditions.i-am-diabetic,Mam cukrzycę,,mˈam tsukʃˈɨtsɛ,I have diabetes,,2,pl-med-v1;ipa=espeak
-medical-conditions.i-need-insulin,Potrzebuję insuliny,,pˌɔtʃɛbˈujɛ ˌinsulˈinɨ,,,2,pl-med-v1;ipa=espeak
+medical-conditions.i-am-diabetic,Mam cukrzycę,,mˈam tsukʃˈɨtsɛ,I have diabetes,,2,pl-med-v1;text-source=https://translatingeurope.lst-lublin.org.pl/wp-content/uploads/2022/12/Silvia-Gatcher_WHO_Presentation.pdf#page=10;ipa=espeak
+medical-conditions.i-need-insulin,Potrzebuję insuliny,,pˌɔtʃɛbˈujɛ ˌinsulˈinɨ,,,2,pl-med-v1;text-source=https://translatingeurope.lst-lublin.org.pl/wp-content/uploads/2022/12/Silvia-Gatcher_WHO_Presentation.pdf#page=10;ipa=espeak
 medical-conditions.i-have-asthma,Mam astmę,,mˈam ˈastmɛ,,,2,pl-med-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Mam chorobę serca,,mˈam xɔrˈɔbɛ sˈɛrtsa,,,2,pl-med-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Mam alergię na penicylinę,,mˈam alˈɛrɡjɛ na pˌɛɲitsɨlˈinɛ,,,2,pl-med-v1;ipa=espeak

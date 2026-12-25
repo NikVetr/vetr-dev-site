@@ -1,5 +1,5 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-medical-conditions.i-am-diabetic,Je suis diabétique,,ʒə syi djabetˈik,,,2,fr-agent-v1;ipa=espeak
+medical-conditions.i-am-diabetic,Je suis diabétique,,ʒə syi djabetˈik,,,2,fr-agent-v1;text-source=https://traducmed.fr/upload/Images/Fiche%20patient%20-%20CREOLE%20REUNIONNAIS.pdf#page=1;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Quelle pharmacie est de garde ?,,kɛl faʁmasi ɛ də ɡˈaʁd,,,2,fr-agent-v1;ipa=espeak
 police-consulate.where-is-the-police-station,Où est le commissariat ?,la gendarmerie,u ɛ lə kɔmisaʁjˈa,,,2,fr-agent-v1;ipa=espeak
 body-parts.head,la tête,,la tˈɛt,,,2,fr-agent-v1;ipa=espeak
@@ -8,11 +8,11 @@ pharmacy-symptoms.i-need-medicine-for,J'ai besoin d'un médicament pour {},,ʒe 
 police-consulate.i-want-to-report-a-theft,Je veux porter plainte pour vol,,ʒə vø pɔʁte plɛ̃t puʁ vˈɔl,,,2,fr-agent-v1;ipa=espeak
 body-parts.stomach,le ventre,,lə vˈɑ̃tʁ,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.i-have-asthma,Je suis asthmatique,,ʒə syiz asmatˈik,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,J'ai de la fièvre,,ʒe də la fjˈɛvʁ,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,J'ai de la fièvre,,ʒe də la fjˈɛvʁ,,,2,fr-agent-v1;text-source=https://traducmed.fr/upload/Images/Fiche%20patient%20-%20CREOLE%20REUNIONNAIS.pdf#page=1;ipa=espeak
 police-consulate.my-bag-was-stolen,On m'a volé mon sac,,ɔ̃ ma vole mɔ̃ sˈak,,,2,fr-agent-v1;ipa=espeak
 body-parts.back,le dos,,lə dˈɒs,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,J'ai une maladie cardiaque,,ʒe yn maladi kaʁdjˈak,,,2,fr-agent-v1;ipa=espeak
-pharmacy-symptoms.i-have-diarrhea,J'ai la diarrhée,,ʒe la djaʁˈe,,,2,fr-agent-v1;ipa=espeak
+pharmacy-symptoms.i-have-diarrhea,J'ai la diarrhée,,ʒe la djaʁˈe,,,2,fr-agent-v1;text-source=https://traducmed.fr/upload/Images/Fiche%20patient%20-%20CREOLE%20REUNIONNAIS.pdf#page=1;ipa=espeak
 police-consulate.my-passport-was-stolen,On m'a volé mon passeport,,ɔ̃ ma vole mɔ̃ paspˈɔʁ,,,2,fr-agent-v1;ipa=espeak
 body-parts.throat,la gorge,,la ɡˈɔʁʒ,,,2,fr-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Je suis allergique à la pénicilline,,ʒə syiz alɛʁʒik a la penisilˈin,,,2,fr-agent-v1;ipa=espeak
@@ -101,9 +101,9 @@ pharmacy-symptoms.i-need-a-malaria-test,J'ai besoin d'un test de paludisme,,ʒe 
 emergency-medical.help,Au secours !,,o səkˈuʁ,,,2,fr-agent-v1;text-source=https://de.pons.com/audio-daten/Bildwoerterbuch/516409_BWB%20DaF%20D-Franz%C3%B6sisch%20Kapitel.pdf#page=42;ipa=espeak
 emergency-medical.please-call-an-ambulance,"Appelez une ambulance, s'il vous plaît",Appelez le SAMU,"aplez yn ɑ̃bylˈɑ̃s, sil vu plˈɛ",,,2,fr-agent-v1;ipa=espeak
 emergency-medical.i-need-a-doctor,J'ai besoin d'un médecin,,ʒe bəzwɛ̃ dœ̃ medəsˈɛ̃,,,2,fr-agent-v1;ipa=espeak
-emergency-medical.i-am-sick,Je suis malade,,ʒə syi malˈad,,,2,fr-agent-v1;ipa=espeak
+emergency-medical.i-am-sick,Je suis malade,,ʒə syi malˈad,,,2,fr-agent-v1;text-source=https://osonslaccueil.ch/images/pdf/Glossaire_UK-FR.pdf#page=18;ipa=espeak
 emergency-medical.i-am-injured,Je suis blessé,,ʒə syi blɛsˈe,,,2,fr-agent-v1;ipa=espeak
-emergency-medical.it-hurts-here,J'ai mal ici,,ʒe mal isˈi,,,2,fr-agent-v1;ipa=espeak
+emergency-medical.it-hurts-here,J'ai mal ici,,ʒe mal isˈi,,,2,fr-agent-v1;text-source=https://osonslaccueil.ch/images/pdf/Glossaire_UK-FR.pdf#page=18;ipa=espeak
 emergency-medical.where-is-a-pharmacy,Où est une pharmacie ?,,u ɛt yn faʁmasˈi,,,2,fr-agent-v1;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,"Emmenez-moi à l'hôpital, s'il vous plaît",,"ɑ̃mnemwa a lopitˈal, sil vu plˈɛ",,,2,fr-agent-v1;ipa=espeak
 emergency-medical.i-feel-unwell,Je ne me sens pas bien,,ʒə nə mə sɑ̃ pa bjˈɛ̃,,,2,fr-agent-v1;ipa=espeak

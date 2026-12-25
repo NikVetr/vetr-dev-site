@@ -7,7 +7,7 @@ medical-conditions.i-need-insulin,Necesito insulina,,nˌesesˈito ˌinsulˈina,,
 pharmacy-symptoms.i-need-medicine-for,Necesito un medicamento para {},,nˌesesˈito ˈun mˌedikamˈento pˈaɾa {},,,2,es-agent-v1;ipa=espeak
 police-consulate.i-want-to-report-a-theft,Quiero denunciar un robo,,kjˈeɾo dˌenunsjˈaɾ ˈun rˈobo,,,2,es-agent-v1;ipa=espeak
 body-parts.stomach,el estómago,la barriga · el vientre,el estˈomaɡo,,,2,es-agent-v1;ipa=espeak
-medical-conditions.i-have-asthma,Tengo asma,,tˈeŋɡo ˈasma,,,2,es-agent-v1;ipa=espeak
+medical-conditions.i-have-asthma,Tengo asma,,tˈeŋɡo ˈasma,,,2,es-agent-v1;text-source=https://mothertobaby.org/es/hojas-informativas/asma-embarazo/;ipa=espeak
 pharmacy-symptoms.i-have-a-fever,Tengo fiebre,,tˈeŋɡo fjˈebɾe,,,2,es-agent-v1;text-source=https://cms.city.noboribetsu.lg.jp/article/2016122200011/file_contents/5.pdf#page=2;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Creo que tengo malaria,paludismo,kɾˈeo ke tˈeŋɡo malˈaɾja,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Necesito una prueba de malaria,,nˌesesˈito ˈuna pɾuˈeba de malˈaɾja,,,2,malaria-v1;ipa=espeak
@@ -103,7 +103,7 @@ emergency-medical.please-call-an-ambulance,"Llame a una ambulancia, por favor",,
 emergency-medical.i-need-a-doctor,Necesito un médico,,nˌesesˈito ˈun mˈediko,,,2,es-agent-v1;ipa=espeak
 emergency-medical.i-am-sick,Estoy enfermo,,estˈoɪ emfˈeɾmo,,,2,es-agent-v1;ipa=espeak
 emergency-medical.i-am-injured,Estoy herido,,estˈoɪ eɾˈido,,,2,es-agent-v1;ipa=espeak
-emergency-medical.it-hurts-here,Me duele aquí,,me dwˈele akˈi,,,2,es-agent-v1;ipa=espeak
+emergency-medical.it-hurts-here,Me duele aquí,,me dwˈele akˈi,,,2,es-agent-v1;text-source=https://paliativossinfronteras.org/wp-content/uploads/Guia-para-cooperantes-sanitarios.Haiti-Hospital-Carlos-III-Madrid_1.pdf#page=10;ipa=espeak
 emergency-medical.where-is-a-pharmacy,¿Dónde hay una farmacia?,,dˈonde ˈaɪ ˈuna faɾmˈasja,,,2,es-agent-v1;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,"Lléveme a un hospital, por favor",,"ʝˈebeme a ˈun ˌospitˈal, poɾ fabˈoɾ",,,2,es-agent-v1;ipa=espeak
 emergency-medical.i-feel-unwell,Me siento mal,,me sjˈento mˈal,,,2,es-agent-v1;ipa=espeak

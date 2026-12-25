@@ -1,10 +1,10 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
 emergency-medical.help,Help!,,hˈɛlp,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.please-call-an-ambulance,Please call an ambulance,,plˈiːz kˈɔːl ɐn ˈæmbjʊləns,,,2,latex-reference-v2;ipa=espeak
-emergency-medical.i-need-a-doctor,I need a doctor,,aɪ nˈiːd ɐ dˈɑːktɚ,,,2,latex-reference-v2;ipa=espeak
+emergency-medical.i-need-a-doctor,I need a doctor,,aɪ nˈiːd ɐ dˈɑːktɚ,,,2,latex-reference-v2;text-source=https://www.nwoesc.org/Downloads/English%20in%20Minutes%20Bk2.pdf#page=22;ipa=espeak
 emergency-medical.i-am-sick,I am sick,,aɪɐm sˈɪk,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.i-am-injured,I am injured,,aɪɐm ˈɪndʒɚd,,,2,latex-reference-v2;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
-emergency-medical.it-hurts-here,It hurts here,,ɪt hˈɜːts hˈɪɹ,,,2,latex-reference-v2;ipa=espeak
+emergency-medical.it-hurts-here,It hurts here,,ɪt hˈɜːts hˈɪɹ,,,2,latex-reference-v2;text-source=https://paliativossinfronteras.org/wp-content/uploads/Guia-para-cooperantes-sanitarios.Haiti-Hospital-Carlos-III-Madrid_1.pdf#page=10;ipa=espeak
 emergency-medical.where-is-a-pharmacy,Where is a pharmacy?,,wˌɛɹ ɪz ɐ fˈɑːɹməsi,,,2,latex-reference-v2;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,Please take me to a hospital,,plˈiːz tˈeɪk mˌiː tʊ ɐ hˈɑːspɪɾəl,,,2,latex-reference-v2;ipa=espeak
 lost-rescue.i-lost-my-passport,I lost my passport,,aɪ lˈɔst maɪ pˈæspoːɹt,,,2,latex-reference-v2;ipa=espeak
@@ -85,7 +85,7 @@ pharmacy-symptoms.i-feel-dizzy,I feel dizzy,,aɪ fˈiːl dˈɪzi,,,2,expansion-v
 pharmacy-symptoms.ibuprofen,ibuprofen,,ˌaɪbjuːpɹˈoʊfən,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,I have a sore throat,,aɪ hæv ɐ sˈoːɹ θɹˈoʊt,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Can I get this medicine here?,,kæn aɪ ɡɛt ðɪs mˈɛdəsən hˈɪɹ,,,2,expansion-v1;ipa=espeak
-pharmacy-symptoms.bandage,bandage,,bˈændɪdʒ,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.bandage,bandage,,bˈændɪdʒ,,,2,expansion-v1;text-source=https://www.nwoesc.org/Downloads/English%20in%20Minutes%20Bk2.pdf#page=21;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,The pain is severe,,ðə pˈeɪn ɪz sɪvˈɪɹ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.antiseptic,antiseptic,,ˌæntɪsˈɛptɪk,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,I feel nauseous,,aɪ fˈiːl nˈɔːsɪəs,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak

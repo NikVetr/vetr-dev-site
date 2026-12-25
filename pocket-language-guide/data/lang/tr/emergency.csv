@@ -3,7 +3,7 @@ emergency-medical.help,İmdat!,Yardım edin!,ɪmdˈat,,,2,tr-agent-v1;text-sourc
 emergency-medical.please-call-an-ambulance,Lütfen ambulans çağırın.,,løtfˈæn ambuɫˈans tʃaːɯɾˈɯn,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.i-need-a-doctor,Doktora ihtiyacım var.,,dɔktoɾˈa ɪhtijˈadʒɯm vˈar,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.i-am-sick,Hastayım.,,hastajˈɯm,,,2,tr-agent-v1;ipa=espeak
-emergency-medical.i-am-injured,Yaralandım.,,jaɾaɫandˈɯm,,,2,tr-agent-v1;ipa=espeak
+emergency-medical.i-am-injured,Yaralandım.,,jaɾaɫandˈɯm,,,2,tr-agent-v1;text-source=https://online.lemonacademy.com.tr/blog/ingilizce-acil-durumda-kullanilacak-en-kritik-50-cumle;ipa=espeak
 emergency-medical.it-hurts-here,Burası ağrıyor.,,buɾasˈɯ aːɾˈɯjɔr,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.where-is-a-pharmacy,Eczane nerede?,,ɛdʒzanˈɛ nˈeɾedɛ,,,2,tr-agent-v1;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,Beni hastaneye götürün.,,benˈɪ hastanejˈɛ ɟœtyɾˈøn,,,2,tr-agent-v1;ipa=espeak
@@ -25,7 +25,7 @@ medical-conditions.i-need-insulin,İnsüline ihtiyacım var.,,ɪnsylinˈɛ ɪhti
 medical-conditions.i-have-asthma,Astımım var.,,ˈastɯmɯm vˈar,,,2,tr-agent-v1;text-source=https://www.education.vic.gov.au/Documents/school/teachers/health/turkishdrugedmanual.pdf#page=6;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Kalp hastalığım var.,,kˈaɫp hastaɫˈɯɯɯm vˈar,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-am-allergic-to-penicillin,Penisilin alerjim var.,,penisilˈɪn alˈɛrʒɪm vˈar,,,2,tr-agent-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,Epilepsi hastasıyım.,Sara hastasıyım.,epilɛpsˈɪ hastasˈɯjɯm,,,2,tr-agent-v1;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=159;ipa=espeak
+medical-conditions.i-have-epilepsy,Epilepsi hastasıyım.,Sara hastasıyım.,epilɛpsˈɪ hastasˈɯjɯm,,,2,tr-agent-v1;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=159;alt-source=https://www.lkspn.de/media/file/formulare/buero_landrat/2016/gesundheitsheft201216.pdf#page=8;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Kan şekerim düştü.,,kˈan ʃekˈeɾɪm døʃtˈø,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Astım spreyim lazım.,İnhalerim lazım.,ˈastɯm sprˈejɪm ɫˈazɯm,,,2,tr-agent-v1;ipa=espeak
 medical-conditions.i-am-pregnant,Hamileyim.,,hamilejˈɪm,,,2,tr-agent-v1;ipa=espeak
