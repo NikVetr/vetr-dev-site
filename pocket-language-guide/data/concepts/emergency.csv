@@ -26,7 +26,7 @@ medical-conditions.i-have-asthma,medical-conditions,entry,phrase,i-have-asthma,3
 medical-conditions.i-have-a-heart-condition,medical-conditions,entry,phrase,i-have-a-heart-condition,4,0.880,medical-conditions.i-have-a-heart-condition,0,0,neutral,,
 medical-conditions.i-am-allergic-to-penicillin,medical-conditions,entry,phrase,i-am-allergic-to-penicillin,5,0.880,medical-conditions.drug-allergy,0,0,neutral,,
 medical-conditions.i-have-epilepsy,medical-conditions,entry,phrase,i-have-epilepsy,6,0.870,medical-conditions.i-have-epilepsy,0,0,neutral,,
-medical-conditions.my-blood-sugar-is-low,medical-conditions,entry,phrase,my-blood-sugar-is-low,7,0.860,medical-conditions.diabetes,2,0,neutral,,
+medical-conditions.my-blood-sugar-is-low,medical-conditions,entry,phrase,my-blood-sugar-is-low,7,0.860,medical-conditions.diabetes,2,0,neutral,,Yoruba withheld. A decrease (ti dín kù) does not establish a low current level. See Ibadan English-Yoruba Glossary entry 844 (https://oer.ui.edu.ng/sites/default/files/English-Yoruba%20Glossary%20of%20HIV%2C%20AIDS%20and%20Ebola-related%20terms.pdf#page=158). Require a sourced first-person statement and fluent clinical review.
 medical-conditions.i-need-my-inhaler,medical-conditions,entry,phrase,i-need-my-inhaler,8,0.860,medical-conditions.asthma,1,0,neutral,,
 medical-conditions.i-am-pregnant,medical-conditions,entry,phrase,i-am-pregnant,9,0.860,medical-conditions.i-am-pregnant,0,0,neutral,,
 medical-conditions.i-carry-an-adrenaline-injector,medical-conditions,entry,phrase,i-carry-an-adrenaline-injector,10,0.860,medical-conditions.injector,0,0,neutral,,"Adrenaline = epinephrine (US). Use the local descriptive term for an auto-injector, not the brand EpiPen."

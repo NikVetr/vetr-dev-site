@@ -45,6 +45,7 @@ test('a saved language cannot restore withdrawn critical wording on either side 
     const csv = await readFile(rel, 'utf8');
     if (rel === 'data/lang/yo/food.csv') return csv + 'dietary-needs.no-nuts,Láì sí èso,,,,,2,old\r\n';
     if (rel === 'data/lang/yo/emergency.csv') return csv
+      + 'medical-conditions.my-blood-sugar-is-low,Ìwọ̀n súgà inú ẹ̀jẹ̀ mi ti dín kù,,,,,2,old\r\n'
       + 'pharmacy-symptoms.motion-sickness-tablets,oògùn ìrora ìrìn-àjò,,,,,2,old\r\n';
     return csv;
   };
@@ -55,6 +56,8 @@ test('a saved language cannot restore withdrawn critical wording on either side 
     assert.equal(rows['dietary-needs.no-nuts'], undefined);
     assert.ok(rows['dietary-needs.no-peanuts']);
     assert.equal(rows['pharmacy-symptoms.motion-sickness-tablets'], undefined);
+    assert.equal(rows['medical-conditions.my-blood-sugar-is-low'], undefined);
+    assert.ok(rows['medical-conditions.please-give-me-sugar-or-juice']);
     assert.equal(rows['pharmacy-symptoms.bandage'].text, 'bándéèjì');
   }
 });

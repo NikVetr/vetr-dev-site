@@ -44,7 +44,7 @@
     "kn": 1010,
     "ha": 1011,
     "ml": 1010,
-    "yo": 1004,
+    "yo": 1003,
     "lo": 1010,
     "km": 1009,
     "hr": 1012,
@@ -428,6 +428,7 @@
       "dietary-needs.is-this-kosher",
       "dietary-needs.no-nuts",
       "dietary-needs.no-onion-garlic",
+      "medical-conditions.my-blood-sugar-is-low",
       "pharmacy-symptoms.motion-sickness-tablets"
     ],
     "lo": [
