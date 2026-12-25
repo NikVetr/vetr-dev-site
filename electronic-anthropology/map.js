@@ -999,7 +999,8 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     for (let j=0;j<(depth?.length??points.length);j++) {
       const i=depth?depth[j]:points.length-j-1;
       if(batch && !assessed(i) && points[i].r<4 && !neighbors.has(i)) continue;
-      if(i!==focus && !trace?.nodes.has(i))dot(i,assessed(i),false,!!trace || (!neighbors.has(i)&&!points[i].inside));
+      // The lens magnifies nearby circles. Only direct connections stay bright.
+      if(i!==focus && !trace?.nodes.has(i))dot(i,assessed(i),false,!neighbors.has(i));
     }
     // A short expanding outline calls attention to newly documented core families.
     if (t<1 && !isWide() && !transition?.wide) {

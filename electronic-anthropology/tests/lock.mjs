@@ -95,6 +95,16 @@ try{
   assert.ok(await page.locator('#inspect').isVisible(),'Zoom keeps the pin');
   await page.mouse.click(bounds.x+u,bounds.y+v);
   assert.ok(await page.locator('#inspect').isHidden(),'A click on the same blank area unpins');
+  // At normal zoom many unrelated nodes fall inside the lens. Count each
+  // bright neighbor once, plus the focused circle and its outline.
+  await page.locator('#fit').click();
+  await page.mouse.move(x,y);
+  await page.waitForTimeout(1100);
+  assert.equal((await centers()).length,cea.degree+2,'Hover highlights only direct connections');
+  await page.mouse.click(x,y);
+  await page.mouse.move(20,12);
+  await page.waitForTimeout(200);
+  assert.equal((await centers()).length,cea.degree+2,'Pinning keeps only direct connections bright');
   // Recreate the dense zoomed view. Every settled annotation must belong
   // to the pin or one of its neighbors, including after pulling them in.
   await page.locator('#all').click();

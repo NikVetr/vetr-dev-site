@@ -14,7 +14,7 @@ On a desktop the right-hand settings panel stays visible during inspection. In 3
 
 Hover for 125 ms to focus. Click to keep the lens, highlighted connections and pulled neighbors in place while reading the details. Click a connected line to lock it. Click it again or press Escape to return to the organization. Click empty space to unpin. Dragging or zooming keeps the pulled-in neighborhood together. Press Escape, close the inspector or click the pinned node again to release it and ease the neighbors back. With animations on, unrelated links fade over 750 ms. Clicks respond immediately. Adjust **Radius** to change the area of the hover lens, **Warp** to spread positions and **Zoom** to enlarge circles. Radius starts at 100%, Warp and Zoom at 10%. **Show bubble boundary** starts off. Solid lines blend endpoint colors. Dashed lines include pink at the center. To keep the full map responsive, single-person peripheral links in the background sample five color steps. Focused links use continuous gradients. Turn off **Blend endpoint colors** to use neutral professional lines and pink personal paths.
 
-While an organization is pinned, moving the pointer reveals only names connected to the pin under the active filters. This also works with animations disabled and in **In lens only** mode.
+When you hover over or pin an organization or person, only that node and its direct connections under the active filters stay bright. The lens can still magnify unrelated nodes, which remain dim. While pinned, moving the pointer reveals only connected names. This also works with animations disabled and in **In lens only** mode.
 
 ## Research stories
 
