@@ -1,13 +1,13 @@
 concept_id,text,text_alt,romanization_elot,ipa,literal,note,confidence,provenance
-emergency-medical.help,Βοήθεια!,,Voitheia!,voˈiθça,,,2,el-agent-v1;roman=elot743;ipa=espeak
+emergency-medical.help,Βοήθεια!,,Voitheia!,voˈiθça,,,2,el-agent-v1;roman=elot743;text-source=https://www.minedu.gov.gr/publications/docs2022/%CE%95%CE%BD%CF%84%CE%B1%CC%81%CE%BE%CE%B5%CE%B9%20%CE%BF%CF%85%CE%BA%CF%81%CE%B1%CE%BD%CE%B9%CE%BA%CE%B1%CC%81%20%CE%BA%CE%B1%CE%B9%20%CF%81%CF%89%CF%83%CE%B9%CE%BA%CE%B1%CC%812.pdf#page=54;ipa=espeak
 emergency-medical.please-call-an-ambulance,"Καλέστε ασθενοφόρο, παρακαλώ",Πάρτε το 166 (ΕΚΑΒ),"Kaleste asthenoforo, parakalo","kalˈeste ˌasθenofˈoɾo, pˌaɾakalˈo","call an ambulance, please",Ambulance is 166; 112 also works,2,el-agent-v1;roman=elot743;ipa=espeak
 emergency-medical.i-need-a-doctor,Χρειάζομαι γιατρό,,Chreiazomai giatro,xɾçˈazomˌe jatɾˈo,,,2,el-agent-v1;roman=elot743;ipa=espeak
 emergency-medical.i-am-sick,Είμαι άρρωστος,Δεν είμαι καλά,Eimai arrostos,ˈime ˈaɾostˌos,,,2,el-agent-v1;roman=elot743;ipa=espeak
 emergency-medical.i-am-injured,Έχω τραυματιστεί,Τραυματίστηκα,Echo travmatistei,ˈexo tɾˌavmatistˈi,,,2,el-agent-v1;roman=elot743;ipa=espeak
 emergency-medical.it-hurts-here,Πονάει εδώ,Πονάω εδώ,Ponaei edo,ponˈai eðˈo,,,2,el-agent-v1;roman=elot743;ipa=espeak
-emergency-medical.where-is-a-pharmacy,Πού υπάρχει φαρμακείο;,Πού είναι το φαρμακείο;,Pou yparchei farmakeio;,pˈu ipˈaɾçi fˌaɾmacˈio,,,2,el-agent-v1;roman=elot743;ipa=espeak
+emergency-medical.where-is-a-pharmacy,Πού υπάρχει φαρμακείο;,Πού είναι το φαρμακείο;,Pou yparchei farmakeio;,pˈu ipˈaɾçi fˌaɾmacˈio,,,2,el-agent-v1;roman=elot743;text-source=https://www.minedu.gov.gr/publications/docs2022/%CE%95%CE%BD%CF%84%CE%B1%CC%81%CE%BE%CE%B5%CE%B9%20%CE%BF%CF%85%CE%BA%CF%81%CE%B1%CE%BD%CE%B9%CE%BA%CE%B1%CC%81%20%CE%BA%CE%B1%CE%B9%20%CF%81%CF%89%CF%83%CE%B9%CE%BA%CE%B1%CC%812.pdf#page=54;ipa=espeak
 emergency-medical.please-take-me-to-a-hospital,"Πηγαίνετέ με στο νοσοκομείο, παρακαλώ",Μπορείτε να με πάτε σε νοσοκομείο;,"Pigainete me sto nosokomeio, parakalo","pijˈenete me sto nˌosokomˈio, pˌaɾakalˈo",,,2,el-agent-v1;roman=elot743;ipa=espeak
-emergency-medical.i-feel-unwell,Δεν αισθάνομαι καλά,Δεν νιώθω καλά,Den aisthanomai kala,ðˈen esθˈanomˌe kalˈa,,,2,el-agent-v1;roman=elot743;ipa=espeak
+emergency-medical.i-feel-unwell,Δεν αισθάνομαι καλά,Δεν νιώθω καλά,Den aisthanomai kala,ðˈen esθˈanomˌe kalˈa,,,2,el-agent-v1;roman=elot743;text-source=https://mlcathens.gr/blog/agglika-epikoinonia-b2-enilikes;ipa=espeak
 emergency-medical.this-is-an-emergency,Είναι επείγον!,Πρόκειται για επείγον περιστατικό,Einai epeigon!,ˈine epˈiɣon,,,2,el-agent-v1;roman=elot743;ipa=espeak
 emergency-medical.i-am-having-a-severe-allergic-reaction,"Παθαίνω αναφυλαξία, σοβαρή αλλεργική αντίδραση",Έχω αναφυλακτικό σοκ,"Pathaino anafylaxia, sovari allergiki antidrasi","paθˈeno ˌanafˌilaksˈia, sˌovaɾˈi ˌaleɾjicˈi adˈiðɾasˌi",Anaphylaxis: severe allergic reaction,,2,el-agent-v1;roman=elot743;ipa=espeak
 emergency-medical.i-cannot-breathe,Δεν μπορώ να αναπνεύσω,Έχω δύσπνοια,Den boro na anapnefso,ðˈen boɾˈo n ˌanapnˈefso,,,2,el-agent-v1;roman=elot743;ipa=espeak
@@ -24,11 +24,11 @@ medical-conditions.i-am-diabetic,Έχω διαβήτη,Έχω σακχαρώδη
 medical-conditions.i-need-insulin,Χρειάζομαι ινσουλίνη,,Chreiazomai insoulini,xɾçˈazomˌe ˌinsulˈini,,,2,el-agent-v1;roman=elot743;ipa=espeak
 medical-conditions.i-have-asthma,Έχω άσθμα,,Echo asthma,ˈexo ˈasθma,,,2,el-agent-v1;roman=elot743;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Έχω καρδιακή πάθηση,Έχω πρόβλημα στην καρδιά,Echo kardiaki pathisi,ˈexo kˌaɾðiacˈi pˈaθisˌi,,,2,el-agent-v1;roman=elot743;ipa=espeak
-medical-conditions.i-am-allergic-to-penicillin,Έχω αλλεργία στην πενικιλίνη,,Echo allergia stin penikilini,ˈexo ˌaleɾjˈia stim bˌenicilˈini,,,2,el-agent-v1;roman=elot743;ipa=espeak
-medical-conditions.i-have-epilepsy,Έχω επιληψία,,Echo epilipsia,ˈexo ˌepilipsˈia,,,2,el-agent-v1;roman=elot743;ipa=espeak
+medical-conditions.i-am-allergic-to-penicillin,Έχω αλλεργία στην πενικιλίνη,,Echo allergia stin penikilini,ˈexo ˌaleɾjˈia stim bˌenicilˈini,,,2,el-agent-v1;roman=elot743;text-source=https://mlcathens.gr/blog/agglika-epikoinonia-b2-enilikes;ipa=espeak
+medical-conditions.i-have-epilepsy,Έχω επιληψία,,Echo epilipsia,ˈexo ˌepilipsˈia,,,2,el-agent-v1;roman=elot743;text-source=https://www.ibe-epilepsy.org/wp-content/uploads/2017/08/IBE-TravelHandbook-2017.pdf#page=80;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,"Έπεσε το σάκχαρό μου, έχω υπογλυκαιμία",Έχω χαμηλό σάκχαρο,"Epese to sakcharo mou, echo ypoglykaimia","ˈepesˌe to sˈakxaɾo mu, ˈexo ˌipoɣlˌicemˈia","my blood sugar has dropped, I have hypoglycemia",,2,el-agent-v1;roman=elot743;ipa=espeak
 medical-conditions.i-need-my-inhaler,Χρειάζομαι το σπρέι μου για το άσθμα,Χρειάζομαι τον εισπνευστήρα μου,Chreiazomai to sprei mou gia to asthma,xɾçˈazomˌe to spɾˈei mu jˈa to ˈasθma,,,2,el-agent-v1;roman=elot743;ipa=espeak
-medical-conditions.i-am-pregnant,Είμαι έγκυος,,Eimai egkyos,ˈime ˈeŋɡiˌos,,,2,el-agent-v1;roman=elot743;ipa=espeak
+medical-conditions.i-am-pregnant,Είμαι έγκυος,,Eimai egkyos,ˈime ˈeŋɡiˌos,,,2,el-agent-v1;roman=elot743;text-source=https://www.gsvetlly.minedu.gov.gr/publications/docs2023/%CE%9F%CE%94%CE%A5%CE%A3%CE%A3%CE%95%CE%91%CE%A3_%CE%95%CE%BA%CE%BC%CE%AC%CE%B8%CE%B7%CF%83%CE%B7_%CF%84%CE%B7%CF%82_%CE%95%CE%BB%CE%BB%CE%B7%CE%BD%CE%B9%CE%BA%CE%AE%CF%82_%CE%B3%CE%BB%CF%8E%CF%83%CF%83%CE%B1%CF%82_%CE%B5%CF%80%CE%AF%CF%80%CE%B5%CE%B4%CE%BF_%CE%912_-_%CE%95%CE%B3%CF%87%CE%B5%CE%B9%CF%81%CE%AF%CE%B4%CE%B9%CE%BF.pdf#page=157;ipa=espeak
 medical-conditions.i-carry-an-adrenaline-injector,Έχω μαζί μου αυτόματη σύριγγα αδρεναλίνης,Έχω αυτοενέσιμη αδρεναλίνη,Echo mazi mou aftomati syringa adrenalinis,ˈexo mazˈi mu aftˈomatˌi sˈiɾiŋɡ ˌaðɾenalˈinis,,,2,el-agent-v1;roman=elot743;ipa=espeak
 medical-conditions.i-take-medicine-for,Παίρνω φάρμακα για: {},,Pairno farmaka gia: {},pˈeɾno fˈaɾmakˌa jˈa {},I take medicine for: {} (fill needs no case),,2,el-agent-v1;roman=elot743;ipa=espeak
 medical-conditions.i-take-blood-thinners,Παίρνω αντιπηκτικά φάρμακα,Παίρνω φάρμακα που αραιώνουν το αίμα,Pairno antipiktika farmaka,pˈeɾno ˌadipˌiktikˈa fˈaɾmakˌa,,,2,el-agent-v1;roman=elot743;ipa=espeak
@@ -44,27 +44,27 @@ medical-conditions.my-injector-is-in-my-bag,Η σύριγγα αδρεναλίν
 medical-conditions.i-am-allergic-to-sulfa-drugs,Έχω αλλεργία στις σουλφοναμίδες,Αλλεργία στα σουλφοναμιδικά αντιβιοτικά,Echo allergia stis soulfonamides,ˈexo ˌaleɾjˈia stis sˌulfonamˈiðes,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.which-pharmacy-is-open-now,Ποιο φαρμακείο είναι ανοιχτό τώρα;,Ποιο φαρμακείο εφημερεύει;,Poio farmakeio einai anoichto tora;,pˈio fˌaɾmacˈio ˈine ˌanixtˈo tˈoɾa,Which pharmacy is on duty now (rota)?,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-need-medicine-for,Χρειάζομαι φάρμακο για: {},,Chreiazomai farmako gia: {},xɾçˈazomˌe fˈaɾmakˌo jˈa {},I need medicine for: {} (fill needs no case),,2,el-agent-v1;roman=elot743;ipa=espeak
-pharmacy-symptoms.i-have-a-fever,Έχω πυρετό,,Echo pyreto,ˈexo pˌiɾetˈo,,,2,el-agent-v1;roman=elot743;ipa=espeak
+pharmacy-symptoms.i-have-a-fever,Έχω πυρετό,,Echo pyreto,ˈexo pˌiɾetˈo,,,2,el-agent-v1;roman=elot743;text-source=https://www.gsvetlly.minedu.gov.gr/publications/docs2023/%CE%9F%CE%94%CE%A5%CE%A3%CE%A3%CE%95%CE%91%CE%A3_%CE%95%CE%BA%CE%BC%CE%AC%CE%B8%CE%B7%CF%83%CE%B7_%CF%84%CE%B7%CF%82_%CE%95%CE%BB%CE%BB%CE%B7%CE%BD%CE%B9%CE%BA%CE%AE%CF%82_%CE%B3%CE%BB%CF%8E%CF%83%CF%83%CE%B1%CF%82_%CE%B5%CF%80%CE%AF%CF%80%CE%B5%CE%B4%CE%BF_%CE%912_-_%CE%95%CE%B3%CF%87%CE%B5%CE%B9%CF%81%CE%AF%CE%B4%CE%B9%CE%BF.pdf#page=157;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Έχω διάρροια,,Echo diarroia,ˈexo ðiˈaɾiˌa,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Πού είναι το διανυκτερεύον φαρμακείο;,Ποιο φαρμακείο διανυκτερεύει;,Pou einai to dianykterevon farmakeio;,pˈu ˈine to ðˌianˌikteɾˈevon fˌaɾmacˈio,Where is the all-night duty pharmacy?,,2,el-agent-v1;roman=elot743;ipa=espeak
-pharmacy-symptoms.painkiller,παυσίπονο,,pafsipono,pafsˈiponˌo,,,2,el-agent-v1;roman=elot743;ipa=espeak
+pharmacy-symptoms.painkiller,παυσίπονο,,pafsipono,pafsˈiponˌo,,,2,el-agent-v1;roman=elot743;text-source=https://www.ema.europa.eu/el/documents/referral/ibuprofen-kabi-400-mg-article-294-referral-ema-recommends-authorisation-ibuprofen-kabi-ibuprofen-400-mg-solution-infusion-eu_el.pdf#page=1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Χρειάζομαι συνταγή;,Χρειάζεται ιατρική συνταγή;,Chreiazomai syntagi;,xɾçˈazomˌe sˌidajˈi,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Έχω πονοκέφαλο,,Echo ponokefalo,ˈexo pˌonocˈefalˌo,,,2,el-agent-v1;roman=elot743;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,παρακεταμόλη,Ντεπόν,paraketamoli,pˌaɾacˌetamˈoli,paracetamol,Depon is the usual Greek brand name,2,el-agent-v1;roman=elot743;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,παρακεταμόλη,Ντεπόν,paraketamoli,pˌaɾacˌetamˈoli,paracetamol,Depon is the usual Greek brand name,2,el-agent-v1;roman=elot743;text-source=https://www.ema.europa.eu/el/documents/product-information/unituxin-epar-product-information_el.pdf#page=29;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Πόσο πρέπει να πάρω;,Πόση δόση πρέπει να πάρω;,Poso prepei na paro;,pˈoso pɾˈepi na pˈaɾo,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Κάνω εμετό,Έχω εμετούς,Kano emeto,kˈano ˌemetˈo,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.rehydration-salts,ηλεκτρολύτες,διάλυμα ηλεκτρολυτών,ilektrolytes,ˌilektɾolˈites,electrolytes (oral rehydration sachets),,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Πόσες φορές την ημέρα;,,Poses fores tin imera;,pˈoses foɾˈes tin imˈeɾa,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Έχω στομαχόπονο,,Echo stomachopono,ˈexo stˌomaxˈoponˌo,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Έχω βήχα,,Echo vicha,ˈexo vˈixa,,,2,el-agent-v1;roman=elot743;ipa=espeak
-pharmacy-symptoms.antihistamine,αντιισταμινικό,,antiistaminiko,ˌadiˌistamˌinikˈo,,,2,el-agent-v1;roman=elot743;ipa=espeak
+pharmacy-symptoms.antihistamine,αντιισταμινικό,,antiistaminiko,ˌadiˌistamˌinikˈo,,,2,el-agent-v1;roman=elot743;text-source=https://www.ema.europa.eu/el/documents/product-information/neoclarityn-epar-product-information_el.pdf#page=33;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,φάρμακο για τη διάρροια,λοπεραμίδη,farmako gia ti diarroia,fˈaɾmakˌo jˈa ti ðiˈaɾiˌa,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Είναι ασφαλές να το πάρω μαζί με αυτό: {};,,Einai asfales na to paro mazi me afto: {};,ˈine ˌasfalˈez na to pˈaɾo mazˈi me aftˈo {},Safe to take with this: {}? (fill needs no case),,2,el-agent-v1;roman=elot743;ipa=espeak
-pharmacy-symptoms.i-feel-dizzy,Ζαλίζομαι,Έχω ζαλάδα,Zalizomai,zalˈizomˌe,,,2,el-agent-v1;roman=elot743;ipa=espeak
-pharmacy-symptoms.ibuprofen,ιβουπροφαίνη,,ivouprofaini,ˌivupɾofˈeni,,,2,el-agent-v1;roman=elot743;ipa=espeak
+pharmacy-symptoms.i-feel-dizzy,Ζαλίζομαι,Έχω ζαλάδα,Zalizomai,zalˈizomˌe,,,2,el-agent-v1;roman=elot743;text-source=https://www.minedu.gov.gr/publications/docs2022/%CE%95%CE%BD%CF%84%CE%B1%CC%81%CE%BE%CE%B5%CE%B9%20%CE%BF%CF%85%CE%BA%CF%81%CE%B1%CE%BD%CE%B9%CE%BA%CE%B1%CC%81%20%CE%BA%CE%B1%CE%B9%20%CF%81%CF%89%CF%83%CE%B9%CE%BA%CE%B1%CC%812.pdf#page=54;ipa=espeak
+pharmacy-symptoms.ibuprofen,ιβουπροφαίνη,,ivouprofaini,ˌivupɾofˈeni,,,2,el-agent-v1;roman=elot743;text-source=https://www.ema.europa.eu/el/documents/product-information/unituxin-epar-product-information_el.pdf#page=29;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Έχω πονόλαιμο,,Echo ponolaimo,ˈexo ponˈolemˌo,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Μπορώ να βρω αυτό το φάρμακο εδώ;,Υπάρχει αυτό το φάρμακο εδώ;,Boro na vro afto to farmako edo;,boɾˈo na vɾˈo aftˈo to fˈaɾmakˌo eðˈo,,,2,el-agent-v1;roman=elot743;ipa=espeak
-pharmacy-symptoms.bandage,επίδεσμος,,epidesmos,epˈiðesmˌos,,,2,el-agent-v1;roman=elot743;ipa=espeak
+pharmacy-symptoms.bandage,επίδεσμος,,epidesmos,epˈiðesmˌos,,,2,el-agent-v1;roman=elot743;text-source=https://www.minedu.gov.gr/publications/docs2022/%CE%95%CE%BD%CF%84%CE%B1%CC%81%CE%BE%CE%B5%CE%B9%20%CE%BF%CF%85%CE%BA%CF%81%CE%B1%CE%BD%CE%B9%CE%BA%CE%B1%CC%81%20%CE%BA%CE%B1%CE%B9%20%CF%81%CF%89%CF%83%CE%B9%CE%BA%CE%B1%CC%812.pdf#page=57;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Ο πόνος είναι έντονος,Πονάω πάρα πολύ,O ponos einai entonos,o pˈonos ˈine ˈedonˌos,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.antiseptic,αντισηπτικό,,antisiptiko,ˌadisˌiptikˈo,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Έχω ναυτία,Ανακατεύομαι,Echo naftia,ˈexo naftˈia,,,2,el-agent-v1;roman=elot743;ipa=espeak
@@ -76,7 +76,7 @@ pharmacy-symptoms.i-have-a-cut,Κόπηκα,Έχω ένα κόψιμο,Kopika,k�
 pharmacy-symptoms.antacid,αντιόξινο,για τις καούρες,antioxino,ˌadiˈoksinˌo,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Έχω έγκαυμα,Κάηκα,Echo egkavma,ˈexo ˈeŋɡavmˌa,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Μέρες από την έναρξη: {},,Meres apo tin enarxi: {},mˈeɾes apˈo tin ˈenaɾksˌi {},Days since onset: {},label; write a figure,2,el-agent-v1;roman=elot743;fix=Triantafyllidis Λεξικό της κοινής νεοελληνικής (greek-language.gr) έναρξη α (η αρχή -- το ξεκίνημα μιας δραστηριότητας -- ενέργειας -- κατάστασης);was=Άρχισε πριν από {} μέρες (Archise prin apo {} meres: the plural -- wrong for one: μία μέρα);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Αλλεργία σε φάρμακο: {} and Μέρες παραμονής: {});row-corrections-v14;ipa=espeak
-pharmacy-symptoms.cough-medicine,σιρόπι για τον βήχα,,siropi gia ton vicha,siɾˈopi jˈa ton vˈixa,cough syrup,,2,el-agent-v1;roman=elot743;ipa=espeak
+pharmacy-symptoms.cough-medicine,σιρόπι για τον βήχα,,siropi gia ton vicha,siɾˈopi jˈa ton vˈixa,cough syrup,,2,el-agent-v1;roman=elot743;text-source=https://www.minedu.gov.gr/publications/docs2022/%CE%95%CE%BD%CF%84%CE%B1%CC%81%CE%BE%CE%B5%CE%B9%20%CE%BF%CF%85%CE%BA%CF%81%CE%B1%CE%BD%CE%B9%CE%BA%CE%B1%CC%81%20%CE%BA%CE%B1%CE%B9%20%CF%81%CF%89%CF%83%CE%B9%CE%BA%CE%B1%CC%812.pdf#page=57;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Είναι ασφαλές στην εγκυμοσύνη;,,Einai asfales stin egkymosyni;,ˈine ˌasfalˈes stin ˌeŋɡimosˈini,,,2,el-agent-v1;roman=elot743;ipa=espeak
 pharmacy-symptoms.i-think-i-have-malaria,Νομίζω ότι έχω ελονοσία,,,nomˈizo ˈoti ˈexo ˌelonosˈia,,,2,malaria-reader-v1;ipa=espeak
 pharmacy-symptoms.i-need-a-malaria-test,Χρειάζομαι τεστ για ελονοσία,,,xɾçˈazomˌe tˈest jˈa ˌelonosˈia,,,2,malaria-reader-v1;ipa=espeak
@@ -116,13 +116,13 @@ lost-rescue.i-left-it-on-the-train,Το ξέχασα στο τρένο,Το ξέ
 lost-rescue.i-cannot-get-down,Δεν μπορώ να κατεβώ,"Έχω αποκλειστεί, δεν μπορώ να κατεβώ",Den boro na katevo,ðˈen boɾˈo na kˌatevˈo,I am stuck and cannot get down,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.where-is-the-police-station,Πού είναι το αστυνομικό τμήμα;,Πού είναι η Τουριστική Αστυνομία;,Pou einai to astynomiko tmima;,pˈu ˈine to ˌastinˌomikˈo tmˈima,Tourist police (alt) answer on 1571,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.i-want-to-report-a-theft,Θέλω να κάνω δήλωση κλοπής,Θέλω να καταγγείλω μια κλοπή,Thelo na kano dilosi klopis,θˈelo na kˈano ðˈilosˌi klopˈis,I want to file a theft declaration,,2,el-agent-v1;roman=elot743;ipa=espeak
-police-consulate.my-bag-was-stolen,Μου έκλεψαν την τσάντα,,Mou eklepsan tin tsanta,mu ˈeklepsˌan din dzˈada,They stole my bag,,2,el-agent-v1;roman=elot743;ipa=espeak
+police-consulate.my-bag-was-stolen,Μου έκλεψαν την τσάντα,,Mou eklepsan tin tsanta,mu ˈeklepsˌan din dzˈada,They stole my bag,,2,el-agent-v1;roman=elot743;text-source=https://mlcathens.gr/blog/agglika-epikoinonia-b2-enilikes;ipa=espeak
 police-consulate.my-passport-was-stolen,Μου έκλεψαν το διαβατήριο,,Mou eklepsan to diavatirio,mu ˈeklepsˌan do ðˌiavatˈiɾiˌo,They stole my passport,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.someone-is-following-me,Με ακολουθεί κάποιος,,Me akolouthei kapoios,me ˌakoluθˈi kˈapiˌos,,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.i-need-a-written-police-report,Χρειάζομαι έγγραφη βεβαίωση από το αστυνομικό τμήμα,Χρειάζομαι αντίγραφο της δήλωσης κλοπής,Chreiazomai engrafi vevaiosi apo to astynomiko tmima,xɾçˈazomˌe ˈeŋɡɾafˌi vevˈeosˌi apˈo to ˌastinˌomikˈo tmˈima,I need a written certificate from the police station,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.i-want-to-contact-my-embassy,Θέλω να επικοινωνήσω με την πρεσβεία μου,,Thelo na epikoinoniso me tin presveia mou,θˈelo na ˌepicˌinonˈiso me tim bɾesvˈia mu,,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.i-need-it-for-my-insurance,Το χρειάζομαι για την ασφάλισή μου,Το χρειάζομαι για την ασφαλιστική μου εταιρεία,To chreiazomai gia tin asfalisi mou,to xɾçˈazomˌe jˈa tin asfˈalisi mu,,,2,el-agent-v1;roman=elot743;ipa=espeak
-police-consulate.i-need-an-interpreter,Χρειάζομαι διερμηνέα,,Chreiazomai dierminea,xɾçˈazomˌe ðˌieɾminˈea,,,2,el-agent-v1;roman=elot743;ipa=espeak
+police-consulate.i-need-an-interpreter,Χρειάζομαι διερμηνέα,,Chreiazomai dierminea,xɾçˈazomˌe ðˌieɾminˈea,,,2,el-agent-v1;roman=elot743;text-source=https://www.minedu.gov.gr/publications/docs2022/%CE%95%CE%BD%CF%84%CE%B1%CC%81%CE%BE%CE%B5%CE%B9%20%CE%BF%CF%85%CE%BA%CF%81%CE%B1%CE%BD%CE%B9%CE%BA%CE%B1%CC%81%20%CE%BA%CE%B1%CE%B9%20%CF%81%CF%89%CF%83%CE%B9%CE%BA%CE%B1%CC%812.pdf#page=59;ipa=espeak
 police-consulate.please-leave-me-alone,"Παρακαλώ, μη με ενοχλείτε",Αφήστε με ήσυχο,"Parakalo, mi me enochleite","pˌaɾakalˈo, mˈi me ˌenoxlˈite",Please do not bother me,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.i-was-robbed,Με λήστεψαν,Έπεσα θύμα ληστείας,Me listepsan,me lˈistepsˌan,,,2,el-agent-v1;roman=elot743;ipa=espeak
 police-consulate.i-want-a-lawyer,Θέλω δικηγόρο,,Thelo dikigoro,θˈelo ðˌiciɣˈoɾo,,,2,el-agent-v1;roman=elot743;ipa=espeak

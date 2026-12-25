@@ -68,7 +68,7 @@ pharmacy-symptoms.i-have-a-sore-throat,Tenho dor de garganta,,tˌeɲʊ dˈor dʒ
 pharmacy-symptoms.can-i-get-this-medicine-here,Posso comprar este medicamento aqui?,,pˌɔsʊ komprˈaɾ ˌestʃy mˌedʒikæmˈeɪŋtw akˈi,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,ligadura,atadura · penso · curativo,lˌiɡadˈuɾæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,A dor é muito forte,,a dˈoɾ ɛ mwˈiŋtʊ fˈɔɾətʃy,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.antiseptic,antisséptico,desinfetante,ˌɐ̃ŋtʃisˈɛptʃikʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/assuntos-especiais/cirurgia/cirurgia#:~:text=antiss%C3%A9ptico;ipa=espeak
+pharmacy-symptoms.antiseptic,antisséptico,,ˌɐ̃ŋtʃisˈɛptʃikʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/assuntos-especiais/cirurgia/cirurgia#:~:text=antiss%C3%A9ptico;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Tenho náuseas,Estou enjoado,tˌeɲʊ nˈaʊzeæs,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-rash,Tenho uma erupção na pele,Estou com manchas na pele,tˌeɲʊ ˌumæ ˌeɾupsˈɐ̃ʊ̃ na pˈɛly,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.before-or-after-food,Antes ou depois das refeições?,,ˈɐ̃ŋtʃyz ow depˈoɪz daz xˌefeɪsˈõjs,,,2,pt-agent-v1;ipa=espeak

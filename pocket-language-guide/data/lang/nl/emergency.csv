@@ -1,6 +1,6 @@
 concept_id,text,text_alt,ipa,literal,note,confidence,provenance
-emergency-medical.help,Help!,,hˈɛlp,,,2,nl-med-v1;ipa=espeak
-emergency-medical.please-call-an-ambulance,Bel alstublieft een ambulance.,,bˈɛl ˌɑlstʏblˈift ən ˈɑmbylˌɑnsə,,,2,nl-med-v1;ipa=espeak
+emergency-medical.help,Help!,,hˈɛlp,,,2,nl-med-v1;text-source=https://www.listenandlearn.org/blog/34-basic-dutch-phrases-travel/;ipa=espeak
+emergency-medical.please-call-an-ambulance,Bel alstublieft een ambulance.,,bˈɛl ˌɑlstʏblˈift ən ˈɑmbylˌɑnsə,,,2,nl-med-v1;text-source=https://www.listenandlearn.org/blog/34-basic-dutch-phrases-travel/;ipa=espeak
 emergency-medical.i-need-a-doctor,Ik heb een dokter nodig.,,ɪk hɛp ən dˈɔktər nˈoːdəx,,,2,nl-med-v1;ipa=espeak
 emergency-medical.i-am-sick,Ik ben ziek.,,ɪk bɛn zˈik,,,2,nl-med-v1;ipa=espeak
 emergency-medical.i-am-injured,Ik ben gewond.,,ɪk bɛn ɣəʋˈɔnt,,,2,nl-med-v1;ipa=espeak
@@ -14,7 +14,7 @@ emergency-medical.i-cannot-breathe,Ik kan niet ademen.,,ɪk kɑn nˌit ˈaːdəm
 emergency-medical.i-am-bleeding-badly,Ik bloed erg.,,ɪk blˈut ˈɛrx,,,2,nl-med-v1;ipa=espeak
 emergency-medical.i-have-chest-pain,Ik heb pijn op de borst.,,ɪk hɛ pˈɛɪn ɔp də bˈɔrst,,,2,nl-med-v1;ipa=espeak
 emergency-medical.this-person-is-unconscious,Deze persoon is bewusteloos.,,dˌeːzə pɛrsˈoːn ɪs bəʋˈʏstəlˌoːs,,,2,nl-med-v1;ipa=espeak
-emergency-medical.where-is-the-nearest-hospital,Waar is het dichtstbijzijnde ziekenhuis?,,ʋˈaːr ɪs hə tˈɪxtstbɛɪzˌɛɪndə zˈikɛnhˌœys,,,2,nl-med-v1;ipa=espeak
+emergency-medical.where-is-the-nearest-hospital,Waar is het dichtstbijzijnde ziekenhuis?,,ʋˈaːr ɪs hə tˈɪxtstbɛɪzˌɛɪndə zˈikɛnhˌœys,,,2,nl-med-v1;text-source=https://www.ahvh.be/images/2022/nouvelles/Ukraine_DE_NL_UK.pdf#page=2;ipa=espeak
 emergency-medical.what-is-the-emergency-number,Wat is het alarmnummer?,,ʋɑt ɪs hət ˈaːlɑrmnˌʏmər,,,2,nl-med-v1;ipa=espeak
 emergency-medical.is-there-a-doctor-who-speaks-english,Is er een dokter die {source} spreekt?,,ɪs ər ən dˈɔktər di {source} sprˈeːkt,,,2,nl-med-v1;ipa=espeak
 emergency-medical.i-think-a-bone-is-broken,Ik denk dat er een bot gebroken is.,,ɪk dˈɛŋk dɑt ər ən bˈɔt ɣəbrˈoːkən ɪs,,,2,nl-med-v1;ipa=espeak
@@ -24,8 +24,8 @@ medical-conditions.i-am-diabetic,Ik heb diabetes.,,ɪk hɛp dˌiaːbˈeːtəs,,,
 medical-conditions.i-need-insulin,Ik heb insuline nodig.,,ɪk hɛp ˈɪnsylˌinə nˈoːdəx,,,2,nl-med-v1;ipa=espeak
 medical-conditions.i-have-asthma,Ik heb astma.,,ɪk hɛp ˈɑstmaː,,,2,nl-med-v1;ipa=espeak
 medical-conditions.i-have-a-heart-condition,Ik heb een hartaandoening.,,ɪk hɛp ən hˈɑrtaːndˌunɪŋ,,,2,nl-med-v1;ipa=espeak
-medical-conditions.i-am-allergic-to-penicillin,Ik ben allergisch voor penicilline.,,ɪk bɛn ɑlˈɛrɣis vɔːr pˌeːnisɪlˈinə,,,2,nl-med-v1;ipa=espeak
-medical-conditions.i-have-epilepsy,Ik heb epilepsie.,,ɪk hɛp ˌeːpilɛpsˈi,,,2,nl-med-v1;ipa=espeak
+medical-conditions.i-am-allergic-to-penicillin,Ik ben allergisch voor penicilline.,,ɪk bɛn ɑlˈɛrɣis vɔːr pˌeːnisɪlˈinə,,,2,nl-med-v1;text-source=https://inburgeringsexamen.nl/en/vocabulary/health;ipa=espeak
+medical-conditions.i-have-epilepsy,Ik heb epilepsie.,,ɪk hɛp ˌeːpilɛpsˈi,,,2,nl-med-v1;text-source=https://www.neurologie-zeeland.nl/wp-content/uploads/2020/03/Epilepsie-en-reizen.pdf#page=13;ipa=espeak
 medical-conditions.my-blood-sugar-is-low,Mijn bloedsuiker is laag.,,mɛɪn blˈudsœykər ɪs lˈaːx,,,2,nl-med-v1;ipa=espeak
 medical-conditions.i-need-my-inhaler,Ik heb mijn inhalator nodig.,,ɪk hɛp mɛɪn ˈɪnhaːlˌaːtɔr nˈoːdəx,,,2,nl-med-v1;ipa=espeak
 medical-conditions.i-am-pregnant,Ik ben zwanger.,,ɪk bɛn zʋˈɑŋər,,,2,nl-med-v1;ipa=espeak
@@ -47,36 +47,36 @@ pharmacy-symptoms.i-need-medicine-for,Ik heb medicijnen nodig voor {}.,,ɪk hɛp
 pharmacy-symptoms.i-have-a-fever,Ik heb koorts.,,ɪk hɛp kˈɔːrts,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Ik heb diarree.,,ɪk hɛp dˌiɑɾrˈeː,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Waar is de dienstapotheek?,,ʋˈaːr ɪs də dˌinstaːpɔtˈeːk,"dienstapotheek is the Dutch duty-rota pharmacy, the local equivalent of pharmacie de garde",,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.painkiller,pijnstiller,,pˈɛɪnstɪlər,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.painkiller,pijnstiller,,pˈɛɪnstɪlər,,,2,nl-med-v1;text-source=https://www.thuisarts.nl/nekpijn/ik-heb-nekpijn;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Heb ik een recept nodig?,,hɛp ɪk ən rəsˈɛpt nˈoːdəx,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Ik heb hoofdpijn.,,ɪk hɛp hoːvdpˈɛɪn,,,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈaːraːsˌeːtaːmˌɔl,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈaːraːsˌeːtaːmˌɔl,,,2,nl-med-v1;text-source=https://www.thuisarts.nl/nekpijn/ik-heb-nekpijn;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Hoeveel moet ik innemen?,,huvˈeːl mˈut ɪk ˈɪnnˌeːmən,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Ik moet overgeven.,,ɪk mˈut ˌoːvərɣˈeːvən,,,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.rehydration-salts,ORS,rehydratiezout,ˈɔrs,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.rehydration-salts,ORS,rehydratiezout,ˈɔrs,,,2,nl-med-v1;text-source=https://www.apotheek.nl/medicijnen/ors;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Hoe vaak per dag?,,hˈu vˈaːk pˈɛr dˈɑx,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Ik heb buikpijn.,,ɪk hɛ pœykpˈɛɪn,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Ik hoest.,,ɪk hˈust,,,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,antihistaminicum,,ˈɑntihˌɪstaːmˌinikˌʏm,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,antihistaminicum,,ˈɑntihˌɪstaːmˌinikˌʏm,,,2,nl-med-v1;text-source=https://www.apotheek.nl/klachten-ziektes/voedselallergie-bij-kinderen;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,diarreeremmer,,dˈiɑɾrˌɪːrɛmər,the real Dutch OTC category name (loperamide),,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Is dit veilig om met {} in te nemen?,,ɪs dɪt vˈɛɪləx ɔm mˈɛt {} ɪn tə nˈeːmən,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Ik voel me duizelig.,,ɪk vˈul mə dˈœyzələx,,,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofen,,ˌibʏprˈoːfən,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofen,,ˌibʏprˈoːfən,,,2,nl-med-v1;text-source=https://www.thuisarts.nl/nekpijn/ik-heb-nekpijn;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Ik heb keelpijn.,,ɪk hɛp keːlpˈɛɪn,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Kan ik dit medicijn hier krijgen?,,kɑn ɪk dɪt mˌeːdisˈɛɪn hˈir krˈɛɪɣən,,,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.bandage,verband,,vərbˈɑnt,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.bandage,verband,,vərbˈɑnt,,,2,nl-med-v1;text-source=https://www.rodekruis.nl/ehbo/ehbo-tips/bloeding/;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,De pijn is hevig.,,də pˈɛɪn ɪs hˈeːvəx,,,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.antiseptic,ontsmettingsmiddel,,ɔntsmˌɛtɪŋsmɪdˈɛl,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.antiseptic,ontsmettingsmiddel,,ɔntsmˌɛtɪŋsmɪdˈɛl,,,2,nl-med-v1;text-source=https://www.thuisarts.nl/zwangerschaps-diabetes/ik-heb-zwangerschaps-diabetes-en-ga-insuline-spuiten;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Ik ben misselijk.,,ɪk bɛn mˈɪsələk,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-rash,Ik heb huiduitslag.,,ɪk hɛp hˈœydœytslˌɑx,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.before-or-after-food,Voor of na het eten?,,vɔːr ɔf naː hət ˈeːtən,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-think-it-is-infected,Ik denk dat het geïnfecteerd is.,,ɪk dˈɛŋk dɑt hət ɣəˈɪnfɛktˌɪrt ɪs,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.motion-sickness-tablets,reisziektetabletten,,rˈɛɪsiktˌeːtɑblˌɛtən,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cut,Ik heb een snee.,,ɪk hɛp ən snˈeː,,,2,nl-med-v1;ipa=espeak
-pharmacy-symptoms.antacid,maagzuurremmer,,mˈaːɣzyɾrˌɛmər,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.antacid,maagzuurbinder,,mˈaːɣzyrbˌɪndər,,,2,nl-med-v1;text-source=https://www.apotheek.nl/medicijnen/cefuroxim;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Ik heb een brandwond.,,ɪk hɛp ən brˈɑndʋɔnt,,,2,nl-med-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Dagen sinds het begon: {},,dˈaːɣən sˈɪnts hət bəɣˈɔn {},days since it began: {},"a label, so the number agrees with nothing",2,nl-med-v1;fix=ANW Algemeen Nederlands Woordenboek (anw.ivdnt.org) sinds (voegwoord -- onderschikkend);was=Het begon {} dagen geleden. (the plural -- wrong for one: één dag);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Allergie voor medicijnen: {} and Aantal nachten: {});row-corrections-v14;ipa=espeak
-pharmacy-symptoms.cough-medicine,hoestdrank,,hˈustrɑŋk,,,2,nl-med-v1;ipa=espeak
+pharmacy-symptoms.cough-medicine,hoestdrank,,hˈustrɑŋk,,,2,nl-med-v1;text-source=https://www.thuisarts.nl/hoesten/ik-moet-vaak-hoesten;ipa=espeak
 pharmacy-symptoms.is-this-safe-during-pregnancy,Is dit veilig tijdens de zwangerschap?,,ɪs dɪt vˈɛɪləx tˈɛɪdəns də zʋˈɑŋərsxˌɑp,,,2,nl-med-v1;ipa=espeak
 body-parts.head,hoofd,,hˈoːft,,,2,nl-agent-v1;ipa=espeak
 body-parts.stomach,buik,,bˈœyk,,,2,nl-agent-v1;ipa=espeak
