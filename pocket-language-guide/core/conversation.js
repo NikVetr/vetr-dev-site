@@ -368,14 +368,13 @@ export function phrasesOf(board) {
  */
 export function resolvePhrase(ref, ctx, incoming = false) {
   if (ref.kind === 'diet') {
-    // The sentences the reader ticked, in the corpus's order, joined as a person would
-    // write them. Ticked and not sayable in this pair is dropped rather than shown in
-    // the wrong language; nothing ticked waits blank, as a fill-in does.
-    const ticked = (ctx.details?.diet ?? '').split(',').filter(Boolean);
-    const said = DIET.filter((id) => ticked.includes(id))
+    // Never present or speak a subset of the reader's restrictions. A choice
+    // saved in a different language can be unavailable in this pair.
+    const ticked = new Set((ctx.details?.diet ?? '').split(',').filter(Boolean));
+    const said = DIET.filter((id) => ticked.has(id))
       .map((id) => resolvePhrase({ kind: 'corpus', id }, ctx, incoming))
       .filter((p) => p !== null);
-    if (!said.length) {
+    if (!said.length || said.length !== ticked.size) {
       return {
         id: 'diet', listener: { text: '', lang: ctx.listener, dir: ctx.listenerDir },
         owner: { text: '', lang: ctx.owner, dir: ctx.ownerDir }, provenance: '', confidence: 0, custom: false, unfilled: 'diet',

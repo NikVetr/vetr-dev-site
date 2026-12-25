@@ -13,6 +13,8 @@
 import { languagePicker } from './language-picker.js';
 import { nextIndex } from './keys.js';
 import { languageName, t } from './i18n.js';
+import { readProfile } from './speaker-settings.js';
+import { variantKey } from '../core/speaker.js';
 // `./app.js` is a static import and costs nothing: it loads the typesetting engine
 // on demand, so the four helpers below arrive without it. The three heavy modules in
 // `faceSheet` stay dynamic, because a reader who never opens a card never needs them.
@@ -148,9 +150,17 @@ async function firstFace(target, source) {
 /**
  * @param {string} target @param {string} source
  * @param {{faces:number, scale:number}|undefined} solved  from the pack index
+ * @param {ReturnType<typeof readProfile>} speaker
  */
-function faceSheet(target, source, solved) {
-  const key = `${target}__${source}`;
+async function faceSheet(target, source, solved, speaker) {
+  // The reader's own gloss can change too. Use the same snapshot for both
+  // cache lookups and the solve, even if a different profile is chosen later.
+  let key = `${target}__${source}`;
+  if (Object.keys(speaker).length) {
+    const { corpus } = await browserSheetContext();
+    const voices = [target, source].map((code) => variantKey(corpus.speakerAxes[code] ?? [], speaker));
+    if (voices.some(Boolean)) key += '/' + encodeURIComponent(voices.join('/'));
+  }
   const held = sheets.get(key);
   if (held) return held;
   const job = (async () => {
@@ -172,6 +182,7 @@ function faceSheet(target, source, solved) {
     const base = makeSpec(ctx, presets, { target, source });
     const spec = {
       ...base,
+      speaker,
       selection: defaultSelection(ctx.corpus),
       // The pinned fit, when the index knows it. `scale: 0` with auto faces reaches
       // the same sheet by the long road, so an unknown pair still works.
@@ -196,7 +207,7 @@ function faceSheet(target, source, solved) {
     // where trusting the index blindly drew an empty card.
     const plan = built.plan.faces.length || !solved
       ? built.plan
-      : (await buildBrowserSheet(ctx, { ...base, selection: spec.selection, scale: 0 })).plan;
+      : (await buildBrowserSheet(ctx, { ...base, speaker, selection: spec.selection, scale: 0 })).plan;
     const svgs = faceSvgs({ plan, manifest, icons });
     await keep(key, svgs, stacksFor(ctx.corpus, target, source, spec.typeface));
     return svgs;
@@ -240,6 +251,8 @@ function swapGlyph() {
  *   in step, and swaps the interface language before this dialog redraws
  */
 export function openLightbox({ languages, solved, target, source, onReaderChange }) {
+  const speaker = readProfile();
+  const personalised = Object.keys(speaker).length > 0;
   /** The registry's English exonym, which is what `languageName` should fall back to
    * when ICU has no entry -- as it does not for `qya`. @param {string} code */
   const exonymOf = (code) => (
@@ -335,7 +348,7 @@ export function openLightbox({ languages, solved, target, source, onReaderChange
 
   // --- painting -------------------------------------------------------------
 
-  const thumbImage = () => el('img', {
+  const thumbImage = () => personalised ? el('span', { role: 'status', text: t('common.rendering') }) : el('img', {
     class: 'lightbox-holding',
     src: `packs/${pair.target}__${pair.source}/thumb.png`,
     // The *code* was the fallback here, so Quenya's alt text read "qya": ICU has no
@@ -396,12 +409,12 @@ export function openLightbox({ languages, solved, target, source, onReaderChange
     // The pre-rendered face first, and it wins the race by an order of magnitude:
     // one fetch of 13KB against a second of layout. Guarded on `svgs` being empty so
     // a slow inflate cannot overwrite a solve that has already landed.
-    firstFace(wanted.target, wanted.source).then((svg) => {
+    if (!personalised) firstFace(wanted.target, wanted.source).then((svg) => {
       if (!svg || !dialog.isConnected || pair !== wanted) return;
       first = svg;
       paint();
     });
-    faceSheet(wanted.target, wanted.source, solved.get(`${wanted.target}__${wanted.source}`))
+    faceSheet(wanted.target, wanted.source, solved.get(`${wanted.target}__${wanted.source}`), speaker)
       .then((built) => {
         // The pair may have changed while this was solving.
         if (!dialog.isConnected || pair !== wanted) return;

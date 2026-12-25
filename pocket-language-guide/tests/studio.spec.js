@@ -145,18 +145,11 @@ test.describe('studio', () => {
     await expect(page.locator('.face.focused')).toBeVisible();
   });
 
-  test('a warning that asks nothing is said once, then kept behind the menu', async ({ page }) => {
-    // It used to sit at the head of the content panel for as long as it held. Now it
-    // is said in a dialog that leaves on its own -- into the bars, which count it --
-    // and a re-solve that says the same thing does not say it again.
+  test('automatic margin adjustments go straight to the settings record', async ({ page }) => {
     await page.goto('/customize.html?target=ru&source=en');
-    const said = page.locator('dialog.warning-dialog');
-    await expect(said).toBeVisible();
-    await expect(said).toContainText('Margins were widened');
-    // Not modal: nothing was asked, so nothing is blocked.
-    await expect(page.locator('dialog.warning-dialog:modal')).toHaveCount(0);
-    await expect(said).toHaveCount(0, { timeout: 5_000 });
+    const said = page.locator('dialog.warning-dialog').filter({ hasText: 'Margins were widened' });
     await expect(page.locator('#site-menu')).toHaveAttribute('data-warnings', /^\d+$/);
+    await expect(said).toHaveCount(0);
     await expect(page.locator('#warnings li').filter({ hasText: 'Margins were widened' })).toHaveCount(1);
 
     const before = await counts(page);

@@ -23,6 +23,7 @@
 // would send it to the server on every request, which for a fact about the reader's
 // own body is exactly wrong — nothing about this profile ever leaves the device.
 
+import { readCopyFile, reportFailure, saveCopyFile } from './backup-file.js';
 import { axesFor, unanswered } from '../core/speaker.js';
 import { t } from './i18n.js';
 import * as store from './platform/store.js';
@@ -223,9 +224,8 @@ export function speakerFields({ axes, languages, profile, onChange }) {
  * put in a URL, a log or an analytics event — some of it is dietary and medical.
  * @param {object} config
  * @param {() => import('../core/personal.js').PersonalPackage} config.gather
- * @param {(data:import('../core/personal.js').PersonalPackage) => Promise<number>} config.apply
- *   settles with how many phrases arrived once every write has landed, or rejects
- *   with what was put back in place
+ * @param {(data:import('../core/personal.js').PersonalPackage) => Promise<void>} config.apply
+ *   resolves once every write has landed, or rejects after attempting rollback
  * @param {() => Promise<void>} config.forget
  * @param {(text:string) => ReturnType<typeof import('../core/personal.js').readPackage>} config.read
  * @param {(blob:Blob, name:string) => void} config.save
@@ -235,6 +235,7 @@ export function personalSection({ gather, apply, forget, read, save }) {
 
   const download = el('button', { type: 'button', class: 'chip', text: t('personal.export') });
   download.addEventListener('click', () => {
+    status.classList.remove('speaker-refused');
     const made = gather();
     // A package from someone who has written nothing is a stamp and a version.
     // Saying so beats handing them a file that restores nothing.
@@ -242,10 +243,7 @@ export function personalSection({ gather, apply, forget, read, save }) {
       status.textContent = t('personal.nothing');
       return;
     }
-    const stamp = made.created.slice(0, 10);
-    save(new Blob([JSON.stringify(made, null, 2)], { type: 'application/json' }),
-      `pocket-language-guide-${stamp}.json`);
-    status.textContent = '';
+    saveCopyFile(made, `pocket-language-guide-${made.created.slice(0, 10)}.json`, read, save, status);
   });
 
   // A real file input rather than a drop zone: it is the one control every phone
@@ -258,7 +256,10 @@ export function personalSection({ gather, apply, forget, read, save }) {
   file.addEventListener('change', async () => {
     const chosen = file.files?.[0];
     if (!chosen) return;
-    const got = read(await chosen.text());
+    file.value = '';
+    const text = await readCopyFile(chosen, status);
+    if (text === undefined) return;
+    const got = read(text);
     // **Refused whole or applied whole.** A reader who cannot tell which half of an
     // import landed is worse off than one who was told it did not.
     if (!got.ok) {
@@ -274,31 +275,26 @@ export function personalSection({ gather, apply, forget, read, save }) {
       );
       status.classList.add('speaker-refused');
     } else {
-      // **What it replaces, before it does.** A copy loaded over a device with work
-      // on it is the one import that can lose something, so that case asks first --
-      // with the counts on both sides -- and a device with nothing to lose is not
-      // asked. Then "loaded" is said only after every write has landed; a write that
-      // fails puts the device's own data back and says that instead.
       const here = gather();
-      const have = Object.keys(here.boards?.phrases ?? {}).length;
-      const asked = !have || globalThis.confirm(t('personal.replace', {
-        phrases: String(Object.keys(got.data.boards?.phrases ?? {}).length),
-        pairs: String(Object.keys(got.data.edits ?? {}).length),
-        have: String(have),
-      }));
-      if (asked) {
+      const incoming = got.data;
+      const sections = /** @type {const} */ (['boards', 'speaker', 'about', 'usage', 'quiz', 'cards']);
+      const replaced = sections.filter((key) => incoming[key] && here[key]).map((key) => t(`personal.${key}`));
+      const pairs = Object.keys(incoming.edits ?? {});
+      const overlap = pairs.filter((pair) => Object.hasOwn(here.edits ?? {}, pair));
+      const changes = [];
+      if (replaced.length) changes.push(t('personal.overwrite', { sections: replaced.join(', ') }));
+      if (pairs.length) changes.push(t('personal.merge', { count: String(pairs.length), overlap: String(overlap.length) }));
+      status.textContent = '';
+      if ((!replaced.length && !overlap.length) || globalThis.confirm([...changes, t('personal.proceed')].join('\n'))) {
         try {
-          const count = await apply(got.data);
+          await apply(incoming);
           status.classList.remove('speaker-refused');
-          status.textContent = t('personal.loaded', { phrases: String(count) });
+          status.textContent = t('personal.restored');
         } catch (err) {
-          status.replaceChildren(t('common.somethingWrong'), ': ',
-            el('span', { lang: 'en', dir: 'ltr', text: /** @type {Error} */ (err).message }));
-          status.classList.add('speaker-refused');
+          reportFailure(status, err);
         }
       }
     }
-    file.value = '';
   });
 
   const wipe = el('button', { type: 'button', class: 'chip', text: t('personal.forget') });
@@ -311,9 +307,7 @@ export function personalSection({ gather, apply, forget, read, save }) {
       status.classList.remove('speaker-refused');
       status.textContent = t('personal.gone');
     } catch (err) {
-      status.replaceChildren(t('common.somethingWrong'), ': ',
-        el('span', { lang: 'en', dir: 'ltr', text: /** @type {Error} */ (err).message }));
-      status.classList.add('speaker-refused');
+      reportFailure(status, err);
     }
   });
 

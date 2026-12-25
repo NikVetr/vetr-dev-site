@@ -214,7 +214,7 @@ export function sectionConcepts(input, section) {
  * @param {TreeInput} input
  * @returns {(spec:import('../core/types.js').SheetSpec,
  *   blocks:import('../core/types.js').Block[],
- *   marked?:Record<string,boolean>|null, edits?:import('../core/pack.js').SheetEdits)=>void}
+ *   marked?:Record<string,boolean>|null, edits?:import('../core/pack.js').SheetEdits)=>{included:number,total:number}}
  */
 export function createTree(input) {
   const { root, corpus, theme, spec } = input;
@@ -535,10 +535,19 @@ export function createTree(input) {
     // Text comes from the solved blocks, so an imported edit shows here too, not
     // just on the page.
     /** @type {Map<string, import('../core/types.js').ItemRow>} */ const shown = new Map();
+    const concepts = new Set();
     for (const block of blocks) {
-      for (const row of block.rows ?? []) shown.set(row.conceptId, row);
+      if (block.conceptId) concepts.add(block.conceptId);
+      for (const row of block.rows ?? []) {
+        // Each editor must start with its own gloss, even on a shared printed line.
+        for (const member of row.members ?? [row]) {
+          shown.set(member.conceptId, member);
+          concepts.add(member.conceptId);
+        }
+      }
     }
 
+    const counts = { included: 0, total: 0 };
     for (const section of sections) {
       const on = nextSpec.selection.sections[section.sectionId] !== false;
       section.box.checked = on;
@@ -572,7 +581,7 @@ export function createTree(input) {
       let included = 0;
       for (const item of section.items) {
         const row = shown.get(item.conceptId);
-        if (row) included += 1;
+        if (concepts.has(item.conceptId)) included += 1;
         // A checkbox states intent, so it follows the selection. Deriving it from
         // the solved blocks instead let an in-flight solve tick a box back on
         // moments after it was cleared, because that solve had started from the
@@ -608,9 +617,12 @@ export function createTree(input) {
           for (const [field, cell] of Object.entries(item.cells)) cell.textContent = printed(values[field] ?? '');
         }
       }
+      counts.included += included;
+      counts.total += section.items.length;
       section.count.textContent = `${included}/${section.items.length}`;
     }
-    updatePicker(nextSpec, blocks);
+    updatePicker(nextSpec, concepts);
+    return counts;
   };
 }
 

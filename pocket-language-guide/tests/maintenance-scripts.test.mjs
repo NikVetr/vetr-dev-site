@@ -25,6 +25,18 @@ function scratch(script, files) {
 /** @param {string} root @param {string[]} args */
 const run = (root, args) => execFileSync('python3', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
+test('translation confidence has a minimum for critical phrases and a defined range everywhere', () => {
+  const errors = execFileSync('python3', ['-c', [
+    'from validate_data import check_confidence, errors',
+    'for section in ("dietary-needs", "greet"):',
+    '    for value in ("1", "2", "source"):',
+    '        check_confidence({"confidence": value}, section, section + "/" + value)',
+    'print("\\n".join(errors))',
+  ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
+  assert.deepEqual(errors.trim().split('\n').map(line => line.split(' ')[0]),
+    ['dietary-needs/1', 'dietary-needs/source', 'greet/source']);
+});
+
 test('merging an expansion keeps every section\'s default and every column', () => {
   // Every existing section used to be switched on and the hardcoded header written,
   // so a merge put default-off sections on every default sheet and dropped any

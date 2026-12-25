@@ -21,7 +21,14 @@ The existing render commands in the tool directory produce finished files:
 `node scripts/render_pdf.mjs --target es --source en --out guide.pdf` and
 `npm run preview -- --target es --source en --out preview`.
 
-Invalid fields throw `invalid_request`. A plan with no printable faces throws
-`layout_failed` with its solver warnings. CLI errors appear under `error` on
+Use a spoken reader language, at least one field, and a page with positive
+column width and usable height after margins, bands and reserved areas.
+Selection and overrides must reference existing concepts or supplied extras.
+Extras need distinct IDs and a registered section. A note can be included or
+excluded without overriding its text.
+
+Invalid fields throw `invalid_request` with a path in `issues`. A plan with no
+printable faces or a solver error throws `layout_failed` with its warnings.
+CLI errors appear under `error` on
 stderr. Exit 1 indicates a request or generation failure, 2 indicates a usage
 or I/O error.

@@ -127,6 +127,15 @@ export function saveConfig(target, source, config) {
   return store.set(`${CONFIG_KEY}.${target}__${source}`, JSON.stringify(config));
 }
 
+/** A named card replaces both halves of a pair or neither.
+ * @param {string} target @param {string} source @param {StudioConfig} config @param {SheetEdits} edits */
+export function restoreCard(target, source, config, edits) {
+  const pair = `${target}__${source}`;
+  return store.withRollback([`${CONFIG_KEY}.${pair}`, `${EDIT_KEY}.${pair}`], () => settleWrites([
+    saveConfig(target, source, config), saveEdits(target, source, edits),
+  ]));
+}
+
 /** Drop every pair's saved settings. @returns {Promise<void>} */
 export async function forgetConfigs() {
   await Promise.all(store.keys(`${CONFIG_KEY}.`).map((key) => store.remove(key)));
@@ -151,14 +160,14 @@ export function exportSheetCsv({ corpus, blocks, spec, edits, name }) {
 /** The records before delivery, shared by previews and round-trip checks.
  * @param {Omit<Parameters<typeof exportSheetCsv>[0], 'name'>} input */
 export function sheetCsvRecords({ corpus, blocks, spec, edits }) {
-  const included = new Set(blocks.flatMap((b) => (b.rows ?? []).map((r) => r.conceptId)));
-  /** @type {Map<string, import('../core/types.js').ItemRow & {templateId:string, sectionId:string}>} */
+  /** @type {Map<string, Partial<Record<import('../core/types.js').FieldId, string>>>} */
   const rows = new Map();
   for (const block of blocks) {
+    if (block.kind === 'note' && block.conceptId) {
+      rows.set(block.conceptId, { ...edits.overrides[block.conceptId]?.values, gloss: block.text });
+    }
     for (const row of block.rows ?? []) {
-      rows.set(row.conceptId, {
-        ...row, templateId: block.templateId ?? 'entry', sectionId: block.sectionId,
-      });
+      for (const member of row.members ?? [row]) rows.set(member.conceptId, member.values);
     }
   }
 
@@ -175,12 +184,12 @@ export function sheetCsvRecords({ corpus, blocks, spec, edits }) {
       // exporting `{}` for it wrote a line of blanks, which on reimport replaced the
       // saved override with those blanks and lost the edit. The override is the
       // fallback, and where both exist the rendered row already includes it.
-      const values = /** @type {Record<string,string>} */ (row?.values ?? saved?.values ?? {});
+      const values = row ?? saved?.values ?? {};
       records.push({
         concept_id: concept.concept_id,
         section_id: concept.section_id,
         template: concept.default_template,
-        include: included.has(concept.concept_id) ? 'yes' : 'no',
+        include: rows.has(concept.concept_id) ? 'yes' : 'no',
         target_text: values.script ?? '',
         romanization: values.roman ?? '',
         ipa: values.ipa ?? '',
@@ -245,7 +254,10 @@ export function importSheetCsv(text, corpus, current) {
       problems.push(`row ${line}: missing or unsafe concept_id`);
       continue;
     }
+    const existing = edits.extras.find(extra => extra.conceptId === id);
     const values = {
+      ...existing?.values,
+      ...edits.overrides[id]?.values,
       script: clean(row.target_text),
       roman: clean(row.romanization),
       ipa: clean(row.ipa),

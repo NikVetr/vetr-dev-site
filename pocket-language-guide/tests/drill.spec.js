@@ -408,6 +408,33 @@ test.describe('quiz mode', () => {
     await expect(greetings.locator('summary input[type=checkbox]')).not.toBeChecked();
   });
 
+  for (const [hello, morning, prompt] of [
+    [false, true, 'Good morning'], [true, false, 'Hello'],
+    [true, true, 'Hello / Good morning'], [false, false, ''],
+  ]) {
+    test(`Same as my card selects the original Spanish meanings before merging (${prompt || 'none'})`, async ({ page }) => {
+      await page.addInitScript(([hello, morning]) => {
+        const items = { 'social-basics.hello': false, 'toilets.where-toilet': false, 'emergency-medical.help': false,
+          'social-basics.hello-polite': hello, 'social-basics.good-morning': morning };
+        localStorage.setItem('plg.studio.es__en', JSON.stringify({
+          spec: { selection: { sections: {}, items }, priority: 1 },
+          finish: { mode: '', flip: 'short-edge' }, dpi: 600,
+        }));
+      }, [hello, morning]);
+      const drill = await openDrill(page, 'merged', '/drill.html?target=es&source=en');
+      await drill.getByRole('button', { name: 'All off' }).click();
+      await drill.getByRole('button', { name: 'Same as my card' }).click();
+      const greetings = drill.locator('.drill-pick .items li').filter({ hasText: 'Buenos días' });
+      await expect(greetings.locator('input:checked')).toHaveCount(Number(hello) + Number(morning));
+      if (prompt) {
+        await drill.getByRole('button', { name: 'Start' }).click();
+        await expect(drill.locator('.drill-prompt .drill-value').first()).toHaveText(prompt);
+      } else {
+        await expect(drill.locator('.drill-pick-count')).toHaveText('0 rows from 0 sections');
+      }
+    });
+  }
+
   test('until the reader chooses, it asks about the card\'s rows, and can go back to them', async ({ page }) => {
     // A card of one section, saved the way the studio saves it.
     await page.addInitScript(() => {

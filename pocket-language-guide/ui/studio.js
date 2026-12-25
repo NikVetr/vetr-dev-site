@@ -55,17 +55,6 @@ const SOLVE_DEBOUNCE_MS = 260;
  * chosen: enough to see which sections lit up and how many of their rows came. */
 const LOCK_SHARE = 0.36;
 
-/**
- * An edit the disk refused. The studio has no "saved" message to make a liar of --
- * edits are kept as they are made -- so the console is where this goes; the editor
- * and the portable copy, which do say "saved" and "loaded", await theirs.
- * @param {Error} err
- */
-const unsaved = (err) => console.warn('[plg] card edits not saved:', err.message);
-/** The same for the card's settings, which are kept as they change for the same reason.
- * @param {Error} err */
-const unkept = (err) => console.warn('[plg] card settings not saved:', err.message);
-
 const $ = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 /**
@@ -118,28 +107,34 @@ async function main() {
   const saved = loadConfig(choice.target, choice.source);
   const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
     || (narrow() && matchMedia('(pointer: coarse)').matches);
-  // The device supplies a first format, never a replacement for a reader's choice.
-  const savedAspect = saved?.spec.geometry?.pageW != null || saved?.spec.geometry?.pageH != null;
-  const initialChoice = mobile && !choice.geometry && !savedAspect
-    ? { ...choice, geometry: 'phone-19-5x9' } : choice;
-  /** @type {import('../core/types.js').SheetSpec} */
-  let spec = makeSpec(ctx, presets, initialChoice);
-  // **The card comes back as it was left.** Every change below is saved as it is
-  // made (`persist`), and a phone closes an app without asking -- so what the studio
-  // opens on is the reader's own card for this pair where there is one, over the
-  // defaults, which still fill in anything a card saved by an older build lacks.
-  // The paper's facts are the registry's rather than the reader's, so only which paper
-  // it was comes back: a printer margin corrected in `paper.csv` reaches a saved card.
-  if (saved) {
-    const kept = saved.spec.paper?.presetId;
-    spec = {
-      ...spec, ...saved.spec,
-      geometry: { ...spec.geometry, ...saved.spec.geometry },
-      // A preset the registry no longer has (renamed, or from an imported card) falls
-      // back to the default rather than refusing to open the pair at all.
-      paper: paperSpec(ctx.corpus, kept && ctx.corpus.paper[kept] ? kept : spec.paper.presetId),
-    };
+  /** @param {string} source @param {ReturnType<typeof loadConfig>} saved */
+  function cardSpec(source, saved) {
+    const pair = { ...choice, source };
+    // The device supplies a first format, never a replacement for a reader's choice.
+    const savedAspect = saved?.spec.geometry?.pageW != null || saved?.spec.geometry?.pageH != null;
+    const initialChoice = mobile && !pair.geometry && !savedAspect
+      ? { ...pair, geometry: 'phone-19-5x9' } : pair;
+    /** @type {import('../core/types.js').SheetSpec} */
+    let spec = makeSpec(ctx, presets, initialChoice);
+    // **The card comes back as it was left.** Every change below is saved as it is
+    // made (`persist`), and a phone closes an app without asking -- so what the studio
+    // opens on is the reader's own card for this pair where there is one, over the
+    // defaults, which still fill in anything a card saved by an older build lacks.
+    // The paper's facts are the registry's rather than the reader's, so only which paper
+    // it was comes back: a printer margin corrected in `paper.csv` reaches a saved card.
+    if (saved) {
+      const kept = saved.spec.paper?.presetId;
+      spec = {
+        ...spec, ...saved.spec,
+        geometry: { ...spec.geometry, ...saved.spec.geometry },
+        // A preset the registry no longer has (renamed, or from an imported card) falls
+        // back to the default rather than refusing to open the pair at all.
+        paper: paperSpec(ctx.corpus, kept && ctx.corpus.paper[kept] ? kept : spec.paper.presetId),
+      };
+    }
+    return spec;
   }
+  let spec = cardSpec(choice.source, saved);
   prepareSheetOffline(ctx, spec, isElven(spec));
   let edits = loadEdits(spec.target, spec.source);
   /** @type {number|null} */ let focused = 0;
@@ -157,6 +152,30 @@ async function main() {
   /** @type {(()=>void)|null} */ let detachHandles = null;
   let pngDpi = saved?.dpi ?? 600;
 
+  // A native Preferences write can settle after a later edit. Serialize the
+  // snapshots and keep each refusal visible until that record is saved.
+  let writes = Promise.resolve();
+  const refused = new Set();
+  /** @param {'edits'|'settings'} part @param {()=>Promise<void>} write */
+  function autosave(part, write) {
+    writes = writes.then(write).then(() => { refused.delete(part); }, (error) => {
+      refused.add(part);
+      console.warn('[plg] card save failed', error);
+    }).then(() => {
+      $('save-warning').hidden = !refused.size;
+      $('save-error').textContent = refused.size ? t('studio.unsaved') : '';
+    });
+  }
+  function persistEdits() {
+    const { target, source } = spec;
+    const snapshot = edits;
+    autosave('edits', () => saveEdits(target, source, snapshot));
+  }
+  $('retry-save').onclick = () => {
+    if (refused.has('edits')) persistEdits();
+    if (refused.has('settings')) persist();
+  };
+
   const refresh = sheetRefresh(solve, SOLVE_DEBOUNCE_MS, showFatal);
   function schedule() {
     persist();
@@ -171,7 +190,8 @@ async function main() {
    */
   function persist() {
     const { target, source, speaker, ...kept } = spec;
-    saveConfig(target, source, { spec: kept, finish: format.finish(), dpi: pngDpi }).catch(unkept);
+    const snapshot = { spec: kept, finish: format.finish(), dpi: pngDpi };
+    autosave('settings', () => saveConfig(target, source, snapshot));
   }
 
   /** Keep explicit content choices and legacy CSV inclusion flags in step.
@@ -180,7 +200,7 @@ async function main() {
     marked = null;
     if (patch.items) {
       edits = setItemInclusion(edits, patch.items);
-      saveEdits(spec.target, spec.source, edits).catch(unsaved);
+      persistEdits();
     }
     spec = {
       ...spec,
@@ -197,15 +217,30 @@ async function main() {
    * @param {string} conceptId @param {Parameters<typeof editOverride>[2]} values */
   function saveOverride(conceptId, values) {
     edits = editOverride(edits, conceptId, values);
-    saveEdits(spec.target, spec.source, edits).catch(unsaved);
+    persistEdits();
     schedule();
+  }
+
+  // Imports and approved balance proposals replace an entire draft. Keep the
+  // controls on that draft until the native write and the in-memory commit agree.
+  /** @param {import('../core/pack.js').SheetEdits} nextEdits */
+  async function replaceEdits(nextEdits) {
+    studio.inert = true;
+    try {
+      await writes;
+      await saveEdits(spec.target, spec.source, nextEdits);
+      refused.delete('edits');
+      $('save-warning').hidden = !refused.size;
+      edits = nextEdits;
+    } finally {
+      studio.inert = false;
+    }
   }
 
   /** @param {ReturnType<typeof importSheetCsv>} result
    * @param {import('../core/types.js').SheetSpec} [base] */
   async function commitImport(result, base = spec) {
-    await saveEdits(base.target, base.source, result.edits);
-    edits = result.edits;
+    await replaceEdits(result.edits);
     const sections = { ...base.selection.sections };
     const items = { ...base.selection.items, ...result.inclusion };
     for (const [id, on] of Object.entries(result.inclusion)) {
@@ -249,14 +284,13 @@ async function main() {
     /** @param {Partial<import('../core/types.js').SheetSpec>} patch */
     onChange: async (patch) => {
       marked = null;
-      const readerChanged = Boolean(patch.source) && patch.source !== spec.source;
+      if (patch.source) return retranslate(patch.source);
       spec = { ...spec, ...patch };
       // Off a screen there is no lock screen, so what one set aside comes back.
       if (spec.lockScreen && !spec.geometry.screen) {
         const { lockScreen: { kept }, ...rest } = spec;
         spec = { ...rest, selection: kept.selection, autoFaces: kept.autoFaces };
       }
-      if (readerChanged) await retranslate();
       schedule();
     },
     /** @param {''|'beginner'|'intermediate'|'advanced'} level */
@@ -280,47 +314,81 @@ async function main() {
   });
   let format = createFormatPanel(formatConfig(saved?.finish ?? { mode: '', flip: 'short-edge' }));
 
-  /**
-   * The language the sheet is glossed into is also the language of the interface,
-   * so changing one changes the other.
-   *
-   * Everything here is built by passing `t(...)` in as a value rather than by
-   * marking up a key, which `applyStatic` cannot reach -- so the panels have to be
-   * rebuilt rather than re-read. All three already know how: the format panel
-   * replaces its root's children, and the tree and the add-term form are created
-   * lazily by `solve`, so dropping them is enough to have them built again against
-   * the new catalogue. Without this, changing "Glossed into" moved the sheet and
-   * the warnings into the new language and left every control label in the old one.
-   */
-  async function retranslate() {
-    setReaderLanguage(spec.source);
-    // Two quick changes can finish loading out of order; only the latest is
-    // installed, or the interface ends in the earlier reader's language.
+  // Keep the selector usable for cancellation or another choice. Everything
+  // else still belongs to the old card until the new solve is ready.
+  let switching = false;
+  /** @type {HTMLElement[]} */ const frozen = [];
+  /** @param {string} source */
+  async function retranslate(source) {
     const load = readerLoads.start();
-    const chosen = await loadCatalogue(spec.source, loadText);
-    if (!load.current) return;
-    useUiCatalogue(chosen);
-    applyStatic();
-    // **The new pair's edits, not the old pair's.** `edits` is keyed on (target,
-    // source) in `localStorage`, and changing the reader used to leave the previous
-    // pair's overrides in memory: they showed on the new sheet, and the next save
-    // wrote them under the new pair's key -- so correcting an English respelling and
-    // then switching to French silently filed that correction against French and
-    // could overwrite what was there.
-    edits = loadEdits(spec.target, spec.source);
-    const sections = await readerSections({ corpus: ctx.corpus, reader: spec.source, loadText, save: download });
-    if (!load.current) return;
-    reader = sections;
-    format = createFormatPanel(formatConfig(format.finish()));
-    updateTree = null;
-    addTerm = null;
-    // The address names the pair and a reload reads it back from there, so it has to
-    // name the pair on screen -- or a reload after changing the reader would open the
-    // old pair's saved card instead of this one.
-    const url = new URL(location.href);
-    url.searchParams.set('source', spec.source);
-    history.replaceState(history.state, '', url);
-    quizLink();
+    const selector = /** @type {HTMLSelectElement} */ ($('source'));
+    $('reader-error').hidden = true;
+    if (!switching) {
+      switching = true;
+      closeItemPopup();
+      for (let node = /** @type {HTMLElement} */ (selector); node.parentElement && node !== document.body; node = node.parentElement) {
+        for (const peer of node.parentElement.children) {
+          if (peer instanceof HTMLElement && peer !== node && !peer.inert) {
+            peer.inert = true;
+            frozen.push(peer);
+          }
+        }
+      }
+    }
+    $('status').dataset.busy = '1';
+    let installed = false;
+    try {
+      await writes;
+      if (!load.current || refused.size || source === spec.source) return;
+      const chosen = await loadCatalogue(source, loadText);
+      if (!load.current) return;
+      if (chosen.code !== source) throw new Error('Missing catalogue: ' + source);
+      const saved = loadConfig(spec.target, source);
+      const next = saved ? cardSpec(source, saved)
+        : { ...spec, source, accent: ctx.corpus.languages[source].default_accent };
+      const nextEdits = loadEdits(next.target, source);
+      const [sections, nextManifest, nextBuilt] = await Promise.all([
+        readerSections({ corpus: ctx.corpus, reader: source, loadText, save: download }),
+        ensureFontCss(ctx, next.target, source, next.typeface, isElven(next)),
+        buildSheet(ctx, next, nextEdits),
+      ]);
+      if (!load.current) return;
+      installed = true;
+      $('diff').hidden = true;
+      $('saved-images').hidden = true;
+      spec = next;
+      edits = nextEdits;
+      reader = sections;
+      pngDpi = saved?.dpi ?? pngDpi;
+      setReaderLanguage(source);
+      useUiCatalogue(chosen);
+      applyStatic();
+      format = createFormatPanel(formatConfig(saved?.finish ?? format.finish()));
+      updateTree = null;
+      addTerm = null;
+      const url = new URL(location.href);
+      url.searchParams.set('source', source);
+      history.replaceState(history.state, '', url);
+      quizLink();
+      display(nextManifest, nextBuilt);
+      if (!saved) persist();
+      prepareSheetOffline(ctx, spec, isElven(spec));
+    } catch (error) {
+      if (!load.current) return;
+      if (installed) return showFatal(error);
+      console.warn('[plg] reader change failed', error);
+      $('reader-error').hidden = false;
+      $('reader-error').textContent = t('studio.readerFailed');
+    } finally {
+      if (load.current) {
+        switching = false;
+        for (const peer of frozen.splice(0)) peer.inert = false;
+        if (!installed) {
+          selector.value = spec.source;
+          refresh.schedule();
+        }
+      }
+    }
   }
 
   /**
@@ -442,12 +510,19 @@ async function main() {
     // Yield so the busy state paints before the solver takes the main thread.
     await afterPaint();
 
-    if (!current()) return;
+    if (!current() || switching) return;
+    const active = spec;
     const [nextManifest, nextBuilt] = await Promise.all([
       ensureFontCss(ctx, spec.target, spec.source, spec.typeface, isElven(spec)),
       buildSheet(ctx, spec, edits),
     ]);
-    if (!current()) return;
+    if (!current() || switching || active !== spec) return;
+    display(nextManifest, nextBuilt);
+  }
+
+  /** @param {Awaited<ReturnType<typeof ensureFontCss>>} nextManifest
+   * @param {Awaited<ReturnType<typeof buildSheet>>} nextBuilt */
+  function display(nextManifest, nextBuilt) {
     manifest = nextManifest;
     built = nextBuilt;
     const { theme, targetRows, sourceRows } = built;
@@ -471,9 +546,13 @@ async function main() {
       ? t('studio.status', { faces: plan.faces.length, scale: number(plan.scale, 2) })
       : t('studio.nothingToLayOut');
     showWarnings(plan.warnings);
+    reset.textContent = t('studio.discardEdits');
+    reset.hidden = !edits.extras.length && !Object.keys(edits.overrides).length;
 
-    const total = Object.keys(ctx.corpus.concepts).length;
-    $('counts').textContent = t('studio.counts', { included: shownItems(), total });
+    // One hit area per printed item, after merging and fitting. Headings and
+    // explanatory notes have section hit areas without a concept ID.
+    const rows = plan.faces.reduce((n, face) => n + face.hits.filter(hit => hit.conceptId).length, 0);
+    $('printed-rows').textContent = rows ? t('studio.printedRows', { rows }) : '';
     /** @type {HTMLButtonElement} */ ($('reset-formats')).disabled = !Object.keys(spec.sectionFormats ?? {}).length;
 
     // Rebuilt only when its shape changes -- a term added or removed, or a column
@@ -538,7 +617,7 @@ async function main() {
         },
       });
     }
-    updateTree(spec, blocks, marked, edits);
+    $('counts').textContent = t('studio.counts', updateTree(spec, blocks, marked, edits));
     // Custom items are written into the same edits an import produces, so a term
     // typed here and a term imported from a CSV behave identically.
     if (!addTerm) {
@@ -550,7 +629,7 @@ async function main() {
         edits: () => edits,
         onAdd: (entry) => {
           edits = { ...edits, extras: [...edits.extras, entry] };
-          saveEdits(spec.target, spec.source, edits).catch(unsaved);
+          persistEdits();
           // A new item is worth nothing if its section is switched off.
           spec = {
             ...spec,
@@ -591,7 +670,7 @@ async function main() {
    * drop when a pack got *better* at collapsing a distinction its language does not make.
    */
   function shownItems() {
-    return blocks.reduce((n, b) => n + (b.rows ?? []).reduce(
+    return blocks.reduce((n, b) => n + (b.conceptId ? 1 : 0) + (b.rows ?? []).reduce(
       (k, r) => k + 1 + (r.mergedFrom?.length ?? 0), 0,
     ), 0);
   }
@@ -666,10 +745,9 @@ async function main() {
         const concept = ctx.corpus.concepts[id];
         const sectionId = concept?.section_id ?? '';
         const section = ctx.corpus.sectionById[sectionId];
-        // The solved row carries the generated columns -- respelling, romanisation --
-        // which the corpus does not, so the editor opens on what the sheet actually
-        // prints. A row the solve dropped falls back to the two authored sides.
-        const row = blocks.flatMap((b) => b.rows ?? []).find((r) => r.conceptId === id);
+        // Keep generated columns, but edit only this meaning of a shared row.
+        const row = blocks.flatMap((b) => b.rows ?? []).flatMap((r) => r.members ?? [r])
+          .find((r) => r.conceptId === id);
         const values = row
           ? Object.fromEntries(Object.entries(/** @type {any} */ (row.values))
             .filter(([field]) => spec.fieldSet.includes(/** @type {any} */ (field))
@@ -726,7 +804,7 @@ async function main() {
 
   $('all-on').addEventListener('click', () => {
     edits = setItemInclusion(edits, Object.fromEntries(Object.keys(edits.overrides).map((id) => [id, true])));
-    saveEdits(spec.target, spec.source, edits).catch(unsaved);
+    persistEdits();
     spec = { ...spec, selection: { sections: {}, items: {} } };
     schedule();
   });
@@ -749,7 +827,7 @@ async function main() {
     await refresh.flush();
     await loadFontsFor(ctx, spec.target, spec.source, spec.typeface);
     if (isElven(spec)) await loadFontsFor(ctx, spec.target, spec.source, 'serif');
-    if (!plan || !built) return;
+    if (switching || !plan || !built) return;
     if (!plan.faces.length) {
       showDiff({
         adds: [],
@@ -914,13 +992,13 @@ async function main() {
             note.textContent = t('studio.balanceChanged');
             return;
           }
-          await saveEdits(spec.target, spec.source, nextEdits);
+          if (switching) return;
+          await replaceEdits(nextEdits);
           marked = items;
-          edits = nextEdits;
           spec = next;
         } catch (err) {
           note.textContent = t('studio.balanceFailed', { reason: err instanceof Error ? err.message : String(err) });
-          unsaved(err instanceof Error ? err : new Error(String(err)));
+          console.warn('[plg] balance failed', err);
           return;
         } finally {
           syncApply();
@@ -937,6 +1015,24 @@ async function main() {
 
   const name = () => `${ctx.corpus.languages[spec.target].exonym_en
     .toLowerCase().replace(/\W+/g, '-').replace(/^-|-$/g, '')}-pocket-guide`;
+
+  // Hold the pair while an export waits for the latest solve. A second
+  // simultaneous download may still be using the same selector.
+  let exporting = 0;
+  /** @param {()=>Promise<void>} run */
+  async function exportCard(run) {
+    if (switching) return;
+    const selector = /** @type {HTMLSelectElement} */ ($('source'));
+    exporting++;
+    selector.disabled = true;
+    try {
+      await run();
+    } catch (error) {
+      failed(error);
+    } finally {
+      selector.disabled = --exporting > 0;
+    }
+  }
 
   /** Exporting cards is the same plan, cut or folded and paired for duplexing. */
   const exportInput = async () => {
@@ -961,7 +1057,7 @@ async function main() {
   /** Nothing-to-export is a sentence; anything else is still fatal. */
   const failed = (/** @type {unknown} */ err) => reportExportError(err, $('status'), showFatal);
 
-  $('pdf').addEventListener('click', () => withBusy($('pdf'), t('common.buildingPdf'), async () => exportPdf(
+  $('pdf').addEventListener('click', () => exportCard(() => withBusy($('pdf'), t('common.buildingPdf'), async () => exportPdf(
     await exportInput(),
     {
       title: t('quick.heading', {
@@ -969,21 +1065,24 @@ async function main() {
       }),
       language: spec.source,
     },
-  )).catch(failed));
-  $('png').addEventListener('click', () => withBusy($('png'), t('common.rendering'),
-    async (onProgress) => exportPng({ ...await exportInput(), onProgress }, pngDpi)).catch(failed));
-  $('svg').addEventListener('click', () => withBusy($('svg'), t('common.buildingSvg'),
-    async () => exportSvg(await exportInput())).catch(failed));
+  ))));
+  $('png').addEventListener('click', () => exportCard(() => withBusy($('png'), t('common.rendering'),
+    async (onProgress) => exportPng({ ...await exportInput(), onProgress }, pngDpi))));
+  $('svg').addEventListener('click', () => exportCard(() => withBusy($('svg'), t('common.buildingSvg'),
+    async () => exportSvg(await exportInput()))));
 
-  $('csv-out').addEventListener('click', () => refresh.flush().then(() => {
+  $('csv-out').addEventListener('click', () => exportCard(async () => {
+    await refresh.flush();
     exportSheetCsv({ corpus: ctx.corpus, blocks, spec, edits, name: name() });
-  }).catch(failed));
+  }));
   $('csv-in').addEventListener('click', () => /** @type {HTMLInputElement} */ ($('csv-file')).click());
   $('csv-file').addEventListener('change', async (event) => {
     const file = /** @type {HTMLInputElement} */ (event.target).files?.[0];
-    if (!file) return;
+    if (!file || switching) return;
+    studio.inert = true;
     try {
-      const result = importSheetCsv(await file.text(), ctx.corpus, edits);
+      const text = await file.text();
+      const result = importSheetCsv(text, ctx.corpus, edits);
       await commitImport(result);
       const skipped = result.problems.length
         ? t('studio.importSkipped', { problems: result.problems.slice(0, 8).join('\n') })
@@ -995,22 +1094,22 @@ async function main() {
         reason: err instanceof Error ? err.message : String(err),
       }));
     } finally {
+      studio.inert = false;
       /** @type {HTMLInputElement} */ ($('csv-file')).value = '';
     }
   });
 
-  if (edits.extras.length || Object.keys(edits.overrides).length) {
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.className = 'ghost small';
-    reset.textContent = t('studio.discardEdits');
-    reset.addEventListener('click', () => {
-      clearEdits(spec.target, spec.source).catch(unsaved);
-      edits = loadEdits(spec.target, spec.source);
-      schedule();
-    });
-    $('csv-in').after(reset);
-  }
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'ghost small';
+  reset.hidden = true;
+  reset.addEventListener('click', () => {
+    const { target, source } = spec;
+    autosave('edits', () => clearEdits(target, source));
+    edits = { extras: [], overrides: {} };
+    schedule();
+  });
+  $('csv-in').after(reset);
 
   await refresh.flush();
 }

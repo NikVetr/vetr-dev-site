@@ -21,6 +21,8 @@
 // The web path is unchanged and unconditional, so the behaviour this app has always
 // had is the behaviour it still has.
 
+import { settleWrites } from '../../core/settle.js';
+
 /** Every key this app owns. Namespaced, so nothing else on the origin is touched. */
 const PREFIX = 'plg.';
 
@@ -169,4 +171,29 @@ export function remove(key) {
     return prefs ? prefs.remove({ key }) : Promise.resolve();
   }
   return Promise.resolve();
+}
+
+/**
+ * Restore the exact keys a failed import touched. A portable export omits
+ * empty stores and normalizes old records, so cannot serve as a snapshot.
+ * @param {string[]} keys
+ * @param {() => Promise<void>} write  settles after all writes, even on failure
+ */
+export async function withRollback(keys, write) {
+  const before = keys.map(key => ({ key, value: get(key) }));
+  try {
+    await write();
+  } catch (error) {
+    try {
+      // Release space first on quota-limited synchronous web storage.
+      const changes = before.map(({ key, value }) => ({
+        key, value, growth: (value?.length ?? 0) - (get(key)?.length ?? 0),
+      }));
+      changes.sort((a, b) => a.growth - b.growth);
+      await settleWrites(changes.map(({ key, value }) => value === null ? remove(key) : set(key, value)));
+    } catch (rollback) {
+      throw new AggregateError([error, rollback], 'Restore failed and the previous data could not be fully restored');
+    }
+    throw error;
+  }
 }

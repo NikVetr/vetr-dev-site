@@ -48,6 +48,11 @@
          the action line, so the header is two short rows rather than four. -->
     <div class="spacer header-break"></div>
     <span class="status" id="status"></span>
+    <span id="save-warning" hidden>
+      <strong role="alert" id="save-error"></strong>
+      <button type="button" id="retry-save" data-i18n="studio.retrySave">Retry save</button>
+    </span>
+    <span role="alert" id="reader-error" hidden></span>
     <!-- The quiz, the mode beside this one, for the same pair: a page of its own,
          whose address `ui/studio.js` sets. Deliberately not next to the banner's "Help
          me decide", which is the onboarding questionnaire and a different thing. -->
@@ -116,7 +121,10 @@
   <section data-i18n-label="studio.contentPanel" aria-label="Content">
     <!-- The count rides in the bar, beside the caret on a phone, so it is in view while
          the list scrolls under it. -->
-    <h2 class="panel-title"><span data-i18n="studio.contentPanel">Content</span><span class="panel-count" id="counts"></span></h2>
+    <h2 class="panel-title">
+      <span data-i18n="studio.contentPanel">Content</span>
+      <span class="panel-count"><span id="counts"></span><span id="printed-rows"></span></span>
+    </h2>
     <div class="panel-body" id="content-body">
       <!-- Where the rendered images go on a touch device with no share sheet, so they
            can be saved by pressing and holding. A zip is unopenable there. -->

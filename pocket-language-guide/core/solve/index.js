@@ -691,6 +691,12 @@ export function layout(input) {
   const bands = headBands(spec);
   const frame = elvenInset(spec);
   const box = contentBox(spec.geometry, spec.paper, band, frame);
+  if (box.colWidth <= 0 || box.height <= 0) {
+    const message = 'The page has no usable space after margins, columns and reserved areas.';
+    throw Object.assign(new Error(message), {
+      code: 'invalid_request', issues: [{ code: 'invalid_value', path: 'settings.geometry', message }],
+    });
+  }
   // Which columns the bands sit over, and so which of them pay for the line. `box`
   // stays charged for both bands; `columnGeometry` hands the height back to the
   // columns a corner tab does not cover.

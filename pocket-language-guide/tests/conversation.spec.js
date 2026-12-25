@@ -3330,6 +3330,33 @@ test('a context of your own is made from the list, filled like a board, and dele
   await expect(page.locator('.board-cell-own')).toHaveCount(0);
 });
 
+test('a saved diet missing a translation can neither display nor speak a partial message', async ({ page }) => {
+  await fakeVoice(page, 'yo-NG');
+  await page.goto('/');
+  const diet = 'dietary-needs.no-peanuts,dietary-needs.no-onion-garlic';
+  await page.evaluate((diet) => localStorage.setItem('plg.about', JSON.stringify({ diet })), diet);
+  const food = '/conversation.html?source=en&board=food&target=';
+  await page.goto(food + 'yo');
+  await page.locator('[data-button="avoid"]').click();
+  const cell = page.locator('[data-button="mydiet"]');
+  await expect(cell).toHaveClass(/board-cell-unset/);
+  await page.locator('#board-tap-bar').click();
+  await cell.click();
+  const dialog = page.locator('dialog.about-diet');
+  await expect(dialog.getByRole('alert')).toContainText('No onion or garlic');
+  await expect(dialog.getByRole('checkbox', { name: /No onion or garlic/ })).toBeChecked();
+  await expect(page.locator('.board-message')).toHaveCount(0);
+  expect(await page.evaluate(() => /** @type {any} */ (window).said)).toEqual([]);
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('plg.about')).diet.split(',').sort()))
+    .toEqual(diet.split(',').sort());
+  await page.goto(food + 'es');
+  await page.locator('[data-button="avoid"]').click();
+  await expect(cell).toHaveClass(/board-cell-set/);
+  await cell.click();
+  await expect(page.locator('.board-message-gloss .gloss-own')).toHaveText('No peanuts. No onion or garlic');
+});
+
 test('"My diet" is chosen once from a checklist, and says all of it at once', async ({ page }) => {
   // The dietary sentences were one button each, pressed one after another every time.
   // Chosen once, the button says every one of them, joined; a hold clears the choice.

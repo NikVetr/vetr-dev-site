@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import httpServer from 'http-server';
 import { test, expect } from '@playwright/test';
 
@@ -14,11 +14,12 @@ import { test, expect } from '@playwright/test';
  * its own and "offline" is that server stopping: a real network failure, which is
  * the thing under test, rather than an emulation that engine does not honour.
  * @param {string} browserName @param {import('@playwright/test').BrowserContext} context
+ * @param {Function[]} [before] handlers for a test serving its own shell revisions
  * @returns {Promise<{base:string, goOffline:() => Promise<void>}>}
  */
-async function offlineHarness(browserName, context) {
-  if (browserName !== 'webkit') return { base: '', goOffline: () => context.setOffline(true) };
-  const server = httpServer.createServer({ root: '.', cache: -1 }).server;
+async function offlineHarness(browserName, context, before = []) {
+  if (browserName !== 'webkit' && !before.length) return { base: '', goOffline: () => context.setOffline(true) };
+  const server = httpServer.createServer({ root: '.', cache: -1, before }).server;
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => {
@@ -137,6 +138,27 @@ for (const entry of ['customize.html', 'sheet.html']) {
     const reopened = await context.newPage();
     await reopened.goto(url);
     await expectNames(reopened);
+  });
+}
+
+for (const code of ['es', 'jv']) {
+  test(`a direct first quiz visit keeps ${code} and reverse practice offline @smoke`, async ({ page, context, browserName }) => {
+    test.skip(!HAS_PACKS, NEEDS_PACKS);
+    const { base, goOffline } = await offlineHarness(browserName, context);
+    const url = base + '/drill.html?target=' + code + '&source=en';
+    await page.goto(url);
+    await expect(page.locator('.drill-setup')).toBeVisible();
+    await expect.poll(() => page.evaluate(async code => {
+      if (!navigator.serviceWorker.controller) return false;
+      const index = await (await caches.match('data/offline.json')).json();
+      return (await Promise.all(index.languages[code].files.map(path => caches.match(path)))).every(Boolean);
+    }, code)).toBe(true);
+    await goOffline();
+    const reopened = await context.newPage();
+    await reopened.goto(url);
+    await expect(reopened.locator('.drill-setup')).toBeVisible();
+    await reopened.getByRole('radio', { name: 'Full-auto', exact: true }).click();
+    await expect(reopened.locator('.recitation-phase')).toHaveCount(2);
   });
 }
 
@@ -305,11 +327,30 @@ for (const path of ['data/lang/ja/social.csv', 'data/fonts/cjk-jp-400.woff2']) {
   });
 }
 
-test('a saved pack survives a shell change', async ({ page, context }) => {
+test('a saved pack survives a shell change', async ({ page, context, browserName }) => {
   test.skip(!HAS_PACKS, NEEDS_PACKS);
-  await page.goto('/');
-  await expect(page.locator('.card').first()).toBeVisible();
+  // Start under a different worker and catalogue, then serve the current build.
+  // A page route cannot intercept the browser's service worker update check.
+  const worker = readFileSync('sw.js', 'utf8').replace(/const VERSION = '[^']+';/, "const VERSION = 'plg-previous';");
+  const english = JSON.parse(readFileSync('data/i18n/en.json', 'utf8'));
+  let previous = true;
+  const { base, goOffline } = await offlineHarness(browserName, context, [(req, res) => {
+    if (previous && req.url === '/sw.js') {
+      res.setHeader('Content-Type', 'text/javascript');
+      return res.end(worker);
+    }
+    if (previous && req.url === '/data/i18n/en.json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.end(JSON.stringify({ ...english, 'gallery.helpTitle': 'Previous shell' }));
+    }
+    res.emit('next');
+  }]);
+  await page.goto(base + '/favicon.svg');
+  await page.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); });
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.goto(base + '/');
+  await expect(page.locator('.card').first()).toBeVisible();
+  await expect(page.locator('#tool-help summary')).toHaveText('Previous shell');
 
   // **Japanese, not Mandarin, and the pair matters now.** A conversation board's
   // corpus is precached in the shell, so saving `zh-Hans__en` leaves only its fonts
@@ -329,15 +370,19 @@ test('a saved pack survives a shell change', async ({ page, context }) => {
   // The pack cache is not version-scoped, because `VERSION` is a content hash of
   // the *shell*: a one-character CSS change used to discard every pack every reader
   // had saved, which is the one thing saving exists to prevent.
+  previous = false;
+  await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
+  await expect(page.locator('#tool-help summary')).toHaveText(english['gallery.helpTitle']);
   const names = await page.evaluate(() => caches.keys());
+  expect(names).not.toContain('plg-previous-shell');
   expect(names).toContain('plg-packs');
   expect(names.some((n) => n.startsWith('plg-') && n.endsWith('-shell'))).toBe(true);
 
   // And it still works with the network off, which is the point. The pair that was
   // saved, not another one: a sheet needs its subset fonts and those are exactly
   // what a save is for, so asking for a pair nobody saved would test the opposite.
-  await context.setOffline(true);
-  await page.goto('/customize.html?target=ja&source=en');
+  await goOffline();
+  await page.goto(base + '/customize.html?target=ja&source=en');
   await expect(page.locator('.face.focused')).toBeVisible({ timeout: 90_000 });
 });
 

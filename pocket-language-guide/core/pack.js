@@ -753,11 +753,12 @@ export function buildBlocks({
         // `template=note` is refused now, but one may already be sitting in a
         // reader's saved edits from before that check existed, and a stored edit
         // should not be able to throw on the next solve.
-        const text = overrides[concept.concept_id]?.values.gloss
+        const text = overrides[concept.concept_id]?.values?.gloss
           ?? sourceRows[concept.concept_id]?.text ?? '';
         if (text.trim()) {
           blocks.push({
             kind: 'note',
+            conceptId: concept.concept_id,
             sectionId: section.section_id,
             colorRole: section.color_role,
             stretch: 0,
@@ -832,7 +833,7 @@ function saidAlike(a, b) {
  * would teach one meaning with the other's pronunciation. See `saidAlike`.
  * @param {import('./types.js').Block} block
  */
-function mergeIdenticalRows(block) {
+export function mergeIdenticalRows(block) {
   if (block.kind !== 'items' || !block.rows?.length) return;
   /** Rows kept so far, by spelling, each with every row folded into it. */
   /** @type {Map<string, {row: import('./types.js').ItemRow, members: import('./types.js').ItemRow[]}[]>} */
@@ -847,8 +848,13 @@ function mergeIdenticalRows(block) {
       kept.push(row);
       continue;
     }
-    found.members.push(row);
     const held = found.row;
+    if (!held.members) {
+      // Keep the first meaning and its own priority for CSV and quiz selections.
+      found.members[0] = { ...held, values: { ...held.values } };
+      held.members = found.members;
+    }
+    found.members.push(row);
     const glosses = new Set(
       [held.values.gloss ?? '', row.values.gloss ?? '']
         .flatMap((g) => g.split(' / ')).map((g) => g.trim()).filter(Boolean),

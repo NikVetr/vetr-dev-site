@@ -53,6 +53,23 @@ test('on the web it is localStorage, unchanged', async () => {
   assert.equal(store.get('plg.x'), null);
 });
 
+test('rollback makes room for the old data before restoring it at the web storage limit', async () => {
+  const { web } = stage({ local: { 'plg.about': 'Alice' } });
+  const store = await load('quota');
+  await store.ready();
+  localStorage.setItem = (key, value) => {
+    const next = new Map(web).set(key, value);
+    if ([...next.values()].join('').length > 5) throw new Error('quota');
+    web.set(key, value);
+  };
+  await assert.rejects(store.withRollback(['plg.about', 'plg.cards', 'plg.usage'], async () => {
+    await store.set('plg.about', 'A');
+    await store.set('plg.cards', 'card');
+    await store.set('plg.usage', '1');
+  }), /^Error: quota$/);
+  assert.deepEqual([...web], [['plg.about', 'Alice']]);
+});
+
 test('on a device the durable store is read, and written through', async () => {
   const { disk } = stage({ native: true, durable: { 'plg.boards': '{"a":1}' } });
   const store = await load('native');

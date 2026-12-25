@@ -221,9 +221,14 @@ test('a diet says every ticked sentence at once, joined as a person writes them'
   const diet = { ...ctx, corpus: { concepts }, listenerRows, ownerRows };
   const ref = { kind: /** @type {const} */ ('diet'), id: 'diet' };
   assert.equal(resolvePhrase(ref, diet)?.unfilled, 'diet');
-  // In the corpus's order, whatever order they were ticked in; one the pair cannot say
-  // (vegan has no Mandarin row here) is dropped rather than shown in English.
-  const got = resolvePhrase(ref, { ...diet, details: { diet: 'dietary-needs.no-peanuts,dietary-needs.i-am-vegan,dietary-needs.no-pork' } });
+  for (const selection of ['dietary-needs.i-am-vegan', 'dietary-needs.no-peanuts,dietary-needs.i-am-vegan,dietary-needs.no-pork',
+    'dietary-needs.no-pork,dietary-needs.unknown']) {
+    const partial = resolvePhrase(ref, { ...diet, details: { diet: selection } });
+    assert.equal(partial?.unfilled, 'diet');
+    assert.equal(partial?.listener.text, '');
+    assert.equal(partial?.owner.text, '');
+  }
+  const got = resolvePhrase(ref, { ...diet, details: { diet: 'dietary-needs.no-peanuts,dietary-needs.no-pork' } });
   assert.equal(got?.unfilled, undefined);
   assert.equal(got?.listener.text, '不要猪肉。不要花生');
   assert.equal(got?.owner.text, 'No pork. No peanuts');

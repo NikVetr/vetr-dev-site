@@ -19,6 +19,7 @@ import { forgetDrill, readRecord, writeRecord } from './drill-store.js';
 import { forgetCards, readCards, writeCards } from './saved-cards.js';
 import { buildPackage, readPackage } from '../core/personal.js';
 import { loadCountries } from '../core/pack.js';
+import * as store from './platform/store.js';
 import { settleWrites } from '../core/settle.js';
 
 /**
@@ -62,25 +63,8 @@ export function personalWiring({ onChanged, save, boards }) {
     gather: current,
     read: (/** @type {string} */ text) => readPackage(text, boards ? { boards } : {}),
     apply: async (/** @type {import('../core/personal.js').PersonalPackage} */ data) => {
-      // **Whole, or undone whole.** The stores are written together and every
-      // write is awaited; if any is refused, what was on the device before is put
-      // back -- every part, so a package that carried no speaker answers cannot
-      // leave the device with the file's phrases and its own old answers half-mixed
-      // -- and the refusal is what the reader is told. Refresh only after success:
-      // reloading after a failure would erase the error the import dialog displays.
-      const before = current();
-      try {
-        await put(data, false);
-      } catch (err) {
-        try {
-          await put(before, true);
-        } catch (rollback) {
-          throw new AggregateError([err, rollback], 'Restore failed and the previous data could not be fully restored');
-        }
-        throw err;
-      }
+      await store.withRollback(affectedKeys(data), () => put(data));
       onChanged();
-      return Object.keys(data.boards?.phrases ?? {}).length;
     },
     forget: async () => {
       try {
@@ -110,29 +94,28 @@ function current() {
   });
 }
 
-/**
- * Write a package's parts to the stores.
- *
- * Loading a copy writes only the parts it carries -- a file with phrases and no
- * speaker answers leaves the device's answers alone, which is what a plain backup
- * restore wants. Putting things *back* after a failure writes every one, with an
- * absent part meaning empty, because the copy taken beforehand is the whole state.
- * @param {import('../core/personal.js').PersonalPackage} pkg
- * @param {boolean} whole
- */
-async function put(pkg, whole) {
+/** @param {import('../core/personal.js').PersonalPackage} pkg */
+function affectedKeys(pkg) {
+  const keys = [];
+  if (pkg.speaker) keys.push('plg.speaker');
+  if (pkg.about) keys.push('plg.about');
+  if (pkg.boards) keys.push('plg.boards');
+  if (pkg.usage) keys.push('plg.usage');
+  if (pkg.quiz) keys.push('plg.drill-record');
+  if (pkg.cards) keys.push('plg.cards');
+  for (const pair of Object.keys(pkg.edits ?? {})) keys.push(`plg.edits.${pair}`);
+  return keys;
+}
+
+/** @param {import('../core/personal.js').PersonalPackage} pkg */
+async function put(pkg) {
   /** @type {Promise<unknown>[]} */ const jobs = [];
-  if (pkg.speaker || whole) jobs.push(writeProfile(pkg.speaker ?? {}));
-  if (pkg.about || whole) jobs.push(writeAbout(pkg.about ?? {}));
-  if (pkg.edits || whole) {
-    jobs.push(whole
-      ? forgetEdits().then(() => restoreEdits(pkg.edits ?? {}))
-      : restoreEdits(pkg.edits ?? {}));
-  }
-  if (pkg.boards || whole) jobs.push(pkg.boards ? replaceAll(pkg.boards) : forgetAll());
-  if (pkg.usage || whole) jobs.push(pkg.usage ? writeUsage(/** @type {any} */ (pkg.usage)) : forgetUsage());
-  // Not `forgetDrill`: that also drops each pair's choice of rows, which no package carries.
-  if (pkg.quiz || whole) jobs.push(writeRecord(/** @type {any} */ (pkg.quiz ?? { pairs: {} })));
-  if (pkg.cards || whole) jobs.push(writeCards(/** @type {any} */ (pkg.cards ?? [])));
+  if (pkg.speaker) jobs.push(writeProfile(pkg.speaker));
+  if (pkg.about) jobs.push(writeAbout(pkg.about));
+  if (pkg.edits) jobs.push(restoreEdits(pkg.edits));
+  if (pkg.boards) jobs.push(replaceAll(pkg.boards));
+  if (pkg.usage) jobs.push(writeUsage(/** @type {any} */ (pkg.usage)));
+  if (pkg.quiz) jobs.push(writeRecord(/** @type {any} */ (pkg.quiz)));
+  if (pkg.cards) jobs.push(writeCards(/** @type {any} */ (pkg.cards)));
   await settleWrites(jobs);
 }

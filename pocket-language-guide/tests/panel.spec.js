@@ -103,7 +103,7 @@ test('two changes to the band in one breath both survive', async ({ page }) => {
   // Switch the header on, then -- without waiting for the solve -- tick a slot and
   // choose a corner. Both are changes to the same band.
   await page.locator('.head-on input').first().check();
-  await page.waitForTimeout(1500);
+  await expect(page.locator('#head-left-pair')).toBeEnabled();
   // **Both gestures in one tick.** Driven from the page rather than through two
   // Playwright actions: each of those waits for actionability, which is long enough
   // for the 260ms solve debounce to fire between them, and the bug only exists
@@ -119,8 +119,7 @@ test('two changes to the band in one breath both survive', async ({ page }) => {
   // either way -- the control only repaints when the app hands a spec back down --
   // so the DOM checkbox cannot see this bug. What the reader loses is the slot on
   // the card, so that is what is checked.
-  await page.waitForTimeout(3500);
-  const band = await page.evaluate(() => {
+  const band = () => page.evaluate(() => {
     const svg = document.querySelector('.face.focused svg');
     // The band sits above the columns; the content box starts around y=14 on this
     // card, so anything higher is furniture.
@@ -128,9 +127,10 @@ test('two changes to the band in one breath both survive', async ({ page }) => {
       .filter((t) => +(t.getAttribute('y') ?? 99) < 13)
       .map((t) => t.textContent).join(' ');
   });
-  expect(band, 'the pair asked for in the first gesture must still be on the card')
+  await expect.poll(band, { message: 'the pair asked for in the first gesture must still be on the card' })
     .toMatch(/Spanish|English/);
   await expect(page.locator('#head-left-pair')).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Left tab' }).first()).toHaveAttribute('aria-checked', 'true');
 });
 
 test('the tab takes a colour the reader can see before choosing it', async ({ page }) => {
