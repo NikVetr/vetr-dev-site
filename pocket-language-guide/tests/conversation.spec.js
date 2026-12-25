@@ -3332,20 +3332,23 @@ test('a context of your own is made from the list, filled like a board, and dele
 
 test('a stale language download cannot re-enable a withdrawn restriction', async ({ page }) => {
   await fakeVoice(page, 'yo-NG');
+  let servedOldPack = false;
   await page.route('**/data/lang/yo/food.csv', async (route) => {
     const response = await route.fetch();
+    servedOldPack = true;
     await route.fulfill({ response, body: await response.text() + 'dietary-needs.no-nuts,Láì sí èso,,,,,2,old\r\n' });
   });
   await page.addInitScript(() => localStorage.setItem('plg.about', JSON.stringify({ diet: 'dietary-needs.no-nuts' })));
   await page.goto('/conversation.html?source=en&board=food&target=yo');
   await page.locator('[data-button="avoid"]').click();
+  expect(servedOldPack).toBe(true);
   const cell = page.locator('[data-button="mydiet"]');
   await expect(cell).toHaveClass(/board-cell-unset/);
   await page.locator('#board-tap-bar').click();
   await cell.click();
   await expect(page.locator('dialog.about-diet [role=alert]')).toContainText('No nuts');
   await expect(page.locator('.board-message')).toHaveCount(0);
-  expect(await page.evaluate(() => window.said)).toEqual([]);
+  expect(await page.evaluate(() => /** @type {any} */ (window).said)).toEqual([]);
 });
 
 test('a saved diet missing a translation can neither display nor speak a partial message', async ({ page }) => {
