@@ -157,10 +157,7 @@ async function launch() {
   run('xcrun', ['simctl', 'launch', UDID, APP]);
   await sleep(3000);
   const p = await page();
-  // The download chooser belongs to first-launch onboarding, as on Android: choose
-  // on-demand downloads and leave that preference durable.
-  await p.until("(document.querySelector('dialog.native-language-setup button.ghost')?.click(), "
-    + "document.querySelectorAll('.card, .board-cell').length)");
+  await p.until("document.querySelector('dialog.native-language-setup[open] .travel-lang, .card, .board-cell')");
   return p;
 }
 
@@ -200,6 +197,15 @@ run('xcrun', ['simctl', 'install', UDID, BUILT]);
 // Changing a privacy grant can terminate a running app. Set it before launch.
 run('xcrun', ['simctl', 'privacy', UDID, 'grant', 'photos-add', APP]);
 let p = await launch();
+// Check the full chooser before dismissing it. The gallery waits for this choice.
+shot('00-language-setup');
+const setup = JSON.parse(await p.evaluate(`(() => {
+  const dialog = document.querySelector('dialog.native-language-setup');
+  const { top, bottom } = dialog.getBoundingClientRect();
+  dialog.querySelector('button.ghost').click();
+  return JSON.stringify({ top, bottom, height: innerHeight });
+})()`));
+await p.until("document.querySelector('.card')");
 const start = JSON.parse(await p.evaluate(`JSON.stringify({
   cards: document.querySelectorAll('.card').length,
   platform: Capacitor.getPlatform(), plugins: Object.keys(Capacitor.Plugins).sort() })`));
@@ -233,6 +239,7 @@ const insets = JSON.parse(await p.evaluate(`(() => {
   return JSON.stringify(out);
 })()`));
 check('safe-area-top', insets.top > 20 && insets.brandTop >= insets.top, insets);
+check('safe-area-setup', setup.top >= insets.top && setup.bottom <= setup.height - insets.bottom, setup);
 
 // --- 2. the board, and what survives a relaunch and a reinstall ---------------
 const SPA = 'conversation.html?target=zh-Hans&source=en&board=spa';
@@ -299,9 +306,13 @@ await p.until("!document.getElementById('board-add-bar').hidden");
 await p.touch(`document.getElementById('board-add-bar')`);
 await p.until("document.querySelector('dialog[open] .board-editor-field input')");
 await p.touch(`document.querySelector('dialog[open] .board-editor-field input')`);
-await sleep(1500);
+await p.until("document.activeElement?.matches('dialog[open] .board-editor-field input') && visualViewport.height < innerHeight");
+// iOS may show its one-time typing tip over the keyboard on a new simulator.
+const tip = (await accessibilityTree()).find((/** @type {any} */ e) => e.type === 'Button' && e.AXLabel === 'Continue');
+if (tip) { idb('ui', 'tap', String(Math.round(tip.frame.x + tip.frame.width / 2)), String(Math.round(tip.frame.y + tip.frame.height / 2))); await sleep(1200); }
 idb('ui', 'text', 'hello');
-await sleep(800);
+// idb returns before WebKit necessarily delivers the last input event.
+await p.until("document.activeElement?.value === 'hello'", 10_000);
 const typed = JSON.parse(await p.evaluate(`(() => {
   const i = document.activeElement; const r = i.getBoundingClientRect();
   return JSON.stringify({ value: i.value, viewport: visualViewport.height, innerHeight,
@@ -313,10 +324,6 @@ check('keyboard', typed.value === 'hello' && typed.viewport < typed.innerHeight 
 // the dialog's own header -- and its × -- goes above the screen. A person puts the
 // keyboard away first, with the ✓ at the end of its accessory bar; its buttons are
 // not in the accessibility tree, but the bar is, and ✓ is its last 40 points.
-// A fresh simulator puts a one-time tip over the keyboard ("slide your finger...");
-// it belongs to the simulator's first run, not to the app, and is put away first.
-const tip = (await accessibilityTree()).find((/** @type {any} */ e) => e.type === 'Button' && e.AXLabel === 'Continue');
-if (tip) { idb('ui', 'tap', String(Math.round(tip.frame.x + tip.frame.width / 2)), String(Math.round(tip.frame.y + tip.frame.height / 2))); await sleep(1200); }
 const bar = (await accessibilityTree()).find((/** @type {any} */ e) => e.AXLabel === 'Toolbar');
 if (!bar) throw new Error('no keyboard accessory bar on screen');
 idb('ui', 'tap', String(Math.round(bar.frame.x + bar.frame.width - 40)), String(Math.round(bar.frame.y + bar.frame.height / 2)));
