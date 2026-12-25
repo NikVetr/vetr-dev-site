@@ -5,6 +5,12 @@ import * as figures from './theory-figures.js';
 export const lessons = [
   {
     id: 'margins',
+    scenes: [
+      { label: 'One gain', params: {}, note: 'Two of the six points remain in A1 after accounting for the treatment and site.' },
+      { label: 'One loss', params: { cell: 'B3', change: -6 }, note: 'A six-point loss for B gives A a positive interaction at the same site without changing its score.' },
+      { label: 'Four corners', params: { pattern: 'balanced' }, note: 'The other three changes cancel both margins, so all six points survive in A1.' },
+    ],
+    gesture: 'Select a cell in either table to move the change.',
     brief: String.raw`
       <p>An interaction is what is left after accounting for the treatment and the site. Subtract both averages from a cell and put the grand average back once, since we subtracted it twice.</p>
       <p>The result $y_{ij}-\bar y_{i\cdot}-\bar y_{\cdot j}+\bar y$ sums to zero along either axis. An alternating rectangle already has zero margins, so the entire change survives.</p>`,
@@ -14,6 +20,13 @@ export const lessons = [
     intro: 'Two treatments, A and B, are tested at three sites. Suppose the score for A at site 1 rises by six points. That also raises the average for A, the average for site 1 and the overall average. How much of the six is unique to their pairing?',
     tryIt: 'Move the change to another cell. Then choose Four corners. Watch the row and column averages as you vary the score.',
     figure: figures.margins,
+    sum(p, r) {
+      const { row, column } = r;
+      return [
+        ['Additive prediction', r.rowMeans[row] + r.columnMeans[column] - r.grand],
+        ['Interaction', r.interaction[row][column]], ['Cell ' + p.cell, r.cells[row][column]],
+      ];
+    },
     caption(p, r) {
       const v = r.interaction[r.row][r.column];
       if (!p.change) return 'All scores are unchanged. Choose a nonzero change to see which parts of the table move.';
@@ -44,6 +57,10 @@ export const lessons = [
       <h3>Make an interaction without moving any averages</h3>
       <p>Four corners adds $h$ to the selected cell and subtracts $h$ from the other treatment at the same site. The next site, wrapping from 3 to 1, takes the opposite pair. Both sets of margins stay fixed. This is the two-dimensional version of the <a href="#signals">alternating cube</a>.</p>
       <p>The table tells us exactly how to decompose the fitted grid. A separate question remains. Would A still outperform B at a <a href="#row-split">new site</a>?</p>`,
+    prediction: {
+      options: ['Three points at each site', 'None', 'Six points at each site'], correct: 1,
+      hint: 'An interaction measures how a treatment difference changes across sites.',
+    },
     check: [
       'If A improves by the same six points at every site and B stays put, how much interaction is left?',
       'None. The grand mean rises by three, the row effects move by plus and minus three, and the site effects stay fixed. Together these reproduce every change.',
@@ -51,6 +68,12 @@ export const lessons = [
   },
   {
     id: 'row-split',
+    scenes: [
+      { label: 'Five settings', params: {}, note: 'The expected population contrast is just over half the observed difference.' },
+      { label: 'One setting', params: { columns: 1 }, note: 'With only one setting, its interaction can explain most of the difference.' },
+      { label: 'Thirty settings', params: { columns: 30 }, note: 'The population interval tightens, but a fresh interaction keeps the predictive interval wide.' },
+    ],
+    gesture: 'Drag either of the two dots to divide the fixed contrast.',
     brief: String.raw`
       <p>The observed treatment contrast is the population contrast plus the average interaction across the settings we happened to use. If individual interactions have variance $v$, averaging over $J$ independent settings leaves variance $v/J$.</p>
       <p>More measurements in the same settings help estimate the sum. More settings help separate the pieces. Predicting a fresh setting adds back a whole new interaction.</p>`,
@@ -60,6 +83,7 @@ export const lessons = [
     intro: 'In the starting example with five settings, the difference between two treatment means divided by $\\sqrt 2$ is 1.3. Even with perfect measurements, the settings themselves might happen to favor one treatment. Which part of that difference will persist?',
     tryIt: 'Move the row effect and watch its partner. Then increase the number of settings while keeping the observed contrast fixed.',
     figure: figures.rowSplit,
+    sum: (p, r) => [['Row effect', r.row], ['Mean interaction', r.interaction], ['Fitted contrast', r.d]],
     caption(p, r) {
       return 'The dots split 1.30 between the treatments and their interactions with these settings. Bars show central 95% intervals around the marked means. A new setting has mean ' + fmt(r.mean, 3) + ' and a <strong>' + fmt(100 * r.probabilityPositive, 1) + '%</strong> chance of a positive contrast.';
     },
@@ -81,10 +105,20 @@ export const lessons = [
       <h3>Predict one more setting</h3>
       <p>Keep $r$ and draw a fresh interaction contrast of variance $v_i$. With $C=5$, $v_r=0.4$ and $v_i=1.8$, the predictive mean is 0.684 and variance $0.189+1.8$. This is a prediction of a mean contrast. Predicting an individual observation would also require its measurement noise.</p>
       <p>With noisy data or unknown scales, repeat at each posterior draw. The total variance of $r$ is $E(v\mid Y)+\operatorname{Var}(m\mid Y)$. Keeping only the means loses the first term. Average the Normal predictive CDFs to get a full prediction, or transform simulated draws through a nonlinear link before averaging responses.</p>`,
+    prediction: {
+      options: ['Yes, exact measurements fix every contribution', 'No, the same settings can still favor one treatment'], correct: 1,
+      hint: 'Think of the sum of two uncertain quantities. Knowing the sum fixes how many of them separately?',
+    },
     check: ['Would infinitely many observations in the same five settings make the two upper bars collapse?', 'Even exact cell means leave the split uncertain. Sampling additional exchangeable settings reduces the variance of the average interaction.'],
   },
   {
     id: 'tensor',
+    scenes: [
+      { label: 'First axis', params: {}, note: 'Twelve copies give the main effect 60% of the correction even though the source variances are equal.' },
+      { label: 'Grand mean', params: { block: 'mean' }, note: 'All eight sources contribute to the constant, including the highest-order interaction.' },
+      { label: 'Three-way contrast', params: { block: '123' }, note: 'Only the three-way source can vary along every axis, so the fitted coordinate fixes its contribution exactly.' },
+    ],
+    gesture: 'Choose a block to see which sources contribute to it.',
     brief: String.raw`
       <p>Rotate each axis into an average and a set of differences. An effect can contribute to a fitted difference only if it contains all the axes of that difference. Averaging across its other axes can hide where it came from.</p>
       <p>To recover the Gaussian sources at fixed scales, draw each one from its prior. Find the gap between their sum and the fitted value $q$. Give each source its share of the gap in proportion to its variance. The corrected sum is exact, and the random starting values keep the remaining uncertainty.</p>`,
@@ -94,6 +128,7 @@ export const lessons = [
     intro: 'In a 2 × 3 × 4 table, a contrast on axis 1 can arise from the main effect, two pairwise interactions and the three-way interaction. Each row below contributes to one selected coordinate. A fresh prior draw rarely adds up to the fitted value.',
     tryIt: 'Change the draw number. Then switch from axis 1 to axes 123 and see which sources can still contribute.',
     figure: figures.tensor,
+    sum: (p, r) => [['Prior sum', p.q - r.discrepancy], ['Correction', r.discrepancy], ['Fitted coordinate', p.q]],
     caption(p, r) {
       return (r.dimensions === 1 ? 'The one coordinate in this block has variance ' : 'Each of the ' + r.dimensions + ' coordinates in this block has variance ') + '<strong>' + fmt(r.omega) + '</strong>. ' + (r.contributions.length === 1 ? 'One source takes the entire correction.' : 'The prior variance shares divide up the correction, so all the adjusted values together give ' + fmt(p.q) + ' before rounding.');
     },
@@ -123,10 +158,20 @@ export const lessons = [
       $$\operatorname{Cov}(\gamma_i,\gamma_l)
         =\lambda\prod_j(\mathbf1\{i_j=l_j\}-1/n_j).$$
       <p>To obtain cell variance $v$, take $\lambda=v\prod_j n_j/(n_j-1)$. This covariance statement needs finite second moments.</p></details>`,
+    prediction: {
+      options: ['No, the number of copies also matters', 'Yes, the two raw variances determine the shares'], correct: 0,
+      hint: 'Count how often each source appears along the axes we averaged over.',
+    },
     check: ['If two sources have the same variance, must their shares be equal?', 'No. A repeated source contributes its variance times its number of copies. Axis 1 appears twelve times per level here, while each three-way cell appears once.'],
   },
   {
     id: 'softmax-shift',
+    scenes: [
+      { label: 'Unequal variances', params: {}, note: 'A positive contrast predicts a positive common coordinate because the first logit varies more.' },
+      { label: 'Raise both logits', params: { shift: 1.6 }, note: 'Adding two to both logits leaves the first probability at about 83%.' },
+      { label: 'Equal variances', params: { first: 2, second: 2 }, note: 'The ellipse becomes a circle and the conditional mean stays at zero for every contrast.' },
+    ],
+    gesture: 'Drag the dot vertically to shift both logits or slide the dashed line sideways to change their difference.',
     brief: String.raw`
       <p>Adding the same amount to both logits multiplies the numerator and denominator of each probability by the same factor. The observations can teach us only about the difference $d$.</p>
       <p>Unequal prior variances tilt the ellipse. Learning $d$ then tells us about the common shift through the prior. Fit the marginal law of the difference and sample the shift along the slice. Fixing it at zero would use a narrower slice.</p>`,
@@ -154,10 +199,20 @@ export const lessons = [
          v_0=\Omega_{00}-F\Omega_{-0}.$$
       <p>Then recover all sources jointly. Alternatively, use only the contrast rows of $H$ in the conditional draw. For independent spherical zero-mean Gaussian sources, $q_0$ is independent at fixed scales. An independent intercept and its scale are untouched by the data, though other sources contributing to the constant can have their scales learned through contrasts.</p>
       <p>The reference uses independent $\log\sigma_T\sim N(\log 0.5,0.5^2)$ and either $v_T=\sigma_T^2$ or $v_T=\sigma_T^2\lambda_T$. Each source shares one Lomax multiplier with $\Pr(\lambda_T>x)=(1+x)^{-5}$ for $x\ge0$. This couples its blocks after integration. Reuse each posterior multiplier during recovery. A fresh prior draw loses the information learned about that source. Separate cell scales can couple blocks even conditionally, as the tilt shows.</p></details>`,
+    prediction: {
+      options: ['Yes, data can never inform the shift', 'Only with suitable prior independence'], correct: 1,
+      hint: 'Change just one prior variance. Does a vertical slice through the ellipse have the same center everywhere?',
+    },
     check: ['Does an invariant likelihood imply that the posterior of the shift equals its prior?', 'Only with suitable independence. Learning a correlated contrast or a shared variance can also change what we know about the shift.'],
   },
   {
     id: 'conditioning',
+    scenes: [
+      { label: '192 per cell', params: {}, note: 'The grid ratio is nearly one while the population bound exceeds 5,400.' },
+      { label: 'One per cell', params: { replicates: 1 }, note: 'With one observation per cell the grid still reflects large differences in prior precision.' },
+      { label: '500 per cell', params: { replicates: 500 }, note: 'Replication keeps raising the population bound even after the grid curve looks flat.' },
+    ],
+    gesture: 'Drag the point on the orange curve to vary replication.',
     brief: String.raw`
       <p>Look for a population coefficient that affects a measurement yet stays uncertain even if every cell mean is known. Its conditional precision grows with replication while its marginal variance stays positive. Their product bounds the condition number $\kappa$ from below, even after diagonal rescaling.</p>
       <p>In this balanced Gaussian example each fitted coordinate instead gains the same precision. As that common contribution dominates the prior, the ratio of the largest to smallest precision $\kappa$ approaches one.</p>`,
@@ -189,10 +244,21 @@ export const lessons = [
       $$\mathcal I_q=2\sum_{S\ \mathrm{retained}}k_S w_Sw_S^\top,$$
       $$\mathcal I_u=2\operatorname{diag}_T\!\left(\prod_{j\in T}n_j\right).$$
       <p>Use only estimated scales and omit an integrated constant. Differentiating the marginal density makes the reduced score the conditional mean of the full score. The difference in information is the expected conditional covariance of that score, hence positive semidefinite. This measures information in the unstandardized latent effects. The posterior of the scales given the observations stays identical, and mixing rates still need measurement.</p></details>`,
+    prediction: {
+      options: ['No, a zero column adds no precision', 'Yes, residual variance is sufficient'], correct: 0,
+      hint: 'The bound is a product. Think about what makes the precision factor grow.',
+    },
     check: ['Would uncertainty in a coefficient with an all-zero design column prove this bound diverges?', 'No. Its diagonal precision would lack the growing likelihood term. The proof needs both a nonzero column and nonzero residual variance.'],
   },
   {
     id: 'elliptical',
+    scenes: [
+      { label: 'Inside the ball', params: {}, note: 'A slice through the solid ball leaves a disk of compatible residuals.' },
+      { label: 'Near the edge', params: { fitted: 0.98 }, note: 'The fitted coordinate uses almost all the available squared radius, shrinking the disk.' },
+      { label: 'On the sphere', params: { law: 'sphere', fitted: 0.98 }, note: 'The same slice now leaves only a circle, so every residual has the same length.' },
+      { label: 'Gaussian', params: { law: 'gaussian', fitted: 0.98 }, note: 'Moving the fitted coordinate leaves the entire distribution of the other two coordinates unchanged.' },
+    ],
+    gesture: 'Drag the point on the left curve and watch the available radius on the right.',
     brief: String.raw`
       <p>After scaling to spherical coordinates, fixing the fitted part uses up some squared length. If its length is $r$, the remaining coordinates in the unit ball must fit within radius $\sqrt{1-r^2}$.</p>
       <p>Sample a length from that slice and a direction uniformly around it. A sphere fixes the residual length exactly. A standard Gaussian leaves it independent of the fitted part.</p>`,
@@ -225,10 +291,20 @@ export const lessons = [
       <details><summary>When each source has its own ellipse</summary>
       <p>Independent elliptical sources need not form one ellipse. With block-diagonal $L$, integrate $\prod_T g_T(\|[x+Vw]_T\|^2)$ over the omitted coordinates. Its normalized integrand is the conditional law and generally depends on direction. Alternatively draw each source’s fitted contribution conditional on their sum, then recover each source separately. That first step can be as difficult as the original fit.</p>
       <p>Where a Gaussian scale mixture exists, keep every latent scale and use conditional Gaussian recovery. Elliptical symmetry alone gives no such guarantee. The paper does not benchmark general radial integration, and moving support boundaries or atoms may require different samplers.</p></details>`,
+    prediction: {
+      options: ['It would force all draws onto the rim', 'It can exceed the remaining radius'], correct: 1,
+      hint: 'Try Near the edge. How far could an omitted coordinate still extend?',
+    },
     check: ['Why would an independent Gaussian residual fail for a uniform ball?', 'It would place positive probability outside the ball. The fitted component has already used part of the squared radius.'],
   },
   {
     id: 'sparse-cells',
+    scenes: [
+      { label: 'One cube', params: {}, note: 'Concentrating the same length in eight cells gives about 121 times the density of an even split.' },
+      { label: 'Even split', params: { angle: 45 }, note: 'Sixteen smaller entries have the same sum of squares as the eight original ones.' },
+      { label: 'Rotate the basis', params: { rotation: 45 }, note: 'Rotating the basis reverses the preference of the coordinate kernels while every cell stays fixed.' },
+    ],
+    gesture: 'Select either cube to move the whole interaction into it.',
     brief: String.raw`
       <p>An orthogonal rotation preserves $\sum_i x_i^2$. A spherical prior treats the two cubes alike at fixed total length. The paper instead multiplies generalized double Pareto (GDP) densities over cells with zero margins. This heavy-tailed prior can favor concentrating the signal in a few cells.</p>
       <p>Put those densities on the cells whose patterns matter. Using independent densities on arbitrary contrast coordinates can make the answer depend on the basis. The volume scales with the number of free directions even when we evaluate a density factor for every cell.</p>`,
@@ -257,10 +333,20 @@ export const lessons = [
       <details><summary>How the paper matched overall size</summary>
       <p>To compare priors at five counts per cell, match expected log length. For a unit Gaussian its value is $(\psi(K/2)+\log2)/2=2.81561$ by the chi-squared law, with $\psi$ the digamma function. The unit restricted estimate was 2.95575 with Monte Carlo standard error 0.00084. Thus the log-scale location moves from $-0.62730$ to $-0.76744$ at unit log SD. The projected estimate 4.38675 led to $-2.19845$ in a separate comparison.</p>
       <p>This calibration leaves shape free to differ. In the paper’s prior draws, median effective counts of contributing cells were 146 for Gaussian, 91 for restricted GDP and 19 for projected GDP. The density comparison above alone could not establish those medians.</p></details>`,
+    prediction: {
+      options: ['Yes, each cell supplies another dimension', 'No, it depends on the number of free directions'], correct: 1,
+      hint: 'Count dimensions after imposing all the margin constraints.',
+    },
     check: ['Would doubling the number of kernel evaluations automatically double the scale exponent?', 'The exponent follows the dimension of the volume being rescaled. Redundant cells can change the shape without supplying another independent coordinate.'],
   },
   {
     id: 'completion',
+    scenes: [
+      { label: 'Free margins', params: {}, note: 'The population cells have different margins, yet both sets of logits imply identical probabilities.' },
+      { label: 'Reverse the row', params: { h: -1.3 }, note: 'The row coefficient absorbs the change to the interaction, leaving every total logit unchanged.' },
+      { label: 'Raise the constant', params: { shift: 1.4 }, note: 'Each population logit rises by 0.9 from the starting example, preserving all four probabilities.' },
+    ],
+    gesture: 'Drag the row contribution to move it between the two parts of the model.',
     brief: String.raw`
       <p>Start with the pure interaction $\gamma$. Add a random row effect, then subtract the same row effect from the lower-order part of the model. Do the same for columns. The new interaction entries now have uncertain margins.</p>
       <p>Only a common logit shift survives in the total. It cancels when probabilities are normalized. This defines a matching population prior whose cells can be dependent even when the extra draws are independent.</p>`,
@@ -292,10 +378,20 @@ export const lessons = [
       <details><summary>Dimension versus dependence</summary>
       <p>The paper uses six lower-order SDs with independent $N(\log 0.5,1)$ log priors. These lower orders differ from those induced by sweeping all independent Gaussian population sources. Count the six SDs and the GDP scale. S2Z uses $280+151+7=438$ scalars. Matched population sampling (POP) uses $432+151+7=590$. Only the top order is expanded. Expanding all orders would give 630 coefficients before scales.</p>
       <p>Augmented S2Z retains 152 independent auxiliaries outside the likelihood, matching the 590 dimensions. On 800 tables, 780 augmented fits and 784 ordinary S2Z fits passed the paper’s diagnostics, compared with 76 matched POP fits. In these runs, adding independent coordinates cost little compared with coupling margins and lower orders.</p></details>`,
+    prediction: {
+      options: ['No, random margins still contribute', 'Yes, the fitted value fixes the whole entry'], correct: 0,
+      hint: 'Change the row contribution with the interaction coordinate held at zero.',
+    },
     check: ['Does a fitted interaction of zero imply the corresponding population entry is zero?', 'Its conditional mean is zero here. Random margins still give the population entry positive variance.'],
   },
   {
     id: 'independent-cells',
+    scenes: [
+      { label: 'Empty cell', params: {}, note: 'The blue curve is still climbing as the cell becomes less and less probable.' },
+      { label: 'Farther out', params: { distance: 100 }, note: 'Each extra log interval contributes nearly the same amount, so the second moment cannot converge.' },
+      { label: 'One observation', params: { count: 1, distance: 100 }, note: 'Even a single observation makes this far end of the negative tail contribute almost nothing.' },
+    ],
+    gesture: 'Drag the dot along the curve or select a count in the legend.',
     brief: String.raw`
       <p>With no observations in a cell, its logit can go far below zero with little cost to the likelihood. The shape-two prior density decays like $t^{-3}$. Multiplying by $t^2$ for the second moment leaves a tail like $1/t$, whose integral diverges.</p>
       <p>Projecting to zero margins spreads that cell into every projected entry. One count damps this particular tail exponentially. Other empty cells can still cause the same problem.</p>`,
@@ -340,10 +436,20 @@ export const lessons = [
       <p>For large positive $z$, holding $b$ fixed suggests $dz/d\log s\approx-a$. The paper used $z_i=u_i-a w_i(\log s-g_0)$, with $g_0$ the prior mean log scale. The weight ramps linearly from zero to one as the following residual goes from 3 to 6, clipping outside that range,</p>
       $$r_i=\sqrt{y_i+1/2}\log\frac{y_i+1/2}{\mu_i+1/2},$$
       <p>where $\mu_i$ is the count expected under independence from one-way margins. The triangular shift has unit determinant, so evaluate the logistic density at $z_i$. After development divergences the authors used target acceptance 0.95 with fresh seeds. In a balanced comparison of 24 fits per method at five counts per cell on average, 5 mixture, 18 unshifted and 20 shifted fits passed. Across ten passing 96-signal pairs the geometric mean shifted-to-unshifted ratio of minimum bulk effective sample size per chain-second was 1.99, falling to 0.98 over population cells alone. The global log scale limited all ten unshifted fits. All three methods used the same independent-cell model. Comparison to restricted GDP also changes the prior.</p></details>`,
+    prediction: {
+      options: ['Yes, that one count fixes the projection', 'Another empty cell can still make the variance infinite'], correct: 1,
+      hint: 'A column of the interaction projector can touch every entry. Consider a different empty cell.',
+    },
     check: ['If this cell has one observation, is every projected variance now finite?', 'That removes this particular negative tail. A different cell with zero counts still affects every projected cell.'],
   },
   {
     id: 'partial-scaling',
+    scenes: [
+      { label: 'One sparse group', params: {}, note: 'The slanted edge shows that weighting the groups mixes the two contrasts.' },
+      { label: 'Equal sizes', params: { n: 12 }, note: 'Equal group information restores two axis-aligned squares of different sizes.' },
+      { label: 'Unit group SD', params: { tau: 1 }, note: 'At unit SD the group transformation leaves the raw square intact even with unequal weights.' },
+    ],
+    gesture: 'Drag the first group’s size past 12 to reverse the tilt.',
     brief: String.raw`
       <p>Scaling a contrast changes its length. Scaling individual groups can also change the direction of the contrast once we recenter. With unequal information, the two operations can give quite different sampling coordinates.</p>
       <p>To keep the same model, include the area change $|\det A|$ of the map from raw to fitted coordinates. The pilot scale then affects efficiency while leaving the intended posterior intact.</p>`,
@@ -381,6 +487,10 @@ export const lessons = [
           {\sum_j n_j-\sum_j n_j^2/\sum_j n_j},$$
       <p>where $\bar y_n$ is the size-weighted mean. Only this estimate was fixed. The current $\tau$ remained unknown. With a standard Normal intercept, the realized grand mean has variance $1+\tau^2/12$.</p>
       <p>Ten sets of innovations were reused at SDs 0.15 and 0.8 with equal group sizes 16 or uneven sizes 1, 3, 12 and 48. Independent integration gave scale and intercept means within 2.50 Monte Carlo standard errors. One uneven small-SD group-weight fit diverged. Across 39 remaining pairs, geometric mean ratios of minimum bulk effective sample size per retained leapfrog, group over contrast scaling, were 0.636 and 0.719 at the smaller SD, 1.001 and 1.146 at the larger, with equal sizes first. This one-factor check gives no universal winner.</p></details>`,
+    prediction: {
+      options: ['Yes, the pilot acts as another observation', 'No, the Jacobian accounts for the new coordinates'], correct: 1,
+      hint: 'Does the pilot change a likelihood term, or the coordinates used to evaluate it?',
+    },
     check: ['If the pilot SD changes while the data stay fixed, should the target posterior change?', 'No. With a valid invertible transformation and its Jacobian, only the sampling coordinates and potentially their efficiency change.'],
   },
 ];

@@ -111,6 +111,129 @@ test('an extra lesson has both readings and returns to the core route with the s
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
+test('dragging a reversed axis updates the sum and creates one undo step', async ({ page }) => {
+  await page.goto('sum-to-zero/#sweep');
+  const marker = page.locator('#diagram [data-drag=shift]').last();
+  await marker.scrollIntoViewIfNeeded();
+  const { x, y, distance } = await marker.evaluate(handle => {
+    const box = handle.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2,
+      distance: handle.closest('svg').getBoundingClientRect().width * 39 / 480 };
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + distance, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.locator('#larger')).toBeHidden();
+  await expect(page.locator('#param-shift-number')).toHaveValue('2');
+  await expect(page.locator('#sum dd')).toHaveText(['71.0', '+ 2.0', '= 73.0']);
+  await page.locator('#history-undo').click();
+  await expect(page.locator('#param-shift-number')).toHaveValue('7');
+  await page.locator('#zoom').click();
+  await page.locator('#enlarged [data-value="0"]').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#param-shift-number')).toHaveValue('0');
+  await page.locator('#history-undo').click();
+  await expect(page.locator('#param-shift-number')).toHaveValue('7');
+});
+
+test('a comparison keeps edits private until a valid case is applied', async ({ page }) => {
+  await page.goto('sum-to-zero/#core/sweep');
+  await page.locator('#scenes button').last().click();
+  await page.locator('#compare').click();
+  const side = page.locator('#cases section').last();
+  const select = side.locator('.case-name select');
+  await expect(select).toHaveValue('2');
+  await select.selectOption('1');
+  await side.locator('summary').click();
+  const shift = side.locator('#case-B-shift-number');
+  await shift.fill('20');
+  await expect(side.locator('.case-issue')).toBeVisible();
+  await expect(side.locator('.apply')).toBeDisabled();
+  await shift.fill('5');
+  await expect(select).toHaveValue('-1');
+  await expect(page.locator('#cases section').first().locator('.case-name select')).toHaveValue('0');
+  await expect(page.locator('#param-shift-number')).toHaveValue('0');
+  await side.locator('.apply').click();
+  await expect(page.locator('#param-shift-number')).toHaveValue('5');
+  await expect(page.locator('#param-pupils-number')).toHaveValue('10');
+  await page.locator('#history-undo').click();
+  await expect(page.locator('#param-pupils-number')).toHaveValue('100');
+  await expect(page.locator('#param-shift-number')).toHaveValue('0');
+});
+
+test.describe('touch interactions', () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
+  test('a continuous touch drag reaches the requested tick on a log axis', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Sending a sequence of touch points requires the Chromium protocol.');
+    await page.goto('sum-to-zero/#core/conditioning');
+    const handle = page.locator('#diagram [data-drag=replicates]');
+    await handle.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const { x, y, target } = await handle.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      const svg = el.closest('svg').getBoundingClientRect();
+      const width = svg.width * 379 / 480;
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2,
+        target: svg.left + svg.width * 78 / 480 + width * Math.log(10) / Math.log(500) };
+    });
+    const client = await page.context().newCDPSession(page);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 5; i++) {
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (target - x) * i / 5, y }] });
+    }
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page.locator('#param-replicates-number')).toHaveValue('10');
+    await page.locator('#history-undo').tap();
+    await expect(page.locator('#param-replicates-number')).toHaveValue('192');
+  });
+
+  test('compare cases at the same location without losing edits', async ({ page }) => {
+    await page.goto('sum-to-zero/#sweep');
+    await page.locator('#compare').tap();
+    const figure = page.locator('.case-chart:visible');
+    const top = await figure.evaluate(el => el.getBoundingClientRect().top);
+    await figure.locator('[data-value="0"]').tap();
+    await page.locator('#switch-case button').last().tap();
+    await expect(page.locator('#cases section').last()).toBeVisible();
+    expect(await figure.evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(top, 0);
+    await page.locator('#switch-case button').first().tap();
+    await expect(page.locator('#case-A-shift-number')).toHaveValue('0');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#param-shift-number')).toHaveValue('7');
+  });
+
+  test('tap a score, get a hint and keep the solved question in both readings', async ({ page }) => {
+    await page.goto('sum-to-zero/#sweep');
+    await page.locator('#diagram [data-value="0"]').tap();
+    await expect(page.locator('#param-shift-number')).toHaveValue('0');
+    await page.locator('#choices button').first().tap();
+    await expect(page.locator('#feedback')).toContainText('one vote');
+    await expect(page.locator('#answer p')).toBeHidden();
+    await page.locator('#choices button').nth(1).tap();
+    await expect(page.locator('#answer p')).toBeVisible();
+    await page.locator('#arrows .route').tap();
+    await expect(page.locator('#chapters [href="#core/sweep"] .completed')).toHaveCount(1);
+    await page.locator('#open-guide').tap();
+    await expect(page.locator('#contents [href="#core/sweep"] .completed')).toBeVisible();
+  });
+});
+
+test('leapfrog playback stops at the end of the trajectory and on leaving the lesson', async ({ page }) => {
+  await page.goto('sum-to-zero/#core/ridge');
+  const steps = page.locator('#param-steps-number');
+  await steps.fill('38');
+  await page.locator('#step').click();
+  await expect(steps).toHaveValue('39');
+  await page.locator('#play').click();
+  await expect(steps).toHaveValue('40');
+  await expect(page.locator('#play')).toHaveText('Replay path');
+  await page.locator('#play').click();
+  await expect(page.locator('#play')).toHaveText('Pause');
+  await page.locator('#arrows [aria-label="Next lesson"]').click();
+  await expect(page.locator('#playback')).toBeHidden();
+  await expect(page.locator('#play')).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('the tour follows the experiment and keeps its question readable on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

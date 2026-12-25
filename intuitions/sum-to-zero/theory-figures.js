@@ -1,4 +1,4 @@
-import { svg, text, line, rect, dot, path, fmt } from './figure.js';
+import { svg, text, line, rect, dot, path, fmt, dragX, dragY, pick } from './figure.js';
 import { el, linePath } from '../lib/plot.js';
 import { condition, tailWeight } from './theory.js';
 
@@ -36,8 +36,9 @@ export function margins(p, r) {
         const selected = i === r.row && j === r.column;
         if (selected) marks += el('rect', { x: x - 24, y: y - 21, width: 48, height: 42,
           rx: 5, fill: 'none', stroke: ink, 'stroke-width': 2 });
-        marks += rect(x - 23, y - 20, 46, 40, Math.abs(v) < 1e-9 ? 'var(--surface-2)' : v > 0 ? cool : warm, 3)
-          + text(x, y + 5, value(v), 'middle', ink, 15, selected ? 700 : 500);
+        marks += pick('cell', 'AB'[i] + (j + 1),
+          rect(x - 23, y - 20, 46, 40, Math.abs(v) < 1e-9 ? 'var(--surface-2)' : v > 0 ? cool : warm, 3)
+          + text(x, y + 5, value(v), 'middle', ink, 15, selected ? 700 : 500));
       }
     }
   }
@@ -72,7 +73,9 @@ export function rowSplit(p, r) {
       + line(x(m), y - 10, x(m), y + 10, ink, 2);
     if (i < 2) {
       const value = i ? r.interaction : r.row;
-      marks += dot(x(value), y, 9, 'var(--surface)') + dot(x(value), y, 6, ink);
+      const offset = (i ? -1 : 1) * 2.5 * sd;
+      marks += dot(x(value), y, 8, 'var(--surface)') + dot(x(value), y, 5, ink)
+        + dragX('z', x(m - offset), x(m + offset), x(value), y, 19);
     }
   }
   return svg(281, 'Central 95% intervals with a tick at each mean. The selected row and interaction contributions move in opposite directions.',
@@ -83,10 +86,16 @@ export function rowSplit(p, r) {
 export function tensor(p, r) {
   const terms = r.contributions;
   const gap = Math.min(52, 256 / terms.length);
-  let marks = heading(10, 25, 'Source') + heading(85, 25, 'Copies') + heading(158, 25, 'Variance share')
-    + heading(363, 25, 'Prior', 'end') + heading(467, 25, 'Adjusted', 'end');
+  let marks = '';
+  for (const [i, block] of ['mean', '1', '2', '3', '12', '13', '23', '123'].entries()) {
+    const x = 6 + 59 * i, selected = p.block === block;
+    marks += pick('block', block, rect(x, 3, 54, 35, selected ? ink : 'var(--surface-2)', 6)
+      + text(x + 27, 26, block === 'mean' ? 'Mean' : block, 'middle', selected ? 'var(--surface)' : ink, 15, 650));
+  }
+  marks += heading(10, 65, 'Source') + heading(85, 65, 'Copies') + heading(158, 65, 'Variance share')
+    + heading(363, 65, 'Prior', 'end') + heading(467, 65, 'Adjusted', 'end');
   for (const [i, t] of terms.entries()) {
-    const y = 45 + gap * (i + 0.5);
+    const y = 85 + gap * (i + 0.5);
     marks += line(10, y - gap / 2, 470, y - gap / 2)
       + text(10, y + 5, t.term === 'mean' ? 'Intercept' : t.term)
       + text(112, y + 5, t.copies, 'middle') + rect(158, y - 6, 85, 12, cool, 3)
@@ -95,7 +104,7 @@ export function tensor(p, r) {
       + text(363, y + 5, fmt(t.prior), 'end', muted)
       + text(383, y + 5, '→', 'middle', muted) + text(467, y + 5, fmt(t.value), 'end');
   }
-  const foot = gap * terms.length + 45;
+  const foot = gap * terms.length + 85;
   return svg(foot + 69, 'Variance shares determine how much each source moves. The corrected contributions sum to the fitted coordinate.',
     marks + rect(5, foot, 470, 34, cool, 4) + heading(10, foot + 22, 'Total for one coordinate')
     + heading(363, foot + 22, fmt(p.q - r.discrepancy), 'end') + heading(467, foot + 22, fmt(p.q), 'end')
@@ -118,8 +127,10 @@ export function shift(p, r) {
       + (t ? text(24, y(t) + 5, fmt(t, 0), 'end', muted) : '')).join('')
     + text(145, 301, 'Contrast', 'middle')
     + line(cx, 25, cx, 265, ink, 1.5, '4 4')
+    + dragX('contrast', x(-2), x(2), cx, 41)
     + line(cx, y(m + sd), cx, y(m - sd), orange, 7) + line(cx - 8, y(m), cx + 8, y(m), ink, 2)
     + dot(cx, y(Math.SQRT2 * p.shift), 6, ink)
+    + dragY('shift', y(-2 * Math.SQRT2), y(2 * Math.SQRT2), cx, y(Math.SQRT2 * p.shift))
     + heading(293, 46, 'First probability')
     + text(293, 82, fmt(100 * r.probability, 1) + '%', 'start', ink, 30, 600)
     + text(293, 112, 'Logits   ' + r.logits.map(t => fmt(t)).join(' , '))
@@ -134,12 +145,12 @@ export function shift(p, r) {
 /** @param {Parameters<Runs['conditioning']>[0]} p @param {ReturnType<Runs['conditioning']>} r */
 export function conditioning(p, r) {
   /** @param {number} n */
-  const x = n => 68 + 389 * Math.log(n) / Math.log(500);
+  const x = n => 78 + 379 * Math.log(n) / Math.log(500);
   /** @param {number} k */
   const y = k => 241 - 41 * Math.log10(k);
   let marks = '';
   for (let i = 0; i <= 5; i++) {
-    marks += line(68, y(10 ** i), 457, y(10 ** i)) + text(60, y(10 ** i) + 5, (10 ** i).toLocaleString('en-US'), 'end', muted);
+    marks += line(x(1), y(10 ** i), x(500), y(10 ** i)) + text(60, y(10 ** i) + 5, (10 ** i).toLocaleString('en-US'), 'end', muted);
   }
   for (const n of [1, 3, 10, 30, 100, 500]) {
     marks += text(x(n), 263, n, 'middle', muted);
@@ -155,12 +166,13 @@ export function conditioning(p, r) {
       + heading(left + 34, 17, name + fmt(r[key], key === 'popBound' ? 1 : 3));
   }
   return svg(301, 'Both axes use logarithms. The population bound increases as the contrast condition number approaches one.',
-    marks + text(261, 291, 'Observations per cell', 'middle'));
+    marks + dragX('replicates', x(1), x(500), x(p.replicates), y(r.popBound), 18, 'log')
+    + text(261, 291, 'Observations per cell', 'middle'));
 }
 
 /** @param {Parameters<Runs['elliptical']>[0]} p @param {ReturnType<Runs['elliptical']>} r */
 export function elliptical(p, r) {
-  const x = (/** @type {number} */ u) => 130 + 87 * u, y = (/** @type {number} */ d) => 215 - 214 * d;
+  const x = (/** @type {number} */ u) => 136 + 81 * u, y = (/** @type {number} */ d) => 215 - 214 * d;
   /** @param {number} u */
   const density = u => p.law === 'gaussian' ? Math.exp(-0.5 * u ** 2) / Math.sqrt(2 * Math.PI)
     : p.law === 'sphere' ? 0.5 : 0.75 * (1 - u ** 2);
@@ -168,17 +180,18 @@ export function elliptical(p, r) {
   const px = 360 + k * r.residual[0], py = 135 - k * r.residual[1];
   const boundary = Math.sqrt(1 - p.fitted ** 2);
   return svg(296, 'The left panel gives density along the fitted coordinate from minus one to one. The right panel shows a residual at the median radius and chosen angle.',
-    heading(130, 20, 'Fitted density', 'middle') + heading(360, 20, 'Omitted plane', 'middle')
-    + line(43, 215, 217, 215, muted) + line(43, 45, 43, 215, muted)
+    heading(136, 20, 'Fitted density', 'middle') + heading(360, 20, 'Omitted plane', 'middle')
+    + line(x(-1), 215, x(1), 215, muted) + line(x(-1), 45, x(-1), 215, muted)
     + [0, 0.25, 0.5, 0.75].map(t => text(37, y(t) + 5, fmt(t, 2), 'end', muted)).join('')
     + [-1, 0, 1].map(t => text(x(t), 236, fmt(t, 0), 'middle', muted)).join('')
     + path(curve(t => [x(2 * t - 1), y(density(2 * t - 1))]), blue, 3)
     + line(x(p.fitted), 215, x(p.fitted), y(r.density), ink, 1.5, '4 3') + dot(x(p.fitted), y(r.density), 6, ink)
+    + dragX('fitted', x(-0.99), x(0.99), x(p.fitted), y(r.density), 17)
     + line(252, 135, 468, 135) + line(360, 35, 360, 235)
     + (p.law === 'gaussian' ? '' : ring(360, 135, k * boundary, blue, p.law === 'ball' ? cool : 'none'))
     + (p.law === 'sphere' ? '' : ring(360, 135, k * r.radius90, muted, 'none', '4 4'))
     + line(360, 135, px, py, orange, 3) + dot(px, py, 6, ink)
-    + text(130, 264, 'Density ' + fmt(r.density, 3), 'middle')
+    + text(136, 264, 'Density ' + fmt(r.density, 3), 'middle')
     + text(360, 264, 'Median radius ' + fmt(r.radius, 3), 'middle')
     + text(360, 287, p.law === 'sphere' ? 'Only the rim is possible' : 'Dashed ring encloses 90%', 'middle', muted));
 }
@@ -188,18 +201,20 @@ export function sparseCells(p, r) {
   let marks = '';
   for (const [i, amplitude] of [r.x, r.y].entries()) {
     const x = i * 240;
-    marks += heading(x + 120, 22, 'Cube ' + (i + 1) + '    ·    ' + fmt(amplitude) + ' s', 'middle');
+    let cube = rect(x + 5, 2, 230, 157, 'transparent')
+      + heading(x + 120, 22, 'Cube ' + (i + 1) + '    ·    ' + fmt(amplitude) + ' s', 'middle');
     for (let face = 0; face < 2; face++) {
       const left = x + 19 + 106 * face;
-      marks += text(left + 47, 49, 'Slice ' + (face + 1), 'middle', muted);
+      cube += text(left + 47, 49, 'Slice ' + (face + 1), 'middle', muted);
       for (let j = 0; j < 4; j++) {
         const positive = (j % 2 + (j >> 1) + face) % 2 === 0;
         const px = left + (j % 2) * 48, py = 61 + (j >> 1) * 48;
-        marks += rect(px, py, 45, 45, 'var(--surface-2)', 5)
+        cube += rect(px, py, 45, 45, 'var(--surface-2)', 5)
           + el('rect', { x: px, y: py, width: 45, height: 45, rx: 5, fill: positive ? blue : orange, opacity: amplitude / 1.5 })
           + text(px + 22.5, py + 30, amplitude < 1e-10 ? '0' : positive ? '+' : '−', 'middle', ink, 22, 650);
       }
     }
+    marks += pick('angle', 90 * i, cube);
   }
   return svg(270, 'Two alternating two-by-two-by-two cubes with zero margins. Density ratios compare this allocation with equal amplitudes.',
     marks + line(240, 10, 240, 161)
@@ -235,19 +250,30 @@ export function completion(p, r) {
     marks += text(x + 42, 278, fmt(probability * 100, 1) + '%', 'middle')
       + rect(x, 292, 85, 10, 'var(--surface-2)', 3) + rect(x, 292, 85 * probability, 10, green, 3);
   }
-  return svg(319, 'The four population interaction cells differ from the fitted ones. All four logits move by the same amount, preserving probabilities.', marks);
+  // The row coordinate is shared between the population coefficient and the
+  // row margin. Sliding one contribution leaves their sum at 0.5.
+  const margin = p.scale * p.h, x = 240 + 100 * p.h;
+  marks += line(8, 317, 471, 317) + heading(10, 343, 'Row coefficient + margin')
+    + text(470, 343, fmt(r.populationLower[0]) + ' + (' + fmt(margin) + ') = 0.50', 'end')
+    + line(40, 367, 440, 367, border, 4) + line(240, 367, x, 367, orange, 5)
+    + line(240, 358, 240, 376, muted) + dot(x, 367, 6, ink)
+    + dragX('h', 40, 440, x, 367, 18)
+    + text(40, 393, fmt(-2 * p.scale), 'middle', muted)
+    + text(240, 393, 'Row margin', 'middle', muted)
+    + text(440, 393, fmt(2 * p.scale), 'middle', muted);
+  return svg(404, 'The four population interaction cells differ from the fitted ones. All four logits move by the same amount, preserving probabilities.', marks);
 }
 
 /** @param {Parameters<Runs['independent-cells']>[0]} p @param {ReturnType<Runs['independent-cells']>} r */
 export function independentCells(p, r) {
   /** @param {number} t */
-  const x = t => 51 + 405 * Math.log10(t) / 2;
+  const x = t => 61 + 395 * Math.log10(t) / 2;
   const scale = (2 * p.scale) ** 3;
   /** @param {number} weight */
   const y = weight => 224 - 177 * weight / scale;
   let marks = heading(12, 22, 'Second moment per log unit, divided by (2s)³');
   for (const f of [0, 0.25, 0.5, 0.75, 1]) {
-    marks += line(51, y(f * scale), 456, y(f * scale)) + text(43, y(f * scale) + 5, fmt(f), 'end', muted);
+    marks += line(x(1), y(f * scale), x(100), y(f * scale)) + text(43, y(f * scale) + 5, fmt(f), 'end', muted);
   }
   for (const t of [1, 2, 5, 10, 20, 50, 100]) {
     marks += text(x(t), 246, t, 'middle', muted);
@@ -257,9 +283,12 @@ export function independentCells(p, r) {
   return svg(318, 'On equal logarithmic intervals, the second moment keeps accumulating for a sampling zero. Even one count suppresses the negative tail.',
     marks + path(profile(p.count || 1), orange, 3) + path(profile(0), blue, 3)
     + line(x(p.distance), 47, x(p.distance), 224, muted, 1.5, '3 4') + dot(x(p.distance), y(r.weight), 6, ink)
+    + dragX('distance', x(1), x(100), x(p.distance), y(r.weight), 18, 'log')
     + text(253, 271, 'Distance into the negative tail', 'middle')
-    + line(30, 298, 55, 298, blue, 4) + text(64, 303, 'Zero counts')
-    + line(176, 298, 201, 298, orange, 4) + text(210, 303, p.count > 1 ? p.count + ' counts' : 'One count')
+    + pick('count', 0, rect(18, 281, 144, 34, p.count ? 'var(--surface-2)' : cool, 6)
+      + line(30, 298, 55, 298, blue, 4) + text(64, 303, 'Zero counts'))
+    + pick('count', p.count || 1, rect(168, 281, 144, 34, p.count ? warm : 'var(--surface-2)', 6)
+      + line(180, 298, 205, 298, orange, 4) + text(214, 303, p.count > 1 ? p.count + ' counts' : 'One count'))
     + dot(354, 298, 6, ink) + text(366, 303, 'Selected'));
 }
 
@@ -285,6 +314,14 @@ export function partialScaling(p, r) {
       + line(x, y, px(1, 0), py(1, 0), ink, 2) + dot(px(1, 0), py(1, 0), 4, ink)
       + text(x, 263, 'Area ratio   ' + fmt(i ? r.groupJacobian : r.contrastJacobian, 3), 'middle');
   }
-  return svg(304, 'The same square of raw coordinates transforms into a rectangle or a parallelogram. Black lines show where the first coordinate goes.',
-    marks + text(240, 293, 'Dashed square in raw units     ·     Dot from (1, 0)', 'middle', muted));
+  const x = 28 + 424 * (p.n - 1) / 47, equal = 28 + 424 * 11 / 47;
+  return svg(397, 'The same square of raw coordinates transforms into a rectangle or a parallelogram. Black lines show where the first coordinate goes.',
+    marks + text(240, 293, 'Dashed square in raw units     ·     Dot from (1, 0)', 'middle', muted)
+    + line(12, 309, 468, 309) + heading(12, 333, 'Group one size    ' + p.n)
+    + text(468, 333, 'Other groups    12 each', 'end', muted)
+    + line(28, 355, 452, 355, border, 4) + line(equal, 355, x, 355, orange, 5)
+    + line(equal, 346, equal, 364, muted) + dot(x, 355, 6, ink)
+    + dragX('n', 28, 452, x, 355, 18)
+    + text(28, 383, '1', 'middle', muted) + text(equal, 383, '12 · equal', 'middle', muted)
+    + text(452, 383, '48', 'middle', muted));
 }

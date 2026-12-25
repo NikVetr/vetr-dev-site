@@ -1,4 +1,4 @@
-import { svg, text, line, dot, rect, path, fmt } from './figure.js';
+import { svg, text, line, dot, rect, path, fmt, dragX, pick } from './figure.js';
 import { scaleLinear, linePath, niceTicks } from '../lib/plot.js';
 import { dnorm } from '../lib/normal.js';
 import { models } from './one.js';
@@ -13,6 +13,7 @@ const signed = value => (value > 0.0001 ? '+' : '') + fmt(value, 1);
 export function sweepFigure(p, r) {
   const x = scaleLinear([50, 90], [82, 394]);
   const pop = x(r.alpha), grand = x(r.theta);
+  const { min, max } = models.sweep.controls.shift;
   let marks = text(6, 25, 'School', 'start', muted)
     + text(474, 25, 'Effect', 'end', muted)
     + rect(Math.min(pop, grand), 41, Math.abs(pop - grand), 203, 'var(--a-soft)', 3);
@@ -20,21 +21,25 @@ export function sweepFigure(p, r) {
     marks += line(x(tick), 41, x(tick), 244, grid)
       + text(x(tick), 264, String(tick), 'middle', muted);
   }
-  marks += line(pop, 35, pop, 244, b, 2, '5 4') + line(grand, 41, grand, 244, a, 2)
+  marks += line(pop, 43, pop, 244, b, 2, '5 4') + line(grand, 41, grand, 244, a, 2)
+    + `<g data-drag="shift" data-axis="x" data-min="${x(r.theta - min)}" data-max="${x(r.theta - max)}">`
+    + rect(pop - 10, 43, 20, 200, 'transparent') + '</g>'
     + text(pop, 25, 'Population  ' + fmt(r.alpha, 1), 'middle', b, 16, 650)
-    + text(grand, 292, 'School average  ' + fmt(r.theta, 1), 'middle', a, 16, 650);
+    + text(grand, 292, 'School average  ' + fmt(r.theta, 1), 'middle', a, 16, 650)
+    + dot(pop, 43, 5, b);
   r.scores.forEach((score, i) => {
-    const y = 60 + i * 41;
+    const y = 71 + i * 39, shift = r.theta - score;
+    const symbol = dot(x(score), y, 16, 'var(--surface)') + dot(x(score), y, 14, ink)
+      + text(x(score), y + 5, String(score), 'middle', 'var(--surface)', 14, 650);
     marks += text(7, y + 5, 'ABCDE'[i], 'start', ink, 16, 650)
       + text(28, y + 5, '× ' + r.counts[i], 'start', muted)
       + line(x(50), y, x(90), y, grid)
       + line(pop, y, x(score), y, b, 5)
       + dot(pop, y, 4, b)
-      + dot(x(score), y, 16, 'var(--surface)')
-      + dot(x(score), y, 14, ink)
-      + text(x(score), y + 5, String(score), 'middle', 'var(--surface)', 14, 650)
+      + (shift >= min && shift <= max ? pick('shift', shift, symbol) : symbol)
       + text(474, y + 5, signed(r.effects[i]), 'end', b, 16, 600);
   });
+  marks += dragX('shift', x(r.theta - min), x(r.theta - max), pop, 43, 17);
   const pupil = x(r.pupilMean);
   marks += line(82, 314, 394, 314, grid) + line(grand, 306, grand, 322, a, 2)
     + line(grand, 314, pupil, 314, c, 3) + dot(pupil, 314, 6, c)
@@ -76,7 +81,12 @@ export function ridgeFigure(p, r) {
       + text(cx, 296, 'Both axes ±' + fmt(extent, 1) + ' points', 'middle', muted)
       + text(cx, 325, 'Frequency ratio  ' + fmt(t.frequencyRatio, 2), 'middle', ink, 16, 650);
   }
-  return svg(339, 'Posterior contours around the modes. The dashed line marks equal predictions. After '
+  const { min, max } = models.ridge.controls.steps;
+  const end = 156 + 298 * (p.steps - min) / (max - min);
+  marks += text(10, 363, 'Step ' + p.steps + ' of ' + max, 'start', ink, 15, 600)
+    + line(156, 358, 454, 358, grid, 4) + line(156, 358, end, 358, b, 4)
+    + dot(end, 358, 5, b) + dragX('steps', 156, 454, end, 358, 19);
+  return svg(381, 'Posterior contours around the modes. The dashed line marks equal predictions. After '
     + p.steps + ' leapfrog steps, the fast to slow frequency ratios are ' + fmt(r.pop.frequencyRatio)
     + ' for POP and ' + fmt(r.s2z.frequencyRatio) + ' for S2Z.', marks + line(240, 3, 240, 330, grid));
 }
@@ -135,11 +145,15 @@ export function contrastsFigure(p, r) {
   const top = plane ? 234 : 0;
   const height = top + 50 + p.groups * 46;
   const titles = r.interaction ? ['Interaction', 'Cov. with last cell'] : ['Map into groups', 'Group covariance'];
+  const basis = p.basis === 'helmert' ? 'reflection' : p.basis === 'reflection' ? 'negative' : 'helmert';
+  const law = p.law === 'gaussian' ? 'student' : 'gaussian';
   return svg(height, (plane ? 'The zero-sum plane viewed along the shared mean. ' : '') +
     titles.join(' and ') + '. In the matrices blue values are positive and orange values are negative.',
-    (plane ? contrastPlane(r.Q, p.basis !== 'negative') : '') + text(117, top + 23, titles[0], 'middle', ink, 16, 600)
-    + text(359, top + 23, titles[1], 'middle', ink, 16, 600)
-    + matrixGrid(117, top + 37, left, 46) + matrixGrid(359, top + 37, r.covariance, 46));
+    (plane ? pick('basis', basis, contrastPlane(r.Q, p.basis !== 'negative')) : '')
+    + pick('basis', basis, text(117, top + 23, titles[0], 'middle', ink, 16, 600)
+      + matrixGrid(117, top + 37, left, 46))
+    + pick('law', law, text(359, top + 23, titles[1], 'middle', ink, 16, 600)
+      + matrixGrid(359, top + 37, r.covariance, 46)));
 }
 
 /** @param {number} lo @param {number} hi @param {number} height
@@ -168,7 +182,9 @@ function normals(lo, hi, height, densities, width, draw) {
     marks += path(curve, color, 2.8, 'none', dashed ? '6 4' : '');
     if (draw != null && !dashed) {
       const top = y(dnorm(draw, m, sd));
-      marks += line(x(draw), top, x(draw), height, b, 2.5) + dot(x(draw), top, 6, b);
+      const { min, max } = models.recover.controls.z;
+      marks += line(x(draw), top, x(draw), height, b, 2.5) + dot(x(draw), top, 6, b)
+        + dragX('z', x(m + min * sd), x(m + max * sd), x(draw), top, 19);
     }
   });
   return marks;
@@ -208,8 +224,9 @@ export function schoolFitFigure(p, r) {
       const pop = key === 'pop', color = pop ? a : b, left = pop ? 48 : 242;
       const median = values[values.length / 2];
       const dash = pop ? '' : '6 4';
-      marks += line(left, 19, left + 25, 19, color, 3, dash)
-        + text(left + 34, 24, (pop ? 'POP' : 'Recovered') + '   ' + fmt(median), 'start', ink, 15, 600);
+      marks += pick('view', 'intervals', rect(left - 8, 2, 190, 34, 'transparent')
+        + line(left, 19, left + 25, 19, color, 3, dash)
+        + text(left + 34, 24, (pop ? 'POP' : 'Recovered') + '   ' + fmt(median), 'start', ink, 15, 600));
       const below = values.filter(v => v < r.direct.mean - 3.5 * sd).length;
       let d = 'M' + x(-3.5) + ' ' + y(below / values.length);
       values.forEach((v, i) => {
@@ -238,10 +255,11 @@ export function schoolFitFigure(p, r) {
   }
   for (const [i, { name, fit, color }] of rows.entries()) {
     const y = 52 + 46 * i, sd = Math.sqrt(fit.variance);
-    marks += text(8, y + 5, name, 'start', ink, 15, 550)
+    const row = text(8, y + 5, name, 'start', ink, 15, 550)
       + line(x(fit.mean - 1.96 * sd), y, x(fit.mean + 1.96 * sd), y, color, 5)
       + dot(x(fit.mean), y, 7, 'var(--surface)') + dot(x(fit.mean), y, 5, color)
       + text(469, y + 5, fmt(sd), 'end');
+    marks += i < 2 ? pick('view', 'draws', rect(4, y - 20, 470, 40, 'transparent') + row) : row;
   }
   const retained = r.plugIn.variance / r.recovered.variance;
   marks += line(8, 245, 472, 245, grid)
@@ -259,7 +277,8 @@ export function schoolFitFigure(p, r) {
 export function togetherFigure(p, r) {
   const [h, k] = r.conditionalMean;
   const [xx, xy] = r.covariance[0], yy = r.covariance[1][1];
-  const extent = Math.max(2.5, ...r.means.slice(0, 2).map(x => Math.abs(x) + 0.3),
+  // Leave room for the entire innovation range so a drag never rescales the axes.
+  const extent = Math.max(2.8,
     Math.abs(h) + 2.2 * Math.sqrt(xx), Math.abs(k) + 2.2 * Math.sqrt(yy));
   const x = scaleLinear([-extent, extent], [43, 287]);
   const y = scaleLinear([-extent, extent], [268, 24]);
@@ -281,6 +300,7 @@ export function togetherFigure(p, r) {
   const [u, v] = r.priorMeans, [s, t] = r.means;
   marks += line(x(u), y(v), x(s), y(t), b, 2.5)
     + dot(x(u), y(v), 6, b) + dot(x(u), y(v), 3.5, 'var(--surface)') + dot(x(s), y(t), 6, b)
+    + dragX('innovation', x(-2), x(2), x(u), y(v), 18)
     + line(308, 37, 330, 37, a, 2) + text(338, 42, 'Joint contours')
     + dot(319, 68, 6, b) + dot(319, 68, 3.5, 'var(--surface)') + text(338, 73, 'Prior draw')
     + dot(319, 99, 6, b) + text(338, 104, 'After correction')
@@ -292,16 +312,41 @@ export function togetherFigure(p, r) {
   return svg(310, 'Conditional contours of the two intercept shifts with the correction from a prior draw.', marks);
 }
 
+// A pair of input marks on the same scale lets readers see the compensating
+// contrasts or line up two group counts without reading off axis ticks.
+/** @param {number} y @param {number} lo @param {number} hi
+ * @param {{name:string, value:number, key?:string}[]} rows */
+function inputPair(y, lo, hi, rows) {
+  const x = scaleLinear([lo, hi], [145, 393]);
+  let marks = line(8, y, 472, y, grid);
+  rows.forEach(({ name, value, key }, i) => {
+    const cy = y + 27 + i * 39;
+    const color = i ? b : a;
+    marks += text(9, cy + 5, name, 'start', ink, 14, 550)
+      + line(x(lo), cy, x(hi), cy, 'var(--border)', 2)
+      + line(x(0), cy - 8, x(0), cy + 8, muted)
+      + line(x(0), cy, x(value), cy, color, 4)
+      + dot(x(value), cy, 5, color)
+      + text(470, cy + 5, lo === 0 ? String(value) : fmt(value), 'end', ink, 15, 600);
+    if (key) marks += dragX(key, x(lo), x(hi), x(value), cy, 18);
+  });
+  return marks;
+}
+
 /** @param {any} p @param {ReturnType<typeof models.scales.run>} r */
 export function scalesFigure(p, r) {
-  return svg(240, 'Conditional shift density and the three by three Fisher matrix for group log standard deviations.',
+  return svg(339, 'Conditional shift density and the three by three Fisher matrix for group log standard deviations. Group contrasts sum to zero.',
     text(125, 24, 'Shift density', 'middle', ink, 16, 600)
     + normals(-2.5, 2.5, 194, [
       { m: r.conditionalMean, sd: r.conditionalSD, color: a, dashed: false },
     ], 252)
     + text(368, 24, 'Log-SD information', 'middle', ink, 16, 600)
     + matrixGrid(368, 45, r.fisher, 54)
-    + text(368, 231, 'Groups 1, 2, 3', 'middle', muted));
+    + text(368, 231, 'Groups 1, 2, 3', 'middle', muted)
+    + inputPair(248, -2, 2, [
+      { name: 'Groups 1 and 2', value: r.contrasts[0] },
+      { name: 'Group 3', value: r.contrasts[2], key: 'contrast' },
+    ]));
 }
 
 /** @param {any} p @param {ReturnType<typeof models.information.run>} r */
@@ -323,7 +368,11 @@ export function informationFigure(p, r) {
         + text(470, y0 + 5, fmt(v, i ? 4 : 3), 'end', color, 15, 650);
     });
   });
-  return svg(244, 'Cross term and squared multiple correlation before and after sweeping.', marks);
+  return svg(330, 'Cross term and squared multiple correlation before and after sweeping, with group counts below.',
+    marks + inputPair(240, 0, 20, [
+      { name: 'Group 1 count', value: p.first, key: 'first' },
+      { name: 'Group 2 count', value: p.second, key: 'second' },
+    ]));
 }
 
 /** @param {any} p @param {ReturnType<typeof models.centering.run>} r */
@@ -331,6 +380,8 @@ export function centeringFigure(p, r) {
   const extent = Math.ceil(Math.max(...[...r.raw, ...r.scaled, ...r.contrasts].map(Math.abs)));
   const scale = scaleLinear([-extent, extent], [245, 48]);
   const cols = [74, 247, 420];
+  const nextMode = p.mode === 'mixed' ? 'unit' : p.mode === 'unit' ? 'physical' : 'mixed';
+  let scaledPoints = rect(cols[1] - 52, 5, 104, 248, 'transparent');
   let marks = line(40, scale(0), 454, scale(0), muted, 1, '4 4');
   ['Input', 'Scaled', 'Recentered'].forEach((name, i) => {
     marks += text(cols[i], 22, name, 'middle', ink, 16, 600);
@@ -343,9 +394,14 @@ export function centeringFigure(p, r) {
     const color = [a, c, b][i];
     const values = [u, r.scaled[i], r.contrasts[i]];
     marks += path(linePath(values.map((v, j) => [cols[j], scale(v)])), color, 2.8);
-    values.forEach((v, j) => { marks += dot(cols[j], scale(v), 5, color); });
+    values.forEach((v, j) => {
+      const point = dot(cols[j], scale(v), 5, color);
+      if (j === 1) scaledPoints += point;
+      else marks += point;
+    });
     marks += dot(24 + 155 * i, 280, 5, color)
       + text(38 + 155 * i, 285, 'Group ' + (i + 1) + '   ' + fmt(r.contrasts[i]), 'start', ink, 14, 600);
   });
+  marks += pick('mode', nextMode, scaledPoints);
   return svg(302, 'Three group contrasts through the scaling and recentering steps. Dashed line marks zero.', marks);
 }

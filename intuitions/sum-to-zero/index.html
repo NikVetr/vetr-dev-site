@@ -41,23 +41,46 @@
         <div id="counter"></div>
         <nav aria-label="Move between lessons" id="arrows"></nav>
       </div>
+      <div id="progress" aria-hidden="true"></div>
       <h2 id="question" tabindex="-1"></h2>
       <p class="reading" id="intro"></p>
       <section class="experiment" aria-label="Interactive example">
-        <div id="diagram"></div>
+        <div class="stage">
+          <div id="scenes" role="group" aria-label="Example settings"></div>
+          <div id="diagram"></div>
+          <div class="figure-tools">
+            <span id="gesture"></span>
+            <div class="figure-actions">
+              <button type="button" id="compare" aria-haspopup="dialog">
+                <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="3" width="6" height="12" rx="1"/><rect x="11" y="3" width="6" height="12" rx="1"/></svg>
+                Compare
+              </button>
+              <button type="button" id="zoom" aria-label="Enlarge figure" title="Enlarge figure" aria-haspopup="dialog">
+                <svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
         <div class="instruments">
-          <p id="prompt"></p>
+          <div class="try"><h3>Try it</h3><p id="prompt"></p></div>
           <div id="controls"></div>
+          <div id="playback" hidden>
+            <button type="button" id="play" aria-pressed="false"></button>
+            <button type="button" id="step">Step</button>
+          </div>
+          <dl id="sum" aria-label="Live calculation" hidden></dl>
           <div class="entry-head"><button type="button" id="reset">Reset</button></div>
           <p id="issues" role="alert" hidden></p>
         </div>
-        <p id="caption" aria-live="polite" aria-atomic="true"></p>
+        <div id="caption" aria-live="polite" aria-atomic="true"></div>
       </section>
       <div class="reading text">
         <div id="reasoning" tabindex="-1"></div>
         <section class="recall">
           <h3>Check your intuition</h3>
           <p id="challenge"></p>
+          <div id="choices" role="group" aria-labelledby="challenge"></div>
+          <p id="feedback" role="status"></p>
           <details id="answer"><summary>Show answer</summary><p></p></details>
         </section>
         <p id="source"></p>
@@ -102,6 +125,16 @@
   <dialog id="larger" aria-labelledby="larger-title">
     <div class="dialog-head"><h2 id="larger-title">Figure</h2><form method="dialog"><button>Close</button></form></div>
     <div id="enlarged"></div>
+    <div id="enlarged-note"></div>
+  </dialog>
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <div class="dialog-head"><h2 id="comparison-title">Compare settings</h2><form method="dialog"><button>Close</button></form></div>
+    <p id="compare-intro">Choose two examples or adjust their settings. Check the axes as you compare them. Some figures change scale.</p>
+    <div id="switch-case" role="group" aria-label="Show comparison">
+      <button type="button" aria-pressed="true">Case A</button>
+      <button type="button" aria-pressed="false">Case B</button>
+    </div>
+    <div id="cases"></div>
   </dialog>
   <footer class="site-footer">
     <div class="container footer-row">
@@ -112,7 +145,7 @@
   </footer>
   <details id="tool-help" class="tool-help">
     <summary>Using Sum-to-zero constraints</summary>
-    <p>Choose Full for the derivations or Streamlined for the short version of the same experiment. Open All lessons &amp; papers to find an argument by topic or paper section. Change a slider or enter a value to update the example. Select a figure to enlarge it. Reset restores the current example. Copy the address to share a lesson in the version you’re reading.</p>
+    <p>Choose Full for the derivations or Streamlined for the short version of the same experiment. Open All lessons &amp; papers to find an argument by topic or paper section. Try the examples above a figure, change its controls or use Compare to explore two cases together. The sliders, fields and menus also work by keyboard. Reset restores the starting example. Copy the address to share a lesson in the version you’re reading.</p>
   </details>
 </body>
 </html>

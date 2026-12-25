@@ -5,6 +5,11 @@ import { cloud, histogram, intervals, attempts, rates, traces, modes, rotations 
 export const lessons = [
   {
     id: 'check-draw', title: 'Testing a joint draw',
+    scenes: [
+      { label: 'Shared draw', params: {}, note: 'A high value of A always comes with an equally large drop in B.' },
+      { label: 'Separate draws', params: { mode: 'separate' }, note: 'Each axis keeps its original spread, but the sum now varies from point to point.' },
+      { label: 'More variable B', params: { variance: 4 }, note: 'B now accounts for four fifths of the fixed total on average.' },
+    ],
     brief: String.raw`
       <p>If $A+B=1$ is fixed, every upward move in $A$ requires an equal downward move in $B$. Draw one and calculate the other. The negative covariance makes the variance of the sum zero.</p>
       <p>Independent draws from the two correct marginal distributions break this identity. Check a combination such as the sum, as well as each component.</p>`,
@@ -12,7 +17,12 @@ export const lessons = [
     source: 'Paper 2 · Fig. 1, Fig. 2c–e, Notes 2.4 and 2.8, Table S3',
     intro: String.raw`Fix a single fitted contrast at $A+B=1$. Its two sources start out independent with $A\sim N(0,1)$ and $B\sim N(0,v)$. Each point below is one attempt to put the two contributions back together. We can test this step before fitting anything.`,
     tryIt: 'Switch from joint to independent recovery. Look at the spread along each axis, then at the sum.',
+    gesture: p => p.mode === 'joint' ? 'Tap the plot to draw A and B independently.' : 'Tap the plot to restore the joint draw.',
     figure: cloud,
+    sum(p, r) {
+      const [a, b] = r.points[0];
+      return [['First draw of A', a], ['First draw of B', b], ['First sum', a + b]];
+    },
     caption(p, r) {
       return `Both methods give the same conditional means (${fmt(r.means[0])}, ${fmt(r.means[1])}) and each marginal has variance ${fmt(r.variance)}. ${p.mode === 'joint'
         ? 'Negative covariance cancels both variances. All 96 points lie on the line.'
@@ -35,10 +45,20 @@ export const lessons = [
         <p>Changing scale introduces a <a href="../jacobian-adjustment/">Jacobian</a>. A useful unit test compares the two log densities at corresponding points including that term, then checks the directional derivative against $[f(x+hu)-f(x-hu)]/(2h)$ for a unit direction $u$. Across 105 comparisons covering three parameterizations, absolute log density discrepancies were below $3·10^{-11}$ and derivative discrepancies below $6.3·10^{-7}(1+|D|)$ for finite difference $D$.</p>
         <p>Equal densities can have very different geometries in the sampled variables. On 800 tables with the matched sparse prior, 76 direct population fits, 780 augmented fits and 784 constrained fits passed the expanded checks. Ten population retries timed out. Among 776 paired constrained fits, the median augmented to ordinary constrained rate ratio was 0.976 per chain-second. Extra independent coordinates alone explain little of the gap here.</p>
       </details>`,
+    prediction: {
+      options: ['No, the error is in their dependence', 'Yes, the marginal variances eventually separate'], correct: 0,
+      hint: 'Look along each axis and then along the diagonal A + B.',
+    },
     check: ['Could you detect the bug by simulating more marginal draws?', 'No. Each marginal is exactly correct under either construction. Test a cross-product or the sum within each draw.'],
   },
   {
     id: 'ranks', title: 'Calibration by ranks',
+    scenes: [
+      { label: 'Exact posterior', params: {}, note: 'Even an exact sampler gives an uneven histogram over just 200 experiments.' },
+      { label: 'Prior only', params: { sampler: 'prior' }, note: 'Ranking the effect alone gives a plausible histogram even when the sampler ignores the measurement.' },
+      { label: 'Rank likelihood', params: { sampler: 'prior', statistic: 'likelihood' }, note: 'High ranks reveal how much better the truth predicts its own measurement than the prior draws do.' },
+      { label: 'Too narrow', params: { sampler: 'narrow' }, note: 'The truth often falls outside all 20 draws, piling up counts at both ends.' },
+    ],
     brief: String.raw`
       <p>Simulate a truth and data from the model. Given those data, the truth and exact independent posterior draws are exchangeable. The truth should be equally likely to occupy each rank from $0$ to the number of draws.</p>
       <p>Even an algorithm that ignores the data can reproduce the prior ranks of a coefficient. Ranking the log likelihood asks whether each draw fits its <em>own</em> data as well as the simulated truth does.</p>`,
@@ -46,6 +66,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 1, Note 2.5, Supplementary Figs. 10 and 14',
     intro: String.raw`In each of 200 new experiments, draw an effect $x\sim N(0,1)$ and a measurement $y\sim N(x,1/4)$. Count how many of 20 candidate draws fall below the truth. The resulting rank runs from 0 to 20. This is a small simulation-based calibration experiment.`,
     tryIt: 'Choose prior-only draws. Rank the effect first, then the log likelihood. Where does the truth land?',
+    gesture: p => p.statistic === 'effect' ? 'Tap the histogram to rank the log likelihood.' : 'Tap the histogram to rank the effect.',
     figure: histogram,
     caption(p, r) {
       const interpretation = p.sampler === 'prior'
@@ -70,10 +91,19 @@ export const lessons = [
         <p>Finally, 200 three-factor tables under the restricted generalized double Pareto prior tested 583 recovered population effects among 2,750 quantities. The smallest adjusted p-value was 0.618 by recursion. Approximate Gibbs generation, autocorrelated draws and limited power remain concerns. All seven diagnostic failures stayed in the analysis.</p>
         <p>Intervals covered 94.92% of constrained interactions. Pick the eight largest true magnitudes in each table and coverage fell to 61.1%. Pick eight by the estimated interval bounds and coverage was 94.6%. Only 553 of 1,600 cells overlapped. <a href="#coverage">Selection changes what coverage means.</a></p>
       </details>`,
+    prediction: {
+      options: ['They rule out all sampling errors', 'They can miss incorrect pairing of coefficients'], correct: 1,
+      hint: 'Try ranking a joint quantity that depends on how the terms fit together.',
+    },
     check: ['What can uniform ranks of individual coefficients miss?', 'A sampler could pair coefficients incorrectly. Include joint products, predictive quantities or the data log likelihood. Even correct-looking ranks have limited power with 200 datasets.'],
   },
   {
     id: 'agreement', title: 'Agreement and precision',
+    scenes: [
+      { label: 'Small errors', params: {}, note: 'The orange interval excludes zero yet fits inside the precision band.' },
+      { label: 'More uncertainty', params: { recovered: 0.035 }, note: 'The interval now includes zero and stays entirely inside the band.' },
+      { label: 'Low precision', params: { recovered: 0.09 }, note: 'The same difference looks compatible with zero, but its upper limit exceeds the tolerance.' },
+    ],
     brief: String.raw`
       <p>For two independent runs, the standard error of their difference is $\sqrt{e_1^2+e_2^2}$, where the $e_i$ are Monte Carlo standard errors. The interval shows how much of the observed gap could be simulation noise.</p>
       <p>Containing zero and fitting inside the tolerance answer different questions. A very precise interval can miss zero yet rule out any important discrepancy. A very wide interval can include zero and settle little.</p>`,
@@ -81,6 +111,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 1e, Extended Data Fig. 1, Notes 2.6–2.8, Table S2',
     intro: 'Hold the observations fixed. Compare the same posterior quantile estimated by two independent fits, S2Z and POP. The difference is measured in pooled posterior SDs. Each estimate also has a Monte Carlo standard error (MCSE) from using a finite number of correlated draws.',
     tryIt: 'Keep the difference fixed and increase just one MCSE. Watch the interval cross zero and then escape the blue band.',
+    gesture: 'Drag the orange dot to change the quantile difference.',
     figure: intervals,
     caption(p, r) {
       return `Gray spans show ±1.96 MCSE for each estimate. The orange interval for S2Z minus POP is <strong>[${fmt(r.low, 3)}, ${fmt(r.high, 3)}]</strong>. It ${r.inside ? 'includes' : 'excludes'} zero (z = ${fmt(r.z)}) and ${r.precise ? 'fits inside' : 'extends outside'} the ±0.15 tolerance.`;
@@ -103,10 +134,20 @@ export const lessons = [
         <p>At 64,000 draws per chain the Cauchy comparison missed 24 precision checks. A fresh experiment at 128,000 missed none with integration and four using raw quantiles alone. Integration can reduce noise in a summary while leaving poor exploration untouched.</p>
       </details>
       <p>Even successful fits need available summaries. In a separate comparison of 800 continuous tables, only 665 pairs had both sets of interaction means and variances. A curve ending early there represents missing comparisons.</p>`,
+    prediction: {
+      options: ['Yes, matching decimals establish equivalence', 'No, I need the scale and Monte Carlo uncertainty'], correct: 1,
+      hint: 'Keep the gap fixed and vary the two Monte Carlo errors.',
+    },
     check: ['Two estimates agree to five decimal places. Is that enough?', 'You need the scale of the quantity, the precision of each estimate and evidence that both samplers explored the target. A shared implementation error could also make them agree.'],
   },
   {
     id: 'retries', title: 'Choosing a passing fit',
+    scenes: [
+      { label: 'Passing run', params: {}, note: 'Only seven seconds count toward the POP rate even though the first attempt took another three.' },
+      { label: 'Include retries', params: { clock: 'cumulative' }, note: 'Charging POP for the failed attempt increases the ratio without changing either winner.' },
+      { label: 'Full checks', params: { checks: 'full', clock: 'cumulative' }, note: 'Both centered fits now need another attempt, so partial centering wins on each side.' },
+      { label: 'Entire search', params: { checks: 'full', clock: 'all' }, note: 'Both partial fits still win, but their rates now include every centered attempt.' },
+    ],
     brief: String.raw`
       <p>Compare fits only after checking their draws. A fast failed attempt still costs time. Changing what you check or which attempts you charge can change the winner.</p>
       <p>The rate is effective draws divided by cost. Taking the minimum over parameters asks which quantity limits precision. Expanding the list can lower that minimum, even with identical draws. A rate ratio above $1$ here favors S2Z.</p>`,
@@ -114,6 +155,7 @@ export const lessons = [
     source: 'Paper 2 · Online Methods, Note 3.1 and 3.3, Tables S4–S5, Supplementary Figs. 1–4, 6 and 16–17',
     intro: 'A fit can finish quickly and produce poor draws. Here are four illustrative runs of one model. POP and S2Z each offer two scaling choices. A failed run costs time, a passing run provides draws, and the fastest route to a pass can involve both.',
     tryIt: 'Charge for earlier attempts. Now require full checks. Which scaling choice wins each time?',
+    gesture: 'Tap a run to charge the smallest set of attempts that includes it.',
     figure: attempts,
     caption(p, r) {
       const [s, pop] = r.winners;
@@ -143,10 +185,19 @@ export const lessons = [
         $$\widehat{\mathrm{SE}}(\bar x)=\frac1n\sqrt{\frac{B}{B-1}\sum_b d_b^2}.$$
         <p>Use a $t$ critical value with $B-1$ degrees of freedom, then exponentiate both endpoints. This interval measures uncertainty about the average across simulated datasets. It does not give the spread for an individual future fit.</p>
       </details>`,
+    prediction: {
+      options: ['One method can take cheaper steps', 'A higher step count always implies higher efficiency'], correct: 0,
+      hint: 'What happens when the same number of steps takes half as long?',
+    },
     check: ['Why can a lower ESS per leapfrog still mean a higher ESS per second?', 'A leapfrog can be cheaper in one parameterization. Time also includes costs such as warmup and generating quantities, which retained leapfrog counts omit.'],
   },
   {
     id: 'benchmarks', title: 'Reading the experiments',
+    scenes: [
+      { label: 'Multilevel', params: {}, note: 'Compare the five choices with the partial-only row to see how the available centerings affect the ratio.' },
+      { label: 'Factorial', params: { design: 'tables' }, note: 'The largest gain comes from the four-factor comparison, where 52 tables lack a passing pair.' },
+      { label: 'Multinomial', params: { design: 'counts' }, note: 'Adding the hybrids narrows the advantage of S2Z and raises the number of passing pairs.' },
+    ],
     brief: String.raw`
       <p>Read the point and the pass count together. Each point averages paired rate ratios on a log scale. A ratio of $2$ means twice the effective draws per unit of work for the slowest checked quantity, on that comparison.</p>
       <p>A method can look fast on the subset where it passes. Check which fits qualified, what each side was allowed to try and whether the cost includes every attempt. Try <a href="#retries">charging for retries</a> on one example.</p>`,
@@ -155,6 +206,7 @@ export const lessons = [
     intro: 'On each simulated dataset, which fit gave more information for the work spent? Effective sample size (ESS) estimates how many independent draws would give similar precision. The chart compares the slowest checked quantity on each side. Values above one favor S2Z.',
     tryIt: 'Compare factorial models with multinomial tables. Switch from time to leapfrog steps to remove differences in the cost of a step.',
     figure: rates,
+    gesture: p => p.unit === 'time' ? 'Tap a row to compare per leapfrog instead.' : 'Tap a row to compare per second instead.',
     caption(p, r, brief) {
       if (brief && p.design === 'slopes') return 'The first row uses the full study. The other rows use a subset. For all seven choices, the ratios use <strong>1,188 of the 1,388 passing pairs</strong> timed together.';
       return {
@@ -190,10 +242,19 @@ export const lessons = [
       <details><summary>What changes when we charge for the search?</summary>
       <p>On the same 2,559 direct pairs, allowing three hybrids reduced the per-second ratio from 7.70 to 2.99. Charging every attempted centering instead gave 6.45 and 8.46. On a shared 2,437-table subset fixed partial centering gave 8.63, direct POP 7.83 and the expanded choice 3.06. Holding the tables fixed can even reveal a reversal. On the same 91 four-by-six tables the centered ratio was 9.20 and the non-centered ratio was 0.58.</p></details>
       <p>Local scales can reverse the result even with matched priors. On 424 other tables the population cells had independent Gaussian priors given regularized horseshoe scales. Unequal variances coupled the contrasts, requiring a 19 by 19 covariance factorization per S2Z gradient. After retries the ratio was 0.296 per leapfrog across 413 pairs for 23 available outputs. The archived set excluded local scales, and only 112 pairs ran on the same machine. This is distinct from the <a href="#independent-cells">different-prior comparison</a> in the figure.</p>`,
+    prediction: {
+      options: ['Yes, the ratio is a guaranteed speedup', 'No, it summarizes the pairs that passed'], correct: 1,
+      hint: 'Check how many runs qualified and which choices were timed.',
+    },
     check: ['Can 74 times the minimum ESS rate be read as a 74-fold saving on the next dataset?', 'No. It is a geometric mean among the 348 four-factor pairs that passed, under a specific centering search, hardware and set of outputs. It omits some costs and hides variation across datasets.'],
   },
   {
     id: 'refresh', title: 'Refreshing population effects',
+    scenes: [
+      { label: 'Mixed variation', params: {}, note: 'Fresh draws look noisier than their conditional means, but the slow movement survives.' },
+      { label: 'Hidden persistence', params: { rho: 0.99, share: 0.05 }, note: 'With just 5% of the variance in a persistent mean, long-run variance reaches 10.9 times the independent value.' },
+      { label: 'All fresh noise', params: { rho: 0.99, share: 0 }, note: 'A constant conditional mean leaves the refreshed series independent across iterations.' },
+    ],
     brief: String.raw`
       <p>Write a population effect as a conditional mean plus a random residual. A fresh residual at each step removes dependence from that piece while the retained coordinates follow the original chain.</p>
       <p>If the slow mean carries fraction $f$ of the variance and has lag-one correlation $\rho$, the refreshed effect has correlation $f\rho$. The retained scales still move just as slowly as before.</p>`,
@@ -201,6 +262,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 4c, Note 3.5, Table S6, Supplementary Figs. 5 and 20',
     intro: 'Suppose we already have population draws. At each iteration keep the fitted contrasts and scales, then draw the population effects again conditional on them. This refresh can change the autocorrelation of a coefficient without changing a single retained scale.',
     tryIt: 'Raise persistence to 0.99. Reduce the share of variance in the conditional mean. Follow the slow movement underneath the new noise.',
+    gesture: 'Drag the divider to change how much variance comes from the conditional mean.',
     figure: traces,
     caption(p, r) {
       return `The refreshed series has variance 1 and theoretical lag-one correlation <strong>${fmt(r.lagOne, 3)}</strong>. Long-run variance of its sample mean is ${fmt(r.inflation)} times the independent-draw value. ${p.share === 0 ? 'The conditional mean is constant here.' : 'Averaging the conditional means removes the fresh noise.'}`;
@@ -217,10 +279,19 @@ export const lessons = [
       <h3>Refresh the same fit or choose again?</h3>
       <p>All five POP choices were refreshed on 58 multinomial tables. On the 20 half-Normal scale tables the S2Z/POP rate ratio went from 2.96 to 2.13 after redrawing the selected fit, then to 0.99 after selecting again. Under lognormal scales the reselected ratios were 5.48 and 6.56 on the two grids. The selected POP choice changed on 49 of 58 tables. These rates use original chain times and exclude offline refresh cost.</p>
       <p>A divergence or poor energy diagnostic still disqualified a fit. A failure confined to a replaced coordinate could go away. In the four-factor comparison, refresh raised the minimum over population coefficients for 192 of 348 POP fits. A retained scale limited every one, so the overall minimum never improved within a fit. Reselecting changed just one four-factor POP choice. In the multilevel study only 35 of 1,188 fits had all refreshed coordinates available. Their S2Z/POP ratio after refresh was 3.63 per second. For fixed pairs, checking more POP coordinates could only lower its minimum, so the reported 2.63 per-second ratio across all 1,188 pairs is a lower bound.</p>`,
+    prediction: {
+      options: ['No, every retained scale draw stays the same', 'Yes, fresh residuals make the whole chain independent'], correct: 0,
+      hint: 'Trace what the refresh actually redraws.',
+    },
     check: ['Can refreshing rescue a minimum ESS of 300 set by a retained scale?', 'No. The scale sequence is identical after refresh. Every minimum including it is still at most 300.'],
   },
   {
     id: 'metric', title: 'The HMC metric',
+    scenes: [
+      { label: 'Partial match', params: {}, note: 'The sum oscillates faster than the difference, even with some correlation in the mass matrix.' },
+      { label: 'Diagonal', params: { n: 192, fraction: 0 }, note: 'With 192 replicates the sum oscillates nearly twenty times as fast as the difference.' },
+      { label: 'Exact match', params: { n: 192, fraction: 1 }, note: 'At the same replication both directions now follow the dashed reference.' },
+    ],
     brief: String.raw`
       <p>In coordinates aligned with the sum and difference, the posterior precisions are $1+2n$ and $1$. A unit mass makes the well-measured sum oscillate much faster. That forces small integration steps in both directions.</p>
       <p>A mass matrix matching the precision equalizes these frequencies. Here one matrix works everywhere. Estimating scales can change the local shape as a sampler moves, and dense matrix operations also take time.</p>`,
@@ -228,6 +299,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 4b, Note 3.6, Table S4',
     intro: String.raw`Give $a$ and $b$ independent standard Normal priors. Each of $n$ measurements of their sum has unit noise variance. The sum gets tightly pinned down while the difference stays free. Hamiltonian Monte Carlo (HMC) must move along both directions with one integration step size.`,
     tryIt: 'Raise the number of measurements. Set the off-diagonal fraction to 0 and then to 1. Watch the two oscillations.',
+    gesture: p => p.fraction === 1 ? 'Tap the exact metric key to return to a diagonal matrix.' : 'Tap the exact metric key to match the two frequencies.',
     figure: modes,
     caption(p, r) {
       return `The correlation of the coefficients is ${fmt(r.correlation, 3)}. The sum oscillates <strong>${fmt(r.frequencyRatio)} times</strong> as fast as the difference. The colored curves show exact continuous motion from unit displacement at rest. The dashed curves show perfect matching.`;
@@ -250,10 +322,19 @@ export const lessons = [
       <p>The paper varied replication and grid size in 12 Gaussian tables, comparing the grand mean and one cell difference with reference moments. With known scales, median POP/S2Z cumulative leapfrogs fell from 11.75 with diagonal adaptation to 1.19 with dense adaptation and 1.001 with the exact metric. Additional checks on individual effects raised the first number to 17.47 through retries.</p>
       <p>When estimating scales, dense adaptation reduced the analogous ratio from 17.57 to 1.92. Across 2,190 other tables with both S2Z metrics passing, diagonal S2Z delivered 0.78 times the minimum ESS per leapfrog of dense S2Z but 3.91 times as much per second. Choice of clock matters even within one parameterization.</p>
       <p>Across 2,200 Gaussian and Poisson tables, diagonal partially centered S2Z passed on every table, dense POP with two centering options on 1,452. The paired S2Z/POP ratios were 32.87 per second and 8.59 per retained leapfrog. Those figures combine the effects of coordinates, scaling options, and metric.</p></details>`,
+    prediction: {
+      options: ['A dense metric always removes the advantage', 'The example has a fixed shape that can be matched everywhere'], correct: 1,
+      hint: 'Ask whether one matrix can describe a posterior whose scale changes from draw to draw.',
+    },
     check: ['Why can perfect matching here coexist with a large S2Z advantage elsewhere?', 'The example has one known, constant precision. Learning a large covariance takes work and a single metric may poorly describe regions with different scales.'],
   },
   {
     id: 'integrate', title: 'Integrating Gaussian effects',
+    scenes: [
+      { label: 'Balanced cells', params: {}, note: 'Equal cell sizes align the rotated ellipse with the axes, making sum and difference independent.' },
+      { label: 'Sparse first cell', params: { n: 1, m: 40 }, note: 'The noisier first cell contributes with the same sign to both coordinates, tilting the ellipse upward.' },
+      { label: 'Sparse second cell', params: { n: 40, m: 1 }, note: 'Swapping the counts reverses the tilt because cell two enters the difference with a minus sign.' },
+    ],
     brief: String.raw`
       <p>The shared row effect points along the sum. In the difference it cancels. With equal cell sizes the measurement errors also give zero covariance between the sum and difference, making the two Gaussian coordinates independent.</p>
       <p>With unequal sizes the leftover covariance is half the difference in error variances for $(y_1+y_2)/\sqrt 2$ and $(y_1-y_2)/\sqrt 2$. We can still integrate the Gaussian effects by keeping that covariance.</p>`,
@@ -262,6 +343,7 @@ export const lessons = [
     intro: 'Subtract the known column effects and intercept from two cell means in one row. The residual means share a random row effect. On the left, the horizontal and vertical coordinates are cells 1 and 2. On the right they are the normalized sum and difference. The ellipses describe the same Gaussian distribution in two coordinate systems.',
     tryIt: 'Make the two cell sizes very different, then equal again. Which rotation separates the two sources of variation?',
     figure: rotations,
+    gesture: 'Drag either sample size to tilt the blue ellipse.',
     caption(p, r) {
       return `The rotated correlation is <strong>${fmt(r.correlation, 3)}</strong>. ${r.contrastWeight === null
         ? 'Unequal measurement variances couple the sum and the contrast, even after the shared row deviation cancels out of the difference.'
@@ -286,6 +368,10 @@ export const lessons = [
       <h3>What remains of the efficiency gain?</h3>
       <p>After integrating rows and cells, the grouped comparison sampled columns and an intercept in POP or their grand mean and contrasts in S2Z. It used NumPyro on 1,000 tables, including unequal and missing cells. The minimum over common observed predictors and scales gave 1.17 times the ESS per second for S2Z on 992 paired passes. Including recovery and just-in-time compilation brought the ratio to 0.99.</p>
       <p>On complete balanced grids full integration took less cumulative chain time than the fastest passing S2Z alternative on 352 of 360 tables. Comparing only final attempts gave 360 of 360. The Gaussian assumptions buy that shortcut. Count likelihoods usually leave an integral that no longer factors this way.</p>`,
+    prediction: {
+      options: ['No, keep the covariance in the calculation', 'Yes, the tilted ellipse rules it out'], correct: 0,
+      hint: 'A correlated Gaussian can still be integrated. What did equal cell sizes simplify?',
+    },
     check: ['With unequal cell sizes, is Gaussian marginalization impossible?', 'No. The simple common eigenbasis generally fails. Row-wise integration still works in this design, and a full Gaussian covariance calculation is possible at greater cost.'],
   },
 ];

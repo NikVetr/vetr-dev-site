@@ -17,7 +17,7 @@ tutorial({
   steps: [
     {
       target: '#diagram', title: 'Start with the figure', reveal: ['#prompt'],
-      text: '<p>Read the experiment just below the figure. Which marks do you expect to move? Select the figure to enlarge it.</p>',
+      text: '<p>Choose an example above the figure. Look below it for a way to change the plot directly. <b>Compare</b> lets you try two settings together.</p>',
     },
     {
       title: 'Test your prediction', reveal: ['#controls', '#caption', '#issues'],
@@ -42,8 +42,8 @@ tutorial({
       },
     },
     {
-      target: '#answer summary', title: 'Check your reasoning', reveal: ['#challenge'], result: '#answer',
-      text: '<p>Try answering the question, then select <b>Show answer</b>.</p>',
+      target: '#answer summary', title: 'Check your reasoning', reveal: ['#challenge', '#choices', '#feedback'], result: '#answer',
+      text: '<p>Pick a prediction for a hint or explanation. You can also select <b>Show answer</b>.</p>',
       done: { when: () => document.getElementById('answer').hasAttribute('open'), watch: '#answer' },
       reaction: 'Compare the explanation with your prediction.',
     },

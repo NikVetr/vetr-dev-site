@@ -20,12 +20,17 @@ function run(lesson, options = {}) {
 /** @param {number} x @param {number} y */
 const close = (x, y) => assert.ok(Math.abs(x - y) < 1e-10, x + ' ≠ ' + y);
 
-test('each lesson and control endpoint returns valid JSON and a labeled figure', () => {
+test('every lesson, example and control endpoint returns valid JSON and a labeled figure', () => {
   const lessons = [...one, ...theory, ...computing, ...evidence];
   assert.deepEqual(lessons.map(l => l.id), Object.keys(models));
   assert.equal(lessons.length, 36);
   for (const lesson of lessons) {
-    const cases = [{}];
+    const { scenes, prediction } = lesson;
+    assert.ok(scenes.length >= 2 && scenes.every(s => s.label && s.note), lesson.id);
+    assert.equal(new Set(scenes.map(s => s.label)).size, scenes.length);
+    assert.deepEqual(scenes[0].params, {});
+    assert.ok(prediction.hint && prediction.options.length >= 2 && prediction.options[prediction.correct], lesson.id);
+    const cases = scenes.map(s => s.params);
     for (const [key, spec] of Object.entries(models[lesson.id].controls)) {
       for (const value of 'options' in spec ? Object.keys(spec.options) : [spec.min, spec.max]) cases.push({ [key]: value });
     }
@@ -38,6 +43,15 @@ test('each lesson and control endpoint returns valid JSON and a labeled figure',
       assert.equal(JSON.stringify(submit({ entry, params }).result), json);
       const fig = lesson.figure(params, result);
       assert.match(fig, /role="img" aria-label="[^"]+"/);
+      if (lesson.sum) {
+        const [[, x], [, y], [, total]] = lesson.sum(params, result);
+        close(x + y, total);
+      }
+      if (scenes.some(s => s.params === options)) {
+        const hint = typeof lesson.gesture === 'function' ? lesson.gesture(params, result) : lesson.gesture;
+        assert.ok(hint, lesson.id);
+        assert.match(fig, /data-(drag|pick)=/, lesson.id);
+      }
       for (const brief of [false, true]) {
         assert.doesNotMatch(fig + lesson.caption(params, result, brief), /NaN|undefined|Infinity/, lesson.id);
       }

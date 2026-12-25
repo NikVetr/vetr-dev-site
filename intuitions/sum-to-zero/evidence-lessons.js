@@ -1,4 +1,4 @@
-import { svg, text, line, dot, rect, path, fmt } from './figure.js';
+import { svg, text, line, dot, dragX, pick, rect, path, fmt } from './figure.js';
 
 const blue = 'var(--a)', orange = 'var(--b)', ink = 'var(--ink)', muted = 'var(--muted)';
 const sky = 'var(--a-soft)', peach = 'var(--b-soft)', grid = 'var(--grid)';
@@ -12,6 +12,11 @@ const label = (x, y, label, anchor = 'start') => text(x, y, label, anchor, ink, 
 export const lessons = [
   {
     id: 'signals',
+    scenes: [
+      { label: 'Two cubes', params: {}, note: 'Across consecutive slices, the signs reverse and the lower-order logit contrasts stay fixed.' },
+      { label: 'More counts', params: { counts: 'many' }, note: 'The standard error falls below half its original value while the two signal sizes stay fixed.' },
+      { label: 'Twelve cubes', params: { pattern: 'dense' }, note: 'Six times as many cells are active, yet each occupied line still balances to zero.' },
+    ],
     brief: String.raw`
       <p>Pick two levels per axis and flip the sign whenever you cross an edge of the cube. Each effect now has a partner that cancels it along every axis. In three dimensions this takes at least $2^3$ entries.</p>
       <p>The paper holds these planted effects fixed as the counts change. Standard errors shrink roughly like $1/\sqrt n$, so the same signal becomes easier to distinguish from noise.</p>`,
@@ -20,6 +25,7 @@ export const lessons = [
     source: 'Paper 2 · Figs. 2 and 5, Note 4.1–4.2 and 4.6, Table S9',
     intro: 'Imagine adding a surprise to one cell of a table. That changes the averages along three axes. Can we add other surprises that cancel all those changes while leaving a pattern visible in the individual cells?',
     tryIt: 'Follow one square into the next slice. Increase the count and watch which quantities change.',
+    gesture: p => 'Tap the grid to switch to ' + (p.pattern === 'sparse' ? 'twelve cubes.' : 'two cubes.'),
     figure(p, r) {
       let marks = '';
       for (const [k, cells] of r.slices.entries()) {
@@ -54,7 +60,8 @@ export const lessons = [
       return svg(525, `Nine slices of the interaction. ${r.active / 8} alternating cubes, half weak and half strong. Median standard error ${fmt(r.medianSE, 3)}.`,
         cube + '<g transform="translate(0,109)">' + label(13, 21, '6 × 8 slices') + text(187, 21, '+ positive', 'start', blue, 15, 650)
         + text(295, 21, '− negative', 'start', orange, 15, 650) + rect(406, 9, 13, 13, grid, 2) + text(465, 21, 'zero', 'end', muted)
-        + marks + line(13, 320, 466, 320) + '</g>');
+        + pick('pattern', p.pattern === 'sparse' ? 'dense' : 'sparse', rect(5, 32, 470, 374, 'transparent') + marks)
+        + line(13, 320, 466, 320) + '</g>');
     },
     caption(p, r, brief) {
       if (brief) return 'The signs mark <strong>' + r.active + '</strong> planted cells. The larger signs show stronger signals. The median baseline standard error is <strong>' + fmt(r.medianSE, 3) + '</strong> logits.';
@@ -81,10 +88,19 @@ export const lessons = [
       $$x=z-DW(W^\top DW)^{-1}W^\top z.$$
       <p>Multiplying by $W^\top$ gives zero. The residual is uncorrelated with $W^\top z$ and hence independent under this Normal law. This is the conditional draw. Ordinary centering omits the variance weights. Four Gibbs chains each contributed 25 draws spaced 200 iterations apart after 2,000 discarded iterations.</p>
       <p>How concentrated is the interaction? Set $w_i=x_i^2/\sum_j x_j^2$. For $k$ equal contributions, $1/\sum_i w_i^2=k$. The median effective count was 91.4 for the retained restricted draws and 112.1 after adding random margins. Projected Normal and projected independent GDP draws gave 145.9 and 19.2. All these continuous priors assign probability zero to an exact zero.</p></details>`,
+    prediction: {
+      options: ['Standard errors fall to one quarter', 'Standard errors stay fixed', 'Standard errors fall to half'], correct: 2,
+      hint: 'How does the standard error scale with the square root of the sample size?',
+    },
     check: ['What happens if you quadruple the sample size at fixed baseline probabilities?', 'Every expected count quadruples, halving the reference standard errors at that sample size. The planted effects still use the original five-count reference.'],
   },
   {
     id: 'calls',
+    scenes: [
+      { label: 'Minimum size', params: {}, note: 'B is almost certainly negative but has the highest risk of falling short of the required magnitude.' },
+      { label: 'Sign only', params: { threshold: 0 }, note: 'B rises to third place and all six calls fit the same average risk budget.' },
+      { label: 'Wider budget', params: { budget: 16 }, note: 'E joins the list because the first three calls keep the average below 16%.' },
+    ],
     brief: String.raw`
       <p>Choose the more probable direction beyond the requested magnitude. The remaining probability is the risk of a mistaken call. Sort by risk and take the longest list whose average risk fits the budget. Expectations add even when the cells are dependent.</p>
       <p>The planted experiment grades a call as false if the sign is wrong or the true size is below $\delta/2$. A tiny effect with an unmistakable sign can still fail that test.</p>`,
@@ -93,6 +109,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 5a,b, Note 4.3, Table S7, Supplementary Figs. 14–15',
     intro: 'A tiny effect can be almost certainly negative. Calling it negative may still mislead someone who cares only about changes larger than half a reference standard error. Here are six illustrative Normal posteriors in units of that reference, δ.',
     tryIt: 'Set the minimum magnitude to zero, then raise it to 0.5. Track cell B in the ranking.',
+    gesture: 'Drag the budget until the next row qualifies.',
     figure(p, r) {
       let marks = label(12, 21, 'Cell') + label(66, 21, 'Mean ± SD') + label(205, 21, 'Risk')
         + label(348, 21, 'Mean risk', 'end') + label(464, 21, 'Decision', 'end');
@@ -106,7 +123,10 @@ export const lessons = [
           + text(460, y + 5, row.call ? (row.mean > 0 ? 'Report +' : 'Report −') : 'Skip', 'end', row.call ? ink : muted, 15, 600);
         marks += rect(255, y + 10, 90, 3, grid) + rect(255, y + 10, row.average * 90, 3, row.call ? blue : orange);
       }
-      return svg(278, `Cells ranked by error risk. Report ${r.count} at ${percent(r.expectedFDP)} posterior expected false discovery proportion.`, marks);
+      const x = 155 + 12.5 * (p.budget - 1);
+      marks += label(12, 299, 'Budget ' + p.budget + '%') + line(155, 294, 455, 294, grid, 4)
+        + line(155, 294, x, 294, blue, 4) + dot(x, 294, 5, blue) + dragX('budget', 155, 455, x, 294, 18);
+      return svg(315, `Cells ranked by error risk. Report ${r.count} at ${percent(r.expectedFDP)} posterior expected false discovery proportion.`, marks);
     },
     caption(p, r) {
       const next = r.ranked[r.count];
@@ -132,10 +152,19 @@ export const lessons = [
       <p>The original hierarchical Normal model pools all 432 population cells under one three-way scale, changing the lower-order prior as well. Its signed power was 34.0%. To isolate shrinkage, the paper refit restricted GDP and a Normal prior on the 280 interaction coordinates with the same lower-order priors and matched expected log interaction norm. The log scale priors had unit variance and means $-0.76744$ and $-0.62730$, respectively.</p>
       <p>With broader diagnostics, 78 GDP and 92 matched Normal fits passed immediately. All 30 retries passed. Labelled calibration gave power of 42.5% versus 33.3% initially, then 51.9% versus 36.6%. The paired gain after retries was 15.38 percentage points (95% interval 13.19 to 18.69). A failed fit counts as zero for both power and FDP. A separate post hoc rule required the central 90% interval to clear the practical threshold. Each exact interval then implies at most 5% risk per call. GDP found 678 of 1,600 with no observed errors.</p>
       <p>Independent GDP on population cells changes both the prior and fitting procedure. Project its draws to score the same interaction. Of 100 fits, 82 passed initially and 99 after a retry. With the practical mean-risk rule after retries, restricted versus independent GDP had power 55.4% versus 47.1% and mean FDP 14.2% versus 9.8%. The power gain came with more errors.</p></details>`,
+    prediction: {
+      options: ['Yes, other calls can bring down the average', 'No, each risk must be at most 10%'], correct: 0,
+      hint: 'Inspect the individual and running risks in the last selected row.',
+    },
     check: ['Can a reported cell have a risk above 10% under a 10% budget?', 'Yes. The budget applies to the average. At the default settings C has about 12% risk, but A and D bring the average below 10%.'],
   },
   {
     id: 'screening',
+    scenes: [
+      { label: 'Test zero', params: {}, note: 'Forcing the interaction to zero moves both diagonal counts down by the same amount.' },
+      { label: 'Near the estimate', params: { target: 0.38 }, note: 'The two tables nearly match at the bottom of the deviance curve.' },
+      { label: 'Empty first cell', params: { count: 0 }, note: 'The half-count keeps the estimate finite and the fitted changes now run in the opposite direction.' },
+    ],
     brief: String.raw`
       <p>Give every cell half an extra count to keep logarithms finite. To reach a particular log odds ratio with the least loss in likelihood, move the adjusted counts along the pattern $(+1,-1,-1,+1)$. This keeps all the margins fixed.</p>
       <p>The farther the best restricted fit falls below the unrestricted likelihood, the stronger the evidence against that restriction. The study first screened whole tables, then ranked cells by the loss at zero.</p>`,
@@ -144,6 +173,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 5a, Note 4.3 and 4.5, Extended Data Fig. 7, Supplementary Fig. 13',
     intro: 'A likelihood ratio compares the best fit to the best fit under a restriction. Try a two-by-two table where a single interaction is one quarter of the log odds ratio. The paper uses the same calculation on larger tables.',
     tryIt: 'Move the hypothesized interaction toward the estimate. Then set the upper left count to zero and look at the half-count correction.',
+    gesture: 'Drag the orange dot along the curve or tap an axis value.',
     figure(p, r) {
       const peak = Math.max(r.curve[0].deviance, r.curve[100].deviance);
       /** @param {number} b */
@@ -163,12 +193,15 @@ export const lessons = [
       for (const d of [0, peak / 2, peak]) {
         marks += line(56, y(d), 452, y(d)) + text(45, y(d) + 5, fmt(d, 0), 'end', muted);
       }
-      for (const v of [-1, -0.5, 0, 0.5, 1]) marks += text(x(v), 292, fmt(v, 1), 'middle', muted);
+      for (const v of [-1, -0.5, 0, 0.5, 1]) {
+        marks += pick('target', v, rect(x(v) - 30, 281, 60, 32, 'transparent') + text(x(v), 301, fmt(v, 1), 'middle', muted));
+      }
       let curve = '';
       for (const {b, deviance} of r.curve) curve += `${curve ? 'L' : 'M'}${x(b)},${y(deviance)} `;
       marks += path(curve, blue, 2.5) + line(x(p.target), y(0), x(p.target), y(r.profile.deviance), orange, 2, '4 3')
-        + dot(x(p.target), y(r.profile.deviance), 5, orange) + label(254, 316, 'Hypothesized interaction', 'middle');
-      return svg(325, `Adjusted estimate ${fmt(r.estimate)}. Deviance at ${fmt(p.target)} is ${fmt(r.profile.deviance)}.`, marks);
+        + dot(x(p.target), y(r.profile.deviance), 5, orange) + dragX('target', x(-1), x(1), x(p.target), y(r.profile.deviance), 18)
+        + label(254, 332, 'Hypothesized interaction', 'middle');
+      return svg(341, `Adjusted estimate ${fmt(r.estimate)}. Deviance at ${fmt(p.target)} is ${fmt(r.profile.deviance)}.`, marks);
     },
     caption(p, r) {
       return `The curve reaches zero at the estimated interaction <strong>${fmt(r.estimate)}</strong>. The dot tests ${fmt(p.target)}. At the null of zero the square root of deviance is ${fmt(r.nullScore)}, the ranking score used in the paper.`;
@@ -192,10 +225,19 @@ export const lessons = [
       <p>With 12 observations per cell and Student $t_5$ errors on a $6^3$ grid, GDP at 5% per-cell sign risk had 42.1% power and 6.6% mean FDP. Likelihood-matched Wald tests with Benjamini–Hochberg at 10% gave 39.9% and 15.6%. That procedure sorts the 216 two-sided p-values and retains ranks through the largest $k$ with $p_{(k)}\le0.1k/216$. The paper also used least-squares tests with pooled error variance. The GDP cutoff and likelihood-matched tests were chosen post hoc.</p>
       <p>A separate calibration sorted $Z$ training scores for exact zeros from largest to smallest and used rank $\lfloor 0.1Z\rfloor+1$ as the cutoff. A 10% false-positive rate means about 20 false calls among 200 nulls, already more than all 16 signals. Mean FDPs were 60.7% and 65.0%.</p>
       <p>On $18\times24$ tables, a balanced $4\times4$ signal had magnitude $4\delta$, with $\delta$ recomputed at each count. At 2.5% per-cell risk and one count per cell, GDP found 786 of 1,600 signals and horseshoe found 842. At five counts only 11 of 100 partially centered GDP fits passed initially. Longer retries increased correct calls from 105 to 1,004, versus 1,114 for horseshoe.</p></details>`,
+    prediction: {
+      options: ['They must have equal observed counts', 'They have the same sign in the contrast'], correct: 1,
+      hint: 'Trace the four signs around the rectangle and check each margin.',
+    },
     check: ['Why do opposite corners change together in the fitted table?', 'The contrast has the same sign on both corners. Moving along that direction preserves the row and column totals, so the fitted counts can meet the new contrast without changing those totals.'],
   },
   {
     id: 'power',
+    scenes: [
+      { label: 'GDP at 10%', params: {}, note: 'Restricted GDP finds just over half of all signals with the correct sign.' },
+      { label: 'GDP at 5%', params: { target: 'five' }, note: 'Halving the target costs restricted GDP 3.5 percentage points of signed power.' },
+      { label: 'Mixture EB at 10%', params: { method: 'Mixture EB' }, note: 'The smallest average error fraction across tables hides a large fraction of errors among pooled calls.' },
+    ],
     brief: String.raw`
       <p>Signed power asks how often the method found a real signal in the right direction. The false discovery proportion (FDP) asks what fraction of its calls were errors. The two fractions have different denominators.</p>
       <p>The mean FDP gives each table a vote and counts zero calls as zero errors. Pooling gives each call a vote. For mixture empirical Bayes (Mixture EB) at the $10\%$ target, a few tables with many wrong calls drive the pooled fraction far above the mean.</p>`,
@@ -204,21 +246,23 @@ export const lessons = [
     source: 'Paper 2 · Fig. 5a, Note 4.3, Table S7, Extended Data Fig. 7a',
     intro: 'In each of 100 simulated tables, 16 of 432 interactions were active. The authors trained each decision rule on other tables with known truth. These are the reported results on held-out tables, at five observations per cell on average.',
     tryIt: 'Lower the target from 10% to 5%. Compare the power each method gives up. At 10%, inspect Mixture EB and compare the two ways to count errors.',
+    gesture: 'Tap a row to inspect that method’s discoveries.',
     figure(p, r) {
       let marks = label(8, 21, 'Procedure') + label(220, 21, 'Signed power', 'middle')
         + label(397, 21, 'Mean FDP', 'middle');
       const end = 44 + r.rows.length * 37;
       for (const [i, row] of r.rows.entries()) {
         const y = 51 + 37 * i;
-        if (i === r.selected) marks += rect(2, y - 17, 476, 34, 'var(--surface-2)', 4) + rect(1, y - 17, 4, 34, ink, 2);
-        marks += text(10, y + 5, row.name, 'start', ink, 14, i === r.selected ? 700 : 500)
+        const highlight = i === r.selected ? rect(2, y - 17, 476, 34, 'var(--surface-2)', 4) + rect(1, y - 17, 4, 34, ink, 2) : '';
+        marks += pick('method', row.name, rect(1, y - 18, 478, 37, 'transparent') + highlight
+          + text(10, y + 5, row.name, 'start', ink, 14, i === r.selected ? 700 : 500)
           + rect(143, y - 6, 2 * row.power, 12, blue, 2)
           + text(308, y + 5, fmt(row.power, 1) + '%', 'end')
           + rect(327, y - 6, 9 * row.meanFDP, 12, orange, 2)
-          + text(472, y + 5, fmt(row.meanFDP, 1) + '%', 'end');
+          + text(472, y + 5, fmt(row.meanFDP, 1) + '%', 'end'));
       }
       const target = 327 + 9 * r.limit;
-      marks += line(target, 30, target, end - 10, ink, 1.5, '4 4')
+      marks += '<g pointer-events="none">' + line(target, 30, target, end - 10, ink, 1.5, '4 4') + '</g>'
         + text(143, end + 9, '0', 'middle', muted) + text(263, end + 9, '60%', 'middle', muted)
         + text(327, end + 9, '0', 'middle', muted) + text(417, end + 9, '10%', 'middle', muted)
         + line(143, end - 8, 263, end - 8, muted) + line(327, end - 8, 417, end - 8, muted);
@@ -253,10 +297,19 @@ export const lessons = [
         <p>These are different models and decision rules. A change in detection power here cannot be attributed to a change of sampling coordinates. The matched-prior comparison in the <a href="#calls">preceding decision example</a> holds the lower-order priors fixed.</p>
       </details>
       <p>Power concerns direction. Even a procedure that finds a strong effect can shrink its size too far. The next experiment checks whether intervals cover the true magnitudes.</p>`,
+    prediction: {
+      options: ['Every table has the same number of signals', 'Every table makes the same number of calls'], correct: 0,
+      hint: 'Distinguish the planted signals from the cells a procedure chooses to report.',
+    },
     check: ['Why can the signed power calculation pool the numerators across these tables?', 'Every table has the same 16 signals. Averaging 100 fractions with equal denominators agrees with pooling them. The numbers of calls can vary greatly.'],
   },
   {
     id: 'coverage',
+    scenes: [
+      { label: 'Before selection', params: {}, note: 'Before selection the GDP intervals cover 496 of 800 strong effects.' },
+      { label: 'Own calls', params: { selection: 'own' }, note: 'GDP keeps all 496 covered effects while dropping 60 misses.' },
+      { label: 'Same cells', params: { selection: 'common' }, note: 'All six procedures now face the same 477 effects, so the denominators agree.' },
+    ],
     brief: String.raw`
       <p>A nominal $90\%$ interval can miss many strong effects if shrinkage pulls them too far toward zero. Counting the many near-zero effects can hide those misses.</p>
       <p>Different methods also select different cells. To separate the effect of selection from the quality of the intervals, give every method the same subset and compare coverage again.</p>`,
@@ -265,13 +318,15 @@ export const lessons = [
     source: 'Paper 2 · Fig. 5c–f, Note 4.4 and 4.6, Table S8',
     intro: 'A method can identify the direction of a strong interaction while underestimating its size. These are reported counts from 100 simulated tables with 16 planted effects and five observations per cell on average. Eight effects per table were strong.',
     tryIt: 'Compare restricted GDP before and after selecting its discoveries. Then require everyone to estimate the same set.',
+    gesture: p => p.selection === 'before' ? 'Tap a bar to keep only each method’s discoveries.' : 'Tap a bar to restore the original evaluation set.',
     figure(p, r) {
       let marks = label(10, 21, 'Interval') + label(135, 21, 'Coverage') + label(464, 21, 'Covered', 'end');
       for (const [i, row] of r.rows.entries()) {
         const y = 65 + i * 42;
-        marks += text(10, y + 5, row.method) + rect(135, y - 6, 180, 12, grid, 3)
+        marks += pick('selection', p.selection === 'before' ? 'own' : 'before', rect(4, y - 18, 470, 36, 'transparent')
+          + text(10, y + 5, row.method) + rect(135, y - 6, 180, 12, grid, 3)
           + rect(135, y - 6, 180 * row.rate, 12, i ? muted : blue, 2)
-          + text(375, y + 5, percent(row.rate), 'end') + text(465, y + 5, `${row.covered}/${row.total}`, 'end');
+          + text(375, y + 5, percent(row.rate), 'end') + text(465, y + 5, `${row.covered}/${row.total}`, 'end'));
       }
       marks += line(297, 45, 297, 296, ink, 1.5, '4 3') + text(297, 39, '90%', 'middle');
       return svg(306, `Strong effects covered by nominal 90% intervals. GDP covers ${r.rows[0].covered} of ${r.rows[0].total}.`, marks);
@@ -299,10 +354,19 @@ export const lessons = [
       <p>The median generating scale was 0.197 on the 18 failed tables and 0.607 on the passes. Mixed-model coverage fell to 83.5% including them. Full Bayes coverage is unknown there. For detection the paper instead kept all 200 tables in calibration and assigned zero discoveries to failed fits. Of 131 tables with strong signals, six therefore contributed zero power for full Bayes. Its signed power was 22.7% versus 19.3%, with a paired gain of 3.39 points (95% interval 1.67 to 5.68).</p>
       <p>The original planted comparison checked reported interactions and scales. Checking sampled coordinates too left S2Z GDP fits on all 600 tables and matched POP on 40. At 16 active cells and five counts, POP used 47.5 chain-hours versus 6.4 for S2Z, with zero POP passes. This measures total cost, so it cannot estimate the rate per successful POP fit. In a separate prior comparison at 96 active cells and 25 counts, restricted minus independent GDP power went from −8.67 points on all tables to +9.65 on the 41 jointly scored. Both eligibility and calibration changed.</p>
       <p>Bootstrap the unit that was independently generated. The paper resampled whole tables in pairs across methods, keeping decisions fixed for 2,000 pointwise draws. For paired power differences it resampled within folds and relearned cutoffs on the original grids, with 1,000 draws for the original analyses and 2,000 for the refits. The central 95% of estimates gives the reported interval. No models were refitted inside these resamples.</p></details>`,
+    prediction: {
+      options: ['Yes, the guarantee transfers to any subset', 'No, the largest effects can be missed more often'], correct: 1,
+      hint: 'Which subset is chosen using the observed data, and which requires knowing the truth?',
+    },
     check: ['Does 90% interval coverage among all detected effects imply 90% among the largest true effects?', 'No. The second calculation uses information unavailable at selection time. Strong shrinkage can leave the largest effects outside their intervals.'],
   },
   {
     id: 'laboratory',
+    scenes: [
+      { label: 'Three labs', params: {}, note: 'The two means have the same center, yet the new lab has a much wider interval.' },
+      { label: 'Twenty labs', params: { labs: 20 }, note: 'The population interval clears zero while uncertainty about a new lab remains substantial.' },
+      { label: 'Dissimilar labs', params: { heterogeneity: 1.25 }, note: 'More variation between labs pulls both centers closer to zero and widens both intervals.' },
+    ],
     brief: String.raw`
       <p>The observed contrast averages over the labs in this study. Recover the population contrast by allowing for the average lab effect. For a new lab, add a fresh effect with variance $v_L$. This is the same step we used to <a href="#recover">predict a sixth school</a>.</p>
       <p>In the full Bayesian analysis, the probability of a positive average in the observed labs exceeded 99.9%. For a new lab it was 77%. The sliders illustrate the mechanism at fixed scales. The study averaged over uncertain scales.</p>`,
@@ -311,14 +375,22 @@ export const lessons = [
     source: 'Paper 2 · Fig. 6a–c, Note 5.1, Tables S10–11, Supplementary Fig. 9',
     intro: 'In the mouse study, a genetic knockout increased average fitted activity across three laboratories. A fourth lab could behave differently. Treat the observed average as known for a moment and vary the amount of lab-to-lab variation.',
     tryIt: 'Increase the number of laboratories. Compare how much the two 95% intervals narrow.',
+    gesture: 'Drag the observed average to shift both distributions.',
+    sum: (p, r) => [
+      ['Variance of mean', r.populationMean.sd ** 2], ['Between labs', p.heterogeneity ** 2],
+      ['New lab variance', r.newLab.sd ** 2],
+    ],
     figure(p, r) {
-      const bound = Math.ceil(Math.max(1, Math.abs(r.mean) + 2 * r.newLab.sd));
+      const bound = Math.ceil(r.weight + 2 * r.newLab.sd);
       /** @param {number} v */
       const x = v => 240 + 205 * v / bound;
-      let marks = line(240, 35, 240, 208, muted, 1.5, '4 4');
+      let marks = line(240, 40, 240, 273, muted, 1.5, '4 4')
+        + label(12, 22, 'Observed average') + text(464, 22, fmt(p.difference), 'end')
+        + line(35, 47, 445, 47) + line(x(-1), 47, x(1), 47, muted, 3)
+        + dot(x(p.difference), 47, 5, ink) + dragX('difference', x(-1), x(1), x(p.difference), 47, 19);
       const rows = [[r.populationMean, blue, 'Population mean'], [r.newLab, orange, 'New lab mean']];
       for (const [i, [d, color, name]] of rows.entries()) {
-        const y = 77 + i * 110;
+        const y = 142 + i * 110;
         marks += label(12, y - 55, name) + text(464, y - 55, `P(positive)  ${percent(d.positive)}`, 'end');
         let curve = '';
         for (let j = -80; j <= 80; j++) {
@@ -328,9 +400,9 @@ export const lessons = [
         marks += line(35, y, 445, y) + path(curve, color, 2.5) + line(x(d.lower), y + 8, x(d.upper), y + 8, color, 5)
           + dot(x(r.mean), y + 8, 5, ink);
       }
-      for (const tick of [-bound, -bound / 2, 0, bound / 2, bound]) marks += text(x(tick), 227, fmt(tick, 1), 'middle');
-      return svg(264, `At fixed scales the population and new lab means share center ${fmt(r.mean)}. Standard deviations are ${fmt(r.populationMean.sd)} and ${fmt(r.newLab.sd)}.`,
-        marks + label(240, 253, 'Knockout minus wild type in SD units', 'middle'));
+      for (const tick of [-bound, -bound / 2, 0, bound / 2, bound]) marks += text(x(tick), 292, fmt(tick, 1), 'middle');
+      return svg(329, `At fixed scales the population and new lab means share center ${fmt(r.mean)}. Standard deviations are ${fmt(r.populationMean.sd)} and ${fmt(r.newLab.sd)}.`,
+        marks + label(240, 318, 'Knockout minus wild type in SD units', 'middle'));
     },
     caption(p, r, brief) {
       if (brief) return 'The SD is <strong>' + fmt(r.populationMean.sd) + '</strong> for the population contrast and <strong>'
@@ -357,10 +429,19 @@ export const lessons = [
         F_5\!\left(\frac{y-m-\sqrt v Z}{s}\right).$$
       <p>EB mode sets $v=0$, retaining the mean while narrowing intervals. FB and EB each covered 340 mice with nominal 95% intervals, 335 in common. Root mean squared errors were 0.623 and 0.654 in log distance. Removing eight locally bred 129/SvEvTac mice in Albany from scoring reversed the comparison to 0.556 and 0.549. The subgroup was identified after examining errors. One EB fold retained an outer Hessian warning.</p>
       <p>The four applications were chosen after exploration. Prediction intervals for score differences in Table S10 use 5,000 paired resamples with predictions fixed. Repeated timing fits on the full data answer a separate question. No short POP fit passed in 180 attempts. Comparing short S2Z to long POP in ten matched blocks gave 12.97 times the minimum bulk ESS per chain-second. A separate equal-length experiment gave 18.58 on different hardware, with longer runs spreading warmup costs over more draws.</p></details>`,
+    prediction: {
+      options: ['Yes, the three means would be known', 'No, a new lab adds its own variation'], correct: 1,
+      hint: 'Try reducing measurement error without collecting data from another lab.',
+    },
     check: ['Would infinitely many mice in these same three labs remove uncertainty about a fourth lab?', 'No. Even if the three contrasts were known exactly, the population mean and the new laboratory deviation would still be uncertain.'],
   },
   {
     id: 'prism',
+    scenes: [
+      { label: 'Two replicates', params: {}, note: 'Pooling pulls line D below zero despite its positive raw mean.' },
+      { label: 'Twice the noise', params: { noise: 2 }, note: 'With noisier measurements the four pooled estimates crowd around the shared mean.' },
+      { label: 'Ten replicates', params: { replicates: 10 }, note: 'The extra measurements give line D enough weight to keep its positive sign.' },
+    ],
     brief: String.raw`
       <p>A noisy line average gets pulled toward the shared response. With $n$ independent replicates the variance of measurement noise in that average falls to $\sigma^2/n$, so the line’s own data carry more weight.</p>
       <p>A test replicate from a known line benefits from previous measurements of that line. To evaluate predictions for an unseen line, leave all its measurements out together.</p>`,
@@ -369,6 +450,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 6d–f, Notes 5.2 and 5.5, Table S10',
     intro: 'For one drug and dose, imagine four cell lines with different average responses. Repeating the experiment can help distinguish measurement noise from real differences between lines.',
     tryIt: 'Increase measurement noise and then add replicates. Watch which line changes sign when the estimates pool.',
+    gesture: 'Choose a replicate count to move the pooled estimates.',
     figure(p, r) {
       /** @param {number} v */
       const x = v => 67 + (v + 3) * 90;
@@ -382,7 +464,13 @@ export const lessons = [
         marks += label(18, y + 5, String.fromCharCode(65 + i)) + line(x(value), y, x(r.pooled[i]), y, muted, 2)
           + dot(x(value), y, 7, orange) + dot(x(r.pooled[i]), y, 5, blue);
       }
-      return svg(277, `Four example cell lines. Weight on each raw mean ${percent(r.weight)}. Pooled estimates ${r.pooled.map((/** @type {number} */ y) => fmt(y)).join(', ')}.`,
+      marks += text(6, 308, 'Replicates', 'start', muted);
+      for (let n = 1; n <= 10; n++) {
+        const x = 104 + (n - 1) * 39;
+        marks += pick('replicates', n, rect(x - 17, 284, 35, 37, p.replicates === n ? ink : grid, 5)
+          + text(x, 308, n, 'middle', p.replicates === n ? 'var(--surface)' : ink));
+      }
+      return svg(328, `Four example cell lines. Weight on each raw mean ${percent(r.weight)}. Pooled estimates ${r.pooled.map((/** @type {number} */ y) => fmt(y)).join(', ')}.`,
         marks + label(240, 266, 'Response in log₂ fold change', 'middle'));
     },
     caption(p, r) {
@@ -404,10 +492,19 @@ export const lessons = [
       <p>Full-data timing gave S2Z 17.4 times the minimum effective sample size per chain-second and 32.4 times per leapfrog in five passing PRISM pairs. Rerunning and checking individual effects left two pairs with gains of 16.81 and 35.09.</p>
       <p>In another comparison the paper replaced Normal interactions of order three and above with restricted GDP, matching expected log norms. This changes five mouse terms and one genotype by location by year term for 1,544 Iowa oat plots in 510 cells. Higher-order variance still contributes to each lower-order scale. The <a href="#shed">conditional recovery argument</a> still applies.</p>
       <p>For these ten-fold comparisons only, whole-sample standardization let test observations influence the scale. Under Student errors the changes in total held-out log score were +1.98 (SE 2.88) for mice and +1.18 (SE 1.40) for oats. Under Gaussian errors they were −0.16 (SE 1.66) and +0.72 (SE 0.80). The SE is the standard deviation of fold differences times $\sqrt{10}$. Under the same sparse prior on both sides, S2Z gains per leapfrog were 4.71 and 1.66 for Student errors, 4.79 and 2.23 for Gaussian errors. Faster sampling alone says little about prediction.</p></details>`,
+    prediction: {
+      options: ['Hold out one well from each line', 'Repeat measurements in every line', 'Hold out every measurement of the test line'], correct: 2,
+      hint: 'Would a training replicate tell the model something about the supposedly unseen line?',
+    },
     check: ['What would be needed to evaluate prediction for a previously unseen cell line?', 'Withhold every measurement for that line, prevent leakage through preprocessing and predict its new line effects. The within-cell folds cannot answer that question.'],
   },
   {
     id: 'shed',
+    scenes: [
+      { label: 'Income gap', params: {}, note: 'The two conditional bars show a gap of about 15 percentage points.' },
+      { label: 'Common shift', params: { shift: 2 }, note: 'The low-income group now dominates the joint table while both conditional bars stay fixed.' },
+      { label: 'Equal odds', params: { shift: 2, interaction: 0 }, note: 'The conditional risks now agree even though the groups have very different shares of the joint table.' },
+    ],
     brief: String.raw`
       <p>Within one income group, dividing the probability of being unable to pay by the probability of that income group cancels any common multiplier. Adding the same shift to both logits therefore leaves the conditional risk unchanged.</p>
       <p>An income-by-response interaction changes the odds within a group. To predict the measured gap in a new survey, allow for sampling noise on both sides. Its standard deviation falls like $1/\sqrt n$ for equal group sizes.</p>`,
@@ -416,6 +513,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 6g–i, Note 5.3, Table S10, Supplementary Fig. 8',
     intro: 'The SHED survey asked whether people could cover an emergency expense of 400 dollars. In this simplified example each income group has two outcomes. A joint model assigns probability to all four combinations. We want the risk of being unable to pay within each group.',
     tryIt: 'Shift both low-income logits together. Then change only the log odds of being unable to pay.',
+    gesture: 'Tap the upper bars to shift income shares or the lower bars to change the odds.',
     figure(p, r) {
       let marks = rect(13, 10, 14, 14, blue, 3) + text(35, 23, 'Can pay')
         + rect(145, 10, 14, 14, orange, 3) + text(167, 23, 'Unable to pay')
@@ -425,9 +523,10 @@ export const lessons = [
         for (const j of [0, 1]) {
           const y = 85 + 38 * i + 123 * j;
           const [no, yes] = j ? [1 - g.unable, g.unable] : g.joint;
-          marks += text(13, y + 5, i ? 'High' : 'Low') + rect(66, y - 10, 266, 20, grid)
+          marks += pick(j ? 'interaction' : 'shift', j ? (p.interaction === 0 ? 1 : 0) : (p.shift === 0 ? 2 : 0),
+            rect(4, y - 18, 470, 36, 'transparent') + text(13, y + 5, i ? 'High' : 'Low') + rect(66, y - 10, 266, 20, grid)
             + rect(66, y - 10, no * 266, 20, blue) + rect(66 + no * 266, y - 10, yes * 266, 20, orange)
-            + text(465, y + 5, j ? `${percent(yes)} unable` : `${percent(no + yes)} total`, 'end');
+            + text(465, y + 5, j ? `${percent(yes)} unable` : `${percent(no + yes)} total`, 'end'));
         }
       }
       return svg(269, `Low and high income groups. Unable to pay within group ${percent(r.groups[0].unable)} versus ${percent(r.groups[1].unable)}.`, marks);
@@ -457,10 +556,19 @@ export const lessons = [
       <details><summary>Check sensitivity and computational cost</summary>
       <p>At 6,000 training respondents, 1,384 gaps were defined. GDP FB and EB coverage rose to 95.01% and 92.85%. Gaussian priors with lognormal scales performed similarly to GDP, while half-Normal scales with the same median narrowed intervals. Across four gap families and two training sizes the paper also compared raw proportions and logistic alternatives. Requiring near-nominal coverage and improved score relative to split Monte Carlo error favored GDP in nine of 24 comparisons, including one of eight against EB.</p>
       <p>Matched GDP timing used the first five splits per size. S2Z and POP passed on five and three splits at 3,000, then three and two at 6,000. Minimum ESS per chain-second favored S2Z by 10.01 and 5.74 on the paired splits. One empty cell differed by −4.11 combined Monte Carlo standard errors, then +0.71 on longer independent runs. Original timings were retained. A separate comparison changed the prior to independent GDP population cells on the POP side. At least one implementation passed on only two of ten splits, versus nine for restricted GDP in S2Z. These fit counts mix a change of model with a change of coordinates.</p></details>`,
+    prediction: {
+      options: ['No, the common factor cancels', 'Yes, changing income shares must change both odds'], correct: 0,
+      hint: 'Move both low-income logits together and inspect the conditional bars.',
+    },
     check: ['Does a term for income alone directly change the fitted conditional odds at fixed coefficients?', 'No. It shifts both outcome logits equally. It can still influence the fitted joint distribution and the composition of a pooled subgroup.'],
   },
   {
     id: 'nhanes',
+    scenes: [
+      { label: '60% older', params: {}, note: 'The older group gets enough weight to make the gradient more negative for women than for men.' },
+      { label: '20% older', params: { older: 20 }, note: 'The weighted gradients coincide even though the two age groups show opposite differences.' },
+      { label: 'All younger', params: { older: 0 }, note: 'Giving all the weight to younger adults reverses the sign of the original comparison.' },
+    ],
     brief: String.raw`
       <p>First calculate the education gradient within each age group. Then give women and men the same age weights. A difference that reverses across ages can change sign as the common weight $w$ changes.</p>
       <p>Compute the difference within each joint draw to keep the dependence among estimates. Individual prediction also includes person-to-person noise, which can mask uncertainty in this group contrast. As in the <a href="#sweep">five schools</a>, decide whose average you want first.</p>`,
@@ -469,6 +577,7 @@ export const lessons = [
     source: 'Paper 2 · Fig. 6j–l, Note 5.4, Table S10, Extended Data Fig. 9',
     intro: 'Consider a difference of differences. Within each sex, subtract mean blood pressure at less than high school from the college mean. Then compare those two education gradients. These illustrative means use two age strata and one survey cycle.',
     tryIt: 'Move from an entirely younger to an entirely older reference population. Find the mix where the two gradients agree.',
+    gesture: 'Drag the blue dot for older women or tap an age group to give it all the weight.',
     figure(p, r) {
       let marks = label(13, 20, 'College minus less than high school (mmHg)');
       /** @param {number} value */
@@ -479,8 +588,10 @@ export const lessons = [
         const top = 62 + i * 68;
         const w = i === 2 ? r.women.gradient : r.means.women[i][1] - r.means.women[i][0];
         const m = i === 2 ? r.men.gradient : r.means.men[i][1] - r.means.men[i][0];
-        marks += label(10, top + 16, name) + line(x(w), top, x(m), top + 22, muted, 2)
+        const row = label(10, top + 16, name) + line(x(w), top, x(m), top + 22, muted, 2)
           + dot(x(w), top, 6, blue) + rect(x(m) - 5, top + 17, 10, 10, orange);
+        marks += i < 2 ? pick('older', i * 100, rect(4, top - 15, 470, 52, 'transparent') + row) : row;
+        if (i === 1) marks += dragX('change', x(-11), x(-1), x(w), top, 17);
       }
       return svg(302, `Weighted gradients of ${fmt(r.women.gradient)} mmHg in women and ${fmt(r.men.gradient)} in men.`,
         marks + dot(133, 282, 6, blue) + text(146, 287, 'Women') + rect(274, 277, 10, 10, orange) + text(292, 287, 'Men'));
@@ -512,6 +623,10 @@ export const lessons = [
       <h3>From five schools to 512 cells</h3>
       <p>In the <a href="#sweep">first experiment</a>, changing the number of pupils changed the pupil average while the fitted school means stayed put. Here the age weights play the same role. You can change the answer simply by changing whom the question is about.</p>
       <p>For a contrast of fitted cells, apply the chosen weights to each joint draw. For a <a href="#laboratory">new laboratory</a> or a <a href="#recover">new school</a>, go one step further. Recover the shared population effects conditional on the fit, then draw the variation unique to the new setting. The zero-sum constraint gives us convenient coordinates. The target of prediction tells us which uncertainty to put back.</p>`,
+    prediction: {
+      options: ['Individual coverage guarantees contrast coverage', 'Individual noise can hide uncertainty in the group means'], correct: 1,
+      hint: 'Which sources of noise disappear when you take the difference of two fitted averages?',
+    },
     check: ['Why can a model predict individual pressure well but give intervals for a contrast that are too narrow?', 'A new observation includes residual noise. A contrast of group means cancels many shared effects and depends on a few variance components. Treating those uncertain scales as fixed can matter far more for the contrast.'],
   },
 ];

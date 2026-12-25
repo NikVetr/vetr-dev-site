@@ -792,6 +792,8 @@ The [36 lessons](sum-to-zero/) cover two December 2026 working manuscripts. Pape
 
 Set `params.lesson` to a lesson ID from the table. It defaults to `sweep`. Omit any controls to use their starting values. A successful request returns the resolved controls in `params` and the quantities used by the figure in `result`. An unknown control, including a control from another lesson, raises a validation error.
 
+To reproduce a chart, choose an example, drag a mark or adjust a field, then copy the output of `window.Intuitions.getRequest()` in the browser console. In **Compare**, select **Use A in lesson** or **Use B in lesson** first. The request below reproduces **Equal enrollment**.
+
 ```json
 {"entry":"sum-to-zero","params":{"lesson":"sweep","shift":0,"pupils":10}}
 ```

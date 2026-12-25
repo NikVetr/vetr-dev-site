@@ -37,3 +37,32 @@ export function fmt(number, digits = 2) {
   const str = number.toFixed(digits);
   return Number(str) === 0 ? (0).toFixed(digits) : str.replace('-', '−');
 }
+
+// The form provides a labeled keyboard equivalent for each of these SVG targets.
+/** @param {string} key @param {string|number} value @param {string} marks */
+export function pick(key, value, marks) {
+  return el('g', { 'data-pick': key, 'data-value': value }, marks);
+}
+
+/**
+ * Keep the value and screen endpoints together. Y and reversed axes use the same
+ * interpolation as X, even when the axis is logarithmic.
+ * @param {string} axis @param {string} key @param {number} min @param {number} max
+ * @param {number} x @param {number} y @param {number} radius @param {string} scale
+ */
+function handle(axis, key, min, max, x, y, radius, scale) {
+  const arrows = 'M-8 -3l-3 3 3 3M8 -3l3 3-3 3';
+  return el('g', { 'data-drag': key, 'data-axis': axis, 'data-min': min, 'data-max': max,
+    'data-scale': scale, transform: `translate(${x} ${y}) rotate(${axis === 'y' ? 90 : 0})` },
+  dot(0, 0, radius, 'transparent') + path(arrows, 'var(--surface)', 4) + path(arrows, 'var(--ink)', 1.7));
+}
+
+/** @param {string} key @param {number} min @param {number} max @param {number} x @param {number} y */
+export function dragX(key, min, max, x, y, radius = 15, scale = 'linear') {
+  return handle('x', key, min, max, x, y, radius, scale);
+}
+
+/** @param {string} key @param {number} min @param {number} max @param {number} x @param {number} y */
+export function dragY(key, min, max, x, y, radius = 15, scale = 'linear') {
+  return handle('y', key, min, max, x, y, radius, scale);
+}
