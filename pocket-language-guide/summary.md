@@ -169,6 +169,11 @@ Sheets, boards and diet settings use both lists to exclude withdrawn phrases whe
 language file is the only one available offline. The pack cache cannot overwrite
 shell files.
 
+Board availability allows one missing phrase per language. Eating Out also
+stays available if the only gaps are the vegetarian and vegan declarations
+and the vegetarian question. Each unavailable button stays disabled, and
+the board reports the number of missing phrases.
+
 Direct studio, quick-export and quiz links register the service worker and cache
 the chosen pair for offline reopening. Quiz saves language data for both
 directions without downloading print fonts. The gallery reads a compact list of

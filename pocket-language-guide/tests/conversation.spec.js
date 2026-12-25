@@ -3330,6 +3330,17 @@ test('a context of your own is made from the list, filled like a board, and dele
   await expect(page.locator('.board-cell-own')).toHaveCount(0);
 });
 
+test('Eating Out keeps working when the vegetarian and vegan options are unavailable @smoke', async ({ page }) => {
+  for (const pair of ['source=en&target=am', 'source=am&target=en']) {
+    await page.goto('/conversation.html?board=food&' + pair);
+    await expect(page.locator('[data-button="veg"]')).toBeDisabled();
+    await expect(page.locator('[data-button="vegan"]')).toBeDisabled();
+    await page.locator('[data-button="contains"]').click();
+    await expect(page.locator('[data-button="isveg"]')).toBeDisabled();
+    await expect(page.locator('[data-button="fish-stock"]')).toBeEnabled();
+  }
+});
+
 test('a stale language download cannot re-enable a withdrawn restriction', async ({ page }) => {
   await fakeVoice(page, 'yo-NG');
   let servedOldPack = false;
