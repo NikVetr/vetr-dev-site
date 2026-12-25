@@ -191,16 +191,25 @@ if (voices.voices.length) {
     { id: 'second', audio: [{ text: 'This phrase is played by the native background service.', locale: 'en', rate: 1 }], delayMs: 15000 }
   ] })`);
   adb('shell', 'input', 'keyevent', '3');
-  await sleep(6000);
+  // A cold speech engine can still be on the first utterance after six seconds.
+  // Observe the transition while HOME is showing and stop immediately on errors.
+  const homeAt = Date.now();
+  const state = () => p.evaluate('Capacitor.Plugins.BackgroundRecitation.getState()');
+  let background = await state();
+  while (background.status === 'playing' && background.index === 0 && Date.now() - homeAt < 20_000) {
+    await sleep(500);
+    background = await state();
+  }
+  const elapsedMs = Date.now() - homeAt;
   const services = adb('shell', 'dumpsys', 'activity', 'services', APP);
-  const background = await p.evaluate('Capacitor.Plugins.BackgroundRecitation.getState()');
   const paused = await p.evaluate('Capacitor.Plugins.BackgroundRecitation.pause()');
   const resumed = await p.evaluate('Capacitor.Plugins.BackgroundRecitation.resume()');
   const stopped = await p.evaluate('Capacitor.Plugins.BackgroundRecitation.stop()');
-  check('native-background-playback', started.status === 'playing' && background.status === 'playing'
-    && background.index === 1 && /RecitationService/.test(services) && /isForeground=true/.test(services)
+  check('native-background-playback', started.status === 'playing' && started.index === 0 && started.id === 'first'
+    && background.status === 'playing' && background.index === 1 && background.id === 'second'
+    && /RecitationService/.test(services) && /isForeground=true/.test(services)
     && paused.status === 'paused' && resumed.status === 'playing' && stopped.status === 'stopped',
-  { started, background, paused, resumed, stopped, foregroundService: /isForeground=true/.test(services) });
+  { started, background, elapsedMs, paused, resumed, stopped, foregroundService: /isForeground=true/.test(services) });
   p.close();
   // After HOME the old activity may be destroyed while adb is attaching.
   // Start the independent persistence checks in a fresh WebView.

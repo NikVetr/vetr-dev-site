@@ -297,7 +297,12 @@ through `Preferences` survives HOME + force-stop + relaunch and an in-place
 where the last session was, BACK there goes up to the gallery, and the board loads
 with the phrase on it; Save a copy opens the Android chooser through `deliver()`
 (Filesystem + Share), and BACK on it returns to the app with no browser download
-behind it; and BACK on the gallery leaves the app. Emulator evidence, not a phone's.
+behind it; and BACK on the gallery leaves the app.
+
+With a local English voice available, the playback check starts a two-phrase
+sequence, switches to HOME and waits up to 20 seconds for the second phrase.
+It records the elapsed time and checks the foreground service, pause, resume and
+stop. The emulator can verify playback state. Listen on a phone to check the audio.
 
 ## iOS, built on the Mac over SSH
 
@@ -321,13 +326,13 @@ iPhone 17 simulator:
 
 | check | result |
 |---|---|
-| first launch from a clean install | 53 cards, `Capacitor.getPlatform()` is `ios` |
-| offline start | all 81 requests of a fresh start answered from the app bundle, no service worker |
-| safe areas | 62pt top and 34pt foot; header and board footer clear of both |
+| first launch from a clean install | choose on-demand downloads, then verify the gallery and the iOS bridge |
+| offline start | all requests on a fresh start answered from the app bundle, no service worker |
+| safe areas | first-launch language chooser, header and board footer clear of the 62pt top and 34pt bottom insets |
 | persistence | a phrase written through `Preferences` survives terminate + launch and a reinstall over itself |
 | relaunch | after a board, terminate + launch opens that pair's contexts |
 | speech | a touch on Speak fires `start` and `end`, 68 voices |
-| keyboard | a touched field takes typing and stays visible above the keyboard; after ✓ the page is back at full height, unscrolled |
+| keyboard | wait for the typed text in the focused field and verify it stays visible above the keyboard. After ✓ the page returns to full height without scrolling |
 | backup | Save a copy writes the file and the system share sheet offers it (Copy, Save to Files) |
 | cancellation | a touch outside the sheet: the plugin reports "Share canceled", no browser download behind it |
 | PDF export | the 742 KB PDF reaches the same sheet (Preview, Markup, Print, Save to Files) |
