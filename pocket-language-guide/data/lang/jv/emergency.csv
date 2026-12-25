@@ -7,7 +7,7 @@ emergency-medical.i-am-injured,Kula tatu,,ˈkulɔ ˈtatu,,,2,jv-agent-v1;ipa=jv-
 emergency-medical.it-hurts-here,Sakitipun wonten mriki,,sakiˈtipʊn ˈwɔntən ˈmriki,,,2,jv-agent-v1;ipa=jv-g2p
 emergency-medical.where-is-a-pharmacy,Apotik wonten pundi?,,aˈpɔtɪʔ ˈwɔntən ˈpʊndi,,,2,jv-agent-v1;ipa=jv-g2p
 emergency-medical.please-take-me-to-a-hospital,"Nyuwun tulung, kula dipunbekta dhateng rumah sakit",,"ˈɲuwʊn ˈtulʊŋ, ˈkulɔ dipʊnbəʔˈtɔ ˈɖatəŋ ˈrumah ˈsakɪt",,,2,jv-agent-v1;ipa=jv-g2p
-emergency-medical.i-feel-unwell,Badan kula mboten sekéca,Kula mriyang,ˈbadan ˈkulɔ ˈmbɔtən səˈketʃɔ,,,2,jv-agent-v1;ipa=jv-g2p
+emergency-medical.i-feel-unwell,Badan kula mboten sekéca,,ˈbadan ˈkulɔ ˈmbɔtən səˈketʃɔ,,,2,jv-agent-v1;ipa=jv-g2p
 emergency-medical.this-is-an-emergency,Menika darurat!,,məˈnikɔ daˈrurat,,,2,jv-agent-v1;ipa=jv-g2p
 emergency-medical.i-am-having-a-severe-allergic-reaction,Kula ngalami rèaksi alergi ingkang awrat,Anafilaksis,ˈkulɔ ŋaˈlami rɛˈaʔsi alərˈɡi ˈɪŋkaŋ ˈawrat,,,2,jv-agent-v1;ipa=jv-g2p
 emergency-medical.i-cannot-breathe,Kula mboten saged ambegan,Ambegan kula sesek,ˈkulɔ ˈmbɔtən ˈsaɡəd ambəˈɡan,,,2,jv-agent-v1;ipa=jv-g2p
@@ -44,7 +44,7 @@ medical-conditions.my-injector-is-in-my-bag,Suntikan kula wonten ing tas,,sʊnˈ
 medical-conditions.i-am-allergic-to-sulfa-drugs,Kula alergi obat sulfa,Kula alergi sulfonamida,ˈkulɔ alərˈɡi ˈɔbat ˈsʊlfɔ,,,2,jv-agent-v1;ipa=jv-g2p
 pharmacy-symptoms.which-pharmacy-is-open-now,Apotik pundi ingkang bikak sapunika?,,aˈpɔtɪʔ ˈpʊndi ˈɪŋkaŋ ˈbikaʔ sapuˈnikɔ,,,2,jv-agent-v1;ipa=jv-g2p
 pharmacy-symptoms.i-need-medicine-for,Kula mbetahaken obat kanggé {},,ˈkulɔ mbətaˈhakən ˈɔbat ˈkaŋɡe {},,,2,jv-agent-v1;ipa=jv-g2p
-pharmacy-symptoms.i-have-a-fever,Badan kula benter,Kula mriyang,ˈbadan ˈkulɔ bənˈtər,,,2,jv-agent-v1;ipa=jv-g2p
+pharmacy-symptoms.i-have-a-fever,Badan kula bentèr,,ˈbadan ˈkulɔ bənˈtɛr,,,2,jv-agent-v1;ipa=jv-g2p
 pharmacy-symptoms.i-think-i-have-malaria,Kadosipun kula kénging malaria,,kadoˈsipʊn ˈkulɔ ˈkeŋɪŋ malaˈriɔ,,,2,jv-agent-v1;ipa=jv-g2p
 pharmacy-symptoms.i-need-a-malaria-test,Kula mbetahaken tès malaria,Pamriksan rah malaria,ˈkulɔ mbətaˈhakən tɛs malaˈriɔ,,,2,jv-agent-v1;ipa=jv-g2p
 pharmacy-symptoms.i-have-diarrhea,Kula diaré,Mencrèt,ˈkulɔ diˈare,,,2,jv-agent-v1;ipa=jv-g2p

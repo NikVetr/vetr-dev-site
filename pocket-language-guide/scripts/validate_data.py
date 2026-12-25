@@ -269,21 +269,26 @@ def generation_only(provenance):
                              r"(?:;(?:ipa|roman|rule|alt-source)=[^;]+)*", provenance or ""))
 
 
-def check_diet_wording(row, seen, where):
-    """Keep distinct food exclusions distinguishable within a language."""
+def check_critical_wording(row, seen, where):
+    """Flag a shared translation across critical concepts in the same language."""
     cid = row["concept_id"]
-    if not cid.startswith("dietary-needs.no-"):
-        return
     for field in ("text", "text_alt"):
         text = unicodedata.normalize("NFC", row.get(field) or "")
         # Preserve tones and vowel signs. Whitespace and punctuation alone
         # cannot distinguish a peanut restriction from a tree nut restriction.
         key = "".join(c for c in text.casefold() if not c.isspace()
                       and not unicodedata.category(c).startswith("P"))
-        if key:
-            other = seen.setdefault(key, cid)
-            if other != cid:
-                errors.append(f"{where}: {cid} {field} {text!r} repeats {other}")
+        if not key:
+            continue
+        matches = seen.setdefault(key, set())
+        if cid in matches:
+            continue
+        for other in sorted(matches):
+            # Other overlaps may be valid paraphrases and need a reader to decide.
+            exclusions = all(name.startswith("dietary-needs.no-") for name in (cid, other))
+            issues = errors if exclusions else warnings
+            issues.append(f"{where}: {cid} {field} {text!r} repeats {other}")
+        matches.add(cid)
 
 
 def check_phrase_sources(row, where):
@@ -422,7 +427,7 @@ def main():
         errors.append("no concepts found at all")
 
     batch_only = defaultdict(int)
-    diet_wording = defaultdict(dict)
+    critical_wording = defaultdict(dict)
     missing_critical = {}
     for code in ready + partial:
         # Whether this language reads right to left, which decides whether a digit
@@ -540,10 +545,10 @@ def main():
                 section = concepts[cid]["section_id"]
                 check_confidence(row, section, f"{rel}: {cid}")
                 check_phrase_sources(row, f"{rel}: {cid}")
-                check_diet_wording(row, diet_wording[code], f"{rel}:{line}")
-                if (section in SAFETY_CRITICAL and applies_to(concepts[cid], code)
-                        and generation_only(row.get("provenance"))):
-                    batch_only[code] += 1
+                if section in SAFETY_CRITICAL and applies_to(concepts[cid], code):
+                    check_critical_wording(row, critical_wording[code], f"{rel}:{line}")
+                    if generation_only(row.get("provenance")):
+                        batch_only[code] += 1
         warn_unreviewed_ipa(f"lang/{code}", unread)
         # A concept scoped to other languages is not a gap in this one.
         applicable = {cid for cid, c in concepts.items() if applies_to(c, code)}
@@ -657,9 +662,11 @@ def main():
         variant_unread = defaultdict(int)
         for line, row in enumerate(variants, start=2):
             where = f"{rel}:{line}"
-            check_confidence(row, concepts.get(row["concept_id"], {}).get("section_id"), where)
+            concept = concepts.get(row["concept_id"], {})
+            check_confidence(row, concept.get("section_id"), where)
             check_phrase_sources(row, where)
-            check_diet_wording(row, diet_wording[code], where)
+            if concept.get("section_id") in SAFETY_CRITICAL and applies_to(concept, code):
+                check_critical_wording(row, critical_wording[code], where)
             check_ipa(row, f"{where} {row['concept_id']}", variant_unread)
             if row["variant"] not in keys:
                 errors.append(f"{where}: variant {row['variant']!r} is not a key "

@@ -89,21 +89,34 @@ test('a phrase citation needs a URL and its own wording, and only a primary sour
 
 test('different dietary restrictions cannot share a phrase, including in alternatives and variants', () => {
   const output = execFileSync('python3', ['-c', [
-    'from validate_data import check_diet_wording, errors',
+    'from validate_data import check_critical_wording, errors, warnings',
     'seen = {}',
     'def add(key, text, alt=""):',
-    '    check_diet_wording({"concept_id":"dietary-needs.no-" + key, "text":text, "text_alt":alt}, seen, key)',
+    '    check_critical_wording({"concept_id":"dietary-needs.no-" + key, "text":text, "text_alt":alt}, seen, key)',
     'add("peanuts", "Bila karanga", "Bila njugu")',
     'add("peanuts", "Bila njugu")',
     'add("nuts", "Bila korosho wala kokwa", "bila  njugu!")',
     'add("sesame", "Bila karanga")',
-    'check_diet_wording({"concept_id":"dietary-needs.no-nuts","text":"Bila njugu"}, {}, "other pack")',
+    'check_critical_wording({"concept_id":"dietary-needs.no-nuts","text":"Bila njugu"}, {}, "other pack")',
+    'assert not warnings',
     'print("\\n".join(errors))',
   ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
   const errors = output.trim().split('\n');
   assert.equal(errors.length, 2);
   assert.match(errors[0], /no-nuts.*text_alt.*no-peanuts/);
   assert.match(errors[1], /no-sesame.*text.*no-peanuts/);
+});
+
+test('shared symptom wording flags a possible meaning change across critical sections', () => {
+  const output = execFileSync('python3', ['-c', [
+    'from validate_data import check_critical_wording, errors, warnings',
+    'seen = {}',
+    'check_critical_wording({"concept_id":"emergency-medical.i-feel-unwell","text_alt":"Kula mriyang"}, seen, "general")',
+    'check_critical_wording({"concept_id":"pharmacy-symptoms.i-have-a-fever","text":"Kula mriyang."}, seen, "specific")',
+    'assert not errors and len(warnings) == 1',
+    'print(warnings[0])',
+  ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
+  assert.match(output, /i-have-a-fever.*text.*i-feel-unwell/);
 });
 
 test('merging an expansion keeps every section\'s default and every column', () => {

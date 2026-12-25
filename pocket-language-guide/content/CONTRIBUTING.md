@@ -66,9 +66,12 @@ alternate-source tags. Confirm each citation and reviewer record independently.
 Never raise a tier or mark a row reviewed solely to clear a warning.
 
 Keep distinct food exclusions distinguishable. For example, “No nuts” and
-“No peanuts” cannot share an alternate. Validation compares every
-`dietary-needs.no-*` primary, alternate and variant within a language,
-ignoring case, punctuation and spacing while preserving tone and vowel marks.
+“No peanuts” cannot share an alternate. Validation compares the primary
+wording, alternates and variants of applicable critical concepts in each
+language. It ignores case, punctuation and spacing while preserving tone
+and vowel marks. Reusing a phrase for distinct `dietary-needs.no-*`
+exclusions is an error. Other matches prompt a warning so a reader can
+check whether the meanings overlap in context.
 
 ## Register
 
