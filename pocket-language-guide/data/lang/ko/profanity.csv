@@ -1,6 +1,7 @@
 concept_id,text,text_alt,romanization_rr,ipa,literal,note,confidence,provenance
 profanity.oh-my-god,세상에!,,sesange!,sesaŋe,to the world,mild shock,1,profanity-v1;src=NIKL-StdKor;ipa=rr
 profanity.damn,젠장!,,jenjang!,tɕendʑaŋ,damn it,mild,1,profanity-v1;src=NIKL-StdKor;ipa=rr
+profanity.expletive,빌어먹을!,,bireomeogeul!,piɾʌmʌɡɯl,damn it,coarse interjection of frustration,1,profanity-v1;src=https://krdict.korean.go.kr/eng/dicSearch/SearchView?ParaWordNo=60693&nation=eng;register=https://encykorea.aks.ac.kr/Article/E0039349;ipa=rr
 profanity.strong-expletive,씨발!,,ssibal!,s͈ibal,very strong,Korea's commonest swear,1,profanity-v1;src=NIKL-Urimalsaem;ipa=rr
 profanity.intensifier,개-,,gae-,kɛ,Fucking -,"prefix: damn -, gae-joha; coarse",1,profanity-v1;src=NIKL-Urimalsaem;ipa=rr
 profanity.frustration,이건 쓰레기예요,,igeon sseuregiyeyo,iɡʌn s͈ɯɾeɡijejo,this is garbage,blunt,1,profanity-v1;src=NIKL-StdKor;ipa=rr
