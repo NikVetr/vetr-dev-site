@@ -59,9 +59,15 @@ source for the exact wording. Leave unsupported phrases absent and document
 the reason in the concept notes. Seek fluent review before adding these rows.
 
 `npm run validate` checks the declared tier and flags missing critical
-concepts and rows whose provenance contains only a generation tag and
-optional IPA metadata. Confirm each citation and reviewer record independently.
+concepts. It reports primary phrases whose only attribution is a versioned
+batch label, including those with pronunciation, romanization, grammar or
+alternate-source tags. Confirm each citation and reviewer record independently.
 Never raise a tier or mark a row reviewed solely to clear a warning.
+
+Keep distinct food exclusions distinguishable. For example, “No nuts” and
+“No peanuts” cannot share an alternate. Validation compares every
+`dietary-needs.no-*` primary, alternate and variant within a language,
+ignoring case, punctuation and spacing while preserving tone and vowel marks.
 
 ## Register
 

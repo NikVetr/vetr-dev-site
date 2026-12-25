@@ -239,9 +239,26 @@ def check_confidence(row, section, where):
 
 
 def generation_only(provenance):
-    """An alternate's source and an IPA tag say nothing about the primary text."""
-    return bool(re.fullmatch(r"[a-zA-Z-]+-agent-v[0-9]+(?:;(?:ipa|alt-source)=[^;]+)*",
-                             provenance or ""))
+    """A versioned batch label and technical tags provide no primary citation."""
+    return bool(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9-]*-v[0-9]+"
+                             r"(?:;(?:ipa|roman|rule|alt-source)=[^;]+)*", provenance or ""))
+
+
+def check_diet_wording(row, seen, where):
+    """Keep distinct food exclusions distinguishable within a language."""
+    cid = row["concept_id"]
+    if not cid.startswith("dietary-needs.no-"):
+        return
+    for field in ("text", "text_alt"):
+        text = unicodedata.normalize("NFC", row.get(field) or "")
+        # Preserve tones and vowel signs. Whitespace and punctuation alone
+        # cannot distinguish a peanut restriction from a tree nut restriction.
+        key = "".join(c for c in text.casefold() if not c.isspace()
+                      and not unicodedata.category(c).startswith("P"))
+        if key:
+            other = seen.setdefault(key, cid)
+            if other != cid:
+                errors.append(f"{where}: {cid} {field} {text!r} repeats {other}")
 
 
 def check_phrase_sources(row, where):
@@ -379,7 +396,8 @@ def main():
     if not concepts:
         errors.append("no concepts found at all")
 
-    agent_only = defaultdict(int)
+    batch_only = defaultdict(int)
+    diet_wording = defaultdict(dict)
     missing_critical = {}
     for code in ready + partial:
         # Whether this language reads right to left, which decides whether a digit
@@ -518,9 +536,10 @@ def main():
                 section = concepts[cid]["section_id"]
                 check_confidence(row, section, f"{rel}: {cid}")
                 check_phrase_sources(row, f"{rel}: {cid}")
+                check_diet_wording(row, diet_wording[code], f"{rel}:{line}")
                 if (section in SAFETY_CRITICAL and applies_to(concepts[cid], code)
                         and generation_only(row.get("provenance"))):
-                    agent_only[code] += 1
+                    batch_only[code] += 1
         # A concept scoped to other languages is not a gap in this one: the won is
         # only ever on a Korean card, and counting it against Spanish said 755 of
         # 757 about a pack with nothing missing at all.
@@ -547,10 +566,10 @@ def main():
             warnings.append(f"lang/{code}: {len(seen & applicable)} of {len(applicable)} "
                             f"concepts ({100 * len(seen & applicable) // max(1, len(applicable))}%){detail}")
 
-    if agent_only:
-        counts = ", ".join(f"{code}={n}" for code, n in sorted(agent_only.items()))
-        warnings.append(f"{sum(agent_only.values())} safety-critical base rows name only a "
-                        f"generation run for their translation. Check sources and review records ({counts})")
+    if batch_only:
+        counts = ", ".join(f"{code}={n}" for code, n in sorted(batch_only.items()))
+        warnings.append(f"{sum(batch_only.values())} safety-critical base rows name only a "
+                        f"versioned batch for their translation. Check sources and review records ({counts})")
 
     # --- speaker variants -------------------------------------------------
     #
@@ -643,6 +662,7 @@ def main():
             where = f"{rel}:{line}"
             check_confidence(row, concepts.get(row["concept_id"], {}).get("section_id"), where)
             check_phrase_sources(row, where)
+            check_diet_wording(row, diet_wording[code], where)
             if row["variant"] not in keys:
                 errors.append(f"{where}: variant {row['variant']!r} is not a key "
                               f"{code} can produce -- want one of {sorted(keys)}")

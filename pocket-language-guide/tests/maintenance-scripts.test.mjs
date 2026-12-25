@@ -37,6 +37,18 @@ test('translation confidence has a minimum for critical phrases and a defined ra
     ['dietary-needs/1', 'dietary-needs/source', 'greet/source']);
 });
 
+test('metadata and alternate citations cannot stand in for a source for the primary text', () => {
+  const output = execFileSync('python3', ['-c', [
+    'from validate_data import generation_only',
+    'for value in ["el-agent-v1;roman=elot743;ipa=espeak", "nl-med-v1;ipa=espeak",',
+    '              "bn-allergen-v1;alt-source=https://example.org;ipa=reviewed",',
+    '              "ja-gaps-v1;rule=polite", "nl-med-v1;Dictionary, p. 90;ipa=espeak",',
+    '              "el-agent-v1;text-source=https://example.org;roman=elot743", "Dictionary-v2, p. 1"]:',
+    '    print(generation_only(value))',
+  ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
+  assert.deepEqual(output.trim().split('\n'), ['True', 'True', 'True', 'True', 'False', 'False', 'False']);
+});
+
 test('a phrase citation needs a URL and its own wording, and only a primary source clears the batch warning', () => {
   const result = execFileSync('python3', ['-c', [
     'from validate_data import check_phrase_sources, generation_only, errors',
@@ -52,6 +64,25 @@ test('a phrase citation needs a URL and its own wording, and only a primary sour
   assert.match(missing, /^missing: alt-source .*empty text_alt/);
   assert.match(bad, /^bad: text-source .*URL/);
   assert.deepEqual(rest, []);
+});
+
+test('different dietary restrictions cannot share a phrase, including in alternatives and variants', () => {
+  const output = execFileSync('python3', ['-c', [
+    'from validate_data import check_diet_wording, errors',
+    'seen = {}',
+    'def add(key, text, alt=""):',
+    '    check_diet_wording({"concept_id":"dietary-needs.no-" + key, "text":text, "text_alt":alt}, seen, key)',
+    'add("peanuts", "Bila karanga", "Bila njugu")',
+    'add("peanuts", "Bila njugu")',
+    'add("nuts", "Bila korosho wala kokwa", "bila  njugu!")',
+    'add("sesame", "Bila karanga")',
+    'check_diet_wording({"concept_id":"dietary-needs.no-nuts","text":"Bila njugu"}, {}, "other pack")',
+    'print("\\n".join(errors))',
+  ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
+  const errors = output.trim().split('\n');
+  assert.equal(errors.length, 2);
+  assert.match(errors[0], /no-nuts.*text_alt.*no-peanuts/);
+  assert.match(errors[1], /no-sesame.*text.*no-peanuts/);
 });
 
 test('merging an expansion keeps every section\'s default and every column', () => {

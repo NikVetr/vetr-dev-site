@@ -260,8 +260,9 @@ Structural validation does not establish linguistic accuracy. Pronunciation and
 translation review warnings remain editorial work; native-speaker review is needed,
 especially for emergency and allergy phrases. Native device behavior, speech engines
 and platform signing also require their documented device/release checks.
-The confidence check applies to base rows and variants. Validation flags critical
-translation records that identify only a generation batch for the primary
+The confidence check applies to base rows and variants. The validator checks
+that food exclusions have distinct wording even across alternates and variants.
+It flags critical base rows that identify only a versioned batch for the primary
 wording. It checks that primary and alternate citations have a URL and a
 corresponding phrase. A source for an alternate leaves the primary check open.
 Fluent review and pronunciation review require separate evidence.
