@@ -91,18 +91,24 @@ async function page() {
     ws.onerror = () => reject(new Error('Cannot connect to local WebView devtools; exclude localhost from HTTP proxy settings.'));
   });
   let id = 0;
-  /** @type {Map<number,(r:any)=>void>} */ const pending = new Map();
+  /** @type {Map<number,{resolve:(r:any)=>void,reject:(e:Error)=>void}>} */ const pending = new Map();
+  ws.onclose = () => {
+    for (const call of pending.values()) call.reject(new Error('Android WebView disconnected during a device check'));
+    pending.clear();
+  };
   ws.onmessage = (msg) => {
     const d = JSON.parse(String(msg.data));
-    if (d.id && pending.has(d.id)) { pending.get(d.id)?.(d); pending.delete(d.id); }
+    if (d.id && pending.has(d.id)) { pending.get(d.id)?.resolve(d); pending.delete(d.id); }
   };
-  const send = (/** @type {string} */ method, params = {}) => new Promise((resolve) => {
-    id += 1; pending.set(id, resolve); ws.send(JSON.stringify({ id, method, params }));
+  const send = (/** @type {string} */ method, params = {}) => new Promise((resolve, reject) => {
+    if (ws.readyState !== WebSocket.OPEN) return reject(new Error(`WebView disconnected before ${method}`));
+    id += 1; pending.set(id, { resolve, reject }); ws.send(JSON.stringify({ id, method, params }));
   });
   await send('Runtime.enable');
   /** @param {string} expression */
   const evaluate = async (expression) => {
     const r = /** @type {any} */ (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }));
+    if (r.error) throw new Error(r.error.message);
     if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description ?? 'evaluation failed');
     return r.result?.result?.value;
   };
@@ -111,7 +117,8 @@ async function page() {
     await send('Page.navigate', { url: `https://localhost/${path}` });
     for (let i = 0; i < 40; i += 1) {
       await sleep(1000);
-      if (await evaluate(`!!document.querySelector(${JSON.stringify(selector)})`)) return;
+      if (await evaluate(`location.pathname + location.search === ${JSON.stringify('/' + path)}
+        && !!document.querySelector(${JSON.stringify(selector)})`)) return;
     }
     throw new Error(`${selector} never appeared on ${path}`);
   };
@@ -119,15 +126,19 @@ async function page() {
 }
 async function launch() {
   adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
-  await sleep(6000);
   const connected = await page();
-  // The download chooser belongs to first-launch onboarding, not the persistence
-  // checks below. Choose on-demand downloads and leave its preference durable.
-  await connected.evaluate(`(() => {
-    const dialog = document.querySelector('dialog.native-language-setup');
-    if (dialog) dialog.querySelector('button.ghost')?.click();
-  })()`);
-  return connected;
+  // Cold starts can redirect to a saved pair after the WebView attaches.
+  // Wait for the destination before asking the bridge for any native data.
+  for (let i = 0; i < 40; i += 1) {
+    await sleep(1000);
+    const ready = await connected.evaluate(`(() => {
+      document.querySelector('dialog.native-language-setup button.ghost')?.click();
+      return !!document.querySelector('#gallery .card, .board-cell');
+    })()`);
+    if (ready) return connected;
+  }
+  connected.close();
+  throw new Error('Neither the gallery nor a saved board appeared after launch');
 }
 
 const BOARDS = JSON.stringify({
@@ -159,6 +170,19 @@ const plugins = await p.evaluate('Object.keys(Capacitor.Plugins).sort().join(","
 check('launch', /Filesystem/.test(plugins) && /Preferences/.test(plugins) && /Share/.test(plugins)
   && /BackgroundRecitation/.test(plugins), plugins);
 
+// An APK can store a different filename from the one in the web bundle.
+// Ask the same loader as the gallery before the full solve can mask a 404.
+const previews = await p.evaluate(`(async () => {
+  const { firstFace } = await import('/ui/lightbox.js');
+  const pairs = await (await fetch('/packs/gallery.json')).json();
+  return Promise.all(pairs.map(async ([target, source]) => {
+    const svg = await firstFace(target, source);
+    const root = new DOMParser().parseFromString(svg || '', 'image/svg+xml').documentElement;
+    return { target, source, ready: root.localName === 'svg' && !!root.querySelector('text') };
+  }));
+})()`);
+check('starter-previews', previews.length > 0 && previews.every((/** @type {{ready:boolean}} */ p) => p.ready), previews);
+
 // --- native playback, independent of WebView timers while HOME is showing --------
 const voices = await p.evaluate("Capacitor.Plugins.BackgroundRecitation.getVoices({ locale: 'en' })");
 if (voices.voices.length) {
@@ -178,6 +202,9 @@ if (voices.voices.length) {
     && paused.status === 'paused' && resumed.status === 'playing' && stopped.status === 'stopped',
   { started, background, paused, resumed, stopped, foregroundService: /isForeground=true/.test(services) });
   p.close();
+  // After HOME the old activity may be destroyed while adb is attaching.
+  // Start the independent persistence checks in a fresh WebView.
+  stop();
   p = await launch();
 } else {
   const refused = await p.evaluate(`Capacitor.Plugins.BackgroundRecitation.start({ repeat: false,

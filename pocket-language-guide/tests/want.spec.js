@@ -404,7 +404,9 @@ test('folding the picker leaves what the reader was looking at where it was', as
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await expect(page.locator('#gallery')).toHaveAttribute('aria-busy', 'false');
-  await page.evaluate(() => scrollTo(0, 400));
+  // Leave enough scrollback for the actual grid height. Its row count changes
+  // with the languages on offer, the text size and the viewport width.
+  await page.evaluate(() => scrollTo(0, document.querySelector('#want').getBoundingClientRect().height));
   const firstCardTop = () => page.evaluate(() => {
     const header = /** @type {HTMLElement} */ (document.querySelector('.site-header')).getBoundingClientRect().bottom;
     const card = [...document.querySelectorAll('#gallery .card')]
@@ -420,6 +422,33 @@ test('folding the picker leaves what the reader was looking at where it was', as
   const after = await firstCardTop();
   expect(after.id).toBe(before.id);
   expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(() => document.querySelector('#gallery').getAnimations().length)).toBe(0);
+});
+
+test('folding near the page top eases only the distance beyond the available scrollback', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await expect(page.locator('#gallery')).toHaveAttribute('aria-busy', 'false');
+  for (const reduce of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+    const result = await page.evaluate(() => {
+      const toggle = document.querySelector('#want-toggle');
+      const gallery = document.querySelector('#gallery');
+      if (toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+      scrollTo(0, 250);
+      const top = () => gallery.querySelector('.card').getBoundingClientRect().top;
+      const before = top();
+      toggle.click();
+      const animations = gallery.getAnimations();
+      const start = top();
+      for (const a of animations) a.finish();
+      return { before, start, end: top(), scrollY, count: animations.length };
+    });
+    expect(result.scrollY).toBe(0);
+    expect(result.end).toBeLessThan(result.before);
+    expect(result.count).toBe(reduce ? 0 : 1);
+    expect(Math.abs(result.start - (reduce ? result.end : result.before))).toBeLessThanOrEqual(2);
+  }
 });
 
 test('on a phone, scrolling past the picker and back never moves the page under the reader', async ({ page }) => {

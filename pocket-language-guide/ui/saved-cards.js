@@ -14,13 +14,14 @@
 // `ui/platform/store.js`, and goes with Delete everything.
 
 import * as store from './platform/store.js';
-import { loadEdits, saveConfig, saveEdits } from './io.js';
+import { loadEdits, restoreCard } from './io.js';
 import { askConfirm, askText, el } from './board-menu.js';
 import { dialogHead, helpTip } from './dialog.js';
 import { BIN_MARK } from './arrange.js';
 import { number, t, uiLanguage } from './i18n.js';
 import { cardProblems } from '../core/import-validation.js';
 import { MAX_PACKAGE_BYTES } from '../core/personal.js';
+import { readCopyFile, reportFailure, saveCopyFile } from './backup-file.js';
 
 const KEY = 'plg.cards';
 /** How long a card stays in the recycle bin. */
@@ -71,7 +72,7 @@ export function forgetCards() {
 /** A card with a fresh id, in the list. @param {Omit<SavedCard, 'id'|'binned'>} card */
 async function addCard(card) {
   const saved = { ...card, id: `${Date.now().toString(36)}${Math.floor(performance.now()).toString(36)}` };
-  await writeCards([...readCards(), saved]);
+  await store.withRollback([KEY], () => writeCards([...readCards(), saved]));
   return saved;
 }
 
@@ -122,8 +123,11 @@ export function savedCardsSection({ snapshot, name, pairName, known, save }) {
     value: name,
     kind: 'cards-name',
     onSave: async (named) => {
-      const card = await addCard({ ...snapshot(), name: named || name, at: Date.now() });
-      status.textContent = t('cards.saved', { name: card.name });
+      try {
+        const card = await addCard({ ...snapshot(), name: named || name, at: Date.now() });
+        status.classList.remove('speaker-refused');
+        status.textContent = t('cards.saved', { name: card.name });
+      } catch (error) { reportFailure(status, error); }
     },
   }));
   const open = el('button', { type: 'button', class: 'chip', text: t('cards.open') });
@@ -181,7 +185,10 @@ function openSavedCards({ pairName, known, save }) {
     file.addEventListener('change', async () => {
       const chosen = file.files?.[0];
       if (!chosen) return;
-      const got = readExport(await chosen.text());
+      file.value = '';
+      const text = await readCopyFile(chosen, status);
+      if (text === undefined) return;
+      const got = readExport(text);
       const strange = got.ok ? [got.card.target, got.card.source].filter((code) => !known(code)) : [];
       if (!got.ok || strange.length) {
         // The sentence is translated; the reasons under it name keys out of the file.
@@ -191,8 +198,10 @@ function openSavedCards({ pairName, known, save }) {
         status.classList.add('speaker-refused');
         return;
       }
-      const card = await addCard({ ...got.card, at: Date.now() });
-      list(t('cards.imported', { name: card.name }));
+      try {
+        const card = await addCard({ ...got.card, at: Date.now() });
+        list(t('cards.imported', { name: card.name }));
+      } catch (error) { reportFailure(status, error); }
     });
     const binned = cards.filter((card) => card.binned).length;
     const toBin = el('button', { type: 'button', class: 'chip saved-cards-to-bin' });
@@ -204,12 +213,12 @@ function openSavedCards({ pairName, known, save }) {
       shown.length
         ? el('ul', { class: 'saved-card-list' }, shown.map((card) => {
           const load = el('button', { type: 'button', class: 'btn primary', text: t('cards.load') });
-          load.addEventListener('click', () => loadCard(card, pairName));
+          load.addEventListener('click', () => loadCard(card, pairName).catch(error => reportFailure(status, error)));
           const exporting = el('button', { type: 'button', class: 'btn', text: t('cards.export') });
           exporting.addEventListener('click', () => {
             const { id, binned: _, ...rest } = card;
-            save(new Blob([JSON.stringify({ kind: KIND, version: 1, card: rest }, null, 2)], { type: 'application/json' }),
-              `${card.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'card'}.json`);
+            const name = card.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'card';
+            saveCopyFile({ kind: KIND, version: 1, card: rest }, `${name}.json`, readExport, save, status);
           });
           const away = binButton(t('cards.toBin', { name: card.name }));
           away.addEventListener('click', async () => { await changeCard(card.id, { binned: Date.now() }); list(); });
@@ -283,11 +292,8 @@ async function loadCard(card, pairName) {
     });
     if (!ok) return;
   }
-  await Promise.all([
-    saveConfig(card.target, card.source, {
-      spec: /** @type {any} */ (card.spec), finish: card.finish, dpi: card.dpi,
-    }),
-    saveEdits(card.target, card.source, edits),
-  ]);
+  await restoreCard(card.target, card.source, {
+    spec: /** @type {any} */ (card.spec), finish: card.finish, dpi: card.dpi,
+  }, edits);
   location.href = `customize.html?target=${encodeURIComponent(card.target)}&source=${encodeURIComponent(card.source)}`;
 }

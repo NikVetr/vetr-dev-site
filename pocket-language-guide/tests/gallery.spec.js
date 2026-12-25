@@ -339,6 +339,39 @@ test('a language CLDR cannot name falls back to the registry, not to its code',
       .not.toBeCloseTo(drawn.plain, 0);
   });
 
+test('the browser sheet API reports unusable geometry to the caller', async ({ page }) => {
+  await page.goto('/');
+  const error = await page.evaluate(async () => {
+    try {
+      await window.Wanderwart.submit({ target: 'es', source: 'en', settings: { geometry: { pageW: 10 } } });
+      return null;
+    } catch (err) {
+      return [err.code, err.issues[0].path];
+    }
+  });
+  expect(error).toEqual(['invalid_request', 'settings.geometry']);
+});
+
+test('a preview reflects the current speaker within a visit and after a reload', async ({ page }) => {
+  await page.goto('/');
+  const preview = async (/** @type {string} */ word) => {
+    await page.locator('.card[data-lang=es] .card-thumb-button').click();
+    const thumbs = page.locator('dialog.lightbox .lightbox-thumb');
+    await expect(thumbs.first()).toBeVisible();
+    await expect(thumbs.filter({ hasText: word }).first()).toBeAttached();
+    await page.keyboard.press('Escape');
+  };
+  await preview('vegetariano');
+  await page.locator('#site-menu').click();
+  await page.getByRole('radio', { name: 'A woman' }).check();
+  await page.keyboard.press('Escape');
+  await preview('vegetariana');
+  await page.reload();
+  await preview('vegetariana');
+  await page.evaluate(() => localStorage.removeItem('plg.speaker'));
+  await preview('vegetariano');
+});
+
 test('a sheet the reader has looked at is kept across visits', async ({ page }) => {
   // Only the *first* face is a shipped asset. Faces two onward are solved in the
   // browser, and shipping them too would be 50MB gzipped across 420 pairs — so this
@@ -606,4 +639,9 @@ test('under an iPhone’s insets the header stays below the status bar when scro
   expect(Math.abs(scrolled.bar - scrolled.headerBottom)).toBeLessThanOrEqual(1);
   // Clear of the home indicator, and by that much rather than that plus a margin.
   expect(Math.round((await at(1e6)).belowFooter)).toBe(34);
+  await page.locator('#tool-help summary').click();
+  expect(Math.round((await at(1e6)).belowFooter)).toBe(34);
+  const help = await page.locator('#tool-help p').boundingBox();
+  const footer = await page.locator('.site-footer').boundingBox();
+  expect(help.y + help.height).toBeLessThanOrEqual(footer.y);
 });

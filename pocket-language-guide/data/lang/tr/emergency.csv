@@ -50,7 +50,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Nöbetçi eczane nerede?,,nœb�
 pharmacy-symptoms.painkiller,ağrı kesici,,ˈaːɾɯ kesidʒˈɪ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Reçete gerekiyor mu?,,rˈetʃɛtɛ ɟeɾekˈijɔr mʊ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Başım ağrıyor.,,bˈaʃɯm aːɾˈɯjɔr,,,2,tr-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,parasetamol,Parol,paɾasetamˈɔɫ,,,2,tr-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,parasetamol,Parol,paɾasetamˈɔɫ,,,2,tr-agent-v1;text-source=https://behcetuzch.saglik.gov.tr/TR%2C107618/atesli-havale-febril-konvulsiyon.html;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Ne kadar almalıyım?,,nˈɛ kadˈar aɫmaɫˈɯjɯm,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Kusuyorum.,,kusˈujoɾʊm,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,oral rehidrasyon tuzu,ORS,oɾˈaɫ rehɪdrasjˈɔn tuzˈʊ,,,2,tr-agent-v1;ipa=espeak
@@ -61,7 +61,7 @@ pharmacy-symptoms.antihistamine,antihistaminik,alerji ilacı,antihɪstaminˈɪk,
 pharmacy-symptoms.anti-diarrhea-medicine,ishal kesici,loperamid,ɪshˈaɫ kesidʒˈɪ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,{} ile birlikte alınır mı?,,{} ˌilɛ bɪrlɪktˈɛ aɫɯnˈɯr mɯ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Başım dönüyor.,,bˈaʃɯm dœnˈyjɔr,,,2,tr-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofen,Brufen,ibʊprofˈæn,,,2,tr-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofen,Brufen,ibʊprofˈæn,,,2,tr-agent-v1;text-source=https://behcetuzch.saglik.gov.tr/TR%2C107618/atesli-havale-febril-konvulsiyon.html;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Boğazım ağrıyor.,,boːˈazɯm aːɾˈɯjɔr,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Bu ilacı burada alabilir miyim?,,bʊ iɫadʒˈɯ bˈuɾada aɫabilˈɪr mˈijɪm,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,sargı bezi,bandaj,sarɡˈɯ bezˈɪ,,,2,tr-agent-v1;ipa=espeak

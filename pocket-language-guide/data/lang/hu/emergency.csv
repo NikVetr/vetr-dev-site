@@ -50,7 +50,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Hol van ügyeletes gyógyszert�
 pharmacy-symptoms.painkiller,fájdalomcsillapító,,fˈaːjdɑlomtʃillɑpiːtoː,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Kell hozzá recept?,,kˈɛll hˈozzaː rˈɛtsɛpt,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Fáj a fejem,,fˈaːj ˈɑ fˈɛjɛm,,,2,hu-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈɑrɑtsɛtɑmol,,,2,hu-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,,pˈɑrɑtsɛtɑmol,,,2,hu-agent-v1;text-source=https://egeszsegvonal.gov.hu/gyogyszerek-a-z/h/hazi-patika.html;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Mennyit kell bevennem?,,mˈɛɲɲit kˈɛll bˈɛvɛnnɛm,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Hányok,,hˈaːɲok,,,2,hu-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,rehidráló só,,rˈɛhidraːloː ʃˈoː,,,2,hu-agent-v1;ipa=espeak

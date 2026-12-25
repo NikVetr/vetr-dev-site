@@ -13,7 +13,7 @@
 // and it drifted: seven modules were missing, so the studio would have failed with
 // the network off. VERSION is a content hash of those files, so a deploy re-primes
 // the cache without anyone remembering to bump anything.
-const VERSION = 'plg-ed1f5f164dfc';
+const VERSION = 'plg-0575c9925d67';
 const SHELL_CACHE = `${VERSION}-shell`;
 /**
  * **Not version-scoped, deliberately.** The shell has to be replaced wholesale on a
@@ -115,8 +115,18 @@ self.addEventListener('install', (event) => {
     //
     // So the install fails loudly and the reader keeps what they had. The names are
     // still reported, because "the deploy is incomplete" is worth seeing in a console.
-    const results = await Promise.allSettled(files.map((url) => cache.add(url)));
-    const failed = files.filter((_, i) => results[i].status === 'rejected');
+    // Revalidate even when the browser still has a fresh copy from the old shell.
+    const download = async (urls) => {
+      const results = await Promise.allSettled(urls.map((url) => cache.add(new Request(url, { cache: 'no-cache' }))));
+      return urls.filter((_, i) => results[i].status === 'rejected');
+    };
+    let failed = await download(files);
+    // One transient error should not cost another entire installation. Retry
+    // isolated failures once, without repeating hundreds of requests if offline.
+    if (failed.length > 0 && failed.length <= 8) {
+      console.warn('[plg] retrying shell files once:', failed);
+      failed = await download(failed);
+    }
     if (failed.length) {
       console.warn('[plg] shell incomplete, keeping the previous version:', failed);
       // Drop the half-built cache so a later attempt starts clean rather than

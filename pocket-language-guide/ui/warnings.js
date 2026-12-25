@@ -138,8 +138,12 @@ export function createWarnings({ menu, list, count, buttons, onFix }) {
     const keys = new Set(warnings.map(warningText));
     for (const key of absorbed) if (!keys.has(key)) absorbed.delete(key);
     for (const key of pending.keys()) if (!keys.has(key)) pending.delete(key);
+    // The margins have already been corrected and need no interruption.
+    for (const warning of warnings) {
+      if (warning.code === 'margin-below-safe-area') absorbed.add(warningText(warning));
+    }
     renderRecord();
-    const fresh = warnings.filter((w) => !said.has(warningText(w)));
+    const fresh = warnings.filter((w) => !said.has(warningText(w)) && !absorbed.has(warningText(w)));
     said = keys;
     if (fresh.length) {
       const token = Symbol();

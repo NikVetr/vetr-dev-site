@@ -50,7 +50,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Unde este o farmacie de gardă?
 pharmacy-symptoms.painkiller,calmant,,kalmˈant,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Am nevoie de rețetă?,,am nevˈoje de retsˈetə,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Am dureri de cap,,am duɾˈeɾʲ de kˈap,,,2,ro-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofen,pˌaɾatʃˌetamˈol,,,2,ro-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofen,pˌaɾatʃˌetamˈol,,,2,ro-agent-v1;text-source=https://www.anm.ro/_/_RCP/RCP_16897_09.09.26.pdf#page=2;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Cât trebuie să iau?,,kˈɨt trˈebwiˌe sə jˈaʊ,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Vomit,,vomˈit,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,săruri de rehidratare,,səɾˈurʲ de rehˌidratˈaɾe,,,2,ro-agent-v1;ipa=espeak
@@ -61,7 +61,7 @@ pharmacy-symptoms.antihistamine,antihistaminic,,antihˌistamˈinik,,,2,ro-agent-
 pharmacy-symptoms.anti-diarrhea-medicine,antidiareic,,antidjaɾˈeik,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Este sigur să iau asta cu {}?,,jˌeste sˈiɡur sə jˈaʊ ˌasta ku {},,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Mă simt amețit,,mə sˈimt ˌametsˈit,,,2,ro-agent-v1;fix=variants.csv speaker_gender=feminine Mă simt amețită (the same wording);was=text_alt Mă simt amețită (the feminine speaker's form the variant row already serves);rule=the speaker's gender is the variants' to serve -- speaker-variants.md: the feminine parked in text_alt moves to a variant row and text_alt is cleared (as the Russian text_alt pass did);gender-alternatives-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofen,,ˌibuprofˈen,,,2,ro-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofen,,ˌibuprofˈen,,,2,ro-agent-v1;text-source=https://www.anm.ro/_/_RCP/RCP_16897_09.09.26.pdf#page=2;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Mă doare gâtul,,mə dˈɔaɾe ɡˈɨtul,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Pot obține acest medicament aici?,,pot obtsˈine atʃˌest mˌedikamˈent aˈitʃʲ,,,2,ro-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,bandaj,,bandˈaʒ,,,2,ro-agent-v1;ipa=espeak

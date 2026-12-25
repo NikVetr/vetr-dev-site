@@ -52,7 +52,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,Nhà thuốc nào mở ban đê
 pharmacy-symptoms.painkiller,Thuốc giảm đau,,tuə̯c˧˥ zaːm˧˩˧ ɗaw˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Có cần đơn thuốc không ạ?,Có cần toa thuốc không ạ?,kɔ˧˥ kən˨˩ ɗəːn˧ tuə̯c˧˥ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Tôi bị đau đầu,Tôi bị nhức đầu,t̪oj˧ bi˨˩ˀ ɗaw˧ ɗəw˨˩,,,2,vi-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,Paracetamol,Panadol · Hapacol,paɹəsɛtɐmɒl˧,,,2,vi-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,Paracetamol,Panadol · Hapacol,paɹəsɛtɐmɒl˧,,,2,vi-agent-v1;text-source=https://benhviennhitrunguong.gov.vn/wp-content/uploads/2022/02/New-SO-TAY-CHAM-SOC-TRE-MAC-COVID19-TAI-NHA-BENH-VIEN-NHI-TRUNG-UONG-26-FEB_compressed.pdf#page=7;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Uống bao nhiêu ạ?,,uə̯ŋ˧˥ baːw˧ ɲiɛ̯w˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Tôi bị nôn,Tôi bị ói,t̪oj˧ bi˨˩ˀ non˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,Oresol,Gói bù nước điện giải,ɔːsɒl˧,,,2,vi-agent-v1;ipa=espeak
@@ -63,7 +63,7 @@ pharmacy-symptoms.antihistamine,Thuốc chống dị ứng,Thuốc kháng histam
 pharmacy-symptoms.anti-diarrhea-medicine,Thuốc cầm tiêu chảy,Loperamid · Berberin,tuə̯c˧˥ kəm˨˩ t̪iɛ̯w˧ tʃaj˧˩˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Uống chung với {} được không ạ?,,uə̯ŋ˧˥ tʃuŋ˧ vəːj˧˥ {} ɗyə̯c˨˩ˀ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Tôi bị chóng mặt,,t̪oj˧ bi˨˩ˀ tʃɔŋ˧˥ mat̪˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,Ibuprofen,,aɪbjuːpɹəʊfən˧,,,2,vi-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,Ibuprofen,,aɪbjuːpɹəʊfən˧,,,2,vi-agent-v1;text-source=https://benhviennhitrunguong.gov.vn/wp-content/uploads/2022/02/New-SO-TAY-CHAM-SOC-TRE-MAC-COVID19-TAI-NHA-BENH-VIEN-NHI-TRUNG-UONG-26-FEB_compressed.pdf#page=7;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Tôi bị đau họng,,t̪oj˧ bi˨˩ˀ ɗaw˧ hɔŋ˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Ở đây có thuốc này không ạ?,,əː˧˩˧ ɗəɪ˧ kɔ˧˥ tuə̯c˧˥ naj˨˩ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,Băng gạc,Băng y tế,baŋ˧ ɣaːc˨˩ˀ,,,2,vi-agent-v1;ipa=espeak

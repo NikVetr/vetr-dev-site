@@ -217,9 +217,10 @@ export function askText({ label, save, close, onSave, value = '', hint, autocomp
  * @param {string[]} config.chosen  ticked to begin with
  * @param {string} config.save  @param {string} config.close
  * @param {(values:string[]) => void} config.onSave
+ * @param {string} [config.warning]  important information before the choices
  * @param {string} [config.hint]  @param {string} [config.kind]
  */
-export function askChoices({ label, options = [], groups, chosen, save, close, onSave, hint, kind = '' }) {
+export function askChoices({ label, options = [], groups, chosen, save, close, onSave, hint, warning, kind = '' }) {
   /** @type {HTMLInputElement[]} */ const boxes = [];
   const rows = (/** @type {{value:string, label:string}[]} */ list) => list.map((option) => {
     const box = /** @type {HTMLInputElement} */ (el('input', { type: 'checkbox', value: option.value }));
@@ -232,7 +233,8 @@ export function askChoices({ label, options = [], groups, chosen, save, close, o
     : rows(options);
   formDialog({
     kind, title: label, close, save, focus: groups ? undefined : boxes[0],
-    body: [el('fieldset', { class: 'speaker-block' }, [el('legend', { class: 'visually-hidden', text: label }), ...held]),
+    body: [...(warning ? [el('p', { role: 'alert', text: warning })] : []),
+      el('fieldset', { class: 'speaker-block' }, [el('legend', { class: 'visually-hidden', text: label }), ...held]),
       ...hintLine(hint)],
     onSubmit: () => onSave(boxes.filter((b) => b.checked).map((b) => b.value)),
   });

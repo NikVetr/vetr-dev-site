@@ -4,7 +4,7 @@
 Checks the invariants the app relies on and cannot recover from at runtime:
 registry references resolve, every concept has text in every ready language,
 text is NFC, every printed string is drawable by the faces that will draw it, and
-safety-critical sections carry reviewed content.
+safety-critical rows meet the declared confidence threshold.
 """
 import csv
 import itertools
@@ -25,8 +25,7 @@ DATA = ROOT / "data"
 # reader's own language, so it has no speak label and glosses nothing.
 SILENT = {"morse"}
 
-# Wrong content here can cause harm, so machine-unreviewed rows (confidence < 2)
-# are refused outright rather than shown with a caveat.
+# A numeric threshold checks the declared source tier. It cannot verify review.
 SAFETY_CRITICAL = {"emergency-medical", "lost-rescue", "dietary-needs",
                    # Added with the expansion. Every translator was told these
                    # require a verified row, so the gate has to hold them to it.
@@ -57,9 +56,11 @@ def load_faces():
     faces = json.loads((DATA / "fonts/manifest.json").read_text(encoding="utf-8"))["faces"]
     cmaps = {}
     for face in faces:
-        font = TTFont(DATA / "fonts" / f"{face['file']}.ttf", lazy=True)
-        cmaps[face["file"]] = set(font.getBestCmap())
-        font.close()
+        with TTFont(DATA / "fonts" / f"{face['file']}.ttf", lazy=True) as font:
+            cmap = font.getBestCmap()
+            if not cmap:
+                raise ValueError(f"{face['file']}.ttf has no usable Unicode mapping")
+            cmaps[face["file"]] = set(cmap)
     stacks = {base: [f["file"] for f in faces
                      if f["stack"] == base or f["stack"].startswith(base + "-")]
               for base in {f["stack"] for f in faces}}
@@ -226,6 +227,16 @@ def applies_to(concept, code):
     return not only or code in only.split(";")
 
 
+def check_confidence(row, section, where):
+    """Check the same translation threshold for base rows and speaker variants."""
+    value = (row.get("confidence") or "").strip()
+    if value not in {"0", "1", "2", "3"}:
+        errors.append(f"{where} has confidence {value!r}, which is not one of 0-3")
+    elif section in SAFETY_CRITICAL and int(value) < MIN_SAFE_CONFIDENCE:
+        errors.append(f"{where} is in safety-critical section {section!r} with "
+                      f"confidence {value!r} (need >= {MIN_SAFE_CONFIDENCE})")
+
+
 def main():
     scripts = {r["iso15924"]: r for r in load("registry/scripts.csv")}
     languages = {r["bcp47"]: r for r in load("registry/languages.csv")}
@@ -344,6 +355,7 @@ def main():
     if not concepts:
         errors.append("no concepts found at all")
 
+    agent_only = defaultdict(int)
     for code in ready + partial:
         # Whether this language reads right to left, which decides whether a digit
         # in its text is a bidi hazard.
@@ -454,7 +466,7 @@ def main():
                 # reviewer's work from the next regeneration.
                 #
                 # `confidence` deliberately says nothing about this: it is a claim
-                # about who checked the *translation*, and moving it to admit that
+                # about the source tier of the *translation*, and moving it to admit that
                 # the transcription is machine output would both misreport `text` and
                 # trip the safety-critical gate above on every allergy row.
                 if (row.get("ipa") or "").strip():
@@ -476,35 +488,14 @@ def main():
                     errors.append(f"{rel}: {cid} is right-to-left and holds more than "
                                   f"one digit ({text!r}), which will print reversed. "
                                   "Spell it out and move the numeral to text_alt.")
-                # **`confidence` has to parse everywhere, not only in the gated
-                # sections.** The safety gate below reads the column and scores a
-                # malformed cell as -1, so a bad value in one of those six sections
-                # is already an error -- but outside them nothing looked at the
-                # column at all. `data/lang/uz/numbers.csv` carried a whole
-                # provenance sentence there on 67 rows, with the pack's
-                # dictionaries pushed into `provenance` beside it, and it survived
-                # three sweeps of that pack because `numbers-money` is not
-                # safety-critical and so the cell was never read.
-                #
-                # A set rather than an int parse with a range, because the legal
-                # values are few and named: 2 is the ordinary sourced tier that
-                # almost every row claims, 0 is an unsourced placeholder (three
-                # rows, all in `profanity`/`slang`), and the two conlang packs tier
-                # 3 for an attested string against 1 for one composed from attested
-                # morphemes.
-                if row["confidence"].strip() not in {"0", "1", "2", "3"}:
-                    errors.append(f"{rel}: {cid} has confidence "
-                                  f"{row['confidence']!r}, which is not one of 0-3")
+                # Check confidence everywhere to catch shifted CSV columns.
+                # A generation tag identifies a batch but gives no citation.
                 section = concepts[cid]["section_id"]
-                if section in SAFETY_CRITICAL:
-                    try:
-                        conf = int(row["confidence"])
-                    except ValueError:
-                        conf = -1
-                    if conf < MIN_SAFE_CONFIDENCE:
-                        errors.append(f"{rel}: {cid} is in safety-critical section "
-                                      f"{section!r} with confidence {row['confidence']!r} "
-                                      f"(need >= {MIN_SAFE_CONFIDENCE})")
+                check_confidence(row, section, f"{rel}: {cid}")
+                if (section in SAFETY_CRITICAL and applies_to(concepts[cid], code)
+                        and re.fullmatch(r"[a-zA-Z-]+-agent-v[0-9]+(;ipa=[^;]+)?",
+                                         row.get("provenance") or "")):
+                    agent_only[code] += 1
         # A concept scoped to other languages is not a gap in this one: the won is
         # only ever on a Korean card, and counting it against Spanish said 755 of
         # 757 about a pack with nothing missing at all.
@@ -518,12 +509,21 @@ def main():
         applicable = {cid for cid, c in concepts.items() if applies_to(c, code)}
         missing = applicable - seen
         if missing:
+            critical = sorted(cid for cid in missing if concepts[cid]["section_id"] in SAFETY_CRITICAL)
+            detail = f", missing critical entries: {', '.join(critical[:5])}" if critical else ""
+            if len(critical) > 5:
+                detail += f" and {len(critical) - 5} more"
             # Not an error, whatever the status. The concept bank is the union of
             # every sheet ported into it, so no single language covers all of it --
             # and which languages are advertised is an editorial call, recorded in
             # status and shown honestly via coverage.json.
             warnings.append(f"lang/{code}: {len(seen & applicable)} of {len(applicable)} "
-                            f"concepts ({100 * len(seen & applicable) // max(1, len(applicable))}%)")
+                            f"concepts ({100 * len(seen & applicable) // max(1, len(applicable))}%){detail}")
+
+    if agent_only:
+        counts = ", ".join(f"{code}={n}" for code, n in sorted(agent_only.items()))
+        warnings.append(f"{sum(agent_only.values())} safety-critical base rows name only a "
+                        f"generation run for their translation. Check sources and review records ({counts})")
 
     # --- speaker variants -------------------------------------------------
     #
@@ -614,6 +614,7 @@ def main():
                                       f"{a}|{b}, so one of them would answer for both")
         for line, row in enumerate(variants, start=2):
             where = f"{rel}:{line}"
+            check_confidence(row, concepts.get(row["concept_id"], {}).get("section_id"), where)
             if row["variant"] not in keys:
                 errors.append(f"{where}: variant {row['variant']!r} is not a key "
                               f"{code} can produce -- want one of {sorted(keys)}")

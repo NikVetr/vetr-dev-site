@@ -49,33 +49,33 @@ pharmacy-symptoms.i-think-i-have-malaria,Acho que tenho malária,paludismo,ˈaʃ
 pharmacy-symptoms.i-need-a-malaria-test,Preciso de um teste de malária,,prˌesˈizʊ dʒj ũŋ tˈɛstʃy dʒy mˌalˈaɾjæ,,,2,malaria-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,Tenho diarreia,,tˌeɲʊ dʒˌiaxˈɛɪæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Onde há uma farmácia de serviço?,farmácia 24 horas · de plantão,ˌoŋdʒy a ˌumæ fˌaɾəmˈasjæ dʒy sˌeɾəvˈisʊ,night/weekend duty rota,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.painkiller,analgésico,comprimido para as dores,ˌænaʊʒˈɛzikʊ,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.painkiller,analgésico,comprimido para as dores,ˌænaʊʒˈɛzikʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/assuntos-especiais/cirurgia/cirurgia#:~:text=analg%C3%A9sico;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,É preciso receita médica?,,ɛ prˌesˈizʊ xˌesˈeɪtæ mˈɛdʒikæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,Tenho dor de cabeça,,tˌeɲʊ dˈor dʒy kˌabˈesæ,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofeno,pˌaɾasˌetɐ̃mˈɔl,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,paracetamol,acetaminofeno,pˌaɾasˌetɐ̃mˈɔl,,,2,pt-agent-v1;text-source=https://www.sns24.gov.pt/pt/tema/sintomas/febre/;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Que quantidade devo tomar?,,ky kwˌɐ̃ŋtʃidˈadʒy dˈevʊ tomˈar,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,Estou a vomitar,Estou vomitando,estˌow a vˌomitˈar,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.rehydration-salts,sais de reidratação oral,soro de reidratação oral,sˈaɪz dʒy xˌeidrˌatasˈɐ̃ʊ̃ oɾˈaʊ,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.rehydration-salts,sais de reidratação oral,soro de reidratação oral,sˈaɪz dʒy xˌeidrˌatasˈɐ̃ʊ̃ oɾˈaʊ,,,2,pt-agent-v1;text-source=https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/d/dtha/publicacoes/manejo-do-paciente-com-diarreia-cartaz#page=1;ipa=espeak
 pharmacy-symptoms.how-many-times-a-day,Quantas vezes por dia?,,kwˈɐ̃ŋtæz vˈezys por dʒˈiæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Tenho dor de barriga,,tˌeɲʊ dˈor dʒy bˌaxˈiɡæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Tenho tosse,,tˌeɲʊ tˈɔsy,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,anti-histamínico,,ɐ̃ŋtʃˈiˌistæminikʊ,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,anti-histamínico,,ɐ̃ŋtʃˈiˌistæminikʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/doen%C3%A7as-imunol%C3%B3gicas/rea%C3%A7%C3%B5es-al%C3%A9rgicas-e-outras-doen%C3%A7as-relacionadas-%C3%A0-hipersensibilidade/considera%C3%A7%C3%B5es-gerais-sobre-rea%C3%A7%C3%B5es-al%C3%A9rgicas#:~:text=anti-histam%C3%ADnico;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,antidiarreico,loperamida,ˌɐ̃ŋtʃidʒˌiaxˈeɪkʊ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Posso tomar isto com {}?,,pˌɔsʊ tomˈaɾ ˈistʊ koŋ {},,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Estou com tonturas,,estˌow koŋ tˌoŋtˈuɾæs,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ibuprofeno,,ˌibuprofˈenʊ,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ibuprofeno,,ˌibuprofˈenʊ,,,2,pt-agent-v1;text-source=https://www.sns24.gov.pt/pt/tema/sintomas/febre/;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,Tenho dor de garganta,,tˌeɲʊ dˈor dʒy ɡˌaɾəɡˈɐ̃ŋtæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Posso comprar este medicamento aqui?,,pˌɔsʊ komprˈaɾ ˌestʃy mˌedʒikæmˈeɪŋtw akˈi,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,ligadura,atadura · penso · curativo,lˌiɡadˈuɾæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,A dor é muito forte,,a dˈoɾ ɛ mwˈiŋtʊ fˈɔɾətʃy,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.antiseptic,antisséptico,desinfetante,ˌɐ̃ŋtʃisˈɛptʃikʊ,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.antiseptic,antisséptico,desinfetante,ˌɐ̃ŋtʃisˈɛptʃikʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/assuntos-especiais/cirurgia/cirurgia#:~:text=antiss%C3%A9ptico;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Tenho náuseas,Estou enjoado,tˌeɲʊ nˈaʊzeæs,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-rash,Tenho uma erupção na pele,Estou com manchas na pele,tˌeɲʊ ˌumæ ˌeɾupsˈɐ̃ʊ̃ na pˈɛly,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.before-or-after-food,Antes ou depois das refeições?,,ˈɐ̃ŋtʃyz ow depˈoɪz daz xˌefeɪsˈõjs,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-think-it-is-infected,Acho que está infetado,infectado,ˈaʃʊ ky estˌa ˌiŋfetˈadʊ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.motion-sickness-tablets,comprimidos para o enjoo,,kˌomprimˈidʊs pˌaɾæ u ˌeɪŋʒˈoʊ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cut,Tenho um corte,,tˌeɲʊ ũŋ kˈɔɾətʃy,,,2,pt-agent-v1;ipa=espeak
-pharmacy-symptoms.antacid,antiácido,,ˌɐ̃ŋtʃiˈasidʊ,,,2,pt-agent-v1;ipa=espeak
+pharmacy-symptoms.antacid,antiácido,,ˌɐ̃ŋtʃiˈasidʊ,,,2,pt-agent-v1;text-source=https://www.msdmanuals.com/pt/casa/dist%C3%BArbios-digestivos/gastrite-e-%C3%BAlcera-p%C3%A9ptica/medicamentos-para-o-tratamento-da-acidez-g%C3%A1strica#:~:text=anti%C3%A1cido;ipa=espeak
 pharmacy-symptoms.i-have-a-burn,Tenho uma queimadura,,tˌeɲʊ ˌumæ kˌeɪmadˈuɾæ,,,2,pt-agent-v1;ipa=espeak
 pharmacy-symptoms.it-started-days-ago,Dias desde o início: {},,dʒˈiæz dˌezdʒj u ˌinˈisjʊ {},days since it began: {},"a label, so the number agrees with nothing",2,pt-agent-v1;fix=Priberam DPLP início 2 (Começo ou inauguração de algo);was=Começou há {} dias (the plural -- wrong for one: um dia);rule=a label whose filler follows a colon and agrees with nothing (the pack's frames Alergia a medicamentos: {} and Número de noites: {});row-corrections-v14;ipa=espeak
 pharmacy-symptoms.cough-medicine,xarope para a tosse,,ʃˌaɾˈɔpy pˌaɾæ a tˈɔsy,,,2,pt-agent-v1;ipa=espeak

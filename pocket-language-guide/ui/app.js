@@ -355,9 +355,10 @@ export function registerOffline() {
 
 /** Fill the pair's rows and selected font faces on a first, uncontrolled visit.
  * Later visits cache reads as they happen.
- * @param {import('../core/sheet.js').SheetContext} ctx @param {import('../core/types.js').SheetSpec} spec
- * @param {boolean} serif */
-export function prepareSheetOffline(ctx, spec, serif) {
+ * @param {import('../core/sheet.js').SheetContext|null} ctx  null for quiz practice without fonts
+ * @param {import('../core/types.js').SheetSpec} spec
+ * @param {boolean} [serif] */
+export function prepareSheetOffline(ctx, spec, serif = false) {
   if (isNative() || !navigator.serviceWorker) return;
   const controlled = Boolean(navigator.serviceWorker.controller);
   registerOffline();
@@ -365,12 +366,17 @@ export function prepareSheetOffline(ctx, spec, serif) {
   loadText('data/native.json').then(async marker => {
     if (!JSON.parse(marker).serviceWorker) return;
     const { target, source, typeface } = spec;
-    const [{ stacksFor }, inventory] = await Promise.all([sheetModule(), loadText('data/offline.json')]);
-    const index = JSON.parse(inventory);
-    const stacks = stacksFor(ctx.corpus, target, source, typeface);
-    if (serif) stacks.push(...stacksFor(ctx.corpus, target, source, 'serif'));
-    const faces = ctx.registry.filesFor(stacks);
-    const files = new Set(faces.flatMap(face => [`data/fonts/${face}.ttf`, `data/fonts/${face}.woff2`]));
+    const index = JSON.parse(await loadText('data/offline.json'));
+    const files = new Set();
+    if (ctx) {
+      const { stacksFor } = await sheetModule();
+      const stacks = stacksFor(ctx.corpus, target, source, typeface);
+      if (serif) stacks.push(...stacksFor(ctx.corpus, target, source, 'serif'));
+      for (const face of ctx.registry.filesFor(stacks)) {
+        files.add(`data/fonts/${face}.ttf`);
+        files.add(`data/fonts/${face}.woff2`);
+      }
+    }
     for (const code of [target, source]) {
       const pack = index.languages[code];
       for (const path of pack.files) files.add(path);

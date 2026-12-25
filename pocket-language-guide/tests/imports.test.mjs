@@ -21,6 +21,23 @@ test('reimporting a custom row replaces both its wording and exclusion', () => {
   assert.equal(importSheetCsv(csv('yes', 'new').replace('entry', 'missing'), corpus, first.edits).problems.length, 1);
 });
 
+test('a mixed CSV reports each unusable row and keeps the valid custom phrase', () => {
+  const corpus = { concepts: {}, sectionById: { basics: {} } };
+  const row = { concept_id: 'custom.one', section_id: 'basics', target_text: 'Hola', gloss: 'Hello' };
+  const csv = serialize(CSV_HEADER, [
+    { ...row, concept_id: '' },
+    { ...row, concept_id: 'missing', section_id: 'unknown' },
+    { ...row, concept_id: 'empty', gloss: '' },
+    { ...row, concept_id: 'note', template: 'note' },
+    row,
+  ]);
+  const result = importSheetCsv(csv, corpus, { overrides: {}, extras: [] });
+  assert.deepEqual(result.problems.map(problem => problem.split(':')[0]), ['row 2', 'row 3', 'row 4', 'row 5']);
+  assert.deepEqual(result.edits.extras.map(extra => extra.conceptId), ['custom.one']);
+  assert.deepEqual(result.inclusion, { 'custom.one': true });
+  assert.equal(result.edits.extras[0].values.script, 'Hola');
+});
+
 test('checkbox choices can reenable legacy imported exclusions without losing wording', () => {
   const section = { section_id: 'basics', group: 'basics', color_role: 'comm', default_level: '1' };
   const concept = { concept_id: 'basics.hello', section_id: 'basics', default_template: 'entry', importance: '1' };
@@ -38,6 +55,46 @@ test('checkbox choices can reenable legacy imported exclusions without losing wo
     targetRows: { 'basics.hello': { text: 'Hola' } }, sourceRows: { 'basics.hello': { text: 'Hello' } } });
   assert.equal(itemIncluded(spec, edits, 'basics.hello', 'basics'), true);
   assert.equal(blocks.flatMap((b) => b.rows ?? [])[0].values.script, 'Buenas');
+});
+
+test('an unchanged CSV keeps merged concepts independent and preserves unlisted fields', () => {
+  const section = { section_id: 'basics', group: 'basics', color_role: 'comm', default_level: '1' };
+  const concepts = ['hello', 'morning'].map(concept_id => ({
+    concept_id, section_id: 'basics', default_template: 'entry', importance: '1',
+  }));
+  const corpus = /** @type {any} */ ({ sections: [section], conceptsByGroup: { basics: concepts },
+    concepts: Object.fromEntries(concepts.map(c => [c.concept_id, c])) });
+  const spec = /** @type {any} */ ({ target: 'es', source: 'en', priority: 0, romanization: '',
+    selection: { sections: {}, items: {} } });
+  const edits = { overrides: { hello: { values: { literal: 'Custom literal' }, include: true } }, extras: [] };
+  /** @param {import('../core/pack.js').SheetEdits} edits */
+  const build = edits => buildBlocks({ corpus, spec, edits, respell: {},
+    targetRows: { hello: { text: 'Buenos días' }, morning: { text: 'Buenos días' } },
+    sourceRows: { hello: { text: 'Hello' }, morning: { text: 'Good morning' } } });
+  const blocks = build(edits);
+  const records = sheetCsvRecords({ corpus, blocks, spec, edits });
+  assert.deepEqual(records.map(row => row.gloss), ['Hello', 'Good morning']);
+  const restored = importSheetCsv(serialize(CSV_HEADER, records), corpus, edits);
+  assert.deepEqual(restored.problems, []);
+  assert.deepEqual(build(restored.edits), blocks);
+  spec.selection.items.morning = false;
+  assert.deepEqual(build(restored.edits), build(edits));
+  assert.equal(build(restored.edits).flatMap(block => block.rows ?? [])[0].values.gloss, 'Hello');
+});
+
+test('exporting an included note retains its prose even with no text override', () => {
+  const section = { section_id: 'numbers', group: 'numbers' };
+  const concept = { concept_id: 'note', section_id: 'numbers', default_template: 'note' };
+  const corpus = /** @type {any} */ ({ sections: [section], conceptsByGroup: { numbers: [concept] },
+    concepts: { note: concept } });
+  const edits = { overrides: { note: { include: true, values: {} } }, extras: [] };
+  const blocks = [{ kind: /** @type {const} */ ('note'), conceptId: 'note', sectionId: 'numbers',
+    text: 'Classifier notes', colorRole: 'comm', stretch: 0 }];
+  const records = sheetCsvRecords({ corpus, edits, blocks, spec: /** @type {any} */ ({}) });
+  const restored = importSheetCsv(serialize(CSV_HEADER, records), corpus, edits);
+  assert.deepEqual(restored.problems, []);
+  assert.equal(restored.edits.overrides.note.include, true);
+  assert.equal(restored.edits.overrides.note.values?.gloss, blocks[0].text);
 });
 
 test('editing the shown columns keeps corrections in hidden ones', () => {

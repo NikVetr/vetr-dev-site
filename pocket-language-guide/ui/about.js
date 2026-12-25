@@ -137,15 +137,23 @@ export async function dietOptions(loadText, reader) {
 /**
  * Ask what the reader eats and does not, from the sentences this pair can say: the
  * first press of the diet button opens this, and so does the settings section.
- * @param {{value:string, label:string}[]} options  the `DIET` sentences, in the reader's words
+ * @param {{value:string, label:string, unavailable?:boolean}[]} options  the `DIET` sentences, in the reader's words
  * @param {() => void} onChange
  */
 export function askDiet(options, onChange) {
+  const chosen = (readAbout().diet ?? '').split(',').filter(Boolean);
+  const available = options.filter((option) => !option.unavailable);
+  // A switch of reader can also lose the label. Keep the choice visible and
+  // checked until the reader explicitly removes it, even when saving elsewhere.
+  const missing = chosen.filter((id) => !available.some((o) => o.value === id)).map((id) => ({
+    value: id, label: options.find((o) => o.value === id)?.label || id.replace(/^dietary-needs\./, '').replaceAll('-', ' '),
+  }));
   askChoices({
     label: t('about.diet'),
-    hint: t('about.dietHint'),
-    options,
-    chosen: (readAbout().diet ?? '').split(',').filter(Boolean),
+    warning: missing.length ? t('about.dietMissing', { items: missing.map((o) => o.label).join(', ') }) : undefined,
+    hint: missing.length ? undefined : t('about.dietHint'),
+    options: [...missing.map((o) => ({ ...o, label: `${o.label} (${t('board.unavailable')})` })), ...available],
+    chosen,
     save: t('editor.save'),
     close: t('gallery.previewClose'),
     kind: 'about-diet',

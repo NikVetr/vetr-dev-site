@@ -69,10 +69,22 @@ Elven frame reserves its own measured space before fitting.
 The gallery opens a language pair in the card studio, a conversation board or a quiz.
 The studio selects content, edits individual rows, sets paper and typography, and
 exports PDF, SVG or PNG. Named saved cards carry settings, finish, resolution and
-personal row edits. CSV files support vocabulary round trips. The studio and quick
-export page share a worker that runs the same sheet builder as the CLI. Each edit
-gets a revision. Exports wait for that revision’s layout, and selecting another
-face reuses the thumbnails. Cached gallery sheets restore the fonts used by their SVGs.
+personal row edits. A printed row can combine several meanings. Its underlying
+concepts remain individually selectable in the studio and quiz. CSV export writes
+each meaning separately and reimport preserves edits to fields outside the CSV.
+The studio counts available concepts and reports printed rows separately.
+
+The studio and quick export page share a worker that runs the same sheet builder
+as the CLI. Each edit gets a revision. Exports wait for that revision’s layout,
+and selecting another face reuses the thumbnails. The gallery caches by language
+pair and effective speaker settings on both sides. Its persistent cache includes
+the shell version.
+
+The studio serializes writes and keeps a refused draft open with a retry button.
+A reader change waits for pending saves. The current card stays in place with
+editing and export paused until the destination catalogue, saved card and layout
+are ready. A pair without saved settings inherits the open format. A failed
+load leaves the previous pair active.
 
 The starter questionnaire asks about interests, proficiency, print size, carry limits
 and breadth. Optional personal details generate a translation prompt that the reader
@@ -87,8 +99,11 @@ high-importance, explicitly selected, edited, custom and merged rows are protect
 Country indicators use emoji where supported and bundled SVG flags otherwise.
 
 Conversation boards display phrases and replies, fill personal details, and use
-available platform speech and translation features. Quizzes support multiple choice,
-matching and typed answers, with per-pair selections and daily/all-time results.
+available platform speech and translation features. “My diet” requires every saved
+restriction to be available in both languages. A missing translation keeps the
+message off screen and out of speech, identifies the missing choices and leaves
+them selected. Quizzes support multiple choice, matching and typed answers,
+with per-pair selections and daily/all-time results.
 Hands-free practice depends on the browser's speech recognition and installed voices.
 Full-auto practice needs no microphone or grading. A saved per-pair sequence chooses
 source/target script, romanisation, IPA, respelling or literal text independently for
@@ -104,14 +119,19 @@ Keyword bold and color are independent. Incoming replies respect the reader's te
 visibility choices after reversing the speaker and listener languages.
 
 `ui/platform/store.js` uses localStorage on the web and Capacitor Preferences with
-an in-memory mirror on native devices. Backups carry phrases, speaker answers,
-personal details, sheet edits, usage counts, quiz records and saved cards.
+an in-memory mirror on native devices. Backups carry phrases, board layouts,
+speaker answers, personal details, sheet edits, usage counts, quiz records and
+saved cards. Full backups and named cards use `ui/backup-file.js` to check
+compact UTF-8 files against the same 2 MiB limit and validation rules as import.
+Loading a named card restores the settings and wording together. A full
+restore asks for confirmation before replacing populated stores and matching
+edited pairs. It leaves other pairs and omitted stores alone.
 
 Cards and backups are inert JSON. Shared validation checks nested settings, colors,
-edit records and count records before import; SVG string attributes are escaped at
-rendering. Backup restore waits for every write, including nested writes, before
-attempting rollback. A rollback failure is reported. These are application-level
-recovery guarantees, not a transaction spanning a device power loss.
+edit records and count records before import. Rendering escapes SVG string
+attributes. Restore snapshots affected storage keys, including absent ones, and
+waits for every write before attempting rollback. A rollback failure is reported.
+An interruption such as device power loss can still leave a partial restore.
 
 ### ASL café
 
@@ -137,16 +157,19 @@ adaptations are documented in `LICENSE-DATA` and on the cards.
 `scripts/build_shell.mjs` generates `data/shell.json`, `data/offline.json` and the
 service-worker version. The worker installs a complete versioned shell, including
 the default conversation corpus, and keeps downloaded language files in a separate
-persistent cache. Opening a language caches its requested files; subsequent opens
+persistent cache. During installation it revalidates shell files and retries up
+to eight failed downloads once. An incomplete install leaves the old shell active.
+Opening a language caches its requested files; subsequent opens
 reuse them without downloading again. Settings can save every language or explicitly
 refresh saved languages. Shell upgrades retain saved packs and use content hashes
 to refresh only changed cached files. Failed refreshes keep their previous bytes
 for offline use and retry when opened; unchanged files need no download. Shell
 files are never overwritten by the pack cache.
 
-Direct studio and quick-export links register the service worker and cache the
-chosen pair for offline reopening. The gallery reads a compact list of language
-pairs, face counts and scales from `packs/gallery.json`. The prerenderer retains
+Direct studio, quick-export and quiz links register the service worker and cache
+the chosen pair for offline reopening. Quiz saves language data for both
+directions without downloading print fonts. The gallery reads a compact list of
+language pairs, face counts and scales from `packs/gallery.json`. The prerenderer retains
 the full build inventory in `packs/index.json`. Storage estimates count each missing
 file once, using a fresh inventory after downloads and deletions.
 
@@ -234,10 +257,16 @@ Structural validation does not establish linguistic accuracy. Pronunciation and
 translation review warnings remain editorial work; native-speaker review is needed,
 especially for emergency and allergy phrases. Native device behavior, speech engines
 and platform signing also require their documented device/release checks.
-New questionnaire, balancing, storage and download labels use English fallback until
-their translations are supplied, as do full-auto controls. Model-generated phrases
-require the reader's review. Quiz selections and full-auto setup preferences are local
-device settings; portable backups carry quiz results, not these setup preferences.
+The confidence check applies to base rows and variants. Validation flags critical
+translation records that identify only a generation batch. Source citations,
+fluent review and pronunciation review are separate forms of evidence.
+
+All 51 natural-language reader catalogues supply the interface keys. Quenya and
+Klingon use English fallback for untranslated labels. `npm run i18n` reports
+fallback counts by feature. Catalogue checks verify structure and placeholders.
+The new translations still need fluent review. Model-generated phrases require
+the reader's review. Portable backups carry quiz results. Quiz selections and
+full-auto setup preferences stay on the device.
 
 For corpus work, start with [contribution guidance](content/CONTRIBUTING.md),
 [the row format](content/LLM_SPEC.md), [language slots](content/LANGUAGE-SLOTS.md)

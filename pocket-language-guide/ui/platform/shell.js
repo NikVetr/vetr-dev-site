@@ -242,6 +242,10 @@ function encodeBytes(bytes) {
   return btoa(data);
 }
 
+export function isAndroid() {
+  return isNative() && /** @type {any} */ (globalThis).Capacitor.getPlatform?.() === 'android';
+}
+
 export function isIOS() {
   return isNative() && /** @type {any} */ (globalThis).Capacitor.getPlatform?.() === 'ios';
 }

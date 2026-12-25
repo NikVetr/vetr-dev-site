@@ -32,7 +32,7 @@ body-parts.tooth,牙,,yá,ja˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 emergency-medical.it-hurts-here,这里疼,,zhèlǐ téng,ʈʂɤ˥˩li˧˩˧ tʰɤŋ˧˥,,,2,latex-reference-v2;ipa=pinyin
 lost-rescue.i-cannot-walk,我走不动了,,wǒ zǒu bu dòng le,wɔ˧˩˧ tsoʊ˧˩˧ pu tʊŋ˥˩ lɤ,,,2,latex-reference-v2;ipa=pinyin
 medical-conditions.i-have-epilepsy,我有癫痫,,wǒ yǒu diānxián,wɔ˧˩˧ joʊ˧˩˧ tjɛn˥ɕjɛn˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.painkiller,止痛药,,zhǐtòngyào,ʈʂɨ˧˩˧tʰʊŋ˥˩jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.painkiller,止痛药,,zhǐtòngyào,ʈʂɨ˧˩˧tʰʊŋ˥˩jɑʊ˥˩,,,2,zh-Hans-agent-v1;text-source=https://www.msdmanuals.cn/professional/injuries-poisoning/sports-injury/approach-to-sports-injuries#:~:text=%E6%AD%A2%E7%97%9B%E8%8D%AF;ipa=pinyin
 police-consulate.i-need-a-written-police-report,我需要报警证明,,wǒ xūyào bàojǐng zhèngmíng,wɔ˧˩˧ ɕy˥jɑʊ˥˩ pɑʊ˥˩tɕiŋ˧˩˧ ʈʂɤŋ˥˩miŋ˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.chest,胸,,xiōng,ɕjʊŋ˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 emergency-medical.where-is-a-pharmacy,药店在哪里？,,yàodiàn zài nǎlǐ?,jɑʊ˥˩tjɛn˥˩ tsaɪ˥˩ na˧˩˧li˧˩˧,,,2,latex-reference-v2;ipa=pinyin
@@ -49,7 +49,7 @@ police-consulate.i-need-it-for-my-insurance,我的保险需要这个,,wǒ de bǎ
 body-parts.ear,耳朵,,ěrduo,ɑɻ˧˩˧twɔ,,,2,zh-Hans-agent-v1;ipa=pinyin
 lost-rescue.my-companion-is-missing,我的同伴不见了,,wǒ de tóngbàn bú jiàn le,wɔ˧˩˧ tɤ tʰʊŋ˧˥pan˥˩ pu˧˥ tɕjɛn˥˩ lɤ,,,2,latex-reference-v2;ipa=pinyin
 medical-conditions.i-am-pregnant,我怀孕了,,wǒ huáiyùn le,wɔ˧˩˧ xwaɪ˧˥yn˥˩ lɤ,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.paracetamol-acetaminophen,对乙酰氨基酚,,duì yǐxiān ānjīfēn,tweɪ˥˩ i˧˩˧ɕjɛn˥ an˥tɕi˥fən˥,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.paracetamol-acetaminophen,对乙酰氨基酚,,duì yǐxiān ānjīfēn,tweɪ˥˩ i˧˩˧ɕjɛn˥ an˥tɕi˥fən˥,,,2,zh-Hans-agent-v1;text-source=https://wjw.fujian.gov.cn/ztzl/gzbufk/fkkp/202212/t20221220_6081728.htm;ipa=pinyin
 police-consulate.i-need-an-interpreter,我需要翻译,,wǒ xūyào fānyì,wɔ˧˩˧ ɕy˥jɑʊ˥˩ fan˥i˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.leg,腿,,tuǐ,tʰweɪ˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.i-carry-an-adrenaline-injector,我带着肾上腺素笔,,wǒ dàizhe shènshàngxiànsù bǐ,wɔ˧˩˧ taɪ˥˩ʈʂɤ ʂən˥˩ʂɑŋ˥˩ɕjɛn˥˩su˥˩ pi˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
@@ -61,7 +61,7 @@ pharmacy-symptoms.i-am-vomiting,我在吐,,wǒ zài tù,wɔ˧˩˧ tsaɪ˥˩ tʰu
 police-consulate.i-was-robbed,我被抢了,,wǒ bèi qiǎng le,wɔ˧˩˧ peɪ˥˩ tɕʰjɑŋ˧˩˧ lɤ,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.foot,脚,,jiǎo,tɕjɑʊ˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.i-take-blood-thinners,我在吃抗凝药,,wǒ zài chī kàngníngyào,wɔ˧˩˧ tsaɪ˥˩ ʈʂʰɨ˥ kʰɑŋ˥˩niŋ˧˥jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.rehydration-salts,口服补液盐,,kǒufú bǔyèyán,kʰoʊ˧˩˧fu˧˥ pu˧˩˧jɛ˥˩jɛn˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.rehydration-salts,口服补液盐,,kǒufú bǔyèyán,kʰoʊ˧˩˧fu˧˥ pu˧˩˧jɛ˥˩jɛn˧˥,,,2,zh-Hans-agent-v1;text-source=https://www.msdmanuals.cn/professional/pediatrics/symptoms-in-infants-and-children/diarrhea-in-children#:~:text=%E5%8F%A3%E6%9C%8D%E8%A1%A5%E6%B6%B2%E7%9B%90;ipa=pinyin
 police-consulate.i-want-a-lawyer,我要律师,,wǒ yào lǜshī,wɔ˧˩˧ jɑʊ˥˩ ly˥˩ʂɨ˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.hand,手,,shǒu,ʂoʊ˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.medicine-allergy,药物过敏：{},,yàowù guòmǐn: {},jɑʊ˥˩u˥˩ kwɔ˥˩min˧˩˧ {},,,2,zh-Hans-agent-v1;ipa=pinyin
@@ -80,7 +80,7 @@ medical-conditions.please-give-me-sugar-or-juice,请给我糖或果汁,,qǐng g�
 pharmacy-symptoms.antihistamine,抗过敏药,,kàng guòmǐn yào,kʰɑŋ˥˩ kwɔ˥˩min˧˩˧ jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
 police-consulate.no-thank-you-i-am-not-interested,不用，谢谢,,"bú yòng, xièxie","pu˧˥ jʊŋ˥˩, ɕjɛ˥˩ɕjɛ",,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.inject-it-into-my-outer-thigh,请注射到大腿外侧,,qǐng zhùshè dào dàtuǐ wàicè,tɕʰiŋ˧˩˧ ʈʂu˥˩ʂɤ˥˩ tɑʊ˥˩ ta˥˩tʰweɪ˧˩˧ waɪ˥˩tsʰɤ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.anti-diarrhea-medicine,止泻药,,zhǐxièyào,ʈʂɨ˧˩˧ɕjɛ˥˩jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.anti-diarrhea-medicine,止泻药,,zhǐxièyào,ʈʂɨ˧˩˧ɕjɛ˥˩jɑʊ˥˩,,,2,zh-Hans-agent-v1;text-source=https://www.msdmanuals.cn/professional/pediatrics/symptoms-in-infants-and-children/diarrhea-in-children#:~:text=%E6%AD%A2%E6%B3%BB%E8%8D%AF;ipa=pinyin
 police-consulate.someone-attacked-me,有人打了我,,yǒu rén dǎ le wǒ,joʊ˧˩˧ ʐən˧˥ ta˧˩˧ lɤ wɔ˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.my-blood-type-is,我的血型是{},,wǒ de xuèxíng shì {},wɔ˧˩˧ tɤ ɕɥœ˥˩ɕiŋ˧˥ ʂɨ˥˩ {},,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.is-this-safe-to-take-with,这个能和{}一起吃吗？,,zhège néng hé {} yìqǐ chī ma?,ʈʂɤ˥˩kɤ nɤŋ˧˥ xɤ˧˥ {} i˥˩tɕʰi˧˩˧ ʈʂʰɨ˥ ma,,,2,zh-Hans-agent-v1;ipa=pinyin
@@ -89,7 +89,7 @@ medical-conditions.do-not-give-me,请不要给我用{},,qǐng bú yào gěi wǒ 
 pharmacy-symptoms.i-feel-dizzy,我头晕,,wǒ tóuyūn,wɔ˧˩˧ tʰoʊ˧˥yn˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 police-consulate.please-write-the-report-number,请写下案件编号,,qǐng xiě xià ànjiàn biānhào,tɕʰiŋ˧˩˧ ɕjɛ˧˩˧ ɕja˥˩ an˥˩tɕjɛn˥˩ pjɛn˥xɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.i-am-allergic-to-aspirin-and-ibuprofen,我对阿司匹林和布洛芬过敏,,wǒ duì āsīpǐlín hé bùluòfēn guòmǐn,wɔ˧˩˧ tweɪ˥˩ a˥sɯ˥pʰi˧˩˧lin˧˥ xɤ˧˥ pu˥˩lwɔ˥˩fən˥ kwɔ˥˩min˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.ibuprofen,布洛芬,,bùluòfēn,pu˥˩lwɔ˥˩fən˥,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.ibuprofen,布洛芬,,bùluòfēn,pu˥˩lwɔ˥˩fən˥,,,2,zh-Hans-agent-v1;text-source=https://wjw.fujian.gov.cn/ztzl/gzbufk/fkkp/202212/t20221220_6081728.htm;ipa=pinyin
 police-consulate.it-happened-here,就在这里发生的,,jiù zài zhèlǐ fāshēng de,tɕjoʊ˥˩ tsaɪ˥˩ ʈʂɤ˥˩li˧˩˧ fa˥ʂɤŋ˥ tɤ,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.my-injector-is-in-my-bag,肾上腺素笔在我包里,,shènshàngxiànsù bǐ zài wǒ bāo lǐ,ʂən˥˩ʂɑŋ˥˩ɕjɛn˥˩su˥˩ pi˧˩˧ tsaɪ˥˩ wɔ˧˩˧ pɑʊ˥ li˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.i-have-a-sore-throat,我喉咙疼,,wǒ hóulóng téng,wɔ˧˩˧ xoʊ˧˥lʊŋ˧˥ tʰɤŋ˧˥,,,2,zh-Hans-agent-v1;ipa=pinyin
@@ -97,7 +97,7 @@ police-consulate.may-i-have-a-copy-of-the-report,能给我一份复印件吗？,
 medical-conditions.i-am-allergic-to-sulfa-drugs,我对磺胺类药过敏,,wǒ duì huáng'àn lèi yào guòmǐn,wɔ˧˩˧ tweɪ˥˩ xwɑŋ˧˥an˥˩ leɪ˥˩ jɑʊ˥˩ kwɔ˥˩min˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.can-i-get-this-medicine-here,这里有这种药吗？,,zhèlǐ yǒu zhè zhǒng yào ma?,ʈʂɤ˥˩li˧˩˧ joʊ˧˩˧ ʈʂɤ˥˩ ʈʂʊŋ˧˩˧ jɑʊ˥˩ ma,,,2,zh-Hans-agent-v1;ipa=pinyin
 police-consulate.i-will-not-sign-anything-i-cannot-read,我看不懂的东西不签,,wǒ kàn bu dǒng de dōngxi bù qiān,wɔ˧˩˧ kʰan˥˩ pu tʊŋ˧˩˧ tɤ tʊŋ˥ɕi pu˥˩ tɕʰjɛn˥,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.bandage,绷带,,bēngdài,pɤŋ˥taɪ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.bandage,绷带,,bēngdài,pɤŋ˥taɪ˥˩,,,2,zh-Hans-agent-v1;text-source=https://www.msdmanuals.cn/professional/injuries-poisoning/sports-injury/approach-to-sports-injuries#:~:text=%E7%BB%B7%E5%B8%A6;ipa=pinyin
 police-consulate.am-i-free-to-go,我可以走了吗？,,wǒ kěyǐ zǒu le ma?,wɔ˧˩˧ kʰɤ˧˩˧i˧˩˧ tsoʊ˧˩˧ lɤ ma,,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.the-pain-is-severe,疼得很厉害,,téng de hěn lìhai,tʰɤŋ˧˥ tɤ xən˧˩˧ li˥˩xaɪ,,,2,zh-Hans-agent-v1;ipa=pinyin
 police-consulate.i-do-not-want-to-go-with-you,我不想跟你走,,wǒ bù xiǎng gēn nǐ zǒu,wɔ˧˩˧ pu˥˩ ɕjɑŋ˧˩˧ kən˥ ni˧˩˧ tsoʊ˧˩˧,,,2,zh-Hans-agent-v1;ipa=pinyin
@@ -111,7 +111,7 @@ pharmacy-symptoms.i-have-a-cut,我割伤了,,wǒ gēshāng le,wɔ˧˩˧ kɤ˥ʂ�
 pharmacy-symptoms.antacid,抗酸药,,kàngsuānyào,kʰɑŋ˥˩swan˥jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.i-have-a-burn,我烫伤了,,wǒ tàngshāng le,wɔ˧˩˧ tʰɑŋ˥˩ʂɑŋ˥ lɤ,,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.it-started-days-ago,{}天前开始的,,{} tiān qián kāishǐ de,{} tʰjɛn˥ tɕʰjɛn˧˥ kʰaɪ˥ʂɨ˧˩˧ tɤ,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.cough-medicine,止咳药,,zhǐkéyào,ʈʂɨ˧˩˧kʰɤ˧˥jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.cough-medicine,止咳药,,zhǐkéyào,ʈʂɨ˧˩˧kʰɤ˧˥jɑʊ˥˩,,,2,zh-Hans-agent-v1;text-source=https://www.msdmanuals.cn/home/lung-and-airway-disorders/symptoms-of-lung-disorders/cough-in-adults#:~:text=%E6%AD%A2%E5%92%B3%E8%8D%AF;ipa=pinyin
 pharmacy-symptoms.is-this-safe-during-pregnancy,怀孕能吃吗？,,huáiyùn néng chī ma?,xwaɪ˧˥yn˥˩ nɤŋ˧˥ ʈʂʰɨ˥ ma,,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.i-think-i-have-malaria,好像得了疟疾,,hǎoxiàng déle nüèjí,xɑʊ˧˩˧ɕjɑŋ˥˩ tɤ˧˥lɤ nɥœ˥˩tɕi˧˥,,,2,malaria-reader-v1;roman=generated;ipa=pinyin
 pharmacy-symptoms.i-need-a-malaria-test,我需要做疟疾检查,,wǒ xūyào zuò nüèjí jiǎnchá,wɔ˧˩˧ ɕy˥jɑʊ˥˩ tswɔ˥˩ nɥœ˥˩tɕi˧˥ tɕjɛn˧˩˧ʈʂʰa˧˥,,,2,malaria-reader-v1;roman=generated;ipa=pinyin

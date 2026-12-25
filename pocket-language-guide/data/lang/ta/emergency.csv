@@ -52,7 +52,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,இரவு முழுவத
 pharmacy-symptoms.painkiller,வலி நிவாரண மாத்திரை,,vali nivāraṇa māttirai,vʌli nivaːɾʌɳʌ maːttiɾaɪ,,,2,ta-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,மருந்துச் சீட்டு தேவையா?,,maruntuc cīṭṭu tēvaiyā?,mʌɾɯndɯtʃːiːʈʈɯ teːvaɪjaː,,,2,ta-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,எனக்குத் தலைவலி,,eṉakkut talaivali,enʌkkɯt tʌlaɪvʌli,,,2,ta-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,பாராசிட்டமால்,,pārāciṭṭamāl,paːɾaːsiʈʈʌmaːl,,,2,ta-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,பாராசிட்டமால்,,pārāciṭṭamāl,paːɾaːsiʈʈʌmaːl,,,2,ta-agent-v1;text-source=https://www.health.nsw.gov.au/Infectious/factsheets/Pages/dengue-translations/tamil.aspx;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,எவ்வளவு எடுத்துக் கொள்ள வேண்டும்?,,evvaḷavu eṭuttuk koḷḷa vēṇṭum?,evvʌɭʌvɯ eɖɯttɯk koɭɭʌ veːɳɖɯm,,,2,ta-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,எனக்கு வாந்தி வருகிறது,,eṉakku vānti varukiṟatu,enʌkkɯ vaːndi vʌɾɯɡirʌdɯ,,,2,ta-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,நீரிழப்பு உப்புக் கலவை,ஓஆர்எஸ்,nīriḻappu uppuk kalavai,niːɾiɻʌppɯ uppɯk kʌlʌvaɪ,,,2,ta-agent-v1;ipa=espeak

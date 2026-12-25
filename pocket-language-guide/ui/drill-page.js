@@ -10,10 +10,10 @@
 
 import { openAppearance, wireSiteMenu } from './site-menu.js';
 import {
-  download, loadLanguages, loadText, makeSpec, pairFromQuery, readerLanguage, registerOffline,
+  download, loadLanguages, loadText, makeSpec, pairFromQuery, readerLanguage, prepareSheetOffline,
   showFatal,
 } from './app.js';
-import { defaultSelection, loadCorpus } from '../core/pack.js';
+import { defaultSelection, loadCorpus, mergeIdenticalRows } from '../core/pack.js';
 import { buildContent } from '../core/content.js';
 import { loadConfig, loadEdits } from './io.js';
 import { mountDrill } from './drill.js';
@@ -172,7 +172,10 @@ async function main() {
     // Hands-free hears an answer in the target language, and a command said in it.
     loadCatalogue(target, loadText),
   ]);
-  const sections = sectionsOf(blocks);
+  const individual = blocks.map(block => ({
+    ...block, rows: block.rows?.flatMap(row => row.members ?? [row]),
+  }));
+  const sections = sectionsOf(individual);
   /** @type {Promise<{blocks:import('../core/types.js').Block[],spec:import('../core/types.js').SheetSpec}>|null} */
   let reverseContent = null;
   const reverse = () => {
@@ -203,13 +206,18 @@ async function main() {
   };
   // Until the reader has chosen, the quiz asks about what their card carries.
   let pick = loadPick(pair) ?? asOnCard();
-  const asked = () => blocks
+  const asked = () => individual
     .filter((block) => block.kind === 'items')
     .map((block) => ({
       ...block,
       rows: (block.rows ?? []).filter((row) => pick.sections[block.sectionId] !== false
-        && pick.items[row.conceptId] !== false),
-    }));
+        && pick.items[row.conceptId] !== false)
+        .map(row => ({ ...row, values: { ...row.values } })),
+    }))
+    .map(block => {
+      mergeIdenticalRows(block);
+      return block;
+    });
 
   const picker = rowPicker({
     sections,
@@ -246,7 +254,7 @@ async function main() {
       if (phase !== 'run') record.update();
     },
   });
-  registerOffline();
+  prepareSheetOffline(null, spec);
 }
 
 main().catch(showFatal);

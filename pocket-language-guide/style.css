@@ -560,9 +560,9 @@ body:has(> .studio) { display: flex; flex-direction: column; height: 100dvh; }
    so it reads as a figure about the panel rather than as part of its name. */
 .panel-count {
   margin-inline-start: auto; color: var(--accent); font-weight: 600;
-  text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums;
+  text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; text-align: end;
 }
-.panel-count:empty { display: none; }
+#printed-rows { display: block; font-weight: 400; color: var(--muted); }
 
 .banner {
   display: flex; align-items: center; gap: var(--space-2);
@@ -1076,6 +1076,7 @@ dialog.warning-dialog:not(:modal) {
   .header-break { order: 4; }
   .studio-header #pair { order: 5; }
   .studio-header #status { order: 6; }
+  .studio-header :is(#save-warning, #reader-error) { order: 7; flex-basis: 100%; }
   .header-menu { order: 7; }
   /* A full-width item of no height: whatever follows it starts a new line however
      long the two labels happen to be in the reader's language, which packing them
@@ -2109,9 +2110,8 @@ button.big { justify-content: center; padding: 0.6em 1em; font-size: var(--fs-1)
 }
 .site-footer { display: flex; align-items: center; gap: var(--space-1); }
 .site-footer .donate { position: static; }
-/* Room at the end of the cards for the footer in the corner: it is a row of badges now,
-   and at the end of the page the last row's buttons would have stayed under it. */
-@media (min-width: 641px) { .gallery { padding-block-end: calc(var(--space-4) + 2.5rem); } }
+/* Keep the last card and the help below it clear of the fixed footer. */
+@media (min-width: 641px) { .page-gallery main { padding-block-end: calc(var(--space-4) + 2.5rem); } }
 .donate, .store-badge, .store-codes-open {
   display: inline-flex; align-items: center;
   font-size: var(--fs--1); line-height: 1;

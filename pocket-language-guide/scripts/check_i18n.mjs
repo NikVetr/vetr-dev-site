@@ -6,7 +6,7 @@
 // Two kinds of drift, both silent without this. A `t('key')` whose key is not in
 // `data/i18n/en.json` renders the bare key to a reader -- `t` warns in the console,
 // but only if someone happens to open it. And a key left in the catalogue after its
-// call site went away quietly asks seven translators to translate nothing.
+// call site went away quietly asks translators to translate nothing.
 //
 // A key present in English but missing from another catalogue is neither: that is
 // the designed fallback, and it is reported as coverage rather than as a fault.
@@ -144,8 +144,15 @@ const others = dir.filter((f) => f.endsWith('.json') && f !== 'en.json').sort();
 /** @type {string[]} */ const coverage = [];
 for (const file of others) {
   const overlay = JSON.parse(await readFile(join(ROOT, 'data/i18n', file), 'utf8'));
-  const have = [...keys].filter((k) => typeof overlay[k] === 'string').length;
+  /** @type {Map<string, number>} */ const fallback = new Map();
+  let have = 0;
   for (const k of keys) {
+    if (typeof overlay[k] !== 'string') {
+      const feature = k.split('.')[0];
+      fallback.set(feature, (fallback.get(feature) ?? 0) + 1);
+      continue;
+    }
+    have++;
     if (overlay[k] === english[k] && proseWords(english[k]) >= 3) {
       if (!stillEnglish.has(k)) stillEnglish.set(k, []);
       /** @type {string[]} */ (stillEnglish.get(k)).push(file.replace('.json', ''));
@@ -153,7 +160,9 @@ for (const file of others) {
   }
   const strayKeys = Object.keys(overlay).filter((k) => !k.startsWith('_') && !keys.has(k));
   const pct = ((have / keys.size) * 100).toFixed(0);
+  const gaps = [...fallback].sort().map(([key, count]) => `${key}=${count}`).join(' ');
   coverage.push(`  ${file.replace('.json', '').padEnd(9)} ${have}/${keys.size}  ${pct}%`
+    + (gaps ? `  English fallback by feature: ${gaps}` : '')
     + (strayKeys.length ? `  (${strayKeys.length} keys not in en.json)` : ''));
 }
 

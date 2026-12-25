@@ -17,9 +17,18 @@ There is no per-pair file to write and none to keep in sync.
    plus a `romanization_<system>` column per system the language uses.
    - `text` is the phrase in this language. It is used as the target when someone
      is learning this language, and as the gloss when someone is reading it.
-   - `confidence`: `0` machine, unreviewed · `1` cross-checked by a second model ·
-     `2` reviewed by a fluent speaker · `3` from an authoritative source.
-   - `provenance`: where the row came from, in a few words.
+   - `confidence` records the stated basis of the translation. Tier 0 is
+     unsourced, 1 is provisional, 2 is sourced and 3 is directly attested.
+     A tier alone cannot establish whether a fluent speaker checked the text.
+   - `provenance` should identify the source and entry. Record any fluent review
+     separately with its date and scope. A generation label identifies the
+     production run. The `ipa=reviewed` marker covers pronunciation only.
+     Raise the translation tier only when the recorded evidence supports it.
+   - Use `text-source=<URL>` for a reference that confirms the exact primary
+     wording in context. Keep the generation label and put the source before
+     the final `ipa=` field. Check `text_alt`, variants and pronunciation
+     independently. Remove or replace the citation if the wording changes.
+     Adding a source does not record fluent review.
 3. Set `status` to `draft` while coverage is partial. The gallery shows real
    coverage from `data/coverage.json` rather than the declared status, so a
    language with no rows never offers a button that would produce an empty sheet.
@@ -41,11 +50,17 @@ data so the phrase also works on devices with limited language support.
 
 ## Safety-critical content
 
-`emergency-medical`, `lost-rescue` and `dietary-needs` require
-**`confidence >= 2`**, enforced by `scripts/validate_data.py`. A wrong allergy or
-medical phrase can do real harm, so machine output is refused there outright
-rather than shown with a caveat. If you are not a fluent speaker, leave those
-sections empty; a missing section is safe, a wrong one is not.
+The **`confidence >= 2`** threshold applies to base rows and variants in
+`emergency-medical`, `lost-rescue`, `dietary-needs`, `pharmacy-symptoms`,
+`medical-conditions` and `police-consulate`. Follow the
+[language brief](PROMPTS/add-a-language.md) and retain an authoritative
+source for the exact wording. Leave unsupported phrases absent and document
+the reason in the concept notes. Seek fluent review before adding these rows.
+
+`npm run validate` checks the declared tier and flags missing critical
+concepts and rows whose provenance contains only a generation tag and
+optional IPA metadata. Confirm each citation and reviewer record independently.
+Never raise a tier or mark a row reviewed solely to clear a warning.
 
 ## Register
 
@@ -267,8 +282,3 @@ Each media stem contains the first twelve hex digits of the SHA-256 over the
 MP4 followed by both JPEGs. After replacing the clips, stills and manifest,
 export the Drinks PNG from Cheat sheets and resize it to a 560 × 400 JPEG for
 `data/signs/ase-cafe/gallery.jpg`. Run `npm run shell` to update the offline shell.
-
-### Language rows
-
-`confidence` is a claim about who checked a row, so only raise it if you are that
-person. Lowering it is always fine. Note what you checked in `provenance`.

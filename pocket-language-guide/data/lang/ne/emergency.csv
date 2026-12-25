@@ -52,7 +52,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,रातभर खुला �
 pharmacy-symptoms.painkiller,दुखाइ कम गर्ने औषधि,,dukhāi kama garnē auṣadhi,dukʰˈaːɪ kˈʌmə ɡˈʌrneː ˈʌʊʂədʰˌɪ,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,प्रेस्क्रिप्सन चाहिन्छ?,,prēskripsana cāhincha?,pɾˈeːskɾɪpsˌən caːhˈɪncʰə,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,मेरो टाउको दुख्छ,,mērō ṭāukō dukhcha,mˈeːɾoː ʈˈaːʊkˌoː dˈukʰcʰə,,,2,ne-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,प्यारासिटामोल,,pyārāsiṭāmōla,pːjˌaːɾaːsˌɪʈaːmˈoːl,,,2,ne-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,प्यारासिटामोल,,pyārāsiṭāmōla,pːjˌaːɾaːsˌɪʈaːmˈoːl,,,2,ne-agent-v1;text-source=https://www.health.nsw.gov.au/Infectious/factsheets/Pages/dengue-translations/nepali.aspx;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,कति मात्रामा लिने?,,kati mātrāmā linē?,kˈʌtɪ mˈaːtɾaːmˌaː lˈɪneː,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,मलाई बान्ता भइरहेको छ,,malāī bāntā bhairahēkō cha,məlˈaːi bˈaːntaː bʰˌəɪɾəhˈeːkoː cʰˈə,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,ओआरएस,,ōāraēsa,ˌoːaːɾəˈeːs,,,2,ne-agent-v1;ipa=espeak
@@ -63,7 +63,7 @@ pharmacy-symptoms.antihistamine,एलर्जीको औषधि,,ēlarjīk
 pharmacy-symptoms.anti-diarrhea-medicine,पखालाको औषधि,,pakhālākō auṣadhi,pˌəkʰaːlˈaːkoː ˈʌʊʂədʰˌɪ,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,यो {} सँगै लिन मिल्छ?,,yō {} sam̐gai lina milcha?,jˈoː {} ʃãɡˈɛː lˈɪn mˈɪlcʰə,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,मलाई रिँगटा लागिरहेको छ,,malāī rim̐gaṭā lāgirahēkō cha,məlˈaːi ɾĩɡˈʌʈaː lˌaːɡɪɾəhˈeːkoː cʰˈə,,,2,ne-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,आइबुप्रोफेन,,āibuprōphēna,ˌaːɪbˌupɾoːpʰˈeːn,,,2,ne-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,आइबुप्रोफेन,,āibuprōphēna,ˌaːɪbˌupɾoːpʰˈeːn,,,2,ne-agent-v1;text-source=https://www.health.nsw.gov.au/Infectious/factsheets/Pages/dengue-translations/nepali.aspx;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,मेरो घाँटी दुख्छ,,mērō ghām̐ṭī dukhcha,mˈeːɾoː ɡʰãʈˈiː dˈukʰcʰə,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,यो औषधि यहाँ पाइन्छ?,,yō auṣadhi yahām̐ pāincha?,jˈoː ˈʌʊʂədʰˌɪ jˈʌhã paːˈɪncʰə,,,2,ne-agent-v1;ipa=espeak
 pharmacy-symptoms.bandage,पट्टी,,paṭṭī,pˈʌʈʈˌiː,,,2,ne-agent-v1;ipa=espeak

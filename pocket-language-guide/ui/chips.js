@@ -359,7 +359,7 @@ export function lockScreenSelection({ corpus, level, sections, area }) {
  * @param {(patch:{sections?:Record<string,boolean>,
  *   items?:Record<string,boolean>})=>void} config.onToggle
  * @returns {(spec:import('../core/types.js').SheetSpec,
- *   blocks:import('../core/types.js').Block[])=>void}
+ *   shown:Set<string>)=>void}
  */
 export function createSectionPicker({ root, corpus, sections, onToggle }) {
   const total = sections.reduce((n, s) => n + s.items.length, 0);
@@ -458,9 +458,7 @@ export function createSectionPicker({ root, corpus, sections, onToggle }) {
 
   root.replaceChildren(field, grid);
 
-  return (spec, blocks) => {
-    /** @type {Set<string>} */ const shown = new Set();
-    for (const block of blocks) for (const row of block.rows ?? []) shown.add(row.conceptId);
+  return (spec, shown) => {
     if (!budget) setBudget(shown.size || total);
     for (const chip of chips) {
       chip.box.checked = spec.selection.sections[chip.sectionId] !== false;

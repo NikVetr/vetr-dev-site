@@ -26,6 +26,11 @@ and synced. What the generated projects need beyond Capacitor's template -- the
 devtools socket in a debug Android build, the camera declaration for the beacon's
 lamp on both -- the scripts write into the generated files on every run.
 
+The Android asset packager expands the starter preview files to `face-1.svg`.
+The gallery uses that path in the Android WebView. The web and iOS builds
+keep `face-1.svg.gz`. The Android check loads each bundled preview before
+the full sheet solve can replace it.
+
 ## The application identifier is provisional
 
 `dev.vetr.pocketlanguageguide` is the identifier the implementation plan proposed. It

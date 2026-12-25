@@ -21,14 +21,7 @@ import { plain, checkShape, cardProblems, validEdits, validUsage, validQuiz } fr
 /** The only shape this code writes. A newer one is refused, not guessed at. */
 export const PACKAGE_VERSION = 1;
 
-/**
- * The most a package may be, in bytes.
- *
- * Text only — the largest thing in here is a few hundred phrases of a couple of
- * sentences each — so two mebibytes is roughly a hundred times the realistic worst
- * case and still small enough that a malformed or hostile file cannot exhaust a
- * phone's memory before it is parsed.
- */
+/** Shared UTF-8 limit for saved copies and incoming files. */
 export const MAX_PACKAGE_BYTES = 2 * 1024 * 1024;
 
 /** @typedef {import('../ui/board-store.js').BoardPersonal} BoardPersonal */
@@ -61,7 +54,9 @@ export const MAX_PACKAGE_BYTES = 2 * 1024 * 1024;
 export function buildPackage(parts) {
   /** @type {PersonalPackage} */
   const out = { version: PACKAGE_VERSION, created: new Date().toISOString() };
-  if (parts.boards && Object.keys(parts.boards.phrases ?? {}).length) out.boards = parts.boards;
+  const board = parts.boards;
+  if (board && [board.phrases, board.placements, board.hidden, board.order].some(
+    (entries) => Object.keys(entries ?? {}).length)) out.boards = board;
   if (parts.speaker && Object.keys(parts.speaker).length) out.speaker = parts.speaker;
   if (parts.edits && Object.keys(parts.edits).length) out.edits = parts.edits;
   if (parts.about && Object.keys(parts.about).length) out.about = parts.about;

@@ -653,7 +653,13 @@ async function openSettings(reader, nameOf) {
   const countries = listed.includes(reader) ? await loadCountries(loadText, reader) : undefined;
   // Nothing on this page shows what these change; the boards and sheets read them when opened.
   const nothing = () => {};
-  openSpeakerSettings({
+  // Rebuild controls with fresh values and keep the backup status visible.
+  const personal = personalSection(personalWiring({ save: download, onChanged: () => {
+    if (!panel.open) return;
+    panel.close();
+    panel = show();
+  } }));
+  const show = () => openSpeakerSettings({
     axes,
     languages: Object.keys(axes),
     profile: readProfile(),
@@ -663,9 +669,10 @@ async function openSettings(reader, nameOf) {
       displaySection(readDisplay(), nothing),
       ...resumeSection(),
       travelSection({ nameOf, loadText }),
-      personalSection(personalWiring({ save: download, onChanged: nothing })),
+      personal,
     ],
   });
+  let panel = show();
 }
 
 async function main() {
@@ -866,6 +873,14 @@ async function main() {
         setWantOpen(opening);
         const moved = anchor.getBoundingClientRect().top - before;
         if (moved) scrollBy({ top: moved, behavior: 'instant' });
+        // Near the top there may be less page to scroll back through than the
+        // picker took up. Ease the remaining distance from the card's old
+        // position, without leaving empty space above the cards.
+        const remaining = before - anchor.getBoundingClientRect().top;
+        if (!opening && anchor !== toggle && remaining > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          grid.animate([{ transform: `translateY(${remaining}px)` }, { transform: 'translateY(0)' }],
+            { duration: 220, easing: 'ease-in-out' });
+        }
       });
       foldOnScroll(toggle);
     }

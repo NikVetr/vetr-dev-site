@@ -450,10 +450,10 @@ function soundsFor(spellers, listener, voiceId, corpus, owner) {
  * @param {import('../core/conversation.js').ResolveContext} ctx
  */
 function dietChoices(ctx) {
-  return DIET
-    .map((id) => ({ id, said: resolvePhrase({ kind: 'corpus', id }, ctx) }))
-    .filter(({ said }) => said)
-    .map(({ id, said }) => ({ value: id, label: /** @type {any} */ (said).owner.text }));
+  return DIET.map((id) => {
+    const said = resolvePhrase({ kind: 'corpus', id }, ctx);
+    return { value: id, label: said?.owner.text ?? ctx.ownerRows[id]?.text, unavailable: !said };
+  });
 }
 
 /** The scripts the languages here are written in, to tell whether two strings share one. */
@@ -1490,7 +1490,7 @@ async function main() {
    */
   const sayOnTap = (button, opens = true) => {
     const phrase = phraseOf(button);
-    if (!phrase) return;
+    if (!phrase || phrase.unfilled) return;
     const shown = display.polite && boardId !== 'emergency' && !phrase.custom ? politely(phrase) : phrase;
     const answers = opens && Boolean(button.replySetId && display.tapAnswers && state.replies);
     if (answers) {
@@ -1669,6 +1669,7 @@ async function main() {
           ? true : Boolean(phraseOf(button))),
         detail: (button) => {
           const fill = fillOf(button);
+          if (fill === 'diet' && phraseOf(button)?.unfilled) return 'unset';
           return fill ? (ctx.details?.[fill] ? 'set' : 'unset') : null;
         },
         onHold: (button) => { setDetail(/** @type {string} */ (fillOf(button)), ''); detailsChanged(); },
@@ -1704,7 +1705,7 @@ async function main() {
 
     const button = node.buttons.find((b) => b.id === state.buttonId);
     const phrase = button && phraseOf(button);
-    if (!phrase) { dispatch({ type: 'dismiss' }); return; }
+    if (!phrase || phrase.unfilled) { dispatch({ type: 'dismiss' }); return; }
 
     if (state.view === 'message') {
       const set = button.replySetId ? board.replySets?.[button.replySetId] ?? ownSets[button.replySetId] : null;

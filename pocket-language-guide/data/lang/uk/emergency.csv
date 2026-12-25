@@ -47,10 +47,10 @@ pharmacy-symptoms.i-need-medicine-for,Мені потрібні ліки від 
 pharmacy-symptoms.i-have-a-fever,У мене температура.,,U mene temperatura.,ˈu mˈɛnɛ tɛmpɪrˈatura,I have a temperature,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-diarrhea,У мене діарея.,У мене пронос.,U mene diareia.,ˈu mˈɛnɛ diːˈarɛja,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.where-is-an-all-night-pharmacy,Де цілодобова аптека?,,De tsilodobova apteka?,dˈɛ tsiːlodˈoboʋa aptˈɛka,,,2,uk-agent-v1;ipa=espeak
-pharmacy-symptoms.painkiller,знеболювальне,,zneboliuvalne,znɛboʎˈuʋaʎnɛ,,,2,uk-agent-v1;ipa=espeak
+pharmacy-symptoms.painkiller,знеболювальне,,zneboliuvalne,znɛboʎˈuʋaʎnɛ,,,2,uk-agent-v1;text-source=https://rv.cdc.gov.ua/news/aptechka-dytyny-yak-zibraty-aptechku-dlya-riznyh-sytuatsij/#:~:text=%D0%B7%D0%BD%D0%B5%D0%B1%D0%BE%D0%BB%D1%8E%D0%B2%D0%B0%D0%BB%D1%8C%D0%BD%D0%B5;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,Потрібен рецепт?,,Potriben retsept?,potrˈiːbɛn rɛtsˈɛpt,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,У мене болить голова.,,U mene bolyt holova.,ˈu mˈɛnɛ bˈolɪt holˈoʋa,,,2,uk-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,парацетамол,,paratsetamol,paratsˈɛtamol,,,2,uk-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,парацетамол,,paratsetamol,paratsˈɛtamol,,,2,uk-agent-v1;text-source=https://phc.org.ua/news/yak-diyati-koli-e-pidozra-na-infekciyne-zakhvoryuvannya-u-ditini;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,Скільки приймати?,,Skilky pryimaty?,skˈiːʎkɪ prɪjmˈatɪ,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,У мене блювота.,,U mene bliuvota.,ˈu mˈɛnɛ bʎuʋˈota,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,регідрон,солі для регідратації,rehidron,rɛhˈiːdron,,,2,uk-agent-v1;ipa=espeak
@@ -61,12 +61,12 @@ pharmacy-symptoms.antihistamine,засіб від алергії,антигіс�
 pharmacy-symptoms.anti-diarrhea-medicine,засіб від діареї,лоперамід,zasib vid diarei,zˈasiːb ʋˈiːd diːarˈɛjiː,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Це можна приймати з {}?,,Tse mozhna pryimaty z {}?,tsˈɛ mˈoʒna prɪjmˈatɪ z {},,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,У мене паморочиться голова.,,U mene pamorochytsia holova.,ˈu mˈɛnɛ pamorˈotʃɪtsja holˈoʋa,,,2,uk-agent-v1;ipa=espeak
-pharmacy-symptoms.ibuprofen,ібупрофен,,ibuprofen,iːbuprˈofɛn,,,2,uk-agent-v1;ipa=espeak
+pharmacy-symptoms.ibuprofen,ібупрофен,,ibuprofen,iːbuprˈofɛn,,,2,uk-agent-v1;text-source=https://phc.org.ua/news/yak-diyati-koli-e-pidozra-na-infekciyne-zakhvoryuvannya-u-ditini;ipa=espeak
 pharmacy-symptoms.i-have-a-sore-throat,У мене болить горло.,,U mene bolyt horlo.,ˈu mˈɛnɛ bˈolɪt hˈorlo,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.can-i-get-this-medicine-here,Ці ліки у вас є?,,Tsi liky u vas ye?,tsˈiː ʎˈiːkɪ ˈu ʋˈas jˈɛ,,,2,uk-agent-v1;ipa=espeak
-pharmacy-symptoms.bandage,бинт,пластир,bynt,bˈɪnt,,,2,uk-agent-v1;ipa=espeak
+pharmacy-symptoms.bandage,бинт,пластир,bynt,bˈɪnt,,,2,uk-agent-v1;text-source=https://moz.gov.ua/uk/jak-ukomplektuvati-aptechku-na-vipadok-nadzvichajnoi-situacii-#:~:text=%D0%B1%D0%B8%D0%BD%D1%82;ipa=espeak
 pharmacy-symptoms.the-pain-is-severe,Біль дуже сильний.,,Bil duzhe sylnyi.,bˈiːʎ dˈuʒɛ sˈɪʎnɪj,,,2,uk-agent-v1;ipa=espeak
-pharmacy-symptoms.antiseptic,антисептик,хлоргексидин,antyseptyk,antɪsˈɛptɪk,,,2,uk-agent-v1;ipa=espeak
+pharmacy-symptoms.antiseptic,антисептик,хлоргексидин,antyseptyk,antɪsˈɛptɪk,,,2,uk-agent-v1;text-source=https://rv.cdc.gov.ua/news/aptechka-dytyny-yak-zibraty-aptechku-dlya-riznyh-sytuatsij/#:~:text=%D0%B0%D0%BD%D1%82%D0%B8%D1%81%D0%B5%D0%BF%D1%82%D0%B8%D0%BA;ipa=espeak
 pharmacy-symptoms.i-feel-nauseous,Мене нудить.,,Mene nudyt.,mˈɛnɛ nˈudɪt,it nauseates me,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-rash,У мене висип.,,U mene vysyp.,ˈu mˈɛnɛ ʋɪsˈɪp,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.before-or-after-food,До їжі чи після?,,Do yizhi chy pislia?,dˈo jˈiːʒiː tʃˈɪ pˈiːsʎa,,,2,uk-agent-v1;ipa=espeak

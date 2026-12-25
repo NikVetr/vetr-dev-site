@@ -52,7 +52,7 @@ pharmacy-symptoms.where-is-an-all-night-pharmacy,रात में खुल�
 pharmacy-symptoms.painkiller,दर्द की दवा,दर्द निवारक,dard kī davā,dˈʌɾd ki dˈʌʋaː,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.do-i-need-a-prescription,क्या डॉक्टर का पर्चा चाहिए?,,kyā ḍokṭar kā parcā cāhie?,kjaː ɖˈɔkʈəɾ kaː pˈʌɾcaː cˈaːhɪˌeː,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-headache,मेरे सिर में दर्द है,,mere sir meṁ dard hai,mˌeːɾeː sˈɪɾ mẽː dˈʌɾd hɛː,,,2,hi-agent-v1;ipa=espeak
-pharmacy-symptoms.paracetamol-acetaminophen,पैरासिटामोल,डोलो 650 / क्रोसिन,pairāsiṭāmol,pˌɛːɾaːsˌɪʈaːmˈoːl,,,2,hi-agent-v1;ipa=espeak
+pharmacy-symptoms.paracetamol-acetaminophen,पैरासिटामोल,डोलो 650 / क्रोसिन,pairāsiṭāmol,pˌɛːɾaːsˌɪʈaːmˈoːl,,,2,hi-agent-v1;text-source=https://www.health.nsw.gov.au/Infectious/factsheets/Pages/dengue-translations/hindi.aspx;ipa=espeak
 pharmacy-symptoms.how-much-should-i-take,कितनी खुराक लेनी है?,,kitnī khurāk lenī hai?,kˈɪtnˌi kʰʊɾˈaːk lˈeːni hɛː,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-am-vomiting,मुझे उल्टी हो रही है,,mujhe ulṭī ho rahī hai,mˌʊɟʰeː ˈʊlʈi hoː ɾˌəhi hɛː,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.rehydration-salts,ओआरएस,इलेक्ट्रल,oāres,ˌoːaːɾˈeːs,ORS,,2,hi-agent-v1;ipa=espeak

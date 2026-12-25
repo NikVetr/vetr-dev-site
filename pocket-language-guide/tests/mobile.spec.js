@@ -472,7 +472,8 @@ test('the phone\'s chrome is built and taken down at the breakpoint', async ({ p
     .map((el) => el.id || el.className.replace(/\s+/g, '.')).join(' '));
   const laid = await order();
   expect(laid).toContain('drill-open pdf png');
-  expect(laid).toMatch(/^btn\.ghost\.back-link brand /);
+  await expect(page.locator('.site-header .site-path')).toBeHidden();
+  expect(laid).toMatch(/^btn\.ghost\.back-link site-path brand /);
   await expect(page.locator('.panel-toggle')).toHaveCount(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
