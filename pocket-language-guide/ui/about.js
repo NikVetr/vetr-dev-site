@@ -10,7 +10,7 @@ import { t } from './i18n.js';
 import { askChoices, askSelect, askText, soundGrid } from './board-menu.js';
 import { helpTip } from './dialog.js';
 import { DIET } from '../core/conversation.js';
-import { parseTable } from '../core/csv.js';
+import { loadLanguage } from '../core/pack.js';
 
 const KEY = 'plg.about';
 
@@ -129,9 +129,10 @@ export function askDetail(fact, onChange, sounds) {
  * @returns {Promise<{value:string, label:string}[]>}
  */
 export async function dietOptions(loadText, reader) {
-  const file = `data/lang/${reader}/food.csv`;
-  const said = new Map(parseTable(await loadText(file), file).map((row) => [row.concept_id, row.text]));
-  return DIET.filter((id) => said.get(id)).map((id) => ({ value: id, label: /** @type {string} */ (said.get(id)) }));
+  const coverage = JSON.parse(await loadText('data/coverage.json'));
+  const rows = await loadLanguage(loadText, reader, { groups: ['food'], coverage });
+  if (!Object.keys(rows).length) throw new Error(`No food entries for reader ${reader}`);
+  return DIET.filter((id) => rows[id]?.text).map((id) => ({ value: id, label: rows[id].text }));
 }
 
 /**

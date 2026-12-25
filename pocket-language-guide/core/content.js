@@ -114,8 +114,8 @@ export async function buildContent(ctx, spec, edits) {
   // candidate rows to decide what fits, so an unfilled placeholder there makes the
   // balance solver offer a row of the wrong height.
   const [loadedTarget, loadedSource] = await Promise.all([
-    loadLanguage(loadText, spec.target, corpus.groups),
-    loadLanguage(loadText, spec.source, corpus.groups),
+    loadLanguage(loadText, spec.target, corpus),
+    loadLanguage(loadText, spec.source, corpus),
   ]);
   // **Whose voice the card is in, settled before anything is measured.** Every
   // sentence on a cheat sheet is the traveller's own, so if they have said they are

@@ -10,7 +10,16 @@ const disk = new Map();
   key: (/** @type {number} */ i) => [...disk.keys()][i] ?? null,
   get length() { return disk.size; },
 };
-const { readAbout, setDetail, writeAbout } = await import('../ui/about.js');
+const { dietOptions, readAbout, setDetail, writeAbout } = await import('../ui/about.js');
+
+test('reader settings exclude withdrawn diet options in a saved pack', async () => {
+  const coverage = JSON.stringify({ missingCritical: { yo: ['dietary-needs.no-nuts'] } });
+  const food = 'concept_id,text\ndietary-needs.no-nuts,withdrawn\ndietary-needs.no-peanuts,available\n';
+  assert.deepEqual(await dietOptions(async (path) => path === 'data/coverage.json' ? coverage : food, 'yo'),
+    [{ value: 'dietary-needs.no-peanuts', label: 'available' }]);
+  await assert.rejects(dietOptions(async (path) => path === 'data/coverage.json' ? coverage : '', 'yo'),
+    /No food entries/);
+});
 
 test('a changed name drops the sounds built for the old one, and the same name keeps them', async () => {
   // The sounds were kept through a rename, so the listener heard and read "Nikolai"

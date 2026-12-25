@@ -21,8 +21,8 @@ const box = contentBox(spec.geometry, spec.paper);
 
 await loadFontsFor(ctx, spec.target, spec.source);
 const theme = await ctx.theme(spec.themeId);
-const targetRows = await loadLanguage(ctx.loadText, spec.target, ctx.corpus.groups);
-const sourceRows = await loadLanguage(ctx.loadText, spec.source, ctx.corpus.groups);
+const targetRows = await loadLanguage(ctx.loadText, spec.target, ctx.corpus);
+const sourceRows = await loadLanguage(ctx.loadText, spec.source, ctx.corpus);
 // `buildSheet` fills `{target}` and `{source}` from the pair immediately after its
 // own two `loadLanguage` calls, and this file *measures* the rows it loads -- so
 // skipping it measures the seven language-slot cells at the wrong width. Measured on
@@ -508,7 +508,7 @@ test('auto reproduces the hand-built originals at their own spacing', async () =
     const spec0 = /** @type {import('../core/types.js').SheetSpec} */ ({
       ...(await referenceSpec(target, source)), scale: 0, padding: 0, split: 'adaptive',
     });
-    const rows = await loadLanguage(ctx.loadText, target, ctx.corpus.groups);
+    const rows = await loadLanguage(ctx.loadText, target, ctx.corpus);
     /** @type {Record<string, boolean>} */ const items = {};
     let original = 0;
     for (const [cid, row] of Object.entries(rows)) {

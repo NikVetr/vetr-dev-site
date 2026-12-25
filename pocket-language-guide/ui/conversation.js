@@ -700,8 +700,8 @@ async function pairContext(listener, owner, load = loadText) {
   // start without it.
   const corpus = await loadCorpus(load);
   const [listenerRows, ownerRows] = await Promise.all([
-    loadLanguage(load, listener, corpus.groups),
-    loadLanguage(load, owner, corpus.groups),
+    loadLanguage(load, listener, corpus),
+    loadLanguage(load, owner, corpus),
   ]);
   // **Seven concepts name a language, and the name comes from the pair.** The sheet
   // has always filled these; the board never did, so `do-you-speak-english` would

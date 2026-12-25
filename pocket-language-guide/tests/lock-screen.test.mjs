@@ -8,7 +8,7 @@ import { sectionConcepts } from '../ui/content-tree.js';
 
 const loadText = (/** @type {string} */ rel) => readFile(rel, 'utf8');
 const corpus = await loadCorpus(loadText);
-const [targetRows, sourceRows] = await Promise.all(['zh-Hans', 'en'].map((c) => loadLanguage(loadText, c, corpus.groups)));
+const [targetRows, sourceRows] = await Promise.all(['zh-Hans', 'en'].map((c) => loadLanguage(loadText, c, corpus)));
 const spec = /** @type {any} */ ({ target: 'zh-Hans', source: 'en' });
 const sections = corpus.sections.map((section) => ({
   sectionId: section.section_id, title: section.title_en, icon: null,

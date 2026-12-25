@@ -380,6 +380,7 @@ def main():
         errors.append("no concepts found at all")
 
     agent_only = defaultdict(int)
+    missing_critical = {}
     for code in ready + partial:
         # Whether this language reads right to left, which decides whether a digit
         # in its text is a bidi hazard.
@@ -534,6 +535,8 @@ def main():
         missing = applicable - seen
         if missing:
             critical = sorted(cid for cid in missing if concepts[cid]["section_id"] in SAFETY_CRITICAL)
+            if critical:
+                missing_critical[code] = critical
             detail = f", missing critical entries: {', '.join(critical[:5])}" if critical else ""
             if len(critical) > 5:
                 detail += f" and {len(critical) - 5} more"
@@ -972,7 +975,8 @@ def main():
     # language with no rows must not offer a button that produces an empty sheet.
     # `emphasis`: the languages with key words, so a board asks only for files that
     # exist -- offline, asking for one that does not is a failed load.
-    coverage = {"total": len(concepts), "languages": {}, "emphasis": sorted(keyed)}
+    coverage = {"total": len(concepts), "languages": {}, "emphasis": sorted(keyed),
+                "missingCritical": missing_critical}
     for code in languages:
         have = 0
         for group in groups:

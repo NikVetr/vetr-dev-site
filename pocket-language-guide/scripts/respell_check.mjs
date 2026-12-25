@@ -39,7 +39,6 @@ if (!source && !flags.has('--charset')) {
 const CHARSET = 'data/respell/charset.json';
 
 const corpus = await loadCorpus(loadText);
-const groups = [...new Set(Object.values(corpus.sections).map((s) => s.group))];
 const ready = Object.values(corpus.languages).filter((l) => l.status === 'ready').map((l) => l.bcp47);
 
 // A table's accent is part of its identity rather than of the reader's language,
@@ -65,7 +64,7 @@ const tables = (await readdir('data/respell/rules'))
 async function rowsFor(/** @type {{source:string, accent:string, rules:any}} */ table,
   /** @type {string} */ target) {
   const [rows, curated] = await Promise.all([
-    loadLanguage(loadText, target, groups),
+    loadLanguage(loadText, target, corpus),
     loadRespellOverrides(loadText, target, table.source, table.accent)
       .catch(() => /** @type {Record<string,string>} */ ({})),
   ]);

@@ -17,18 +17,19 @@ test('language loads share in-flight reads but never mutable rows or failed read
     if (fail) throw new Error('connection lost');
     return 'concept_id,text\nhello,Hello\n';
   };
-  const [a, b] = await Promise.all([loadLanguage(loadText, 'en', ['core']), loadLanguage(loadText, 'en', ['core'])]);
+  const corpus = { groups: ['core'], coverage: { missingCritical: {} } };
+  const [a, b] = await Promise.all([loadLanguage(loadText, 'en', corpus), loadLanguage(loadText, 'en', corpus)]);
   assert.equal(reads, 1);
   a.hello.text = 'changed';
   assert.equal(b.hello.text, 'Hello');
-  assert.equal((await loadLanguage(loadText, 'en', ['core'])).hello.text, 'Hello');
+  assert.equal((await loadLanguage(loadText, 'en', corpus)).hello.text, 'Hello');
   fail = true;
-  await assert.rejects(loadLanguage(loadText, 'es', ['core']), /connection lost/);
+  await assert.rejects(loadLanguage(loadText, 'es', corpus), /connection lost/);
   fail = false;
-  assert.equal((await loadLanguage(loadText, 'es', ['core'])).hello.text, 'Hello');
+  assert.equal((await loadLanguage(loadText, 'es', corpus)).hello.text, 'Hello');
   assert.equal(reads, 3);
   const other = async () => 'concept_id,text\nhello,Another corpus\n';
-  assert.equal((await loadLanguage(other, 'en', ['core'])).hello.text, 'Another corpus');
+  assert.equal((await loadLanguage(other, 'en', corpus)).hello.text, 'Another corpus');
 });
 
 /** The corpus, once. */
@@ -38,12 +39,27 @@ const context = async () => {
   return held;
 };
 
+test('a saved language cannot restore withdrawn critical wording on either side of a sheet', async () => {
+  const corpus = await context();
+  const loadText = async (/** @type {string} */ rel) => {
+    const csv = await readFile(rel, 'utf8');
+    return rel === 'data/lang/yo/food.csv' ? csv + 'dietary-needs.no-nuts,Láì sí èso,,,,,2,old\r\n' : csv;
+  };
+  for (const [target, source] of [['yo', 'en'], ['en', 'yo']]) {
+    const spec = await referenceSpec(target, source);
+    const content = await buildContent({ loadText, corpus }, spec);
+    const rows = target === 'yo' ? content.targetRows : content.sourceRows;
+    assert.equal(rows['dietary-needs.no-nuts'], undefined);
+    assert.ok(rows['dietary-needs.no-peanuts']);
+  }
+});
+
 /** The blocks a pair produces, slots filled the way `core/sheet.js` fills them.
  * @param {any} corpus @param {string} target @param {string} source */
 const blocksFor = async (corpus, target, source) => {
   const spec = await referenceSpec(target, source);
   const load = (/** @type {string} */ code) => loadLanguage(
-    (rel) => readFile(rel, 'utf8'), code, corpus.groups);
+    (rel) => readFile(rel, 'utf8'), code, corpus);
   const [targetRows, sourceRows] = await Promise.all([load(target), load(source)]);
   const pair = { target, source };
   fillLanguageSlots(targetRows, { ...pair, locale: target, names: corpus.languageNames[target] });
@@ -101,7 +117,7 @@ test('a language slot is rendered in the language of the cell it sits in', () =>
 
 test('Javanese phrases retain their written wording when the browser falls back to English', async (t) => {
   const corpus = await context();
-  const rows = await loadLanguage((rel) => readFile(rel, 'utf8'), 'jv', corpus.groups);
+  const rows = await loadLanguage((rel) => readFile(rel, 'utf8'), 'jv', corpus);
   const DisplayNames = Intl.DisplayNames;
   t.mock.method(Intl, 'DisplayNames', function () {
     return new DisplayNames('en', { type: 'language' });
@@ -227,7 +243,7 @@ test('every pack agrees on which slots a concept takes', async () => {
 
   /** @type {Map<string, Map<string, string[]>>} */ const byConcept = new Map();
   for (const code of ready) {
-    const rows = await loadLanguage((rel) => readFile(rel, 'utf8'), code, corpus.groups);
+    const rows = await loadLanguage((rel) => readFile(rel, 'utf8'), code, corpus);
     for (const [id, row] of Object.entries(rows)) {
       const slots = [...(row.text ?? '').matchAll(/\{(target|source)\}/g)].map((m) => m[1]).sort();
       if (!byConcept.has(id)) byConcept.set(id, new Map());
