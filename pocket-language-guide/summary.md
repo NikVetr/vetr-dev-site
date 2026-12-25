@@ -258,8 +258,10 @@ translation review warnings remain editorial work; native-speaker review is need
 especially for emergency and allergy phrases. Native device behavior, speech engines
 and platform signing also require their documented device/release checks.
 The confidence check applies to base rows and variants. Validation flags critical
-translation records that identify only a generation batch. Source citations,
-fluent review and pronunciation review are separate forms of evidence.
+translation records that identify only a generation batch for the primary
+wording. It checks that primary and alternate citations have a URL and a
+corresponding phrase. A source for an alternate leaves the primary check open.
+Fluent review and pronunciation review require separate evidence.
 
 All 51 natural-language reader catalogues supply the interface keys. Quenya and
 Klingon use English fallback for untranslated labels. `npm run i18n` reports

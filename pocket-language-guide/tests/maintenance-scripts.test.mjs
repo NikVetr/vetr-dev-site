@@ -37,6 +37,23 @@ test('translation confidence has a minimum for critical phrases and a defined ra
     ['dietary-needs/1', 'dietary-needs/source', 'greet/source']);
 });
 
+test('a phrase citation needs a URL and its own wording, and only a primary source clears the batch warning', () => {
+  const result = execFileSync('python3', ['-c', [
+    'from validate_data import check_phrase_sources, generation_only, errors',
+    'alt = "es-agent-v1;alt-source=https://example.org/alt;ipa=espeak"',
+    'both = alt.replace(";alt-source", ";text-source=https://example.org/primary#page=2;alt-source")',
+    'for line, other, provenance in [("ok", "B", both), ("missing", "", alt), ("bad", "B", "text-source=https://")]:',
+    '    check_phrase_sources({"text": "A", "text_alt": other, "provenance": provenance}, line)',
+    'print(generation_only(alt), generation_only(both), generation_only("es-agent-v1;ipa=espeak"))',
+    'print("\\n".join(errors))',
+  ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
+  const [warnings, missing, bad, ...rest] = result.trim().split('\n');
+  assert.equal(warnings, 'True False True');
+  assert.match(missing, /^missing: alt-source .*empty text_alt/);
+  assert.match(bad, /^bad: text-source .*URL/);
+  assert.deepEqual(rest, []);
+});
+
 test('merging an expansion keeps every section\'s default and every column', () => {
   // Every existing section used to be switched on and the hardcoded header written,
   // so a merge put default-off sections on every default sheet and dropped any

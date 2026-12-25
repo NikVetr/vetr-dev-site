@@ -14,6 +14,7 @@ import sys
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fontTools.ttLib import TTFont
 
@@ -235,6 +236,29 @@ def check_confidence(row, section, where):
     elif section in SAFETY_CRITICAL and int(value) < MIN_SAFE_CONFIDENCE:
         errors.append(f"{where} is in safety-critical section {section!r} with "
                       f"confidence {value!r} (need >= {MIN_SAFE_CONFIDENCE})")
+
+
+def generation_only(provenance):
+    """An alternate's source and an IPA tag say nothing about the primary text."""
+    return bool(re.fullmatch(r"[a-zA-Z-]+-agent-v[0-9]+(?:;(?:ipa|alt-source)=[^;]+)*",
+                             provenance or ""))
+
+
+def check_phrase_sources(row, where):
+    for entry in (row.get("provenance") or "").split(";"):
+        tag, _, url = entry.partition("=")
+        if tag not in {"text-source", "alt-source"}:
+            continue
+        field = "text" if tag == "text-source" else "text_alt"
+        if not (row.get(field) or "").strip():
+            errors.append(f"{where}: {tag} refers to an empty {field}")
+        try:
+            parsed = urlsplit(url)
+            valid = parsed.scheme in {"http", "https"} and parsed.hostname and not re.search(r"\s", url)
+        except ValueError:
+            valid = False
+        if not valid:
+            errors.append(f"{where}: {tag} needs an HTTP(S) URL, got {url!r}")
 
 
 def main():
@@ -492,9 +516,9 @@ def main():
                 # A generation tag identifies a batch but gives no citation.
                 section = concepts[cid]["section_id"]
                 check_confidence(row, section, f"{rel}: {cid}")
+                check_phrase_sources(row, f"{rel}: {cid}")
                 if (section in SAFETY_CRITICAL and applies_to(concepts[cid], code)
-                        and re.fullmatch(r"[a-zA-Z-]+-agent-v[0-9]+(;ipa=[^;]+)?",
-                                         row.get("provenance") or "")):
+                        and generation_only(row.get("provenance"))):
                     agent_only[code] += 1
         # A concept scoped to other languages is not a gap in this one: the won is
         # only ever on a Korean card, and counting it against Spanish said 755 of
@@ -615,6 +639,7 @@ def main():
         for line, row in enumerate(variants, start=2):
             where = f"{rel}:{line}"
             check_confidence(row, concepts.get(row["concept_id"], {}).get("section_id"), where)
+            check_phrase_sources(row, where)
             if row["variant"] not in keys:
                 errors.append(f"{where}: variant {row['variant']!r} is not a key "
                               f"{code} can produce -- want one of {sorted(keys)}")
