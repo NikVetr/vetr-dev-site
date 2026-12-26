@@ -5066,7 +5066,7 @@ KA = {
 }
 
 
-def ka_to_ipa(word):
+def ka_to_ipa(word: str):
     """One Georgian word. **Not lowercased**, because Mkhedruli is caseless.
 
     A bare hyphen is dropped, which is `ha_to_ipa`'s, `fil_to_ipa`'s and
@@ -5914,7 +5914,10 @@ def load_rows(path):
     lines = raw.split("\r\n")
     if lines and lines[-1] == "":
         lines.pop()
-    rows = [(line, next(csv.reader([line]))) for line in lines]
+    # A caller clears the original line when it edits the parsed fields.
+    rows: list[tuple[str | None, list[str]]] = [
+        (line, next(csv.reader([line]))) for line in lines
+    ]
     return rows[0], rows[1:]
 
 
@@ -6959,7 +6962,9 @@ def build(code):
             if not row["text"].strip():
                 skipped["no text"] += 1
                 continue
-            cell = row["text"] if reads_script(code, row.get(source, "")) else row[source]
+            cell = row["text"]
+            if source is not None and not reads_script(code, row.get(source, "")):
+                cell = row[source]
             said = [expand_units(code, spoken(v)) for v in alternatives(cell)]
             text = said[0]
             if source and not text.strip():
@@ -7079,7 +7084,7 @@ def agreement(code, filled_by_cid):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
     parser.add_argument("--check", action="store_true",
                         help="verify the committed column is current, write nothing")
     parser.add_argument("--only", default="",
@@ -7224,9 +7229,11 @@ def font_gap(repertoire):
     for face in faces:
         if not face["stack"].startswith("latin"):
             continue
-        font = TTFont(DATA / "fonts" / f"{face['file']}.ttf", lazy=True)
-        missing |= {c for c in repertoire if ord(c) not in font.getBestCmap()}
-        font.close()
+        with TTFont(DATA / "fonts" / f"{face['file']}.ttf", lazy=True) as font:
+            cmap = font.getBestCmap()
+            if not cmap:
+                raise ValueError(f"{face['file']}.ttf has no usable Unicode mapping")
+            missing.update(c for c in repertoire if ord(c) not in cmap)
     return sorted(missing)
 
 
