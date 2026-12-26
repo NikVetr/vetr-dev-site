@@ -38,6 +38,8 @@ test('follow the gallery, change the example, search the papers and return', asy
   await expect(page.locator('#guide')).toBeHidden();
   await expect(page.locator('#question')).toBeFocused();
   await expect(page.locator('#chapters [aria-current]')).toHaveAttribute('href', '#scales');
+  await expect(page.locator('#history-undo')).toBeDisabled();
+  await expect(page.locator('#history-redo')).toBeDisabled();
   await page.goBack();
   await expect(input).toHaveValue('0');
   await page.locator('#adjacent [rel="next"]').click();
@@ -45,6 +47,25 @@ test('follow the gallery, change the example, search the papers and return', asy
   await expect(page.locator('#answer')).not.toHaveAttribute('open', '');
   await page.locator('#answer summary').click();
   await expect(page.locator('#answer p')).toBeVisible();
+});
+
+test('topic search recognizes statistical notation without incidental substrings', async ({ page }) => {
+  await page.goto('sum-to-zero/#sweep');
+  await page.locator('#open-guide').click();
+  const hits = async (/** @type {string} */ query) => {
+    await page.locator('#search').fill(query);
+    return page.locator('#contents a').evaluateAll(links => links.map(a => a.getAttribute('href')));
+  };
+  expect(await hits('ESS')).toContain('#retries');
+  expect(await hits('ESS')).not.toContain('#sweep');
+  expect(await hits('Stan')).toContain('#school-fit');
+  expect(await hits('Stan')).not.toContain('#scales');
+  expect(await hits('τ')).toContain('#recover');
+  expect(await hits('τ')).toEqual(await hits('tau'));
+  expect(await hits('R-hat')).toContain('#retries');
+  expect(await hits('R̂')).toEqual(await hits('R-hat'));
+  expect(await hits('noncentered')).toContain('#centering');
+  expect(await hits('noncentered')).toEqual(await hits('non-centered'));
 });
 
 test('the core route keeps the experiment, skips reference chapters and supports Back', async ({ page }) => {
@@ -122,8 +143,12 @@ test('dragging a reversed axis updates the sum and creates one undo step', async
   });
   await page.mouse.move(x, y);
   await page.mouse.down();
+  const announcements = page.locator('#caption + [role=status]');
+  const before = await announcements.textContent();
   await page.mouse.move(x + distance, y, { steps: 6 });
+  await expect(announcements).toHaveText(before || '');
   await page.mouse.up();
+  await expect(announcements).toHaveText(await page.locator('#caption').innerText());
   await expect(page.locator('#larger')).toBeHidden();
   await expect(page.locator('#param-shift-number')).toHaveValue('2');
   await expect(page.locator('#sum dd')).toHaveText(['71.0', '+ 2.0', '= 73.0']);

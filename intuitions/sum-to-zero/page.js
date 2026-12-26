@@ -1,6 +1,6 @@
 import { submit } from '../api.js';
 import { installApi } from '../lib/page.js';
-import { controls, bindFigure, setField } from './controls.js';
+import { captionAnnouncer, controls, bindFigure, setField } from './controls.js';
 import { compare, examples, matchScene } from './comparison.js';
 import { escapeXml } from '../lib/plot.js';
 import { ENTRY } from './compute.js';
@@ -32,6 +32,8 @@ const saved = new Map();
 /** @type {Map<string, number>} */
 const attempts = new Map();
 const get = (/** @type {string} */ id) => document.getElementById(id);
+const announce = captionAnnouncer(get('caption'));
+const announceLarge = captionAnnouncer(get('enlarged-note'));
 const guide = /** @type {HTMLDialogElement} */ (get('guide'));
 const larger = /** @type {HTMLDialogElement} */ (get('larger'));
 const search = /** @type {HTMLInputElement} */ (get('search'));
@@ -79,6 +81,22 @@ function lessonLink(lesson, detailed = false) {
     ${detailed ? `<small>${kind} · ${escapeXml(lesson.source)}</small>` : ''}</span></a>`;
 }
 
+// Index the readings once. Equations in the source use TeX, while readers
+// often paste a symbol or type the spoken name of a diagnostic.
+/** @param {string} s */
+function terms(s) {
+  return s.toLowerCase().replace(/<[^>]+>/g, ' ')
+    .replace(/\\(?:wide)?hat\s*\{?r\b|r̂|\br[\s-]*hat\b/g, ' rhat ')
+    .replace(/\bnon[\s-]?cent(?:er|re)/g, 'noncenter')
+    .replace(/τ/g, ' tau ').replace(/σ/g, ' sigma ').replace(/θ/g, ' theta ')
+    .replace(/α/g, ' alpha ').replace(/β/g, ' beta ').replace(/μ/g, ' mu ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+const searchIndex = new Map(sections.flatMap(section => section.lessons.map(l => {
+  const fields = [section.name, l.title, l.source, l.question, l.intro, l.body, l.brief, l.tryIt, ...l.check];
+  return [l, ' ' + terms(fields.join(' ')) + ' '];
+})));
+
 // Find individual sections inside citations such as B.1–B.2 or Notes 2.6–2.8.
 /** @param {Lesson} lesson @param {string} query */
 function matches(lesson, query) {
@@ -93,14 +111,15 @@ function matches(lesson, query) {
     }
     return false;
   }
-  return [lesson.title, lesson.source, lesson.question, lesson.intro, lesson.body, lesson.brief]
-    .some(s => s.replace(/<[^>]+>/g, ' ').toLowerCase().includes(query));
+  const words = terms(query);
+  // Keep partial topic names searchable, without matching Stan in standard.
+  return searchIndex.get(lesson).includes(' ' + words + (words === 'stan' || words === 'ess' ? ' ' : ''));
 }
 
 function renderContents() {
   const query = search.value.toLowerCase().trim();
   get('contents').innerHTML = sections.map(section => {
-    const hits = section.lessons.filter(lesson => section.name.toLowerCase().includes(query) || matches(lesson, query));
+    const hits = section.lessons.filter(lesson => matches(lesson, query));
     return hits.length ? `<h3>${section.name}</h3>${hits.map(l => lessonLink(l, true)).join('')}` : '';
   }).join('');
   get('empty').hidden = !!get('contents').childElementCount;
@@ -228,6 +247,8 @@ function caption(result) {
   get('caption').innerHTML = (note ? `<strong class="observation">${escapeXml(note)}</strong>` : '')
     + typeset(current.caption(params, result, streamlined()));
   if (larger.open) get('enlarged-note').innerHTML = get('caption').innerHTML;
+  announce(larger.open || !!timer);
+  if (larger.open) announceLarge();
 }
 
 /** @param {string} key @param {number | string} value */
@@ -262,7 +283,7 @@ function load(resolved, result) {
 
 const initial = submit({ entry: ENTRY, params: { lesson: here().id } });
 load(/** @type {Params} */ (initial.params), initial.result);
-const api = installApi({ entry: ENTRY, getParams: () => ({ ...params }), load });
+const api = installApi({ entry: ENTRY, getParams: () => ({ ...params }), historyScope: () => current.id, load });
 get('reset').addEventListener('click', () => api.submit({ entry: ENTRY, params: { lesson: current.id } }));
 get('answer').addEventListener('toggle', () => {
   get('answer').querySelector('summary').textContent = get('answer').hasAttribute('open') ? 'Hide answer' : 'Show answer';
@@ -308,13 +329,13 @@ function playLabel() {
   get('play').textContent = timer ? 'Pause' : params.steps === lastStep ? 'Replay path' : 'Play path';
   get('play').setAttribute('aria-pressed', String(Boolean(timer)));
   get('step').textContent = params.steps === lastStep ? 'Restart' : 'Step';
-  get('caption').setAttribute('aria-live', timer ? 'off' : 'polite');
 }
 function pause() {
   if (!timer) return;
   clearTimeout(timer);
   timer = 0;
   playLabel();
+  announce();
   get('param-steps-range').dispatchEvent(new Event('change', { bubbles: true }));
 }
 function advance() {
@@ -333,6 +354,7 @@ get('play').onclick = () => {
   timer = window.setTimeout(tick, delay);
   playLabel();
 };
+get('controls').addEventListener('change', () => { if (!timer) (larger.open ? announceLarge : announce)(); });
 get('controls').addEventListener('input', e => { if (e.isTrusted) pause(); }, true);
 get('diagram').addEventListener('pointerdown', pause);
 get('open-guide').addEventListener('click', pause);

@@ -61,12 +61,12 @@ export function rowSplit(p, r) {
   const x = t => 240 + t * 35;
   let marks = '';
   for (let t = -6; t <= 6; t += 2) {
-    marks += line(x(t), 34, x(t), 224, t ? border : muted, 1, t ? '' : '3 3')
-      + text(x(t), 243, fmt(t, 0), 'middle', muted);
+    marks += line(x(t), 34, x(t), 276, t ? border : muted, 1, t ? '' : '3 3')
+      + text(x(t), 296, fmt(t, 0), 'middle', muted);
   }
   for (const [i, name] of ['Population row effect', 'Average interaction', 'Contrast in a new setting'].entries()) {
     const m = i === 1 ? r.d - r.mean : r.mean;
-    const y = 55 + 75 * i, spread = i === 2 ? predictive : sd;
+    const y = 55 + 101 * i, spread = i === 2 ? predictive : sd;
     const color = [blue, orange, green][i];
     marks += heading(12, y - 31, name) + text(468, y - 31, 'SD ' + fmt(spread), 'end', muted)
       + line(x(m - 1.96 * spread), y, x(m + 1.96 * spread), y, color, 6)
@@ -74,12 +74,15 @@ export function rowSplit(p, r) {
     if (i < 2) {
       const value = i ? r.interaction : r.row;
       const offset = (i ? -1 : 1) * 2.5 * sd;
-      marks += dot(x(value), y, 8, 'var(--surface)') + dot(x(value), y, 5, ink)
-        + dragX('z', x(m - offset), x(m + offset), x(value), y, 19);
+      // Leave the interval and mean tick visible even when the spread is tiny.
+      const handleY = y + 30;
+      marks += line(x(value), y + 7, x(value), handleY, ink, 1.5)
+        + dot(x(value), handleY, 6, ink)
+        + dragX('z', x(m - offset), x(m + offset), x(value), handleY, 19);
     }
   }
-  return svg(281, 'Central 95% intervals with a tick at each mean. The selected row and interaction contributions move in opposite directions.',
-    marks + heading(240, 271, 'Selected pair     ' + fmt(r.row) + '  +  (' + fmt(r.interaction) + ')  =  1.30', 'middle'));
+  return svg(335, 'Central 95% intervals with a tick at each mean. The selected row and interaction contributions move in opposite directions.',
+    marks + heading(240, 323, 'Selected pair     ' + fmt(r.row) + '  +  (' + fmt(r.interaction) + ')  =  1.30', 'middle'));
 }
 
 /** @param {Parameters<Runs['tensor']>[0]} p @param {ReturnType<Runs['tensor']>} r */
@@ -133,7 +136,7 @@ export function shift(p, r) {
     + dragY('shift', y(-2 * Math.SQRT2), y(2 * Math.SQRT2), cx, y(Math.SQRT2 * p.shift))
     + heading(293, 46, 'First probability')
     + text(293, 82, fmt(100 * r.probability, 1) + '%', 'start', ink, 30, 600)
-    + text(293, 112, 'Logits   ' + r.logits.map(t => fmt(t)).join(' , '))
+    + text(293, 112, 'Logits   ' + r.logits.map(t => fmt(t)).join(', '))
     + line(293, 135, 470, 135)
     + line(294, 163, 314, 163, blue, 3) + text(322, 168, 'Prior at radius 2')
     + line(294, 196, 314, 196, orange, 6) + text(322, 201, 'Mean ± 1 SD')
@@ -176,10 +179,11 @@ export function elliptical(p, r) {
   /** @param {number} u */
   const density = u => p.law === 'gaussian' ? Math.exp(-0.5 * u ** 2) / Math.sqrt(2 * Math.PI)
     : p.law === 'sphere' ? 0.5 : 0.75 * (1 - u ** 2);
-  const k = p.law === 'gaussian' ? 40 : 92;
+  // Use the Gaussian 90% radius (about 2.15) to fit all laws on one scale.
+  const k = 43;
   const px = 360 + k * r.residual[0], py = 135 - k * r.residual[1];
   const boundary = Math.sqrt(1 - p.fitted ** 2);
-  return svg(296, 'The left panel gives density along the fitted coordinate from minus one to one. The right panel shows a residual at the median radius and chosen angle.',
+  return svg(296, 'The left panel gives density along the fitted coordinate from minus one to one. The right panel shows a residual at the median radius and chosen angle on a fixed scale.',
     heading(136, 20, 'Fitted density', 'middle') + heading(360, 20, 'Omitted plane', 'middle')
     + line(x(-1), 215, x(1), 215, muted) + line(x(-1), 45, x(-1), 215, muted)
     + [0, 0.25, 0.5, 0.75].map(t => text(37, y(t) + 5, fmt(t, 2), 'end', muted)).join('')
@@ -187,7 +191,10 @@ export function elliptical(p, r) {
     + path(curve(t => [x(2 * t - 1), y(density(2 * t - 1))]), blue, 3)
     + line(x(p.fitted), 215, x(p.fitted), y(r.density), ink, 1.5, '4 3') + dot(x(p.fitted), y(r.density), 6, ink)
     + dragX('fitted', x(-0.99), x(0.99), x(p.fitted), y(r.density), 17)
-    + line(252, 135, 468, 135) + line(360, 35, 360, 235)
+    + line(252, 135, 468, 135) + line(360, 35, 360, 230)
+    + line(307, 238, 307 + k, 238, muted, 2)
+    + [307, 307 + k].map(u => line(u, 234, u, 242, muted, 2)).join('')
+    + text(358, 243, '1 unit', 'start', muted)
     + (p.law === 'gaussian' ? '' : ring(360, 135, k * boundary, blue, p.law === 'ball' ? cool : 'none'))
     + (p.law === 'sphere' ? '' : ring(360, 135, k * r.radius90, muted, 'none', '4 4'))
     + line(360, 135, px, py, orange, 3) + dot(px, py, 6, ink)
@@ -234,7 +241,7 @@ export function completion(p, r) {
   let marks = '';
   for (const [i, [label, cells, logits]] of layers.entries()) {
     const y = 23 + i * 125;
-    marks += heading(8, y, label) + text(10, y + 51, 'Interaction') + text(10, y + 83, 'Total logit');
+    marks += heading(8, y, label) + text(10, y + 47, 'Interaction') + text(10, y + 83, 'Total logit');
     for (let j = 0; j < 4; j++) {
       const x = 111 + j * 91;
       marks += text(x + 42, y, 'Cell ' + (j + 1), 'middle', muted)

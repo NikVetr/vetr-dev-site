@@ -70,6 +70,9 @@ export function intervals(p, r) {
 /** @param {Parameters<typeof models['retries']['run']>[0]} p @param {ReturnType<typeof models['retries']['run']>} r */
 export function attempts(p, r) {
   const x = scaleLinear([0, 24], [143, 453]);
+  const failed = 'color-mix(in srgb, var(--b) 38%, var(--surface))';
+  const passed = 'color-mix(in srgb, var(--a) 30%, var(--surface))';
+  const chosen = 'color-mix(in srgb, var(--a) 85%, black)';
   let marks = heading(143, 20, 'Cumulative chain-seconds');
   for (const tick of [0, 6, 12, 18, 24]) {
     marks += line(x(tick), 52, x(tick), 235) + text(x(tick), 42, tick, 'middle', muted);
@@ -81,19 +84,19 @@ export function attempts(p, r) {
     let start = 0;
     job.attempts.forEach((t, j) => {
       const success = j === job.attempts.length - 1;
-      const fill = !success ? 'var(--b-soft)' : selected ? blue : 'var(--a-soft)';
+      const fill = !success ? failed : selected ? chosen : passed;
       const charge = p.clock === 'all' || (selected && (success || p.clock === 'cumulative'));
       if (charge) marks += line(x(start), y + 18, x(start + t) - 2, y + 18, ink, 3);
       const bar = rect(x(start), y - 14, x(t) - x(0) - 2, 28, fill, 3) +
-        text(x(start + t / 2), y + 5, t, 'middle', selected && success ? 'white' : ink, 14, 600);
+        text(x(start + t / 2) - 1, y + 5, success ? t : '× ' + t, 'middle', selected && success ? 'white' : ink, 14, 600);
       marks += pick('clock', selected ? (success ? 'last' : 'cumulative') : 'all', bar);
       start += t;
     });
   });
   return svg(283, 'Time to a passing fit. Selected ' + r.winners.map(j => j.method + ' ' + j.choice).join(' and '),
-    marks + rect(10, 255, 17, 14, 'var(--b-soft)') + text(35, 267, 'Failed') +
-    rect(108, 255, 17, 14, 'var(--a-soft)') + text(133, 267, 'Passed') +
-    rect(211, 255, 17, 14, blue) + text(236, 267, 'Chosen pass') +
+    marks + rect(9, 253, 19, 18, failed, 2) + text(18.5, 267, '×', 'middle', ink, 16, 650) + text(35, 267, 'Failed') +
+    rect(108, 253, 17, 18, passed, 2) + text(133, 267, 'Passed') +
+    rect(211, 253, 17, 18, chosen, 2) + text(236, 267, 'Chosen pass') +
     line(357, 262, 379, 262, ink, 3) + text(387, 267, 'Charged'));
 }
 

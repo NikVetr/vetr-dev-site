@@ -9,7 +9,7 @@ export function svg(height, alt, inner) {
 
 /** @param {number} x @param {number} y @param {string | number} str */
 export function text(x, y, str, anchor = 'start', color = 'var(--ink)', size = 14, weight = 500) {
-  return label(x, y, String(str), { 'text-anchor': anchor, fill: color, 'font-size': size, 'font-weight': weight });
+  return label(x, y, String(str).replace(/^-(?=\d)/, '−'), { 'text-anchor': anchor, fill: color, 'font-size': size, 'font-weight': weight });
 }
 
 /** @param {number} x1 @param {number} y1 @param {number} x2 @param {number} y2 */

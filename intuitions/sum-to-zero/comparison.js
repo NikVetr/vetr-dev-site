@@ -1,5 +1,5 @@
 import { compute, resolveParams } from './compute.js';
-import { bindFigure, controls } from './controls.js';
+import { bindFigure, captionAnnouncer, controls } from './controls.js';
 
 /** @typedef {ReturnType<typeof resolveParams>} Params */
 /** @typedef {import('./lesson.js').Lesson} Lesson */
@@ -50,7 +50,7 @@ export function compare(lesson, current, use, typeset) {
     side.innerHTML = `
       <label class="case-name">${letter}<select aria-label="Example ${letter}"></select></label>
       <div class="case-chart"></div>
-      <div class="case-result" aria-live="polite"></div>
+      <div class="case-result"></div>
       <details><summary>Adjust settings</summary><div class="case-inputs" id="case-${letter}"></div></details>
       <p class="case-issue" role="alert" hidden></p>
       <button class="apply">Use ${letter} in lesson</button>`;
@@ -60,7 +60,9 @@ export function compare(lesson, current, use, typeset) {
     const fields = /** @type {HTMLElement} */ (side.querySelector('.case-inputs'));
     const issues = /** @type {HTMLElement} */ (side.querySelector('.case-issue'));
     const apply = side.querySelector('button');
-    const result = side.querySelector('.case-result');
+    const result = /** @type {HTMLElement} */ (side.querySelector('.case-result'));
+    const announce = captionAnnouncer(result);
+    fields.addEventListener('change', () => announce());
     for (const [index, scene] of scenes.entries()) select.add(new Option(scene.label, String(index)));
     const custom = new Option('Adjusted', '-1');
     custom.disabled = true;
@@ -79,6 +81,7 @@ export function compare(lesson, current, use, typeset) {
         note.textContent = scenes[selected].note;
         result.prepend(note);
       }
+      announce(!dialog.open);
     }
     function setup() {
       controls(fields, issues, params, (key, value) => {

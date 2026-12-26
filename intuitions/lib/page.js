@@ -306,7 +306,7 @@ export function playback(id, { max, seconds, discrete = false, label, format, on
  * request is for this page's entry, the page also shows it, given the response's
  * params and result (an invalid request throws and leaves the page as it was).
  * @param {{ entry?: string, load?: (params: any, result: any) => void, getParams?: () => unknown,
- * presentation?:{capture:()=>any,restore:(saved:any)=>void} }} page
+ * historyScope?:()=>string, presentation?:{capture:()=>any,restore:(saved:any)=>void} }} page
  */
 export function installApi(page) {
   /** @type {ReturnType<typeof createHistory> | undefined} */
@@ -320,9 +320,12 @@ export function installApi(page) {
       if (page.entry && response.entry === page.entry) {
         // A panel's worker still running an older request would repaint over this one.
         for (const cancel of cancelWorkers) cancel({ entry: page.entry, params: response.params });
+        const scope = page.historyScope?.();
         history?.commit();
         page.load?.(response.params, response.result);
-        history?.commit();
+        // Back/Forward owns navigation. Undo belongs to the active experiment.
+        if (scope !== page.historyScope?.()) history?.reset();
+        else history?.commit();
       }
       return response;
     },

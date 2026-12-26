@@ -5,6 +5,28 @@ import { models } from './compute.js';
 /** @typedef {ReturnType<import('./compute.js').resolveParams>} Params */
 
 /**
+ * Repaint charts and captions on each movement, but announce only a settled
+ * result. Keep each comparison case and the enlarged chart in its own dialog.
+ * @param {HTMLElement} result
+ */
+export function captionAnnouncer(result) {
+  const status = document.createElement('div');
+  status.className = 'visually-hidden';
+  status.setAttribute('role', 'status');
+  result.after(status);
+  let pending = 0;
+  return (silent = false) => {
+    clearTimeout(pending);
+    if (silent) return;
+    pending = window.setTimeout(() => {
+      if (!result.getClientRects().length || document.querySelector('[data-moving]')) return;
+      const text = result.innerText;
+      if (status.textContent !== text) status.textContent = text;
+    }, 350);
+  };
+}
+
+/**
  * Each view has its own fields. All edits go through the same validated controls,
  * including when the user moves a plotted point or picks a row.
  * @param {HTMLElement} box @param {HTMLElement} issues @param {Params} params
