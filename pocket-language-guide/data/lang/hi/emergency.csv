@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,ओआरएस,इलेक्ट्रल,
 pharmacy-symptoms.how-many-times-a-day,दिन में कितनी बार?,,din meṁ kitnī bār?,dˈɪn mẽː kˈɪtnˌi bˈaːɾ,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,मेरे पेट में दर्द है,,mere peṭ meṁ dard hai,mˌeːɾeː pˈeːʈ mẽː dˈʌɾd hɛː,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,मुझे खाँसी है,,mujhe khāṁsī hai,mˌʊɟʰeː kʰˈãnsi hɛː,,,2,hi-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,एलर्जी की दवा,सिट्रीज़ीन,elarjī kī davā,eːlˈʌɾɟi ki dˈʌʋaː,,,2,hi-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,एंटीहिस्टामाइन,,eṁṭīhisṭāmāin,ˌẽːʈihˌɪsʈaːmˈaːɪn,,,2,hi-agent-v1;text-source=https://www.msdmanuals.com/hi/home/allergies-and-immune-disorders/allergic-reactions-and-other-hypersensitivity-disorders/overview-of-allergic-reactions;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,दस्त की दवा,लोपेरामाइड,dast kī davā,dˈʌst ki dˈʌʋaː,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,क्या यह {} के साथ लेना ठीक है?,,kyā yah {} ke sāth lenā ṭhīk hai?,kjaː jˌəh {} keː sˈaːtʰ lˈeːnaː ʈʰˈiːk hɛː,,,2,hi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,मुझे चक्कर आ रहे हैं,,mujhe cakkar ā rahe haiṁ,mˌʊɟʰeː cˈʌkːəɾ ˈaː ɾˌəheː hɛ̃,,,2,hi-agent-v1;ipa=espeak

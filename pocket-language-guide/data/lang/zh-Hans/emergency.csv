@@ -77,7 +77,7 @@ pharmacy-symptoms.i-have-a-cough,我咳嗽,,wǒ késou,wɔ˧˩˧ kʰɤ˧˥soʊ,,
 police-consulate.am-i-under-arrest,我被逮捕了吗？,,wǒ bèi dàibǔ le ma?,wɔ˧˩˧ peɪ˥˩ taɪ˥˩pu˧˩˧ lɤ ma,,,2,zh-Hans-agent-v1;ipa=pinyin
 body-parts.skin,皮肤,,pífū,pʰi˧˥fu˥,,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.please-give-me-sugar-or-juice,请给我糖或果汁,,qǐng gěi wǒ táng huò guǒzhī,tɕʰiŋ˧˩˧ keɪ˧˩˧ wɔ˧˩˧ tʰɑŋ˧˥ xwɔ˥˩ kwɔ˧˩˧ʈʂɨ˥,,,2,zh-Hans-agent-v1;ipa=pinyin
-pharmacy-symptoms.antihistamine,抗过敏药,,kàng guòmǐn yào,kʰɑŋ˥˩ kwɔ˥˩min˧˩˧ jɑʊ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
+pharmacy-symptoms.antihistamine,抗组胺药,,kàng zǔ àn yào,kʰɑŋ˥˩ tsu˧˩˧ an˥˩ jɑʊ˥˩,,,2,zh-Hans-agent-v1;text-source=https://www.beijing.gov.cn/fuwu/bmfw/jhsyfwzdzx/sjwsr2023/zdyd2023/202303/t20230322_2941976.html;safety-rev=1;ipa=pinyin
 police-consulate.no-thank-you-i-am-not-interested,不用，谢谢,,"bú yòng, xièxie","pu˧˥ jʊŋ˥˩, ɕjɛ˥˩ɕjɛ",,,2,zh-Hans-agent-v1;ipa=pinyin
 medical-conditions.inject-it-into-my-outer-thigh,请注射到大腿外侧,,qǐng zhùshè dào dàtuǐ wàicè,tɕʰiŋ˧˩˧ ʈʂu˥˩ʂɤ˥˩ tɑʊ˥˩ ta˥˩tʰweɪ˧˩˧ waɪ˥˩tsʰɤ˥˩,,,2,zh-Hans-agent-v1;ipa=pinyin
 pharmacy-symptoms.anti-diarrhea-medicine,止泻药,,zhǐxièyào,ʈʂɨ˧˩˧ɕjɛ˥˩jɑʊ˥˩,,,2,zh-Hans-agent-v1;text-source=https://www.msdmanuals.cn/professional/pediatrics/symptoms-in-infants-and-children/diarrhea-in-children#:~:text=%E6%AD%A2%E6%B3%BB%E8%8D%AF;ipa=pinyin

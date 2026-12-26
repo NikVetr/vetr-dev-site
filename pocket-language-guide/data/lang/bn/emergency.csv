@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,খাবার স্যালাইন,ও
 pharmacy-symptoms.how-many-times-a-day,দিনে কতবার?,,dine katabāra?,dˈine kˈɔtɔbˌaɾ,,,2,bn-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,আমার পেটে ব্যথা,,āmāra peṭe byathā,ˌamaɾ pˈeʈe bˈætʰa,,,2,bn-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,আমার কাশি হয়েছে,,āmāra kāśi haẏeche,ˌamaɾ kˈaʃi hˈɔetʃʰˌe,,,2,bn-med-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,অ্যালার্জির ওষুধ,অ্যান্টিহিস্টামিন,ayālārjira oṣudha,ˈælaɾɟˌiɾ ˈoʃudʰ,allergy medicine,is what a pharmacy is asked for,2,bn-med-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,অ্যান্টিহিস্টামিন,,ayānṭihisṭāmina,ˈænʈihˌiʃʈamˌin,,,2,bn-med-v1;text-source=https://www.prothomalo.com/lifestyle/health/w508yg03yx;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,ডায়রিয়ার ওষুধ,,ḍāẏariẏāra oṣudha,ɖˈajɔɾˌiaɾ ˈoʃudʰ,,,2,bn-med-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,{} ওষুধের সাথে এটা খাওয়া নিরাপদ কি?,,{} oṣudhera sāthe eṭā khāoẏā nirāpada ki?,{} ˈoʃudʰˌeɾ ʃˈatʰe ˌeʈa kʰˈaoˌa nˈiɾapˌɔd ki,is it safe to take this with the medicine {}?,ওষুধের carries the genitive,2,bn-med-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,আমার মাথা ঘুরছে,,āmāra māthā ghurache,ˌamaɾ mˈatʰa ɡʰˈuɾɔtʃʰˌe,,,2,bn-med-v1;ipa=espeak

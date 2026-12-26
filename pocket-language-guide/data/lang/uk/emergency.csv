@@ -57,7 +57,7 @@ pharmacy-symptoms.rehydration-salts,регідрон,солі для регід�
 pharmacy-symptoms.how-many-times-a-day,Скільки разів на день?,,Skilky raziv na den?,skˈiːʎkɪ rˈaziːʋ nˈa dˈɛɲ,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,У мене болить живіт.,,U mene bolyt zhyvit.,ˈu mˈɛnɛ bˈolɪt ʒɪʋˈiːt,,,2,uk-agent-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=67;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,У мене кашель.,,U mene kashel.,ˈu mˈɛnɛ kˈaʃɛʎ,,,2,uk-agent-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=67;ipa=espeak
-pharmacy-symptoms.antihistamine,засіб від алергії,антигістамінне,zasib vid alerhii,zˈasiːb ʋˈiːd alɪrhˈiːjiː,,,2,uk-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,антигістамінний препарат,,antyhistaminnyi preparat,antɪhiːstˈamiːnnɪj prɛparˈat,,,2,uk-agent-v1;text-source=https://guidelines.moz.gov.ua/documents/3681#page=6;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,засіб від діареї,лоперамід,zasib vid diarei,zˈasiːb ʋˈiːd diːarˈɛjiː,,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Це можна приймати з {}?,,Tse mozhna pryimaty z {}?,tsˈɛ mˈoʒna prɪjmˈatɪ z {},,,2,uk-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,У мене паморочиться голова.,,U mene pamorochytsia holova.,ˈu mˈɛnɛ pamorˈotʃɪtsja holˈoʋa,,,2,uk-agent-v1;ipa=espeak

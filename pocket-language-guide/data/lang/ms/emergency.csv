@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,Larutan rehidrasi oral,,larˈutan rˌɛhidr�
 pharmacy-symptoms.how-many-times-a-day,Berapa kali sehari?,,bərˈapə kˈali səhˈari,,,2,ms-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Perut saya sakit,Sakit perut,pˈərot sˈajə sˈaket,,,2,ms-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Saya batuk,,sˈajə bˈatoʔ,,,2,ms-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,Antihistamin,Piriton · cetirizine,ˌantihistˈamen,CTM never needs a prescription,,2,ms-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,Antihistamin,,ˌantihistˈamen,,,2,ms-agent-v1;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,Ubat cirit-birit,Imodium,ˈubat tʃˈiretbiret,,,2,ms-agent-v1;fix=DBP cirit-birit;row-corrections-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Ini selamat diminum bersama {}?,,ˈini səlˈamat dimˈinom bərsˈamə {},,,2,ms-agent-v1;fix=MABBIM selamat;row-corrections-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Saya pening,Kepala saya berputar,sˈajə pˈəneŋ,"pening = dizzy, MABBIM's Malaysian term for dizziness",,2,ms-agent-v1;fix=MABBIM pening;row-corrections-v1;ipa=espeak

@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,Oresol,Gói bù nước điện giải,ɔːs
 pharmacy-symptoms.how-many-times-a-day,Ngày uống mấy lần ạ?,,ŋaj˨˩ uə̯ŋ˧˥ məɪ˧˥ lən˨˩ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Tôi bị đau bụng,,t̪oj˧ bi˨˩ˀ ɗaw˧ buŋ˨˩ˀ,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Tôi bị ho,,t̪oj˧ bi˨˩ˀ hɔ˧,,,2,vi-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_03Vietnam.pdf#page=16;ipa=espeak
-pharmacy-symptoms.antihistamine,Thuốc chống dị ứng,Thuốc kháng histamin,tuə̯c˧˥ tʃoŋ˧˥ zi˨˩ˀ yŋ˧˥,,,2,vi-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,Thuốc kháng histamin,,tuə̯c˧˥ xaːŋ˧˥ hɪstɐmɪn˧,,,2,vi-agent-v1;text-source=https://bachmai.gov.vn/bai-viet/dung-thuoc-khang-histamin-the-nao-cho-dung-cach?id=60c3efd5-2932-1961-5f6a-f61f97c821ca;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,Thuốc cầm tiêu chảy,Loperamid · Berberin,tuə̯c˧˥ kəm˨˩ t̪iɛ̯w˧ tʃaj˧˩˧,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Uống chung với {} được không ạ?,,uə̯ŋ˧˥ tʃuŋ˧ vəːj˧˥ {} ɗyə̯c˨˩ˀ xoŋ˧ aː˨˩ˀ,,,2,vi-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Tôi bị chóng mặt,,t̪oj˧ bi˨˩ˀ tʃɔŋ˧˥ mat̪˨˩ˀ,,,2,vi-agent-v1;ipa=espeak

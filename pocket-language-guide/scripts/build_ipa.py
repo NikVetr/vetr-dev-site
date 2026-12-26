@@ -3094,7 +3094,10 @@ LOANWORDS = {
     # the same way: English letter names, because that is how the abbreviation on
     # a BCEAO banknote is actually pronounced in Hausa, not spelled out as a word.
     "ha": {"Wi-Fi": "wajfaj", "eSIM": "iːsim", "SIM": "sim", "PIN": "pin",
-           "QR": "kjuːɑːr", "ATM": "eːtiːɛm", "AC": "eːsiː", "CFA": "siːɛfeː"},
+           "QR": "kjuːɑːr", "ATM": "eːtiːɛm", "AC": "eːsiː", "CFA": "siːɛfeː",
+           # Hesperian retains this English drug-class name. Use the English
+           # pack's reading so the Hausa spelling rules don't voice its final e.
+           "antihistamine": "ˌæntɪhˈɪstɐmˌiːn"},
     # Yoruba keeps these in Latin letters for the same reason Hausa's own press and
     # routers do: a Nigerian speaker says them with English letter-names, not by
     # reading `yo_to_ipa`'s consonant table over them -- which would give `SIM` a

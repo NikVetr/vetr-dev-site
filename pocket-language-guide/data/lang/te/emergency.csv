@@ -60,7 +60,7 @@ pharmacy-symptoms.rehydration-salts,ఓఆర్ఎస్ పొడి,,ōāres 
 pharmacy-symptoms.how-many-times-a-day,రోజుకు ఎన్ని సార్లు?,,rōjuku enni sārlu?,roːdʒuku enni saːrlu,,,2,te-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,నాకు కడుపు నొప్పి,,nāku kaḍupu noppi,naːku kaɖupu noppi,,,2,te-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,నాకు దగ్గు ఉంది,,nāku daggu uṁdi,naːku daɡɡu undi,,,2,te-med-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,అలర్జీ మందు,యాంటీ హిస్టమిన్,alarjī maṁdu,alardʒiː mandu,,,2,te-med-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,యాంటీ హిస్టమిన్,,yāṁṭī hisṭamin,jaːɳʈiː hisʈamin,,,2,te-med-v1;text-source=https://www.andhrajyothy.com/2023/navya/how-to-reduce-this-allergy-1161106.html/amp;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,విరేచనాల మందు,,virēcanāla maṁdu,ʋireːtʃanaːla mandu,generic: loperamide,,2,te-med-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,ఇది {} తో కలిపి వేసుకోవచ్చా?,,idi {} tō kalipi vēsukōvaccā?,idi {} toː kalipi ʋeːsukoːʋatʃtʃaː,,,2,te-med-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,నాకు తల తిరుగుతోంది,,nāku tala tirugutōṁdi,naːku tala tiruɡutoːndi,,,2,te-med-v1;ipa=espeak

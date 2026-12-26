@@ -60,7 +60,7 @@ pharmacy-symptoms.i-have-a-cough,عندي سعال,عندي كحّة,ʿindī su�
 police-consulate.am-i-under-arrest,هل أنا موقوف؟,هل أنا معتقل؟,hal anā mawqūf?,hˈal ʔˈanaː mawqˈuːf,,,2,ar-agent-v1;ipa=ala-lc
 body-parts.skin,جلد,,jild,dʒˈild,,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.please-give-me-sugar-or-juice,أعطني سكراً أو عصيراً,,aʿṭinī sukkaran aw ʿaṣīran,ʔˈaʕtˤiniː sˈukkaran ʔˈaw ʕasˤˈiːran,,,2,ar-agent-v1;ipa=ala-lc
-pharmacy-symptoms.antihistamine,مضاد للهيستامين,كلاريتين,muḍādd lil-hīstāmīn,mudˤˈaːdd lilhiːstaːmˈiːn,,,2,ar-agent-v1;ipa=ala-lc
+pharmacy-symptoms.antihistamine,مضاد للهيستامين,,muḍādd lil-hīstāmīn,mudˤˈaːdd lilhiːstaːmˈiːn,,,2,ar-agent-v1;safety-rev=1;ipa=ala-lc
 police-consulate.no-thank-you-i-am-not-interested,لا شكراً، لست مهتماً,لا شكراً,"lā shukran, lastu muhtamman","lˈaː ʃˈukran, lˈastu muhtˈamman",,,2,ar-agent-v1;ipa=ala-lc
 medical-conditions.inject-it-into-my-outer-thigh,احقنه في منتصف الفخذ الخارجي,,iḥqinh fī muntaṣaf al-fakhidh al-khārijī,ʔiħqˈinh fˈiː mˈuntasˤaf ʔalfˈaxið ʔalxˈaːridʒiː,,,2,ar-agent-v1;ipa=ala-lc
 pharmacy-symptoms.anti-diarrhea-medicine,دواء للإسهال,إيموديوم,dawāʾ lil-isʹhāl,dawˈaːʔ lilʔishˈaːl,,,2,ar-agent-v1;fix=ALA-LC 2012 rule 21(a): the prime separates s and h where they would read as sh;arabic-ipa-v1;ipa=ala-lc

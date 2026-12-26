@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,ผงเกลือแร่,ORS,phong klu
 pharmacy-symptoms.how-many-times-a-day,วันละกี่ครั้ง,,wan la ki khrang,wan˧ laʔ˦˥ kiː˨˩ kʰraŋ˦˥,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-have-a-stomach-ache,ปวดท้อง,,puat thong,pua̯t˨˩tʰɔːŋ˦˥,,,2,th-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_06Thai.pdf#page=16;ipa=thaig2p
 pharmacy-symptoms.i-have-a-cough,ไอ,,ai,ʔaj˧,,,2,th-agent-v1;text-source=https://www.mhlw.go.jp/content/11300000/01_kyoutu_06Thai.pdf#page=16;ipa=thaig2p
-pharmacy-symptoms.antihistamine,ยาแก้แพ้,,ya kae phae,jaː˧ kɛː˥˩ pʰɛː˦˥,,,2,th-agent-v1;ipa=thaig2p
+pharmacy-symptoms.antihistamine,ยาแก้แพ้,,ya kae phae,jaː˧ kɛː˥˩ pʰɛː˦˥,,,2,th-agent-v1;text-source=https://pharmacy.mahidol.ac.th/DIC/detail.php?id=35&type=knowledge;ipa=thaig2p
 pharmacy-symptoms.anti-diarrhea-medicine,ยาแก้ท้องเสีย,อิมโมเดียม,ya kae thong sia,jaː˧ kɛː˥˩ tʰɔːŋ˦˥sia̯˩˩˦,,,2,th-agent-v1;text-source=https://partners-pamph.jnto.go.jp/simg/pamph/276.pdf#page=25;ipa=thaig2p
 pharmacy-symptoms.is-this-safe-to-take-with,กินกับ {} ได้ไหม,,kin kap {} dai mai,kin˧ kap˨˩ {} daːj˥˩ maj˩˩˦,,,2,th-agent-v1;ipa=thaig2p
 pharmacy-symptoms.i-feel-dizzy,เวียนหัว,,wian hua,wia̯n˧hua̯˩˩˦,,,2,th-agent-v1;ipa=thaig2p

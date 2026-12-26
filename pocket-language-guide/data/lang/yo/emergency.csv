@@ -58,7 +58,7 @@ pharmacy-symptoms.rehydration-salts,iyọ̀ ìmúpadà omi ara,,ijɔ˩ i˩mu˥kp
 pharmacy-symptoms.how-many-times-a-day,Ìgbà mélòó ní ọjọ́ kan?,,i˩ɡba˩ me˥lo˩o˥ ni˥ ɔdʒɔ˥ kã,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-have-a-stomach-ache,Inú mi ń rún,,inu˥ mi n̩˥ rũ˥,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-have-a-cough,Mo ní ikọ́,,mo ni˥ ikɔ˥,,,2,yo-agent-v1;ipa=yo-g2p
-pharmacy-symptoms.antihistamine,oògùn aleji,,oo˩ɡũ˩ aledʒi,,,2,yo-agent-v1;ipa=yo-g2p
+pharmacy-symptoms.antihistamine,Òògùn adènà ìtají ara,,o˩o˩ɡũ˩ ade˩na˩ i˩tadʒi˥ ara,,,2,yo-agent-v1;text-source=https://oer.ui.edu.ng/sites/default/files/English-Yoruba%20Glossary%20of%20HIV%2C%20AIDS%20and%20Ebola-related%20terms.pdf#page=28;safety-rev=1;ipa=yo-g2p
 pharmacy-symptoms.anti-diarrhea-medicine,oògùn ìgbẹ́ gbuuru,,oo˩ɡũ˩ i˩ɡbɛ˥ ɡbuuru,,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.is-this-safe-to-take-with,Ṣé ó dára láti mu èyí pẹ̀lú {}?,,ʃe˥ o˥ da˥ra la˥ti mu e˩ji˥ kpɛ˩lu˥ {},,,2,yo-agent-v1;ipa=yo-g2p
 pharmacy-symptoms.i-feel-dizzy,Orí mi ń yí,,ori˥ mi n̩˥ ji˥,,,2,yo-agent-v1;ipa=yo-g2p

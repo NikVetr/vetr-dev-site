@@ -3341,6 +3341,29 @@ test('Eating Out keeps working when the vegetarian and vegan options are unavail
   }
 });
 
+test.describe('pharmacy wording across a saved language update', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('a stale pack disables the old drug request until the corrected one arrives @smoke', async ({ page }) => {
+    const file = '**/data/lang/yo/emergency.csv';
+    await page.route(file, async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/^pharmacy-symptoms\.antihistamine,[^\r\n]+/m,
+        'pharmacy-symptoms.antihistamine,oògùn aleji,,,,,2,yo-agent-v1;ipa=yo-g2p');
+      await route.fulfill({ response, body });
+    });
+    const drug = page.locator('[data-button="antihistamine"]');
+    for (const pair of ['source=en&target=yo', 'source=yo&target=en']) {
+      await page.goto('/conversation.html?board=pharmacy&screen=otc&' + pair);
+      await expect(drug).toBeDisabled();
+      await expect(page.locator('[data-button="bandage"]')).toBeEnabled();
+    }
+    await page.unroute(file);
+    await page.goto('/conversation.html?board=pharmacy&screen=otc&source=en&target=yo');
+    await drug.click();
+    await expect(page.locator('.board-message-text')).toHaveText('Òògùn adènà ìtají ara');
+  });
+});
+
 test('a stale language download cannot re-enable a withdrawn restriction', async ({ page }) => {
   await fakeVoice(page, 'yo-NG');
   let servedOldPack = false;

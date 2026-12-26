@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,ઓઆરએસ,,ōāraēs,oːaːɾeːs,ORS,
 pharmacy-symptoms.how-many-times-a-day,દિવસમાં કેટલી વાર?,,divasamāṁ kēṭalī vār?,dɪʋəsʌmã keːʈʌli ʋaːɾ,how many times in a day?,,2,gu-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,મારું પેટ દુખે છે,,māruṁ pēṭ dukhē chē,maːɾũ peːʈ dukʰeː cʰeː,my stomach hurts,,2,gu-med-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,મને ખાંસી છે,,manē khāṁsī chē,mʌneː kʰãsi cʰeː,I have a cough,,2,gu-med-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,એલર્જીની દવા,,ēlarjīnī davā,eːlɾɟiːni dʌʋaː,allergy medicine,,2,gu-med-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,એન્ટિહિસ્ટામાઇન,,ēnṭihisṭāmāin,eːnʈɪhɪsʈaːmaːɪn,,,2,gu-med-v1;text-source=https://gujarati.indianexpress.com/lifestyle/taking-paracetamol-antihistamines-together-benefits-risks-sc-12873685;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,ઝાડાની દવા,,jhāḍānī davā,zaːɖaːni dʌʋaː,medicine for the runs,,2,gu-med-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,આ {} સાથે લેવું ઠીક છે?,,ā {} sāthē lēvuṁ ṭhīk chē?,aː {} saːtʰeː leːʋũ ʈʰiːk cʰeː,is it fine to take this with {}?,,2,gu-med-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,મને ચક્કર આવે છે,,manē cakkar āvē chē,mʌneː cʌkkəɾ aːʋeː cʰeː,dizziness comes to me,,2,gu-med-v1;ipa=espeak

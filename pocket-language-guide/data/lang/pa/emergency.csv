@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,ਓ.ਆਰ.ਐੱਸ.,ਨਮਕ-ਖੰਡ �
 pharmacy-symptoms.how-many-times-a-day,ਦਿਨ ਵਿੱਚ ਕਿੰਨੀ ਵਾਰ?,,din vicc kiṁnī vār?,dɪn ʋɪc kɪnni ʋaɾ,how many times in a day?,,2,pa-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,ਮੇਰਾ ਪੇਟ ਦੁਖਦਾ ਹੈ,,mērā pēṭ dukhadā hai,meɾa peʈ dʊkʰəda hɛ,my stomach hurts,,2,pa-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,ਮੈਨੂੰ ਖੰਘ ਹੈ,,mainūṁ khaṁgh hai,mɛnũ kʰʌ˥nɡ hɛ,to me there is a cough,,2,pa-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,ਐਲਰਜੀ ਦੀ ਦਵਾਈ,,ailarajī dī davāī,ɛləɾəɟi di dəʋai,medicine for allergy,,2,pa-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,ਐਂਟੀਹਿਸਟਾਮਾਈਨ,,aiṁṭīhisaṭāmāīn,ɛɳʈihɪsəʈamain,,,2,pa-agent-v1;text-source=https://www.england.nhs.uk/wp-content/uploads/2023/11/Decision-support-tool-prostate-Punjabi.pdf#page=5;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,ਦਸਤ ਰੋਕਣ ਵਾਲੀ ਦਵਾਈ,,dasat rōkaṇ vālī davāī,dʌsət ɾokəɳ ʋali dəʋai,medicine that stops diarrhoea,,2,pa-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,ਇਹ {} ਨਾਲ ਲੈਣੀ ਠੀਕ ਹੈ?,,ih {} nāl laiṇī ṭhīk hai?,ɪ˥ {} nal lɛɳi ʈʰik hɛ,is it right to take this with {}?,,2,pa-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,ਮੈਨੂੰ ਚੱਕਰ ਆਉਂਦੇ ਹਨ,,mainūṁ cakkar āuṁdē han,mɛnũ cʌkkəɾ aʊnde hən,dizziness comes to me,,2,pa-agent-v1;ipa=espeak

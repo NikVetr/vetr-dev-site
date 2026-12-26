@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,pharmacy-symptoms,refphrase,word,rehydration
 pharmacy-symptoms.how-many-times-a-day,pharmacy-symptoms,entry,phrase,how-many-times-a-day,16,0.800,pharmacy-symptoms.dosage,1,0,neutral,,
 pharmacy-symptoms.i-have-a-stomach-ache,pharmacy-symptoms,refphrase,phrase,i-have-a-stomach-ache,17,0.800,pharmacy-symptoms.i-have-a-stomach-ache,0,0,neutral,,
 pharmacy-symptoms.i-have-a-cough,pharmacy-symptoms,refphrase,phrase,i-have-a-cough,18,0.800,pharmacy-symptoms.i-have-a-cough,0,0,neutral,,
-pharmacy-symptoms.antihistamine,pharmacy-symptoms,ref,word,antihistamine,19,0.800,pharmacy-symptoms.antihistamine,0,0,neutral,,"For allergy, hives and insect bites."
+pharmacy-symptoms.antihistamine,pharmacy-symptoms,ref,word,antihistamine,19,0.800,pharmacy-symptoms.antihistamine,0,0,neutral,,"Name the drug class. Exclude broader terms for allergy medicines, single products and claims about local prescription requirements."
 pharmacy-symptoms.anti-diarrhea-medicine,pharmacy-symptoms,refphrase,word,anti-diarrhea-medicine,20,0.790,pharmacy-symptoms.anti-diarrhea-medicine,0,0,neutral,,Generic: loperamide.
 pharmacy-symptoms.is-this-safe-to-take-with,pharmacy-symptoms,entry,template,is-this-safe-to-take-with,21,0.780,pharmacy-symptoms.safety,0,1,neutral,,
 pharmacy-symptoms.i-feel-dizzy,pharmacy-symptoms,refphrase,phrase,i-feel-dizzy,22,0.780,pharmacy-symptoms.i-feel-dizzy,0,0,neutral,,

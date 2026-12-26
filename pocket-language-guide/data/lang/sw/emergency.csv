@@ -59,7 +59,7 @@ pharmacy-symptoms.rehydration-salts,ORS,Chumvi za kurejesha maji mwilini,ˈors,s
 pharmacy-symptoms.how-many-times-a-day,Mara ngapi kwa siku?,,mˈara ŋɡˈapi kwa sˈiku,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Nina maumivu ya tumbo,,nˈina mˌaumˈivu ja tˈumbo,,,2,sw-agent-v1;text-source=https://fluechtlingshilfe-muenchen.de/wp-content/uploads/2021/09/Fl%C3%BCchtlingshilfe_Deutschheft_Suaheli_klein.pdf#page=24;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Nina kikohozi,,nˈina kˌikohˈozi,,,2,sw-agent-v1;text-source=https://fluechtlingshilfe-muenchen.de/wp-content/uploads/2021/09/Fl%C3%BCchtlingshilfe_Deutschheft_Suaheli_klein.pdf#page=24;ipa=espeak
-pharmacy-symptoms.antihistamine,Dawa ya mzio,Antihistamine,dˈawa ja m̩zˈio,allergy medicine,,2,sw-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,Antihistamini,,ˌantihˌistamˈini,,,2,sw-agent-v1;text-source=https://hesperian.org/wp-content/uploads/pdf/sw_nwtnd_2014/sw_nwtnd_2016_3.pdf#page=80;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,Dawa ya kuhara,Loperamide,dˈawa ja kuhˈara,,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,"Je, ni salama kutumia na {}?",,"ɟˈe, ni salˈama kˌutumˈia na {}",,,2,sw-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Nina kizunguzungu,,nˈina kˌizuŋɡuzˈuŋɡu,,,2,sw-agent-v1;ipa=espeak

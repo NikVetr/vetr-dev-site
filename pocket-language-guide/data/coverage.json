@@ -2033,5 +2033,84 @@
       "weather.wind"
     ]
   },
-  "safetyRevisions": {}
+  "safetyRevisions": {
+    "es": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "zh-Hans": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ar": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "hi": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ru": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "id": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "sw": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "tr": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "vi": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "bn": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ur": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ta": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "uk": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "te": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "pa": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ms": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "gu": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ne": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "am": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "kn": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ha": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "ml": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "yo": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "lo": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "jv": {
+      "pharmacy-symptoms.antihistamine": "1"
+    },
+    "or": {
+      "pharmacy-symptoms.antihistamine": "1"
+    }
+  }
 }

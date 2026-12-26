@@ -57,7 +57,7 @@ pharmacy-symptoms.rehydration-salts,gishirin maido da ruwan jiki,,ɡiʃirin maid
 pharmacy-symptoms.how-many-times-a-day,Sau nawa a rana?,,sau nawa a rana,,,2,ha-agent-v1;ipa=ha-g2p
 pharmacy-symptoms.i-have-a-stomach-ache,Ina ciwon ciki,,ina tʃiwon tʃiki,,,2,ha-agent-v1;ipa=ha-g2p
 pharmacy-symptoms.i-have-a-cough,Ina tari,,ina tari,,,2,ha-agent-v1;ipa=ha-g2p
-pharmacy-symptoms.antihistamine,maganin rashin jurewa,,maɡanin raʃin dʒurewa,medicine for intolerance/allergy,,2,ha-agent-v1;ipa=ha-g2p
+pharmacy-symptoms.antihistamine,antihistamine,,ˌæntɪhˈɪstɐmˌiːn,,,2,ha-agent-v1;text-source=https://ha.hesperian.org/hhg/New_Where_There_Is_No_Doctor%3AMagungunan_alaji_ko_%C6%99ai%C6%99ayi%3ATaimakon_farko;safety-rev=1;ipa=ha-g2p+loan
 pharmacy-symptoms.anti-diarrhea-medicine,maganin gudawa,,maɡanin ɡudawa,,,2,ha-agent-v1;ipa=ha-g2p
 pharmacy-symptoms.is-this-safe-to-take-with,Wannan yana da lafiya a sha tare da {}?,,wannan jana da lafija a ʃa tare da {},,,2,ha-agent-v1;ipa=ha-g2p
 pharmacy-symptoms.i-feel-dizzy,Ina jin jiri,,ina dʒin dʒiri,,,2,ha-agent-v1;ipa=ha-g2p

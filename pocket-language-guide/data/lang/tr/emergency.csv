@@ -57,7 +57,7 @@ pharmacy-symptoms.rehydration-salts,oral rehidrasyon tuzu,ORS,oɾˈaɫ rehɪdras
 pharmacy-symptoms.how-many-times-a-day,Günde kaç kez?,,ɟøndˈɛ kˈatʃ kˈɛz,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,Karnım ağrıyor.,,kˈarnɯm aːɾˈɯjɔr,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,Öksürüğüm var.,,œksyɾˈøːm vˈar,,,2,tr-agent-v1;ipa=espeak
-pharmacy-symptoms.antihistamine,antihistaminik,alerji ilacı,antihɪstaminˈɪk,,,2,tr-agent-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,antihistaminik,,antihɪstaminˈɪk,,,2,tr-agent-v1;safety-rev=1;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,ishal kesici,loperamid,ɪshˈaɫ kesidʒˈɪ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,{} ile birlikte alınır mı?,,{} ˌilɛ bɪrlɪktˈɛ aɫɯnˈɯr mɯ,,,2,tr-agent-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,Başım dönüyor.,,bˈaʃɯm dœnˈyjɔr,,,2,tr-agent-v1;ipa=espeak

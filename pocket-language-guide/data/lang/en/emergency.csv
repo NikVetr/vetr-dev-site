@@ -78,7 +78,7 @@ pharmacy-symptoms.rehydration-salts,rehydration salts,,ɹɪhaɪdɹˈeɪʃən sˈ
 pharmacy-symptoms.how-many-times-a-day,How many times a day?,,hˌaʊ mˈɛni tˈaɪmz ɐ dˈeɪ,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-stomach-ache,I have a stomach ache,,aɪ hæv ɐ stˈʌmək ˈeɪk,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-have-a-cough,I have a cough,,aɪ hæv ɐ kˈɔf,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
-pharmacy-symptoms.antihistamine,antihistamine,,ˌæntɪhˈɪstɐmˌiːn,,,2,expansion-v1;ipa=espeak
+pharmacy-symptoms.antihistamine,antihistamine,,ˌæntɪhˈɪstɐmˌiːn,,,2,expansion-v1;text-source=https://www.nhs.uk/medicines/antihistamines/;ipa=espeak
 pharmacy-symptoms.anti-diarrhea-medicine,anti-diarrhea medicine,,ˈæntaɪdˌaɪɚɹiə mˈɛdəsən,,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.is-this-safe-to-take-with,Is this safe to take with {}?,,ɪz ðɪs sˈeɪf tə tˈeɪk wɪð {},,,2,expansion-v1;ipa=espeak
 pharmacy-symptoms.i-feel-dizzy,I feel dizzy,,aɪ fˈiːl dˈɪzi,,,2,expansion-v1;text-source=https://www.pref.osaka.lg.jp/documents/34713/09_gaikokujinhinansyayousitumonhyou.pdf#page=2;ipa=espeak
