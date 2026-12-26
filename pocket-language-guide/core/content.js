@@ -124,7 +124,12 @@ export async function buildContent(ctx, spec, edits) {
   // than the string. Both sides: the target is what they will say, the gloss is their
   // own language describing themselves, and both inflect. Applied here rather than at
   // draw time because the solver decides what fits by measuring these exact strings.
-  const [targetRows, sourceRows] = await voiced(ctx, spec, loadedTarget, loadedSource);
+  const [[targetRows, sourceRows], curated] = await Promise.all([
+    voiced(ctx, spec, loadedTarget, loadedSource),
+    corpus.respellOverrides.has(`${spec.target}__${spec.source}__${spec.accent}`)
+      ? loadRespellOverrides(loadText, spec.target, spec.source, spec.accent, loadedTarget)
+      : {},
+  ]);
   const pair = { target: spec.target, source: spec.source };
   fillLanguageSlots(targetRows, {
     ...pair, locale: spec.target, names: corpus.languageNames[spec.target],
@@ -132,11 +137,6 @@ export async function buildContent(ctx, spec, edits) {
   fillLanguageSlots(sourceRows, {
     ...pair, locale: spec.source, names: corpus.languageNames[spec.source],
   });
-  // A pair with no curated respellings is the normal case, not a failure, so do
-  // not ask the network for a file the index says was never written.
-  const curated = corpus.respellOverrides.has(`${spec.target}__${spec.source}__${spec.accent}`)
-    ? await loadRespellOverrides(loadText, spec.target, spec.source, spec.accent)
-    : {};
   // Generated respellings fill in under the curated ones, never over them. Only 16
   // of the 272 pairs have a curated sheet, and the other 256 printed an empty
   // column; a rule table for the *reader* plus the target's own `ipa` column

@@ -31,13 +31,13 @@ const sourceRows = await loadLanguage(ctx.loadText, spec.source, ctx.corpus);
 // reconstruction was wrong, which is the same class of bug as `solve/weights.js`
 // offering a row of the wrong height.
 const pair = { target: spec.target, source: spec.source };
+const respell = await loadRespellOverrides(ctx.loadText, spec.target, spec.source, spec.accent, targetRows);
 fillLanguageSlots(targetRows, {
   ...pair, locale: spec.target, names: ctx.corpus.languageNames[spec.target],
 });
 fillLanguageSlots(sourceRows, {
   ...pair, locale: spec.source, names: ctx.corpus.languageNames[spec.source],
 });
-const respell = await loadRespellOverrides(ctx.loadText, spec.target, spec.source, spec.accent);
 const blocks = buildBlocks({ corpus: ctx.corpus, targetRows, sourceRows, respell, spec });
 // The spec asks for auto faces, so the resolved count comes back on the plan.
 const solved = (await buildSheet(ctx, spec)).plan;

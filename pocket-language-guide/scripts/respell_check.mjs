@@ -63,11 +63,10 @@ const tables = (await readdir('data/respell/rules'))
  */
 async function rowsFor(/** @type {{source:string, accent:string, rules:any}} */ table,
   /** @type {string} */ target) {
-  const [rows, curated] = await Promise.all([
-    loadLanguage(loadText, target, corpus),
-    loadRespellOverrides(loadText, target, table.source, table.accent)
-      .catch(() => /** @type {Record<string,string>} */ ({})),
-  ]);
+  const rows = await loadLanguage(loadText, target, corpus);
+  const curated = corpus.respellOverrides.has(`${target}__${table.source}__${table.accent}`)
+    ? await loadRespellOverrides(loadText, target, table.source, table.accent, rows)
+    : /** @type {Record<string,string>} */ ({});
   fillLanguageSlots(rows, {
     locale: target, target, source: table.source, names: corpus.languageNames[target],
   });

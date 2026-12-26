@@ -17,7 +17,7 @@ test('language loads share in-flight reads but never mutable rows or failed read
     if (fail) throw new Error('connection lost');
     return 'concept_id,text\nhello,Hello\n';
   };
-  const corpus = { groups: ['core'], coverage: { missingCritical: {}, missingOther: {} } };
+  const corpus = { groups: ['core'], coverage: { missingCritical: {}, missingOther: {}, safetyRevisions: {} } };
   const [a, b] = await Promise.all([loadLanguage(loadText, 'en', corpus), loadLanguage(loadText, 'en', corpus)]);
   assert.equal(reads, 1);
   a.hello.text = 'changed';
@@ -38,6 +38,20 @@ const context = async () => {
   held ??= await loadCorpus((rel) => readFile(rel, 'utf8'));
   return held;
 };
+
+test('a failed refresh disables only the superseded critical rows, even on a cached read', async () => {
+  const load = async () => 'concept_id,text,provenance\n'
+    + 'unmarked,old wording,batch-v1\n'
+    + 'older,previous correction,batch-v1;safety-rev=1;ipa=espeak\n'
+    + 'current,corrected,batch-v1;safety-rev=2;ipa=espeak\n'
+    + 'unrelated,available,batch-v1\n';
+  const coverage = { missingCritical: {}, missingOther: {}, safetyRevisions: {} };
+  const corpus = { groups: ['emergency'], coverage };
+  assert.equal(Object.keys(await loadLanguage(load, 'en', corpus)).length, 4);
+  coverage.safetyRevisions = { en: { unmarked: '1', older: '2', current: '2' } };
+  assert.deepEqual(Object.keys(await loadLanguage(load, 'en', corpus)), ['current', 'unrelated']);
+  assert.equal(Object.keys(await loadLanguage(load, 'fr', corpus)).length, 4);
+});
 
 test('a saved pack cannot restore unavailable food questions outside critical sections', async () => {
   const loadText = async (/** @type {string} */ rel) => {
@@ -84,10 +98,10 @@ const blocksFor = async (corpus, target, source) => {
     (rel) => readFile(rel, 'utf8'), code, corpus);
   const [targetRows, sourceRows] = await Promise.all([load(target), load(source)]);
   const pair = { target, source };
+  const respell = await loadRespellOverrides(
+    (rel) => readFile(rel, 'utf8'), target, source, spec.accent, targetRows);
   fillLanguageSlots(targetRows, { ...pair, locale: target, names: corpus.languageNames[target] });
   fillLanguageSlots(sourceRows, { ...pair, locale: source, names: corpus.languageNames[source] });
-  const respell = await loadRespellOverrides(
-    (rel) => readFile(rel, 'utf8'), target, source, spec.accent).catch(() => ({}));
   return buildBlocks({ corpus, targetRows, sourceRows, respell, spec });
 };
 
@@ -223,6 +237,23 @@ test('an ipa cell keeps its own blank slot and loses only an unnamed language', 
     names: { es: { name: 'espagnol', roman: '', ipa: 'ɛspanjˈɔl' } },
   });
   assert.equal(named[ID].ipa, 'paʁlˈevˈu ɛspanjˈɔl');
+});
+
+test('a stale curated reading cannot replace the pronunciation of a changed phrase', async () => {
+  const corpus = await context();
+  const spec = await referenceSpec('fr', 'en');
+  const loadText = async (/** @type {string} */ rel) => {
+    if (rel === 'data/respell/overrides/fr__en__en-US.csv') {
+      return 'concept_id,respell,text\r\n'
+        + 'pharmacy-symptoms.antihistamine,stale reading,ancien texte\r\n'
+        + 'communication.i-do-not-speak-this-language,matching reading,Je ne parle pas {target}\r\n';
+    }
+    return readFile(rel, 'utf8');
+  };
+  const { respell } = await buildContent({ corpus, loadText }, spec);
+  assert.ok(respell['pharmacy-symptoms.antihistamine']);
+  assert.notEqual(respell['pharmacy-symptoms.antihistamine'], 'stale reading');
+  assert.equal(respell['communication.i-do-not-speak-this-language'], 'matching reading');
 });
 
 test('a respelling is never substituted into', () => {

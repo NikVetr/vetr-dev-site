@@ -65,6 +65,13 @@ batch label, including those with pronunciation, romanization, grammar or
 alternate-source tags. Confirm each citation and reviewer record independently.
 Never raise a tier or mark a row reviewed solely to clear a warning.
 
+When correcting a critical base row whose previous wording could mislead a
+traveller, put `safety-rev=1` before the final `ipa=` field in its provenance.
+Keep that tag on later edits and increment the number for another safety
+correction. Validation records the required revision in `data/coverage.json`.
+If an offline refresh fails, the new app withholds that older row until the
+updated language file arrives. A revision records no linguistic signoff.
+
 Keep distinct food exclusions distinguishable. For example, “No nuts” and
 “No peanuts” cannot share an alternate. Validation compares the primary
 wording, alternates and variants of applicable critical concepts in each

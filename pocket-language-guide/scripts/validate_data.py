@@ -266,7 +266,18 @@ def warn_unreviewed_ipa(where, unread):
 def generation_only(provenance):
     """A versioned batch label and technical tags provide no primary citation."""
     return bool(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9-]*-v[0-9]+"
-                             r"(?:;(?:ipa|roman|rule|alt-source)=[^;]+)*", provenance or ""))
+                             r"(?:;(?:ipa|roman|rule|alt-source|safety-rev)=[^;]+)*", provenance or ""))
+
+
+def safety_revision(row, where):
+    """A corrected base phrase can supersede a still-cached version of the same ID."""
+    tags = [t for t in (row.get("provenance") or "").split(";") if t.startswith("safety-rev=")]
+    if not tags:
+        return None
+    if len(tags) != 1 or not re.fullmatch(r"safety-rev=[1-9][0-9]*", tags[0]):
+        errors.append(f"{where}: expected one positive safety-rev number")
+        return None
+    return tags[0].split("=")[1]
 
 
 def check_critical_wording(row, seen, where):
@@ -428,6 +439,7 @@ def main():
 
     batch_only = defaultdict(int)
     critical_wording = defaultdict(dict)
+    safety_revisions = defaultdict(dict)
     missing_critical = {}
     missing_other = {}
     for code in ready + partial:
@@ -548,6 +560,9 @@ def main():
                 check_phrase_sources(row, f"{rel}: {cid}")
                 if section in SAFETY_CRITICAL and applies_to(concepts[cid], code):
                     check_critical_wording(row, critical_wording[code], f"{rel}:{line}")
+                    revision = safety_revision(row, f"{rel}:{line}")
+                    if revision is not None:
+                        safety_revisions[code][cid] = revision
                     if generation_only(row.get("provenance")):
                         batch_only[code] += 1
         warn_unreviewed_ipa(f"lang/{code}", unread)
@@ -1006,7 +1021,8 @@ def main():
     # `emphasis`: the languages with key words, so a board asks only for files that
     # exist -- offline, asking for one that does not is a failed load.
     coverage = {"total": len(concepts), "languages": {}, "emphasis": sorted(keyed),
-                "missingCritical": missing_critical, "missingOther": missing_other}
+                "missingCritical": missing_critical, "missingOther": missing_other,
+                "safetyRevisions": safety_revisions}
     for code in languages:
         have = 0
         for group in groups:

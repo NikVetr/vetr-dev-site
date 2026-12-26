@@ -41,12 +41,23 @@ test('metadata and alternate citations cannot stand in for a source for the prim
   const output = execFileSync('python3', ['-c', [
     'from validate_data import generation_only',
     'for value in ["el-agent-v1;roman=elot743;ipa=espeak", "nl-med-v1;ipa=espeak",',
-    '              "bn-allergen-v1;alt-source=https://example.org;ipa=reviewed",',
+    '              "bn-allergen-v1;alt-source=https://example.org;safety-rev=1;ipa=reviewed",',
     '              "ja-gaps-v1;rule=polite", "nl-med-v1;Dictionary, p. 90;ipa=espeak",',
     '              "el-agent-v1;text-source=https://example.org;roman=elot743", "Dictionary-v2, p. 1"]:',
     '    print(generation_only(value))',
   ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
   assert.deepEqual(output.trim().split('\n'), ['True', 'True', 'True', 'True', 'False', 'False', 'False']);
+});
+
+test('critical revisions reject empty, noncanonical and duplicate numbers', () => {
+  const result = execFileSync('python3', ['-c', [
+    'from validate_data import safety_revision, errors',
+    'for p in ["batch", "batch;safety-rev=2;ipa=espeak", "safety-rev=", "safety-rev=01",',
+    '          "safety-rev=1;safety-rev=2"]:',
+    '    print(safety_revision({"provenance": p}, "test"))',
+    'print(len(errors))',
+  ].join('\n')], { cwd: SCRIPTS, encoding: 'utf8' });
+  assert.equal(result.trim(), 'None\n2\nNone\nNone\nNone\n3');
 });
 
 test('variant IPA checks symbols and provenance and counts only unreviewed pronunciations', () => {

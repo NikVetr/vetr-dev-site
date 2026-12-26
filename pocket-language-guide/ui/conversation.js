@@ -288,21 +288,14 @@ function inlineControl(label, hint, onOpen) {
  * which is a fact about the data and not a failure -- the line simply does not draw.
  * A row that is not the pack's own (a variant, a looked-up word) comes with no
  * concept id, since a curated respelling spells only the row it was written for.
- * @param {Awaited<ReturnType<typeof loadCorpus>>} corpus
- * @param {string} listener @param {string} owner
+ * @param {string} listener
  * @param {Record<string,Record<string,string>>} listenerRows
- * @param {(rel: string) => Promise<string>} [load]
- * @returns {Promise<((conceptId:string, ipa:string)=>string)|undefined>}
+ * @param {Awaited<ReturnType<typeof loadRespellRules>>} rules
+ * @param {Record<string,string>} curated
+ * @returns {((conceptId:string, ipa:string)=>string)|undefined}
  */
-async function respellerFor(corpus, listener, owner, listenerRows, load = loadText) {
-  const accent = accentFor(corpus, owner);
-  if (!corpus.respellRules.has(`${owner}__${accent}`)) return undefined;
-  const [rules, curated] = await Promise.all([
-    loadRespellRules(load, owner, accent),
-    corpus.respellOverrides.has(`${listener}__${owner}__${accent}`)
-      ? loadRespellOverrides(load, listener, owner, accent)
-      : /** @type {Record<string,string>} */ ({}),
-  ]);
+function respellerFor(listener, listenerRows, rules, curated) {
+  if (!rules) return undefined;
   const respeller = createRespeller({
     rules,
     target: listener,
@@ -703,6 +696,14 @@ async function pairContext(listener, owner, load = loadText) {
     loadLanguage(load, listener, corpus),
     loadLanguage(load, owner, corpus),
   ]);
+  // Match curated readings to the templates before substituting language names.
+  const accent = accentFor(corpus, owner);
+  const [rules, curated] = await Promise.all([
+    corpus.respellRules.has(`${owner}__${accent}`) ? loadRespellRules(load, owner, accent) : undefined,
+    corpus.respellOverrides.has(`${listener}__${owner}__${accent}`)
+      ? loadRespellOverrides(load, listener, owner, accent, listenerRows)
+      : {},
+  ]);
   // **Seven concepts name a language, and the name comes from the pair.** The sheet
   // has always filled these; the board never did, so `do-you-speak-english` would
   // have shown a stranger the literal string `{source}`. They are exactly the phrases
@@ -726,7 +727,7 @@ async function pairContext(listener, owner, load = loadText) {
     owner,
     listenerDir: dirOf(listener),
     ownerDir: dirOf(owner),
-    respell: await respellerFor(corpus, listener, owner, listenerRows, load),
+    respell: respellerFor(listener, listenerRows, rules, curated),
     // The words of the reader's sentences that carry them, for the buttons' labels.
     ownerKeys: corpus.coverage.emphasis?.includes(owner) ? await loadKeys(load, owner) : {},
   };

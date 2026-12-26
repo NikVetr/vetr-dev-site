@@ -165,9 +165,11 @@ refresh saved languages. Shell upgrades retain saved packs and use content hashe
 to refresh only changed cached files. Failed refreshes keep their previous bytes
 for offline use and retry when opened. The validator lists unavailable phrases
 by language in `data/coverage.json`, separating critical entries from other gaps.
-Sheets, boards and diet settings use both lists to exclude withdrawn phrases when an older
-language file is the only one available offline. The pack cache cannot overwrite
-shell files.
+Sheets, boards and diet settings exclude withdrawn phrases and check the required
+revision of corrected critical rows when a saved language file is out of date.
+Curated pronunciation hints apply only to matching text, checked before language
+names are substituted. If a hint is stale the app uses the current row's IPA.
+The pack cache cannot overwrite shell files.
 
 Board availability allows one missing phrase per language. Eating Out also
 stays available if the only gaps are the vegetarian and vegan declarations

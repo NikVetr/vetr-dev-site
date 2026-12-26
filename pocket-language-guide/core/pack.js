@@ -210,11 +210,13 @@ export function isMissingFile(err) {
  * One language's realizations, keyed by concept_id. Missing concepts are simply
  * absent -- draft languages are legitimately partial.
  * @param {LoadText} loadText @param {string} bcp47
- * @param {{groups:string[], coverage:{missingCritical:Record<string,string[]>, missingOther:Record<string,string[]>}}} corpus
+ * @param {{groups:string[], coverage:{missingCritical:Record<string,string[]>, missingOther:Record<string,string[]>,
+ *   safetyRevisions:Record<string,Record<string,string>>}}} corpus
  */
 export async function loadLanguage(loadText, bcp47, { groups, coverage }) {
   if (!coverage?.missingCritical) throw new Error('data/coverage.json lacks the list of missing critical phrases');
   if (!coverage.missingOther) throw new Error('data/coverage.json lacks the list of other missing phrases');
+  if (!coverage.safetyRevisions) throw new Error('data/coverage.json lacks critical phrase revisions');
   let cache = languagesByLoader.get(loadText);
   if (!cache) { cache = new Map(); languagesByLoader.set(loadText, cache); }
   const key = JSON.stringify([bcp47, groups]);
@@ -231,6 +233,11 @@ export async function loadLanguage(loadText, bcp47, { groups, coverage }) {
   // A withdrawn restaurant question can matter just as much as a dietary declaration.
   for (const missing of [coverage.missingCritical, coverage.missingOther]) {
     for (const id of missing[bcp47] ?? []) delete copy[id];
+  }
+  // A corrected translation retains its concept ID. Until its download succeeds,
+  // treat the obsolete wording like a missing phrase and keep the rest of the pack.
+  for (const [id, revision] of Object.entries(coverage.safetyRevisions[bcp47] ?? {})) {
+    if (!copy[id]?.provenance?.split(';').includes(`safety-rev=${revision}`)) delete copy[id];
   }
   return copy;
 }
@@ -319,12 +326,17 @@ export function respellOverrideFile(target, source, accent) {
  * Hand-curated respellings for one (target, source, accent) triple. Sparse by
  * design: most pairs have none, and the transducer covers the rest.
  * @param {LoadText} loadText @param {string} target @param {string} source @param {string} accent
+ * @param {Record<string,Record<string,string>>} rows target rows before language slots are filled
  */
-export async function loadRespellOverrides(loadText, target, source, accent) {
+export async function loadRespellOverrides(loadText, target, source, accent, rows) {
   const rel = respellOverrideFile(target, source, accent);
   /** @type {Record<string,string>} */ const out = {};
   try {
-    for (const row of parseTable(await loadText(rel), rel)) out[row.concept_id] = row.respell;
+    // The CSV and the language file refresh independently on a saved device.
+    // A mismatched reading must give way to the current phrase's own IPA.
+    for (const { concept_id, text, respell } of parseTable(await loadText(rel), rel)) {
+      if (text && rows[concept_id]?.text === text) out[concept_id] = respell;
+    }
   } catch {
     return out;
   }
