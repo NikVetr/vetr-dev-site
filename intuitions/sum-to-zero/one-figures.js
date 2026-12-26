@@ -79,7 +79,7 @@ export function ridgeFigure(p, r) {
       + dot(x, y, 6.5, 'var(--surface)') + dot(x, y, 5, b)
       + text(cx, 275, i ? 'Fitted mean' : 'Population mean', 'middle', ink, 15, 600)
       + text(cx, 296, 'Both axes ±' + fmt(extent, 1) + ' points', 'middle', muted)
-      + text(cx, 325, 'Frequency ratio  ' + fmt(t.frequencyRatio, 2), 'middle', ink, 16, 650);
+      + text(cx, 325, 'First turn ≈ ' + fmt(t.quarterSteps, 1) + ' steps', 'middle', ink, 16, 650);
   }
   const { min, max } = models.ridge.controls.steps;
   const end = 156 + 298 * (p.steps - min) / (max - min);
@@ -169,14 +169,15 @@ function normals(lo, hi, height, densities, width, draw) {
       + text(x(t), height + 21, String(t), 'middle', muted);
   }
   densities.forEach(({ m, sd, color, dashed }) => {
+    const left = Math.max(lo, m - 6 * sd), right = Math.min(hi, m + 6 * sd);
     /** @type {[number, number][]} */
     const points = Array.from({ length: 301 }, (_, i) => {
-      const v = lo + i / 300 * (hi - lo);
+      const v = left + i / 300 * (right - left);
       return [x(v), y(dnorm(v, m, sd))];
     });
     const curve = linePath(points);
     if (!dashed) {
-      const underCurve = curve + 'L' + x(hi) + ' ' + height + 'L' + x(lo) + ' ' + height + 'Z';
+      const underCurve = curve + 'L' + x(right) + ' ' + height + 'L' + x(left) + ' ' + height + 'Z';
       marks += '<g opacity="0.13">' + path(underCurve, color, 0, color) + '</g>';
     }
     marks += path(curve, color, 2.8, 'none', dashed ? '6 4' : '');
@@ -204,11 +205,105 @@ export function recoverFigure(p, r) {
       { m: 0, sd, color: muted, dashed: true },
       { m: r.conditionalMean, sd: r.conditionalSD, color: a, dashed: false },
     ], 480, r.shift)
-    + text(240, 273, 'Mean deviation across groups', 'middle', muted));
+    + text(240, 273, 'Mean deviation across schools', 'middle', muted));
+}
+
+/** @param {'school'|'pupil'} target @param {ReturnType<typeof models['school-fit']['run']>} r */
+function forecast(target, r) {
+  const { mean: m, variance } = r.recovered;
+  const { exact, school, pupil } = r.prediction;
+  const selected = target === 'school' ? 'New school mean' : 'One pupil';
+  const sd = Math.sqrt(r.prediction[target]);
+  // Keep a common horizontal scale when switching targets. Sample the peak
+  // exactly even when the posterior mean is very precise.
+  const width = Math.ceil(3.3 * Math.sqrt(pupil));
+  let marks = line(12, 21, 45, 21, a, 3, '6 4') + text(53, 26, 'Population mean', 'start', ink, 16, 600)
+    + line(248, 21, 281, 21, b, 3) + text(289, 26, selected, 'start', ink, 16, 600)
+    + normals(m - width, m + width, 170, [
+      { m, sd: Math.sqrt(variance), color: a, dashed: true },
+      { m, sd, color: b, dashed: false },
+    ], 480)
+    + text(240, 215, 'Score in points', 'middle', muted)
+    + text(10, 247, 'Target', 'start', muted)
+    + text(290, 247, 'SD now', 'end', muted)
+    + text(468, 247, 'SD if means known', 'end', muted);
+  const rows = /** @type {const} */ ([
+    ['intervals', 'Population mean', variance, exact.variance],
+    ['school', 'New school mean', school, exact.school],
+    ['pupil', 'One pupil', pupil, exact.pupil],
+  ]);
+  for (const [i, [id, name, now, known]] of rows.entries()) {
+    const y = 273 + 37 * i;
+    const color = id === target ? b : id === 'intervals' ? a : ink;
+    marks += pick('view', id, rect(4, y - 17, 472, 35, id === target ? 'var(--b-soft)' : 'transparent', 4)
+      + text(11, y + 6, name, 'start', color, 16, 600)
+      + text(290, y + 6, fmt(Math.sqrt(now)), 'end', ink, 17)
+      + text(467, y + 6, fmt(Math.sqrt(known)), 'end', ink, 17));
+  }
+  return svg(370, 'Distributions centered at ' + fmt(m) + ' points. Population SD ' + fmt(Math.sqrt(variance))
+    + '. ' + selected + ' SD ' + fmt(sd) + ', or ' + fmt(Math.sqrt(exact[target])) +
+    ' with exact means at the observed schools.', marks);
+}
+
+/** @param {any} p @param {ReturnType<typeof models['school-fit']['run']>} r */
+function checkSpread(p, r) {
+  if (!r.check) {
+    return svg(162, 'This check requires the original five schools.',
+      text(240, 43, 'We only have scores for the original five schools.', 'middle', ink, 16)
+      + pick('groups', 5, rect(80, 74, 320, 53, 'var(--a-soft)', 7)
+        + text(240, 105, 'Return to five schools', 'middle', a, 18, 600)));
+  }
+  const { check } = r;
+  const x = scaleLinear([28, 114], [20, 460]);
+  const d = 1.959964 * Math.sqrt(r.prediction.school);
+  /** @type {[string,number,number,number,string][]} */
+  const entries = [
+    ['Assume school SD ' + fmt(p.tau, 1), r.recovered.mean - d, r.recovered.mean, r.recovered.mean + d, a],
+    ['Estimate the SD', check.lower, check.mean, check.upper, b],
+  ];
+  let marks = text(14, 21, 'Five observed means', 'start', ink, 17, 600)
+    + text(465, 21, 'Sample SD  11.1', 'end', muted)
+    + line(x(38), 66, x(104), 66, grid, 2);
+  for (const v of models.sweep.run({ shift: 0, pupils: 10 }).scores) {
+    marks += dot(x(v), 66, 5, ink) + text(x(v), 51, v, 'middle', muted, 14);
+  }
+  marks += text(14, 112, '95% intervals for a new school mean', 'start', ink, 17, 600);
+  for (const v of [40, 60, 80, 100]) {
+    marks += line(x(v), 160, x(v), 304, grid) + text(x(v), 324, v, 'middle', muted);
+  }
+  entries.forEach(([label, lo, mean, hi, color], i) => {
+    const y = 195 + 89 * i;
+    marks += text(14, y - 44, label, 'start', color, 16, 600)
+      + line(x(lo), y, x(hi), y, color, 4) + dot(x(mean), y, 6, color)
+      + text(x(lo) - 9, y + 5, fmt(+lo, 1), 'end', color, 16)
+      + text(x(hi) + 9, y + 5, fmt(+hi, 1), 'start', color, 16);
+  });
+  for (const [i, tau] of [6, 10].entries()) {
+    const left = 12 + i * 233;
+    marks += pick('tau', tau, rect(left, 343, 221, 40, p.tau === tau ? 'var(--a-soft)' : 'var(--surface-2)', 5)
+      + text(left + 110, 369, 'Try SD ' + tau, 'middle', a, 17, 600));
+  }
+  return svg(395, 'New-school mean, fixed SD interval ' + fmt(r.recovered.mean - d) + ' to '
+    + fmt(r.recovered.mean + d) + '. Estimating the SD gives ' + fmt(check.lower) + ' to ' + fmt(check.upper) + '.', marks);
 }
 
 /** @param {any} p @param {ReturnType<typeof models['school-fit']['run']>} r */
 export function schoolFitFigure(p, r) {
+  if (p.view === 'check') return checkSpread(p, r);
+  if (p.view === 'priors') {
+    const sd = Math.sqrt(p.prior ** 2 + r.shift);
+    const width = 3.25 * sd;
+    return svg(322, 'Prior SD of the school average, ' + fmt(sd) + ' with the shift versus ' + fmt(p.prior) + ' without it.',
+      line(15, 19, 54, 19, muted, 3, '6 4') + text(63, 24, 'Reused prior')
+      + line(237, 19, 276, 19, a, 3) + text(286, 24, 'Induced prior')
+      + normals(70 - width, 70 + width, 212, [
+        { m: 70, sd: p.prior, color: muted, dashed: true }, { m: 70, sd, color: a, dashed: false },
+      ], 480)
+      + text(240, 260, 'Average of the school means', 'middle', muted)
+      + pick('view', 'intervals', rect(95, 277, 290, 41, 'var(--a-soft)', 5)
+        + text(240, 304, 'Compare posterior intervals', 'middle', a, 16, 600)));
+  }
+  if (p.view === 'school' || p.view === 'pupil') return forecast(p.view, r);
   if (r.samples.length) {
     const sd = Math.sqrt(r.direct.variance);
     const x = scaleLinear([-3.5, 3.5], [33, 458]), y = scaleLinear([0, 1], [239, 44]);

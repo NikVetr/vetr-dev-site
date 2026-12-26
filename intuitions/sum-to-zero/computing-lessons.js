@@ -14,7 +14,7 @@ export const lessons = [
       <p>If $A+B=1$ is fixed, every upward move in $A$ requires an equal downward move in $B$. Draw one and calculate the other. The negative covariance makes the variance of the sum zero.</p>
       <p>Independent draws from the two correct marginal distributions break this identity. Check a combination such as the sum, as well as each component.</p>`,
     question: 'Can every marginal be right while every draw is wrong?',
-    source: 'Paper 2 · Fig. 1, Fig. 2c–e, Notes 2.4 and 2.8, Table S3',
+    source: 'Paper 2 · Fig. 1, Fig. 2d–e, Notes 2.4 and 2.8, Table S3',
     intro: String.raw`Fix a single fitted contrast at $A+B=1$. Its two sources start out independent with $A\sim N(0,1)$ and $B\sim N(0,v)$. Each point below is one attempt to put the two contributions back together. We can test this step before fitting anything.`,
     tryIt: 'Switch from joint to independent recovery. Look at the spread along each axis, then at the sum.',
     gesture: p => p.mode === 'joint' ? 'Tap the plot to draw A and B independently.' : 'Tap the plot to restore the joint draw.',
@@ -81,7 +81,7 @@ export const lessons = [
       <p>There is a loophole. Ignore $y$ and draw from the prior. Averaged over new datasets, the generating $x$ is itself a prior draw, so the effect ranks still look uniform. Rank $\log p(y\mid x)=\text{const}-2(y-x)^2$ instead. The generating value and its measurement are related. Independent prior draws have lost that link.</p>
       <h3>Get the reference distribution right</h3>
       <p>Compare the empirical cumulative fraction through bin $b$ with $b/K$ for $K$ possible ranks, taking the largest absolute gap. The discrete grid matters. Given $j$ ranks already assigned to the first $b-1$ bins, the next count has law</p>
-      $$N_b\mid j\sim\operatorname{Binomial}(200-j,1/(K-b+1)).$$
+      $$N_b\mid j\sim\operatorname{Binomial}\left(200-j,\frac{1}{K-b+1}\right).$$
       <p>Start with probability one at $j=0$. At each bin distribute each surviving probability among the possible new counts. Collect paths the first time their gap reaches the observed one. The collected probability is the two-sided tail shown above. There is no further Monte Carlo simulation in that calculation.</p>
       <h3>Why thousands of checks need more resolution</h3>
       <p>The paper ranked truth among 100 draws, using 25 spaced draws from each of four chains with randomized offsets. Holm’s multiple-testing rule compares the smallest of $M$ p-values to $0.05/M$, the next to $0.05/(M-1)$ and continues until a test fails to reject. With 2,750 tests, even zero exceedances in 20,000 reference simulations gives $1/20{,}001$, too coarse for that first threshold.</p>
@@ -197,13 +197,15 @@ export const lessons = [
       { label: 'Multilevel', params: {}, note: 'Compare the five choices with the partial-only row to see how the available centerings affect the ratio.' },
       { label: 'Factorial', params: { design: 'tables' }, note: 'The largest gain comes from the four-factor comparison, where 52 tables lack a passing pair.' },
       { label: 'Multinomial', params: { design: 'counts' }, note: 'Adding the hybrids narrows the advantage of S2Z and raises the number of passing pairs.' },
+      { label: 'Surveys', params: { design: 'applications' }, note: 'In the six-factor survey S2Z passed in every block. Can you calculate a speed ratio when POP never passed?' },
     ],
     brief: String.raw`
       <p>Read the point and the pass count together. Each point averages paired rate ratios on a log scale. A ratio of $2$ means twice the effective draws per unit of work for the slowest checked quantity, on that comparison.</p>
+      <p>The average can hide a reversal. For the slowest quantity, the population parameterization (POP) led in seven of the 70 regression settings.</p>
       <p>A method can look fast on the subset where it passes. Check which fits qualified, what each side was allowed to try and whether the cost includes every attempt. Try <a href="#retries">charging for retries</a> on one example.</p>`,
     question: 'When does removing redundant directions pay off?',
-    source: 'Paper 2 · Figs. 3–4, Notes 2.8 and 3.1–3.4, Tables S4–S5, Supplementary Figs. 7, 11–12 and 16–21',
-    intro: 'On each simulated dataset, which fit gave more information for the work spent? Effective sample size (ESS) estimates how many independent draws would give similar precision. The chart compares the slowest checked quantity on each side. Values above one favor S2Z.',
+    source: 'Paper 2 · Figs. 3–4 and 6, Notes 2.8, 3.1–3.4 and 5.3–5.5, Tables S4–S5, Supplementary Figs. 7, 11–12 and 16–21',
+    intro: 'Which fit gave more information for the work spent? Effective sample size (ESS) estimates how many independent draws would give similar precision. The chart compares the slowest checked quantity on each side. Values above one favor S2Z.',
     tryIt: 'Compare factorial models with multinomial tables. Switch from time to leapfrog steps to remove differences in the cost of a step.',
     figure: rates,
     gesture: p => p.unit === 'time' ? 'Tap a row to compare per leapfrog instead.' : 'Tap a row to compare per second instead.',
@@ -213,12 +215,18 @@ export const lessons = [
         slopes: 'The first row uses 7,000 datasets. The other comparisons use a 1,400-dataset subset. For all seven choices, 1,388 pairs passed and the plotted ratios use the <strong>1,188 pairs timed in the same job</strong>.',
         tables: 'The first two rows hold selected fits fixed across orders 2–4. ¹ The last row restricts to <strong>four factors</strong> and selects again under full checks. Several aspects of the design change with order.',
         counts: 'Allowing hybrids expands the POP search. ² The final row is a separate sparse study comparing <strong>different priors</strong> with extra POP retries. Its ratio cannot isolate the effect of changing coordinates.',
-      }[/** @type {'slopes' | 'tables' | 'counts'} */ (p.design)];
+        applications: 'Each comparison holds the prior fixed. Both methods had to pass on the same split or seed. In the Cooperative Election Study (CES), only S2Z passed in all five blocks. This establishes feasibility for S2Z but leaves <strong>no estimate of the paired rate ratio</strong>.',
+      }[/** @type {'slopes' | 'tables' | 'counts' | 'applications'} */ (p.design)];
     },
     body: String.raw`
       <h3>Read a row from left to right</h3>
       <p>Compare fits on the same datasets. Each plotted point is a geometric mean of S2Z divided by POP minimum bulk ESS rates. The horizontal scale doubles at each step. Check how many pairs passed before interpreting the rate. The <a href="#retries">fit selection experiment</a> lets you change the diagnostics and the cost charged for retries.</p>
+      <details><summary>Why is the six-factor survey missing a dot?</summary>
+      <p>The Cooperative Election Study cross-classifies 59,446 respondents by party, education, race, age, income and gender. Multiplying the numbers of levels gives $3\cdot4\cdot4\cdot4\cdot5\cdot2=1{,}920$ cells, including 91 empty ones. The model puts <a href="#sparse-cells">sparse priors</a> on the 16 terms involving party and at least three other factors.</p>
+      <p>For each of five seeds the authors tried three centerings on each side. S2Z qualified every time with either non-centered or partially centered coefficients. All 15 matched population fits reached six chain-hours without qualifying. A timeout tells us how long the attempt ran. It does not tell us what its effective sample size per second would have been at a pass.</p>
+      <p>One population fit with <a href="#independent-cells">independent cell priors</a> did qualify in the fourth block. The other 14 of 15 searches with this alternative prior ran out of time at six chain-hours. Using it to fill the empty row would change the model. In contrast, the paired ratios for <a href="#shed">household finances</a> and <a href="#nhanes">blood pressure</a> hold each model fixed.</p></details>
       <h3>Which regression fits enter each race?</h3>
+      <p>For the minimum rate, POP led in seven of the 70 combinations of regression design and effect distribution. S2Z led in all 70 when each fit was summarized by the median over matched population coefficients and scales. The choice of summary can change the conclusion.</p>
       <p><strong>Two choices each</strong> lets POP and S2Z each try centered and non-centered coefficients. <strong>Five choices</strong> adds one POP version that absorbs the overall intercept and slopes into the first factor’s group coefficients. <strong>Partial only</strong> uses partial centering on each side. <strong>All seven</strong> combines the five choices with both partial fits. The number of options can change which method wins even when the statistical model stays fixed.</p>
       <h3>What changes between experiments?</h3>
       <p>In the multilevel study a group can change both the baseline and a slope. For predictor $\ell$ and factor $k$, observation $i$ uses level $g_{ik}$. Set $x_{i0}=1$ for the intercept. Conditional on the effects, the Gaussian response has mean</p>
@@ -232,13 +240,21 @@ export const lessons = [
       <h3>Why the four-factor result is so large</h3>
       <p>Every subset of factors contributes an independent Gaussian term to the predictor. At order $p$ a cell includes an intercept of variance 1 and $2^p-1$ other terms of variance ¼ in the simulation. With sizes $G_j$, the full population model has $\prod_j(1+G_j)$ coefficients because each axis is either absent or specifies one level. There are only $\prod_j G_j$ cell predictors.</p>
       <p>The grids $12^2$, $6^3$ and $3^4$ use 192 observations per cell. At four factors 256 coefficients feed 81 predictors. Redundancy rises from about 15% to 68%, while shape, total sample size and predictor variance also change. The experiment cannot ascribe the gain to interaction order alone.</p>
+      <details><summary>Could one slow parameter explain the difference?</summary>
+      <p>Now score the same 256 population coefficients on both sides of the four-factor comparison. Across response families S2Z improved the minimum rate by factors of 23 to 104 and the median by 13 to 53. The result changes on $12\times12$ Gaussian tables. Comparing cell predictors and scales, S2Z led at the minimum and POP at the median.</p>
+      <p>Figure 3c asks what finished within six chain-seconds. All 100 four-factor Gaussian tables passed with S2Z, 99 with centered effects alone. No POP fit passed that quickly. In the wider non-Gaussian study, median time to a passing fit favored S2Z in 43 of 48 designs.</p></details>
       <details><summary>How did the likelihood affect the result?</summary>
       <p>The same predictor enters Gaussian means directly, Bernoulli probabilities through the inverse logit and Poisson or negative binomial means through exponentiation. Negative binomial variance is $\mu+\mu^2/\phi$. The simulations used $\phi=4$ and Gaussian residual SD 1. Among four-factor paired passes the per-second gain ranged from 21.6 for Poisson to 199.6 for Gaussian data. The missing 52 POP passes remain part of the result.</p></details>
       <details><summary>What was included in those timings?</summary>
         <p>S2Z offered centered, non-centered and partial scaling plus a mixed version whitening the highest order. POP also had three hierarchical choices that absorb lower-order predictors into higher orders or standardize one set. Choosing the fastest cumulative pass excludes the time spent trying other choices. The main timing used M4 machines and the original checks. In a paired replay on 347 tables the per-second ratio changed from 68.35 to 64.05 when reconstruction was charged. The median cost to draw 256 population effects at every iteration was 0.134 seconds per S2Z fit. Computing the expanded summaries took a median 5.31 seconds.</p>
+        <p>In a separate rerun both Stan programs wrote population effects. All 348 selected POP fits and 336 S2Z fits passed. Of the other twelve S2Z fits, seven missed the $\widehat R$ threshold, four had low tail ESS and one had divergences. Across the 336 passing pairs, ratios were 66.00 per chain-second and 47.52 per leapfrog. Machines, trajectories and eligible pairs changed, so this rerun cannot isolate the cost of producing those effects.</p>
+        <p>Table S5 treats reaching the tree depth limit as a warning about work. Neither method reached it in the two-factor comparison. On four-factor tables 110 of 348 paired POP fits reached it. S2Z hit it just twice, on two Poisson tables. A warning here can coexist with passing diagnostics.</p>
       </details>
       <h3>Take out just the common logit shift</h3>
       <p>In the multinomial experiment a hybrid retains lower-order population coefficients while integrating the <a href="#softmax-shift">common shift</a> out of the logits. The first 19 settings drew new effects for each table with half-Normal scale priors in the fit. The other seven fixed probabilities within setting and fitted lognormal scales. The number of counts, shape, effect sizes and sparsity varied.</p>
+      <details><summary>Do more observations solve the sampling problem?</summary>
+        <p>Extended Data Fig. 4a increased the total count by factors of ten from 500 to 5,000,000. It used 100 tables at each size for each of two shapes, $4\times5$ and $2\times2\times6$. The work totals included unsuccessful fits. Hierarchically centered POP in original units with the common shift integrated out passed on 399 of 1,000 tables. Both centering and the treatment of the shift change in this comparison.</p>
+      </details>
       <details><summary>What changes when we charge for the search?</summary>
       <p>On the same 2,559 direct pairs, allowing three hybrids reduced the per-second ratio from 7.70 to 2.99. Charging every attempted centering instead gave 6.45 and 8.46. On a shared 2,437-table subset fixed partial centering gave 8.63, direct POP 7.83 and the expanded choice 3.06. Holding the tables fixed can even reveal a reversal. On the same 91 four-by-six tables the centered ratio was 9.20 and the non-centered ratio was 0.58.</p></details>
       <p>Local scales can reverse the result even with matched priors. On 424 other tables the population cells had independent Gaussian priors given regularized horseshoe scales. Unequal variances coupled the contrasts, requiring a 19 by 19 covariance factorization per S2Z gradient. After retries the ratio was 0.296 per leapfrog across 413 pairs for 23 available outputs. The archived set excluded local scales, and only 112 pairs ran on the same machine. This is distinct from the <a href="#independent-cells">different-prior comparison</a> in the figure.</p>`,
@@ -246,7 +262,7 @@ export const lessons = [
       options: ['Yes, the ratio is a guaranteed speedup', 'No, it summarizes the pairs that passed'], correct: 1,
       hint: 'Check how many runs qualified and which choices were timed.',
     },
-    check: ['Can 74 times the minimum ESS rate be read as a 74-fold saving on the next dataset?', 'No. It is a geometric mean among the 348 four-factor pairs that passed, under a specific centering search, hardware and set of outputs. It omits some costs and hides variation across datasets.'],
+    check: ['In the Factorial view, can 74 times the minimum ESS rate be read as a 74-fold saving on the next dataset?', 'No. It is a geometric mean among the 348 four-factor pairs that passed, under a specific centering search, hardware and set of outputs. It omits some costs and hides variation across datasets.'],
   },
   {
     id: 'refresh', title: 'Refreshing population effects',
@@ -277,8 +293,8 @@ export const lessons = [
       $$1+2\sum_{k\ge1}f\rho^k=1+\frac{2f\rho}{1-\rho}.$$
       <p>This is an ordinary moment calculation for estimating the mean. The paper’s bulk ESS uses ranks. Averaging $m_t$ directly is Rao–Blackwellization and saves the added simulation variance for that estimate. Reporting those means as full posterior draws would discard $E[e_t^2]$.</p>
       <h3>Refresh the same fit or choose again?</h3>
-      <p>All five POP choices were refreshed on 58 multinomial tables. On the 20 half-Normal scale tables the S2Z/POP rate ratio went from 2.96 to 2.13 after redrawing the selected fit, then to 0.99 after selecting again. Under lognormal scales the reselected ratios were 5.48 and 6.56 on the two grids. The selected POP choice changed on 49 of 58 tables. These rates use original chain times and exclude offline refresh cost.</p>
-      <p>A divergence or poor energy diagnostic still disqualified a fit. A failure confined to a replaced coordinate could go away. In the four-factor comparison, refresh raised the minimum over population coefficients for 192 of 348 POP fits. A retained scale limited every one, so the overall minimum never improved within a fit. Reselecting changed just one four-factor POP choice. In the multilevel study only 35 of 1,188 fits had all refreshed coordinates available. Their S2Z/POP ratio after refresh was 3.63 per second. For fixed pairs, checking more POP coordinates could only lower its minimum, so the reported 2.63 per-second ratio across all 1,188 pairs is a lower bound.</p>`,
+      <p>All five POP choices were refreshed on 58 multinomial tables. On the 20 half-Normal scale tables the S2Z/POP rate ratio went from 2.96 to 2.13 after redrawing the selected fit, then to 0.99 after selecting again. The 95% interval of 0.80 to 1.23 spans equal efficiency. Under lognormal scales the reselected ratios were 5.48 and 6.56 on the two grids. The selected POP choice changed on 49 of 58 tables. Charging for the extra draws on both sides changed the three reselected ratios to 0.99, 5.49 and 6.57.</p>
+      <p>A divergence or poor energy diagnostic still disqualified a fit. A failure confined to a replaced coordinate could go away. On two-factor Gaussian tables refresh improved the overall minimum in 14 of 36 fits. In the four-factor comparison, refresh raised the minimum over population coefficients for 192 of 348 POP fits. A retained scale limited every one, so the overall minimum never improved within a fit. Reselecting changed just one four-factor POP choice. In the multilevel study only 35 of 1,188 fits had all refreshed coordinates available. Their S2Z/POP ratio after refresh was 3.63 per second. For fixed pairs, checking more POP coordinates could only lower its minimum, so the reported 2.63 per-second ratio across all 1,188 pairs is a lower bound.</p>`,
     prediction: {
       options: ['No, every retained scale draw stays the same', 'Yes, fresh residuals make the whole chain independent'], correct: 0,
       hint: 'Trace what the refresh actually redraws.',
@@ -352,7 +368,10 @@ export const lessons = [
     body: String.raw`
       <h3>Remove cells, then rows</h3>
       <p>Condition on the intercept, column effects and scales. Subtract the intercept and columns from the observed cell means. Each residual is a shared row deviation with variance $\tau_A^2$, plus a cell deviation of variance $\tau_{AB}^2$, plus noise of variance $\sigma^2/n_{ij}$. Independent Normal terms add in variance. Here $\tau_A=0.5$ and $\sigma=1$.</p>
-      $$d_{ij}=\sigma^2/n_{ij}+\tau_{AB}^2,\qquad D_i=\operatorname{diag}_j(d_{ij}).$$
+      $$\begin{aligned}
+        d_{ij}&=\sigma^2/n_{ij}+\tau_{AB}^2,\\
+        D_i&=\operatorname{diag}_j(d_{ij}).
+      \end{aligned}$$
       <p>Integrate the cell effects, then the shared row. The row covariance becomes $D_i+\tau_A^2\mathbf1\mathbf1^\top$. Only observed columns enter. Rows are conditionally independent, and the within-cell sum of squares still carries information about $\sigma$.</p>
       <details><summary>Evaluate each row without a large inverse</summary>
         <p>For row residual vector $r$, put $a=\mathbf1^\top D^{-1}\mathbf1$ and $b=\mathbf1^\top D^{-1}r$. Completing the square in the common row effect gives conditional variance $v=(\tau_A^{-2}+a)^{-1}$ and mean $vb$. Integrating this one-dimensional kernel leaves the quadratic form and determinant</p>
@@ -362,11 +381,15 @@ export const lessons = [
       <h3>When the whole table separates</h3>
       <p>For the two cells, the sum and difference use weights $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$. Multiply through the row covariance. The cross term is $(d_1-d_2)/2$, exactly zero for equal cell sizes. On a complete balanced grid with independent homoskedastic errors and independent Gaussian coefficients of equal variance within each term, the same <a href="#tensor">orthonormal table basis</a> diagonalizes every component.</p>
       <p>Write $z=B^\top\bar y$ for the transformed cell means and $V_h$ for the prior variance of latent coordinate $q_h$. Set $e=\sigma^2/n$. Independent marginal terms leave only scales to sample. Gaussian conditioning then supplies a draw of every effect.</p>
-      $$z_h\sim N(0,V_h+e),\qquad w_h=V_h/(V_h+e).$$
-      $$q_h\mid z_h\sim N(w_h z_h,w_h e).$$
+      $$\begin{gathered}
+        z_h\sim N(0,V_h+e),\\
+        w_h=V_h/(V_h+e),\\
+        q_h\mid z_h\sim N(w_h z_h,w_h e).
+      \end{gathered}$$
       <p>Take $q_h=0$ for an omitted block with zero variance. Multiply the joint draw by $B$ to return to the table, then allocate population sources conditionally. The original choice between POP and S2Z has disappeared from the scale sampler.</p>
       <h3>What remains of the efficiency gain?</h3>
-      <p>After integrating rows and cells, the grouped comparison sampled columns and an intercept in POP or their grand mean and contrasts in S2Z. It used NumPyro on 1,000 tables, including unequal and missing cells. The minimum over common observed predictors and scales gave 1.17 times the ESS per second for S2Z on 992 paired passes. Including recovery and just-in-time compilation brought the ratio to 0.99.</p>
+      <p>After integrating rows and cells, Lai’s grouped method sampled columns and an intercept in POP or their grand mean and contrasts in S2Z. It used NumPyro on 1,000 tables, including unequal and missing cells. The minimum over common observed predictors and scales gave 1.17 times the ESS per second for S2Z on 992 paired passes. Including recovery and just-in-time compilation brought the ratio to 0.99.</p>
+      <p>Changing software changes the comparison. On 967 paired tables, median time for grouped NumPyro divided by time for ordinary S2Z in Stan was 0.326 for sampling and predictor recovery. Counting NumPyro compilation raised the ratio to 3.024 with Stan compiled in advance. The end-to-end ratio from launch through reading draws was 2.262. A single new fit and many fits reusing one compiled program can favor different choices.</p>
       <p>On complete balanced grids full integration took less cumulative chain time than the fastest passing S2Z alternative on 352 of 360 tables. Comparing only final attempts gave 360 of 360. The Gaussian assumptions buy that shortcut. Count likelihoods usually leave an integral that no longer factors this way.</p>`,
     prediction: {
       options: ['No, keep the covariance in the calculation', 'Yes, the tilted ellipse rules it out'], correct: 0,

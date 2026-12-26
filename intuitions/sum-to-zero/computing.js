@@ -102,9 +102,9 @@ function cost({ checks, clock, summary }) {
   return { choices, winners, ratio: summary === 'paired' ? paired : s[summary] / p[summary] };
 }
 
-// Table S4. Both pass, S2Z only, POP only, neither, per second, per leapfrog.
+// Table S4 and Note 5.4. Both pass, S2Z only, POP only, neither, per second, per leapfrog.
 // The rate for the full menu of regressions uses only the 1,188 same-job pairs.
-/** @type {Record<'slopes'|'tables'|'counts', [string, number, number, number, number, number, number][]>} */
+/** @type {Record<'slopes'|'tables'|'counts'|'applications', [string, number, number, number, number, number|null, number|null][]>} */
 const experiments = {
   slopes: [
     ['Two choices each', 6733, 105, 91, 71, 1.86, 2.04],
@@ -121,6 +121,12 @@ const experiments = {
     ['Direct POP', 2559, 41, 0, 0, 7.70, 9.00],
     ['Hybrids allowed', 2593, 7, 0, 0, 2.98, 2.80],
     ['Different priors²', 596, 191, 0, 13, 0.55, 0.67],
+  ],
+  applications: [
+    ['SHED, 3,000', 3, 2, 0, 0, 10.01, 3.57],
+    ['SHED, 6,000', 2, 1, 0, 2, 5.74, 2.86],
+    ['NHANES, t₅', 2, 3, 0, 0, 55.76, 68.42],
+    ['CES, six factors', 0, 5, 0, 0, null, null],
   ],
 };
 /** @param {{design:keyof typeof experiments, unit:string}} params */
@@ -200,7 +206,7 @@ export const models = {
   },
   benchmarks: {
     controls: {
-      design: { label: 'Experiment', options: { slopes: 'Multilevel regressions', tables: 'Factorial models', counts: 'Multinomial tables' }, value: 'slopes' },
+      design: { label: 'Experiment', options: { slopes: 'Multilevel regressions', tables: 'Factorial models', counts: 'Multinomial tables', applications: 'Survey applications' }, value: 'slopes' },
       unit: { label: 'ESS per', options: { time: 'Chain-second', work: 'Leapfrog' }, value: 'time' },
     }, run: benchmark,
   },

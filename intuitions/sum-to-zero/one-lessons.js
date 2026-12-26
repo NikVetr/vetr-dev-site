@@ -32,6 +32,13 @@ real new_pupil = normal_rng(new_school, sigma);</code></pre>
 cd examples/schools
 ./schools sample data file=schools.json</code></pre>
         <p>Check $\alpha+a_j=\theta+c_j$ within each draw. Across draws, compare the mean and SD of <code>alpha</code> to the direct calculation at the initial settings. Agreement in one short run is a check of the recipe. Use multiple chains and inspect diagnostics for inference.</p>
+      </details>
+      <details><summary>What if we estimate the school SD?</summary>
+        <p>The fixed SD of 6 was a guess. The <a href="schools-estimated.stan" download>estimated-scale Stan model</a> uses a half-normal prior of scale 10 for $\tau$. Copy <a href="schools.json" download>the same data</a> and remove the line containing <code>"tau"</code>. Build and run <code>schools-estimated</code> as above. In each draw, $\tau$ determines the prior on the fitted mean, the missing shift and the new school’s deviation.</p>
+        <pre><code>real v = square(tau) / J;
+real W = square(s) + v;
+vector[J] c = tau * z;</code></pre>
+        <p>Those lines now belong in transformed parameters. Keep the random draw of $m$ in generated quantities. With ten pupils per school the predictive interval should approach 47.7 to 94.2 as the simulation grows. Using the posterior mean of $\tau$ for every draw would miss part of this uncertainty.</p>
       </details>`;
 
 /** @type {import('./lesson.js').Lesson[]} */
@@ -49,7 +56,7 @@ export const lessons = [
       <p>The deviations from <em>these schools’ average</em> automatically sum to zero. In the constrained fit (S2Z), we fold $m$ into the intercept and widen its prior. We can <a href="#recover">draw the shift back out</a> to predict a new school.</p>`,
     title: 'Two meanings of the intercept',
     question: 'How can the average move if every score stays put?',
-    source: 'Paper 1 · §§1.1, 2–5',
+    source: 'Paper 1 · §§1.1–1.2, 2–5',
     intro: 'Five schools report test scores. The dots show their fitted means. Imagine these schools came from a larger population. How much of each score belongs to the population baseline, and how much is particular to that school?',
     tryIt: 'Move the mean deviation to zero. Then give school E more pupils. Which average changes?',
     figure: sweepFigure,
@@ -68,6 +75,7 @@ export const lessons = [
       $$y_{ij}\sim N(\mu_j,\sigma^2),\qquad \mu_j=\alpha+a_j.$$
       <p>School A’s mean of 58 could come from a population mean $\alpha=66$ and a school effect $a_A=-8$. It could equally come from $73-15$. Add 7 to the baseline and subtract 7 from <em>every</em> effect. Every pupil keeps exactly the same likelihood.</p>
       <p>This flat direction is a <strong>shift ridge</strong>. With observations in each school the likelihood identifies the school means, up to sampling uncertainty. Even infinite data within those schools would leave the split between $\alpha$ and the $a_j$ unresolved.</p>
+      <p>Vines, Gilks and Wild (1996) called moving the realized average out of the effects and into the baseline <em>sweeping</em>. Paper 1 assumes every retained level is observed. With a proper prior, one can still carry an unobserved level through this change of variables. Its mean then has no likelihood term of its own.</p>
       <h3>Three possible baselines</h3>
       <p>In a classical one-way regression, <strong>reference coding</strong> sets school A’s coefficient to zero. The intercept would be 58 and the effect of B would be $67-58=9$. With <strong>effects coding</strong> the deviations sum to zero. The intercept becomes 73 and the effect of B is $67-73=-6$. The same fitted score has two descriptions.</p>
       <p>In a Bayesian hierarchy, the <strong>population mean</strong> has a further job. It predicts the center of a new school’s distribution. A proper prior can identify a posterior for this baseline even when the likelihood is flat along the shift. Forcing the realized deviations around it to sum to zero would change the model.</p>
@@ -101,16 +109,16 @@ export const lessons = [
     ],
     brief: String.raw`
       <p>More pupils pin down the sum $\alpha+m$, while the priors still govern how we split it. Hamiltonian Monte Carlo has to take steps small enough for the tight direction. A fixed number of those steps barely takes it along the ridge.</p>
-      <p>S2Z fits the sum and a measured difference. Both tighten together in this example. The orange paths show individual trajectories, and each panel has its own scale.</p>`,
+      <p>S2Z fits the sum and a scaled difference. Both tighten together. Start the two paths at their centers and watch for the first turn along the broad axis. That measures progress within each posterior, even though the two panels have different scales.</p>`,
     title: 'Why sampling slows down',
     question: 'How can clearer data make a sampler work harder?',
-    source: 'Paper 1 · §1.1 and Appendix F.1 · Paper 2 · Notes 1.4 and 3.6',
+    source: 'Paper 1 · §§1.2, 5 and Appendix F.1 · Paper 2 · Notes 1.4 and 3.6',
     intro: 'Suppose every school now has the same number of pupils. The dashed line shows splits of 73 into a population mean and an average school deviation. The likelihood is flat along the line. The priors determine how far along it we can plausibly go.',
-    tryIt: 'Start with one pupil per school. Raise that number to 200, then step through the orange paths. How far does each one travel along the broad direction?',
+    tryIt: 'Raise the pupil count to 200 and play both paths from the center. Which one reverses along its broad direction first? Compare the turn times below the axes. Each panel has its own scale.',
     figure: ridgeFigure,
     gesture: 'Drag the step marker to trace both paths.',
     caption(p, r, brief) {
-      if (brief) return 'The fastest oscillation is <strong>' + fmt(r.pop.frequencyRatio)
+      if (brief) return 'Along the broad axis the first turn takes about <strong>' + fmt(r.pop.quarterSteps, 1) + ' steps</strong> in POP and <strong>' + fmt(r.s2z.quarterSteps, 1) + ' in S2Z</strong>. The fastest oscillation is <strong>' + fmt(r.pop.frequencyRatio)
         + ' times</strong> as fast as the slowest in POP and <strong>' + fmt(r.s2z.frequencyRatio) + ' times</strong> in S2Z.';
       return 'Blue contours show the posterior around its center, at radii one and two in standardized coordinates. Each panel has its own zoom. The fastest oscillation is <strong>'
         + fmt(r.pop.frequencyRatio) + ' times</strong> as fast as the slowest in POP and <strong>'
@@ -139,6 +147,8 @@ export const lessons = [
           q&\leftarrow q+hp,\\
           p&\leftarrow p-hPq/2.
         \end{aligned}$$
+        <p>Starting from the center, the first turn along the broad axis takes a quarter of a slow oscillation. Divide that time by $h$ to get about $(\pi/2)\sqrt{\lambda_{\max}/\lambda_{\min}}/0.75$ steps. The figure uses the exact leapfrog phase per step, $2\arcsin(h\sqrt{\lambda_{\min}}/2)$, so the answer can fall between frames. A path can travel out and back before the other one has turned once.</p>
+        <p>A diagonal mass matrix can rescale the axes. To rotate into the long diagonal valley you would need off-diagonal terms or a change of coordinates. A different scaling of the displayed contrast also changes the numerical ratio.</p>
         <p>We start at the mode to compare motion. These points are dependent steps along a path. An HMC chain also refreshes momenta and accepts or rejects proposals. The <a href="#metric">metric lesson</a> shows why changing the mass matrix can change the comparison.</p>
       </details>
       <h3>Where did the population mean go?</h3>
@@ -204,7 +214,7 @@ export const lessons = [
       <p>For a two-way interaction form $Z=Q_1 X Q_2^\top$ from a free rectangle $X$. Multiplying on the left by $\mathbf1^\top$ or on the right by $\mathbf1$ gives zero. The diagram holds $X$ fixed across bases, so individual entries can move while the prior covariance stays the same under orthonormal choices.</p>
       <p>For any number of factors apply one basis along each axis. Stacking columns turns this into $A=Q_D\otimes\cdots\otimes Q_1$, with $\prod_k(n_k-1)$ free entries. For spherical scatter $s^2I$ and orthonormal bases, multiply the projector entries.</p>
       $$\operatorname{Cov}(Z_i,Z_j)=\kappa s^2\prod_k
-        \left(\mathbf1\{i_k=j_k\}-1/n_k\right).$$
+        \left(\mathbf1\{i_k=j_k\}-\frac{1}{n_k}\right).$$
       <p>With separable scatter replace each projector by $Q_k\Sigma_k Q_k^\top$. This constructs one pure interaction. Decomposing an entire table also sends variation into its lower-order effects.</p>`,
     prediction: {
       options: ['Negative', 'Zero', 'Positive'], correct: 2,
@@ -218,34 +228,35 @@ export const lessons = [
   {
     id: 'recover',
     scenes: [
-      { label: 'Five groups', params: {}, note: 'The grand mean pulls the peak of the shift density to the right of zero.' },
-      { label: 'Wide prior', params: { prior: 4 }, note: 'The shift stays uncertain even as its conditional density approaches the dashed prior.' },
-      { label: 'Forty groups', params: { groups: 40 }, note: 'Averaging over more groups concentrates both densities in a smaller range of shifts.' },
+      { label: 'Five schools', params: {}, note: 'At the center of the conditional curve, the three-point gap splits into 2.07 for the population and 0.93 for the schools.' },
+      { label: 'Wide prior', params: { prior: 12 }, note: 'The shift stays uncertain even as its conditional density approaches the dashed prior.' },
+      { label: 'Forty schools', params: { groups: 40 }, note: 'Averaging over more schools concentrates both densities in a smaller range of shifts.' },
+      { label: 'School SD 10', params: { tau: 10 }, note: 'With more variation between schools, more of the same three points go to the schools.' },
     ],
     gesture: 'Drag the orange dot along the density to choose another shift draw.',
     brief: String.raw`
       <p>The zero-sum fit can still predict a sixth school. Its intercept $\theta$ combines a population mean of prior variance $s^2$ and the observed schools’ shift of variance $v=\tau^2/J$. Fit it with the wider variance $W=s^2+v$.</p>
-      <p>For each draw, sample $m\mid\theta\sim N(v\theta/W,s^2v/W)$ at the current scales. Subtract it from $\theta$ to recover the population mean and add it to every contrast. The shift cancels for existing schools. A new school gets a fresh deviation around the recovered mean.</p>`,
+      <p>For each draw, sample $m\mid\theta\sim N(v(\theta-70)/W,s^2v/W)$ at the current scales. Use the SDs from that same draw. Subtract the shift from $\theta$ to recover the population mean and add it to every contrast. The shift cancels for existing schools. A new school gets a fresh deviation around the recovered mean.</p>`,
     title: 'Recovering the population',
     question: 'How do we put back a shift we never fitted?',
     source: 'Paper 1 · §§2–4, Appendix A.2, Theorem A.1',
-    intro: 'Imagine one posterior draw with grand mean $\\theta$. We still need to split it into population mean $\\alpha$ and realized shift $m$. For the algebra, measure scores relative to the center of the population prior. This puts that center at zero. The group SD here is two.',
-    tryIt: 'Widen the population prior, then add groups. Compare the two ways the conditional mean can approach zero.',
+    intro: 'The five schools average 73. Our prior for the population mean is centered at 70. How should we split the extra three points between the population and these particular schools? The dashed curve shows what we expected of their average deviation before seeing 73.',
+    tryIt: 'Drag the orange dot. Notice that every split gives the same fitted mean. Now compare a wider population prior with a larger school SD. Which moves the peak toward zero?',
     figure: recoverFigure,
-    sum: (p, r) => [['Population draw', r.alpha], ['Recovered shift', r.shift], ['Fitted mean', p.theta]],
+    sum: (p, r) => [['Population draw', 70 + r.alpha], ['Recovered shift', r.shift], ['Fitted mean', 70 + p.theta]],
     caption(p, r, brief) {
-      if (brief) return 'This draw splits the fitted average into a population mean of <strong>' + fmt(r.alpha)
+      if (brief) return 'At these scales the average split assigns <strong>' + fmt(r.conditionalMean) + ' points</strong> to the schools. This draw gives a population mean of <strong>' + fmt(70 + r.alpha)
         + '</strong> and a shared shift of <strong>' + fmt(r.shift) + '</strong>.';
-      return 'The shift takes <strong>' + fmt(100 * r.weight, 1) + '%</strong> of the grand mean in expectation. The conditional SD is '
-        + fmt(r.conditionalSD) + '. This draw splits ' + fmt(p.theta) + ' into population mean <strong>' + fmt(r.alpha)
+      return 'The shift takes <strong>' + fmt(100 * r.weight, 1) + '%</strong> of the gap from 70 in expectation. The conditional SD is '
+        + fmt(r.conditionalSD) + '. This draw splits ' + fmt(70 + p.theta) + ' into population mean <strong>' + fmt(70 + r.alpha)
         + '</strong> and shift <strong>' + fmt(r.shift) + '</strong>.';
     },
     body: String.raw`
       <h3>Start with the right constrained fit</h3>
       <p>Recall the <a href="#sweep">five schools</a>. For a sixth school, we need the population mean. We kept the five-school average instead. Its prior carries the uncertainty of both the population mean and the particular schools we observed. We can separate those two contributions in each posterior draw.</p>
-      <p>Condition on the scales throughout. Let $\alpha\sim N(0,s^2)$ independently of $a\sim N(0,\tau^2 I_J)$. Rotate $a$ into its mean direction and its contrast plane with the orthogonal matrix $[\mathbf1/\sqrt J,Q]$. This gives coordinates $\sqrt J\,m$ and $u=Q^\top a$. Spherical Gaussian coordinates are independent, so</p>
-      $$m\sim N(0,v),\quad v=\tau^2/J,\quad u\sim N(0,\tau^2I).$$
-      <p>Consequently the fitted intercept $\theta=\alpha+m$ needs variance $W=s^2+v$. Fit $\theta\sim N(0,W)$ independently of $u$ given the scales, with $c=Qu$. Keep the original priors on $\tau,\sigma$ and use $\theta+c_j$ for school $j$. Reusing $s^2$ alone would give a different model.</p>
+      <p>For the algebra only, subtract 70 from every score. Thus $\theta=3$ here means a fitted average of 73 and $\alpha=2$ means a population mean of 72. Hold the scales fixed within each draw. Let $\alpha\sim N(0,s^2)$ independently of $a\sim N(0,\tau^2 I_J)$. Rotate $a$ into its mean direction and its contrast plane with the orthogonal matrix $[\mathbf1/\sqrt J,Q]$. This gives coordinates $\sqrt J\,m$ and $u=Q^\top a$. Spherical Gaussian coordinates are independent. Write $v=\tau^2/J$ for the variance of the average. Then</p>
+      $$m\sim N(0,v),\qquad u\sim N(0,\tau^2I).$$
+      <p>Consequently the fitted intercept $\theta=\alpha+m$ needs variance $W=s^2+v$. Fit $\theta\sim N(0,W)$ independently of $u$ given the scales, with $c=Qu$. Keep the original priors on $\tau,\sigma$ and use $\theta+c_j$ for school $j$. Reusing $s^2$ alone would give a different model. Two Stan Forums posts by aseyboldt describe the induced prior and give recovery code for a gamma model with a log link.</p>
       <details><summary>Check the Jacobian and the density on the plane</summary>
       <p>Rotation has absolute determinant one. Replacing $\sqrt J\,m$ by $m$ contributes $1/\sqrt J$. Adding $m$ to $\alpha$ is a shear with determinant one. Thus the inverse map contributes $\sqrt J$, exactly the factor that converts the rotated normal into the density of the ordinary average.</p>
       <p>Because $Q$ preserves lengths and volume on its image, the density of $c$ per unit $(J-1)$-dimensional volume is</p>
@@ -282,21 +293,52 @@ export const lessons = [
       { label: 'Five schools', params: {}, note: 'Using only the conditional mean gives the right center but loses most of the population variance.' },
       { label: 'More pupils', params: { pupils: 200 }, note: 'The fitted school average becomes precise while the population interval stays broad.' },
       { label: 'More schools', params: { pupils: 200, groups: 50 }, note: 'With fifty schools the two population intervals shrink together and still coincide.' },
+      { label: 'New school', params: { view: 'school' }, note: 'The population mean and the next school have the same center. Why does one curve spread farther?' },
+      { label: 'Priors', params: { view: 'priors', pupils: 1 }, note: 'If the school average inherits the population prior unchanged, it loses one source of variation.' },
+      { label: 'Check SD', params: { view: 'check' }, note: 'Are the observed schools unusually far apart? Use all five scores to question the assumed school SD.' },
     ],
-    gesture: p => p.view === 'draws'
+    gesture: (p, r) => p.view === 'priors' ? 'Tap Compare posterior intervals to return to the fitted model.'
+      : p.view === 'check' ? (r.check ? 'Choose Try SD 6 or Try SD 10 below the intervals.' : 'Choose Return to five schools to use their scores.')
+      : p.view === 'school' || p.view === 'pupil'
+      ? 'Choose New school mean or One pupil in the table to change the prediction.'
+      : p.view === 'draws'
       ? 'Tap either curve label to return to the exact intervals.'
       : 'Tap Direct POP or Recovered POP to compare simulated draws.',
     brief: String.raw`
       <p>With $J$ schools and $n$ pupils each, averaging leaves two sources of noise. The variance of the average pupil error falls by a factor of $Jn$. The variance of the average school effect falls by a factor of $J$. Only adding schools reduces both.</p>
+      <p>Try <strong>Check SD</strong>. With ten pupils per school, only 4.39% of samples from the starting model have this much spread or more. The four contrasts tell us about the school SD. Allowing for uncertainty in that SD widens the prediction for a sixth school.</p>
       <p>The two population curves agree because we restore the random shift <em>including its uncertainty</em>. Keeping its conditional mean alone makes the interval too narrow. Try the <a href="schools.stan" download>Stan model</a> with the <a href="schools.json" download>example data</a> at the original settings.</p>` + stanRecipe,
     title: 'Two fits, one posterior',
     question: 'Can more pupils tell us what more schools would?',
     source: 'Paper 1 · §§2–4 and Appendix A.2, Theorem A.1',
-    intro: 'Return to the five schools. This time 73 is the observed average, so the true means are uncertain. Every school has the same number of pupils. Fit the population mean directly, then reconstruct it from a sum-to-zero fit. The first two rows should agree for any settings.',
-    tryIt: 'Raise pupils per school to 200, then add schools. Which interval narrows most? Switch to Draws to compare both routes to the population mean.',
+    intro: 'Return to the five schools. This time 73 is the observed average, so the true means are uncertain. Every school has the same number of pupils. Fit the population mean directly, then reconstruct it from a sum-to-zero fit. In the Intervals view, the first two rows should agree for any settings.',
+    tryIt: 'Raise pupils per school to 200, then add schools. Which interval narrows most? Choose New school to see what stays uncertain.',
     figure: schoolFitFigure,
-    sum: (p, r) => [['Plug-in variance', r.plugIn.variance], ['Conditional variance', r.conditional], ['Total variance', r.recovered.variance]],
+    sum: (p, r) => {
+      if (p.view === 'check') return [['School variance', p.tau ** 2], ['Sampling variance', 144 / p.pupils], ['Observed mean variance', p.tau ** 2 + 144 / p.pupils]];
+      if (p.view === 'priors') return [['Population variance', p.prior ** 2], ['Mean effect variance', r.shift], ['Fitted prior variance', p.prior ** 2 + r.shift]];
+      if (p.view === 'school') return [['Population variance', r.recovered.variance], ['Between schools', p.tau ** 2], ['New school variance', r.prediction.school]];
+      if (p.view === 'pupil') return [['New school variance', r.prediction.school], ['Within schools', r.prediction.pupil - r.prediction.school], ['Pupil variance', r.prediction.pupil]];
+      return [['Plug-in variance', r.plugIn.variance], ['Conditional variance', r.conditional], ['Total variance', r.recovered.variance]];
+    },
     caption(p, r, brief) {
+      if (p.view === 'priors') return 'Reusing the population prior gives the fitted mean an SD of <strong>' + fmt(p.prior)
+        + '</strong>. Including the average school effect gives <strong>' + fmt(Math.sqrt(p.prior ** 2 + r.shift))
+        + '</strong>. After seeing 73 the two posterior means are ' + fmt(r.reused.mean) + ' and ' + fmt(r.fitted.mean) + ' respectively.';
+      if (p.view === 'check') {
+        if (!r.check) return 'The grand mean alone is insufficient to check the spread. Go back to the five schools with individual scores.';
+        const percent = 100 * r.check.tail;
+        return 'For five schools with ' + p.pupils + (p.pupils === 1 ? ' pupil' : ' pupils') + ' each and school SD ' + fmt(p.tau, 1)
+          + ', the chance of a sample SD of at least 11.1 is <strong>' + (percent < 0.01 ? 'below 0.01' : fmt(percent, 2))
+          + '%</strong>. Estimating the SD with a half-normal prior of scale 10 gives a 95% interval of <strong>'
+          + fmt(r.check.lower, 1) + ' to ' + fmt(r.check.upper, 1) + '</strong> for a new school mean. Dots mark predictive means.';
+      }
+      if (p.view === 'school' || p.view === 'pupil') {
+        const target = p.view === 'school' ? 'a new school mean' : 'one pupil at a new school';
+        return 'For ' + target + ', the predictive mean is <strong>' + fmt(r.recovered.mean) + '</strong> points with SD '
+          + fmt(Math.sqrt(r.prediction[p.view])) + '. If we knew the ' + p.groups + ' school means exactly and they still averaged 73, the prediction would center on '
+          + fmt(r.prediction.exact.mean) + ' with SD <strong>' + fmt(Math.sqrt(r.prediction.exact[p.view])) + '</strong>.';
+      }
       if (brief) return p.view === 'draws'
         ? 'Each curve shows the fraction of 2,000 draws below each score. Direct and recovered draws target the same distribution. Small gaps are simulation noise.'
         : 'The posterior SD of the population mean is <strong>' + fmt(Math.sqrt(r.direct.variance)) + '</strong> in both fits. Using only the conditional mean reduces it to <strong>' + fmt(Math.sqrt(r.plugIn.variance)) + '</strong>.';
@@ -343,6 +385,20 @@ export const lessons = [
       </details>
       <h3>Which sample size matters?</h3>
       <p>Taking more pupils in the same schools drives $e$ toward zero. We then know $\theta$ almost exactly and still have variance $bv$ about $\alpha$. Adding independent schools drives both $e$ and $v$ down. That distinction is why the two intervals behave differently.</p>
+      <h3>What happens at the sixth school?</h3>
+      <p>Suppose the five school means are known exactly, with school SD 6 and population prior SD 4. Set $e=0$. The three points between 70 and 73 split in proportion to $16$ and $36/5$. The posterior mean of $\alpha$ is $70+3(16/23.2)=72.07$ and its SD is $2.23$. A new school has its own independent deviation, so its mean has SD $\sqrt{16(7.2)/23.2+36}=6.40$. One pupil there adds another $12^2$ of variance.</p>
+      <p>The New school view shows this limit beside the prediction for a finite sample. More pupils tell us the existing schools’ means more precisely. Even learning the population mean exactly would leave the variation between schools.</p>
+      <h3>Should we believe an SD of six?</h3>
+      <p>The five scores are 58, 67, 73, 81 and 86. Their sample SD is 11.1. Does that seem high? The Check SD view uses the four contrasts that were irrelevant for splitting 73 at a fixed scale. They become evidence about the scale itself.</p>
+      <p>The squared deviations from 73 sum to 494. A school average has independent noise variance $12^2/n$ on top of its school variance. Rotating to four orthogonal contrasts and dividing by their common SD gives four independent standard normals. The sum of their squares has a known law,</p>
+      $$Q=\frac{494}{\tau^2+12^2/n}\sim\chi^2_4.$$
+      <p>At $\tau=6$, ten pupils per school give an upper-tail probability of 4.39%. With exact school means it falls to 0.82%. This checks the assumed spread in both fits. The population mean cancels. Trying 10 after seeing the data illustrates sensitivity and cannot independently validate that value.</p>
+      <details><summary>How to reproduce the interval without sampling</summary>
+        <p>For the example with prior center 70 and average 73, let $D=\tau^2+12^2/n$ and $B=s^2+D/5$. Multiply the half-normal prior by the density of the four contrasts and the average. Dropping constants leaves</p>
+        $$L=\frac{\tau^2}{100}+\frac{494}{D}+\frac{9}{B},$$
+        $$p(\tau\mid y)\propto\frac{e^{-L/2}}{D^2\sqrt B}.$$
+        <p>The chart averages predictive CDFs with these weights at 800 equally spaced midpoints between 0 and 80, then solves for the 2.5% and 97.5% quantiles. For the film’s exact means, the interval is 46.4 to 95.5. Varying the half-normal prior scale to 6 or 20 gives 50.4 to 92.0 or 41.7 to 99.7. Five schools leave considerable uncertainty about the population spread.</p>
+      </details>
       <h3>Fit, recover and predict in Stan</h3>
       <p>The Draws view uses independent Gaussian samples from the formulas above. To try the same model with HMC, download the <a href="schools.stan" download>Stan program</a> and its <a href="schools.json" download>five-school data</a>. The files use the initial settings, including ten observations per school. The five observed school averages are 58, 67, 73, 81 and 86.</p>
       ` + stanRecipe,
@@ -404,7 +460,7 @@ export const lessons = [
       $$\beta=\beta^*+V_0\delta,\qquad m=m^*+SH^\top\delta.$$
       <p>The changes add to $W\delta$, exactly the discrepancy. Adding each shift to every contrast of its factor finishes recovery. The solve here has dimension two even if dozens of factors contribute shifts.</p>
       <details><summary>Choose the smaller Gaussian solve</summary>
-      <p>With independent population priors, solve only on proper rows touched by $H$. Flat rows supply no prior precision. Recover $\beta=\theta-Hm$ afterward, assuming a proper posterior. A fixed-only row can still inform shifts through prior correlations.</p>
+      <p>With independent population priors, solve only on proper rows touched by $H$. Flat rows supply no prior precision. Recover $\beta=\theta-Hm$ afterward, assuming a proper posterior. A fixed-only row can still inform shifts through prior correlations. If its prior is independent of the matched coefficients, it can retain a Laplace, horseshoe or R2D2 prior without changing this recovery calculation.</p>
       <p>Alternatively whiten shifts as $m_f=L_f r_f$ where $L_f L_f^\top=\Sigma_f$. Let $T$ be the square root of diagonal population precision and concatenate $F=[TH_fL_f]_f$. Expanding $\|T(\theta-\beta_0)-Fr\|^2$ gives the precision and linear term</p>
       $$\begin{aligned}
         P&=F^\top F+\operatorname{blockdiag}(\gamma_f I),\\
@@ -417,9 +473,11 @@ export const lessons = [
       $$\frac{q\,a(v^\top\xi)}{\sqrt{1+\rho}(1+\sqrt{1+\rho})}.$$
       <p>Expanding the variance gives the same inverse. Add the conditional mean. Each step needs just vector operations.</p></details>
       <details><summary>What if the prior is elliptical?</summary>
-      <p>The exact induced density follows by substituting $\beta=\theta-Hm$ and $u_g^{(f)}=c_g^{(f)}+m_f$ into the independent priors. For $K_f$ varying coefficients multiply by the inverse Jacobian and integrate.</p>
+      <p>The exact induced density follows by substituting $\beta=\theta-Hm$ and $u_g^{(f)}=c_g^{(f)}+m_f$ into the independent priors. For fixed contrasts, collect the group terms into one function of the shifts.</p>
+      $$h_c(m)=\prod_{f,g}p_f(c_g^{(f)}+m_f).$$
+      <p>Each of the $K_f$ coefficients for factor $f$ contributes $\sqrt{G_f}$ to the inverse Jacobian. Multiply by those factors and integrate out the shifts.</p>
       $$\left(\prod_f G_f^{K_f/2}\right)
-        \int p_\beta(\theta-Hm)\prod_{f,g}p_f(c_g^{(f)}+m_f)\,dm.$$
+        \int p_\beta(\theta-Hm)h_c(m)\,dm.$$
       <p>The conditional density of $m$ is proportional to the integrand. Writing $m_f=L_fr_f$ cancels one determinant per factor, leaving $|L_f|^{-(G_f-1)}$. Gaussian log densities separate because $\sum_g c_g^{(f)}=0$ cancels the cross term. General radial generators can still couple shifts and contrasts. One may retain the shifts, expose scale mixtures or tackle the integral directly. Gaussian correction also requires a Gaussian population law on the conditioned rows.</p></details>`,
     prediction: {
       options: ['Add 2 to the slope alone', 'Add 2 to the slope and subtract 6 from the intercept', 'Add 2 to the slope and 6 to the intercept'], correct: 2,
@@ -485,7 +543,7 @@ export const lessons = [
       <p>The complete score is $S_j=q_ja_j^2-1$. Independent squared standard normals give complete information $2I$. Differentiating under the integral makes the marginal score the conditional expectation of this score. Total variance says to subtract the expected conditional score covariance.</p>
       <p>Write $a_j=r_j+\epsilon$ where $r_j=c_j+\hat m$ and the same $\epsilon\sim N(0,1/P)$ appears in every group. Since $\epsilon$ and its square are uncorrelated and $\operatorname{Var}(\epsilon^2)=2/P^2$, expansion gives</p>
       $$\operatorname{Cov}(S_j,S_k\mid\theta,c)
-        =q_jq_k(4r_jr_k/P+2/P^2).$$
+        =q_jq_k\left(\frac{4r_jr_k}{P}+\frac{2}{P^2}\right).$$
       <p>The conditional mean is orthogonal to the residual, so $E[r_jr_k]=\mathbf1\{j=k\}/q_j-1/P$. Substitute to get missing information $4\operatorname{diag}(\pi)-2\pi\pi^\top$. Subtraction proves the formula. One can also differentiate the Gaussian covariance $V$ of $(\theta,Q^\top c)$ and compute $\tfrac12\operatorname{tr}(V^{-1}V_j'V^{-1}V_k')$.</p></details>
       <details><summary>Why sweep the log scales too?</summary>
       <p>Model $\ell_j=\gamma+b_j$ with independent $N(0,\omega^2)$ deviations. Sweep again, adding $\omega^2/J$ to the intercept prior variance. At equal scales $\tau$, the information is an identity multiple plus a constant matrix. Mean and contrast directions diagonalize it. For population SD $s_0$ the common direction carries</p>
@@ -615,8 +673,8 @@ export const lessons = [
       <details><summary>Invert the map and account for its volume</summary>
       <p>Undo the scaling with an unknown constant added to $c$. Enforce $\sum u_j=0$ to solve for that constant, yielding</p>
       $$u_j=\frac{d_j}{\tau}
-        \left(c_j-\frac{\sum_r d_rc_r}{\sum_r d_r}\right),\qquad
-        z_{\rm raw}=Q^\top u.$$
+        \left(c_j-\frac{\sum_r d_rc_r}{\sum_r d_r}\right).$$
+      <p>Project back onto the basis to recover $z_{\rm raw}=Q^\top u$.</p>
       <p>For $A=\operatorname{diag}(\tau/d_j)$ the raw-to-physical map is $h=Q^\top A Qz_{\rm raw}$. Complete $Q$ with $\mathbf1/\sqrt J$ to an orthogonal matrix $R$. The last diagonal entry of $(R^\top AR)^{-1}$ is $\bar d/\tau$. By the cofactor formula this is the determinant of the leading block divided by $\det A$, so</p>
       $$\det(Q^\top AQ)=\tau^{J-1}\bar d/\prod_j d_j.$$
       <p>The first power cancels the physical prior normalizer. The log density of the raw coordinates up to constants is</p>
@@ -627,6 +685,9 @@ export const lessons = [
       $$\hat\tau^2=\max\left(\tau_{\min}^2,
         \frac{C-(J-1)}{S-\sum_j w_j^2/S}\right).$$
       <p>Freeze the pilot before sampling. It sets the coordinates while the posterior still learns $\tau$. Extending this scalar rule to coupled slopes, several factors or predictor-dependent GLM weights needs further derivation and testing.</p></details>
+      <details><summary>Which parameterization should I try first?</summary>
+      <p>Paper 1, Table 1 suggests starting with non-centered zero-sum coordinates for weak data and physical zero-sum effects when observations pin down individual effects. Try partial centering when some groups are sparse and others dense. With crossed factors or correlated slopes, sweep each factor and recover their omitted averages <a href="#together">jointly</a>. If each level has its own SD, consider sweeping the log SDs as well.</p>
+      <p>One exception is a very tight population prior with sparse, unbalanced data. When $s^2\ll\tau^2/J$, the prior already pins the baseline down. Sweeping moves the average school variance into the fitted mean. Try conventional non-centered population effects too and compare diagnostics and effective draws per second. See <a href="#information">what the tight prior changes</a>.</p></details>
       <p>These calculations guide a choice of coordinates. Check the resulting sampler on the actual model, especially with a tight population prior. Local curvature alone cannot predict computation time or approximation error.</p>`,
     prediction: {
       options: ['Yes, the maps agree everywhere', 'No, they respond differently as the SD changes'], correct: 1,

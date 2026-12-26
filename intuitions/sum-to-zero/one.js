@@ -1,12 +1,13 @@
 // Deterministic examples. Innovation controls stand in for individual draws.
 import { addScaled, dot, matVec, solve } from '../lib/linalg.js';
 import { mulberry32 } from '../../shared/rng.js';
-import { standardNormal } from '../lib/normal.js';
+import { pnorm, standardNormal } from '../lib/normal.js';
 
 /** @param {number[]} values */
 const sum = values => values.reduce((a, b) => a + b, 0);
 /** @param {number[]} values */
 const mean = values => sum(values) / values.length;
+const schoolScores = [58, 67, 73, 81, 86];
 /** @param {number[]} values */
 const center = values => {
   const m = mean(values);
@@ -15,7 +16,7 @@ const center = values => {
 
 /** @param {{shift: number, pupils: number}} params */
 function sweep({ shift, pupils }) {
-  const scores = [58, 67, 73, 81, 86];
+  const scores = [...schoolScores];
   const counts = [10, 10, 10, 10, pupils];
   const theta = mean(scores);
   const alpha = theta - shift;
@@ -58,9 +59,9 @@ function contrasts({ groups, basis, shape, law }) {
   return { Q, R, X, interaction, covariance, dimension: (groups - 1) * 2 };
 }
 
-/** @param {{groups: number, prior: number, theta: number, z: number}} params */
-function recover({ groups, prior, theta, z }) {
-  const tau = 2;
+// theta and alpha are measured relative to the population prior center.
+/** @param {{groups: number, prior: number, tau: number, theta: number, z: number}} params */
+function recover({ groups, prior, tau, theta, z }) {
   const v = tau ** 2 / groups;
   const W = prior ** 2 + v;
   const weight = v / W;
@@ -93,7 +94,10 @@ function trajectory(a, cross, b, steps) {
     py -= h / 2 * (cross * x + b * y);
     points.push([x, y]);
   }
+  // Phase per leapfrog step from q[k+1] + q[k-1] = (2 - h²λ)q[k].
+  const slowPhase = 2 * Math.asin(h * Math.sqrt(slow) / 2);
   return { precision: [[a, cross], [cross, b]], fast, slow, angle, h, points,
+    quarterSteps: Math.PI / (2 * slowPhase),
     frequencyRatio: Math.sqrt(fast / slow) };
 }
 
@@ -110,12 +114,49 @@ function ridge({ pupils, steps }) {
   };
 }
 
+// For the original five scores, integrate the unknown school SD over a
+// half-normal prior. The likelihood factors into four orthogonal contrasts
+// and the observed grand mean. Pupil variance is zero in the exact limit.
+/** @param {number} noise @param {number} prior @param {number} tau @param {number} [scale] */
+export function schoolCheck(noise, prior, tau, scale = 10) {
+  const ss = sum(center(schoolScores).map(x => x * x));
+  const gap = mean(schoolScores) - 70;
+  const s2 = prior ** 2;
+  const q = ss / (tau * tau + noise);
+  // Upper tail of chi-squared with four degrees of freedom.
+  const tail = Math.exp(-q / 2) * (1 + q / 2);
+  // Equal-width midpoint quadrature out to eight half-normal SDs.
+  const grid = Array.from({ length: 800 }, (_, i) => {
+    const t = (i + 0.5) * scale / 100;
+    const variance = t * t + noise, W = s2 + variance / 5;
+    const weight = Math.exp(-0.5 * ((t / scale) ** 2 + ss / variance + gap ** 2 / W))
+      / (variance ** 2 * Math.sqrt(W));
+    return { weight, center: 70 + gap * s2 / W, sd: Math.sqrt(t * t + s2 * variance / (5 * W)) };
+  });
+  const mass = sum(grid.map(r => r.weight));
+  /** @param {number} probability */
+  function quantile(probability) {
+    let lo = -200, hi = 350;
+    for (let i = 0; i < 27; i++) {
+      const x = (lo + hi) / 2;
+      let lower = 0;
+      for (const row of grid) lower += row.weight * pnorm(x, row.center, row.sd);
+      if (lower < probability * mass) lo = x;
+      else hi = x;
+    }
+    return (hi + lo) / 2;
+  }
+  return { ss, tail, q, lower: quantile(.025), upper: quantile(.975),
+    mean: sum(grid.map(r => r.weight * r.center)) / mass };
+}
+
 // A balanced normal fit. Contrasts are independent of the sample grand mean
 // given these scales. Compute both routes separately so we can check equality.
 /** @param {{groups:number, pupils:number, prior:number, tau:number, view?:string}} params */
 function schoolFit({ groups, pupils, prior, tau, view }) {
   const observed = 73, baseline = 70;
-  const error = 12 ** 2 / (groups * pupils);
+  const residual = 12 ** 2;
+  const error = residual / (groups * pupils);
   const shift = tau ** 2 / groups;
   const priorVariance = prior ** 2;
   /** @param {number} variance @param {number} noise */
@@ -132,7 +173,17 @@ function schoolFit({ groups, pupils, prior, tau, view }) {
     variance: fraction ** 2 * fitted.variance,
   };
   const recovered = { mean: plugIn.mean, variance: plugIn.variance + conditional };
-  const result = { observed, baseline, error, shift, direct, fitted, plugIn, conditional, recovered };
+  // Predict the latent mean of a fresh school, then one pupil within it.
+  // Knowing the observed school means perfectly removes only measurement error.
+  const school = recovered.variance + tau ** 2;
+  const exact = update(priorVariance, shift);
+  const prediction = {
+    school, pupil: school + residual,
+    exact: { ...exact, school: exact.variance + tau ** 2, pupil: exact.variance + tau ** 2 + residual },
+  };
+  const check = groups === 5 && view === 'check' ? schoolCheck(residual / pupils, prior, tau) : null;
+  const reused = update(priorVariance, error);
+  const result = { observed, baseline, error, shift, direct, fitted, plugIn, conditional, recovered, prediction, check, reused };
   if (view !== 'draws') return { ...result, samples: [] };
   const rng = mulberry32(421);
   const samples = Array.from({ length: 2000 }, () => {
@@ -224,6 +275,7 @@ function centering({ tau, weak, strong, mode }) {
 }
 
 const prior = { label: 'Population prior SD', min: 0.1, max: 4, step: 0.1, value: 1 };
+const schoolSD = { label: 'School SD', min: 0.5, max: 12, step: 0.5, value: 6 };
 
 export const models = {
   sweep: {
@@ -251,10 +303,11 @@ export const models = {
   },
   recover: {
     controls: {
-      groups: { label: 'Groups', min: 2, max: 40, step: 1, value: 5 },
-      prior,
-      theta: { label: 'Grand mean', min: -2, max: 2, step: 0.1, value: 1.5 },
-      z: { label: 'Standard normal draw', min: -2, max: 2, step: 0.1, value: 0.5 },
+      groups: { label: 'Schools', min: 2, max: 40, step: 1, value: 5 },
+      prior: { ...prior, max: 12, value: 4 },
+      tau: schoolSD,
+      theta: { label: 'Fitted mean − 70', min: -6, max: 6, step: 0.1, value: 3 },
+      z: { label: 'Standard normal draw', min: -2, max: 2, step: 0.1, value: 0 },
     },
     run: recover,
   },
@@ -262,9 +315,9 @@ export const models = {
     controls: {
       pupils: { label: 'Pupils per school', min: 1, max: 200, step: 1, value: 10 },
       groups: { label: 'Schools', min: 2, max: 50, step: 1, value: 5 },
-      tau: { label: 'School SD', min: 0.5, max: 12, step: 0.5, value: 6 },
+      tau: schoolSD,
       prior: { label: 'Population prior SD', min: 0.5, max: 12, step: 0.5, value: 4 },
-      view: { label: 'Compare', options: { intervals: 'Intervals', draws: 'Draws' }, value: 'intervals' },
+      view: { label: 'Compare', options: { intervals: 'Intervals', draws: 'Draws', school: 'New school', pupil: 'One pupil at a new school', priors: 'Priors', check: 'Check SD' }, value: 'intervals' },
     },
     run: schoolFit,
   },

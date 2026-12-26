@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { addScaled, dot, matVec } from '../lib/linalg.js';
-import { models } from '../sum-to-zero/one.js';
+import { models, schoolCheck } from '../sum-to-zero/one.js';
 
 /** @param {number} actual @param {number} expected */
 function close(actual, expected) {
@@ -35,6 +35,8 @@ test('replication stiffens the POP ridge but leaves measured directions comparab
   close(dot(across, matVec(end.pop.precision, across))
     - dot(across, matVec(start.pop.precision, across)), 4 * 199 * 5 / 144);
   close(end.pop.frequencyRatio, 11.793097486845113);
+  assert.equal(Math.round(end.pop.quarterSteps), 25);
+  assert.equal(Math.round(end.s2z.quarterSteps), 2);
   assert.ok(end.s2z.frequencyRatio < 1.01);
   for (const t of [end.pop, end.s2z]) {
     const P = t.precision;
@@ -71,7 +73,7 @@ test('orthonormal bases agree on projected covariance and all margins vanish', (
 });
 
 test('Gaussian recovery agrees with completing the square and predicts a fresh group', () => {
-  const p = { prior: 0.6, groups: 7, theta: 1.4, z: -1.1 };
+  const p = { prior: 0.6, groups: 7, tau: 2, theta: 1.4, z: -1.1 };
   const r = models.recover.run(p);
   const variance = 1 / (1 / p.prior ** 2 + p.groups / r.tau ** 2);
   close(r.conditionalSD ** 2, variance);
@@ -90,9 +92,40 @@ test('direct and recovered school posteriors agree, including uncertainty within
       close(r.direct.variance, variance);
       close(r.recovered.mean, r.direct.mean);
       close(r.recovered.variance, variance);
+      close(r.prediction.school, variance + tau ** 2);
+      close(r.prediction.pupil, variance + tau ** 2 + 144);
+      close(r.prediction.exact.variance, r.conditional);
       close(r.recovered.variance - r.plugIn.variance, 1 / (1 / prior ** 2 + groups / tau ** 2));
     }
   }
+});
+
+test('with exact school means the next school still has its own independent effect', () => {
+  const { prediction: { exact } } = models['school-fit'].run({ groups: 5, pupils: 10, prior: 4, tau: 6, view: 'school' });
+  close(exact.mean, 70 + 3 * 16 / 23.2);
+  close(exact.school, 16 * 7.2 / 23.2 + 36);
+  close(exact.pupil, exact.school + 144);
+});
+
+test('the same five scores check the scale without using the population prior', () => {
+  const exact = schoolCheck(0, 4, 6);
+  const noisy = schoolCheck(14.4, 4, 6);
+  close(exact.ss, 494);
+  close(exact.tail, 0.00823647224842228);
+  close(noisy.tail, 0.04390589032889765);
+  close(noisy.tail, schoolCheck(14.4, 12, 6).tail);
+  // Independent numerical integration of the predictive mixture.
+  assert.deepEqual([exact.lower, exact.upper, noisy.lower, noisy.upper].map(x => x.toFixed(1)),
+    ['46.4', '95.5', '47.7', '94.2']);
+  const alternative = schoolCheck(14.4, 4, 10);
+  assert.ok(noisy.tail < alternative.tail);
+  close(noisy.lower, alternative.lower);
+  close(noisy.upper, alternative.upper);
+  const fit = models['school-fit'].run({ groups: 5, pupils: 10, prior: 4, tau: 6 });
+  assert.ok(fit.reused.variance < fit.fitted.variance);
+  const recovered = models.recover.run({ groups: 5, prior: 4, tau: 6, theta: 3, z: 0 });
+  close(70 + recovered.alpha, fit.prediction.exact.mean);
+  close(recovered.newGroupVariance, fit.prediction.exact.school);
 });
 
 test('the empirical comparison samples one common shift per fitted mean', () => {

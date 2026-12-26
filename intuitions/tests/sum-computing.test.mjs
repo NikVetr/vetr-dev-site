@@ -114,6 +114,17 @@ test('selection uses cumulative time and rates charge the chosen denominator', (
   assert.deepEqual([all.both, all.total, all.ratePairs, all.ratio], [1388, 1400, 1188, 4.39]);
 });
 
+test('the survey comparison requires a qualifying pair before it can report a rate', () => {
+  for (const unit of ['time', 'work']) {
+    const { rows } = run('benchmarks', { design: 'applications', unit });
+    assert.deepEqual(rows.map(row => row.ratePairs), [3, 2, 2, 0]);
+    assert.deepEqual(rows.map(row => row.ratio), unit === 'time'
+      ? [10.01, 5.74, 55.76, null] : [3.57, 2.86, 68.42, null]);
+    assert.equal(rows[3].sOnly, 5);
+    assert.equal(rows[3].total, 5);
+  }
+});
+
 test('fresh noise, exact metrics and orthogonal grids have the expected limits', () => {
   close(run('refresh', { share: 0 }).inflation, 1);
   close(run('refresh', { rho: 0.8, share: 1 }).inflation, 9);

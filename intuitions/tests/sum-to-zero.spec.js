@@ -61,7 +61,7 @@ test('the core route keeps the experiment, skips reference chapters and supports
     await next.click();
     await expect(page.locator('#chapters [aria-current]')).toHaveAttribute('href', '#core/' + id);
   }
-  await page.getByText('Draws', { exact: true }).click();
+  await page.locator('#param-view').selectOption('draws');
   await expect(page.locator('#caption')).toContainText('2,000');
   await page.getByText('Read the model and run it with CmdStan').click();
   await expect(page.locator('#reasoning pre').first()).toContainText('sum_to_zero_vector');
@@ -216,6 +216,28 @@ test.describe('touch interactions', () => {
     await page.locator('#open-guide').tap();
     await expect(page.locator('#contents [href="#core/sweep"] .completed')).toBeVisible();
   });
+});
+
+test('compare a new school, its pupil and a model that estimates the school SD', async ({ page }) => {
+  await page.goto('sum-to-zero/#core/school-fit');
+  const scene = name => page.locator('#scenes').getByRole('button', { name, exact: true });
+  await scene('New school').click();
+  await expect(page.locator('#caption')).toContainText('72.07 with SD 6.40');
+  await page.locator('#diagram [data-value="pupil"]').click();
+  await expect(page.locator('#param-view')).toHaveValue('pupil');
+  await expect(page.locator('#caption')).toContainText('one pupil at a new school');
+  await scene('Check SD').click();
+  await expect(page.locator('#caption')).toContainText('4.39%');
+  await page.locator('#diagram [data-value="10"]').click();
+  await expect(page.locator('#param-tau-number')).toHaveValue('10');
+  await expect(page.locator('#caption')).toContainText('47.7 to 94.2');
+  await page.locator('#param-groups-number').fill('9');
+  await page.locator('#diagram [data-pick="groups"]').click();
+  await expect(page.locator('#param-groups-number')).toHaveValue('5');
+  await scene('Priors').click();
+  await expect(page.locator('#caption')).toContainText('4.82');
+  await page.locator('#diagram [data-pick="view"]').click();
+  await expect(page.locator('#param-view')).toHaveValue('intervals');
 });
 
 test('leapfrog playback stops at the end of the trajectory and on leaving the lesson', async ({ page }) => {

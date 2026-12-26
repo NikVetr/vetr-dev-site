@@ -22,7 +22,7 @@ export function margins(p, r) {
     const left = 26 + 244 * panel;
     marks += heading(left + 80, 20, panel ? 'Interaction' : 'Score changes', 'middle')
       + text(left + 183, 48, 'Avg', 'middle', muted)
-      + text(left - 12, 171, 'Avg', 'middle', muted);
+      + text(left - 8, 171, 'Avg', 'middle', muted);
     for (const [i, row] of matrix.entries()) {
       const y = 79 + i * 47;
       marks += heading(left - 12, y + 5, 'AB'[i], 'middle')
@@ -124,7 +124,7 @@ export function shift(p, r) {
     heading(12, 19, 'Common coordinate') + path(ellipse, blue, 2, cool)
     + line(20, 145, 270, 145, muted) + line(145, 25, 145, 265, muted)
     + [-4, -2, 0, 2, 4].map(t => text(x(t), 281, fmt(t, 0), 'middle', muted)
-      + (t ? text(24, y(t) + 5, fmt(t, 0), 'end', muted) : '')).join('')
+      + (t ? text(29, y(t) + 5, fmt(t, 0), 'end', muted) : '')).join('')
     + text(145, 301, 'Contrast', 'middle')
     + line(cx, 25, cx, 265, ink, 1.5, '4 4')
     + dragX('contrast', x(-2), x(2), cx, 41)
@@ -150,7 +150,7 @@ export function conditioning(p, r) {
   const y = k => 241 - 41 * Math.log10(k);
   let marks = '';
   for (let i = 0; i <= 5; i++) {
-    marks += line(x(1), y(10 ** i), x(500), y(10 ** i)) + text(60, y(10 ** i) + 5, (10 ** i).toLocaleString('en-US'), 'end', muted);
+    marks += line(x(1), y(10 ** i), x(500), y(10 ** i)) + text(71, y(10 ** i) + 5, (10 ** i).toLocaleString('en-US'), 'end', muted);
   }
   for (const n of [1, 3, 10, 30, 100, 500]) {
     marks += text(x(n), 263, n, 'middle', muted);

@@ -50,8 +50,10 @@ export const lessons = [
       <details><summary>Why this is an orthogonal projection</summary>
         <p>Write $P_k=I_k-\mathbf1\mathbf1^\top/k$. Multiplying on the left subtracts the mean of each column, and multiplying on the right subtracts the mean of each row. Thus $D=P_R Y P_C$. Both factors are symmetric and idempotent. Repeating the operation leaves $D$ unchanged.</p>
         <p>The inner product of $D$ with any additive table is zero. Group the products first by row and then by column.</p>
-        $$\sum_{ij}D_{ij}(u_i+v_j)
-          =\sum_i u_i\sum_jD_{ij}+\sum_j v_j\sum_iD_{ij}=0.$$
+        $$\begin{gathered}
+          \sum_{ij}D_{ij}(u_i+v_j)\\
+          =\sum_i u_i\sum_jD_{ij}+\sum_j v_j\sum_iD_{ij}=0.
+        \end{gathered}$$
         <p>For a change $h$ in a single cell the projected change at that cell is $h(1-1/R)(1-1/C)$. In our table that is $h/3$. There are only $(R-1)(C-1)=2$ independent interaction coordinates among six entries.</p>
       </details>
       <h3>Make an interaction without moving any averages</h3>
@@ -120,6 +122,7 @@ export const lessons = [
     ],
     gesture: 'Choose a block to see which sources contribute to it.',
     brief: String.raw`
+      <p>The $2\times3\times4=24$ cells each get one prediction. For population coefficients each axis can also be absent, so there are $3\times4\times5=60$ coefficients. A main effect on axis 1 repeats across $3\times4=12$ cells. These are the “copies” in the chart. At equal source variances it takes $12/(12+4+3+1)=60\%$ of the correction.</p>
       <p>Rotate each axis into an average and a set of differences. An effect can contribute to a fitted difference only if it contains all the axes of that difference. Averaging across its other axes can hide where it came from.</p>
       <p>To recover the Gaussian sources at fixed scales, draw each one from its prior. Find the gap between their sum and the fitted value $q$. Give each source its share of the gap in proportion to its variance. The corrected sum is exact, and the random starting values keep the remaining uncertainty.</p>`,
     title: 'Sources of a contrast',
@@ -134,7 +137,7 @@ export const lessons = [
     },
     body: String.raw`
       <h3>Expand, then rotate</h3>
-      <p>A <strong>source</strong> $u_T$ assigns a population effect to each combination of levels on axes in $T$. The intercept uses no axes. Collect these arrays into $u$. The matrix $A$ repeats each array over its missing axes and adds the contributions to give all cell predictors $\eta=Au$.</p>
+      <p>A <strong>source</strong> $u_T$ assigns a population effect to each combination of levels on axes in $T$. The intercept uses no axes. Each axis offers one more choice than it has levels, since a source may omit it. This gives $3\times4\times5=60$ population entries but only $2\times3\times4=24$ cells. For example, each entry of the first main effect has $3\times4=12$ copies. Collect these arrays into $u$. The matrix $A$ repeats each array over its missing axes and adds the contributions to give all cell predictors $\eta=Au$.</p>
       <p>On each axis $j$, use the unit constant $e_j=\mathbf1/\sqrt{n_j}$ and orthonormal contrasts $Q_j$ perpendicular to it. Multiply these basis vectors across axes, using contrasts on a subset $S$ and constants elsewhere. The resulting block $B_S$ has $k_S=\prod_{j\in S}(n_j-1)$ columns. Each fitted block $B_Sq_S$ sums to zero along <em>every</em> axis in $S$ with all other indices fixed.</p>
       <p>A contrast on any missing axis annihilates a repeated entry. Its inner product with the constant instead multiplies it by $\sqrt{n_j}$. So rotate source $T$ on its own grid into blocks $x_{T,S}$ indexed by all $S\subseteq T$. With $R_T=\prod_{j\notin T}n_j$ copies,</p>
       $$q_S=\sum_{T\supseteq S}\sqrt{R_T}\,x_{T,S}.$$
@@ -194,9 +197,11 @@ export const lessons = [
       <p>Fixing $q_0=0$ in the prior would give the contrast the smaller variance $v-c^2/v$ whenever $c\ne0$. Evaluating the likelihood at shift zero is safe because its value is invariant. It also avoids subtracting very large, nearly equal numbers.</p>
       <details><summary>General covariance and scale mixtures</summary>
       <p>Partition the prior mean $\zeta=Hb$ and covariance $\Omega$ as $(0,-)$ for common and remaining coordinates. Fit with $\Omega_{--}$ and restore the constant conditionally with</p>
-      $$F=\Omega_{0-}\Omega_{--}^+,$$
-      $$m_0=\zeta_0+F(q_--\zeta_-),\;
-         v_0=\Omega_{00}-F\Omega_{-0}.$$
+      $$\begin{aligned}
+        F&=\Omega_{0-}\Omega_{--}^+,\\
+        m_0&=\zeta_0+F(q_--\zeta_-),\\
+        v_0&=\Omega_{00}-F\Omega_{-0}.
+      \end{aligned}$$
       <p>Then recover all sources jointly. Alternatively, use only the contrast rows of $H$ in the conditional draw. For independent spherical zero-mean Gaussian sources, $q_0$ is independent at fixed scales. An independent intercept and its scale are untouched by the data, though other sources contributing to the constant can have their scales learned through contrasts.</p>
       <p>The reference uses independent $\log\sigma_T\sim N(\log 0.5,0.5^2)$ and either $v_T=\sigma_T^2$ or $v_T=\sigma_T^2\lambda_T$. Each source shares one Lomax multiplier with $\Pr(\lambda_T>x)=(1+x)^{-5}$ for $x\ge0$. This couples its blocks after integration. Reuse each posterior multiplier during recovery. A fresh prior draw loses the information learned about that source. Separate cell scales can couple blocks even conditionally, as the tilt shows.</p></details>`,
     prediction: {
@@ -228,8 +233,10 @@ export const lessons = [
     body: String.raw`
       <h3>How narrow can the posterior get?</h3>
       <p>For $m$ independent observations per cell with residual variance $\sigma^2$, put $c=m/\sigma^2$. The likelihood contributes curvature $cA^\top A$ to population coordinates. The grid basis has $B^\top B=I$, so it adds $c$ to every grid precision. Assume independent spherical Gaussian sources within each term, with joint covariance $D$ at fixed positive variances. In the <a href="#tensor">table basis</a>, $H=B^\top A$ maps the sources to grid coordinates with covariance $\Omega=HDH^\top$. Then</p>
-      $$J_u=D^{-1}+cA^\top A,\qquad
-        (J_q)_{kk}=\omega_k^{-1}+c.$$
+      $$\begin{aligned}
+        J_u&=D^{-1}+cA^\top A,\\
+        (J_q)_{kk}&=\omega_k^{-1}+c.
+      \end{aligned}$$
       <p>The latter matrix is diagonal. Its largest and smallest entries become almost equal as $c$ grows. For the former, consider any nonsingular diagonal scaling $L$ and write $J=LJ_uL$. Each diagonal entry of $J$ is at most its largest eigenvalue. Apply that fact to $J$ and $J^{-1}$ at the same index. The scaling cancels,</p>
       $$\kappa_2(J)\ge J_{jj}(J^{-1})_{jj}
          =(J_u)_{jj}(J_u^{-1})_{jj}.$$
@@ -274,8 +281,10 @@ export const lessons = [
     body: String.raw`
       <h3>Slice before stretching</h3>
       <p>Write a jointly elliptical vector as $u=b+Lz$, where $z$ is spherical in $d$ dimensions and $L$ has full column rank. Its scatter $LL^\top$ need not be a covariance. Given $q=Hu$, put $M=HL$, $r=\operatorname{rank}(M)$, $m=d-r$ and $x=M^+(q-Hb)$. This shortest solution lies in the row space of $M$. For orthonormal columns $V$ spanning its null space, every feasible solution is</p>
-      $$u=b+L(x+Vw),\; \|x+Vw\|^2=t+\|w\|^2,$$
-      <p>where $t=\|x\|^2$. The fit fixes $x$. Symmetry leaves a uniform direction for $w$ and, when the mean exists, conditional mean $b+Lx$ for $u$. The remaining radius may still depend on $t$.</p>
+      $$u=b+L(x+Vw).$$
+      <p>The row space and null space are perpendicular. Pythagoras separates the squared radius into a fixed part $t=\|x\|^2$ and a free part.</p>
+      $$\|x+Vw\|^2=t+\|w\|^2.$$
+      <p>The fit fixes $x$. Symmetry leaves a uniform direction for $w$ and, when the mean exists, conditional mean $b+Lx$ for $u$. The remaining radius may still depend on $t$.</p>
       <h3>Fit the correct marginal</h3>
       <p>Suppose $0\lt r\lt d$ and $z$ has normalized density $g(\|z\|^2)$. Integrate over $w$ in polar coordinates, substituting $a=\|w\|^2$. The spherical area and radial differential give</p>
       $$J_m(t)=\frac{\pi^{m/2}}{\Gamma(m/2)}
@@ -309,7 +318,7 @@ export const lessons = [
       <p>An orthogonal rotation preserves $\sum_i x_i^2$. A spherical prior treats the two cubes alike at fixed total length. The paper instead multiplies generalized double Pareto (GDP) densities over cells with zero margins. This heavy-tailed prior can favor concentrating the signal in a few cells.</p>
       <p>Put those densities on the cells whose patterns matter. Using independent densities on arbitrary contrast coordinates can make the answer depend on the basis. The volume scales with the number of free directions even when we evaluate a density factor for every cell.</p>`,
     title: 'Shrinkage on cells',
-    source: 'Paper 2 · Fig. 2a,b, Eqs. 4–5 and Note 1.8',
+    source: 'Paper 2 · Fig. 2a–c, Eqs. 4–5 and Note 1.8',
     question: 'Can two patterns of equal size receive different shrinkage?',
     intro: 'Each small cube alternates signs along every axis. Its margins vanish. Move a fixed sum of squares between two disjoint cubes. A spherical prior sees only their combined size. A cell-wise prior can favor the pattern concentrated in one cube.',
     tryIt: 'At unit amplitude compare 0° and 45°. Return to 0° and rotate the coordinate basis without touching a cell.',
@@ -318,6 +327,10 @@ export const lessons = [
       return 'The array has length ' + fmt(r.length) + ' in units of the kernel scale. Its density relative to the equal split is ' + fmt(r.densityRatio) + ' under cell kernels and ' + fmt(r.coefficientRatio) + ' under independent kernels on the rotated coefficients. These ratios compare density heights at points. Probabilities require integration.';
     },
     body: String.raw`
+      <h3>What does shrinkage mean for one coefficient?</h3>
+      <p>Measure a single effect with unit noise, $Y\mid b\sim N(b,1)$, and start with $b\mid V\sim N(0,V)$. Completing the square gives</p>
+      $$E[b\mid y,V]=\frac{V}{1+V}y=(1-\kappa)y.$$
+      <p>The fraction pulled toward zero is $\kappa=1/(1+V)$. At $V=1/9$ the estimate loses 90% of the observed value. At $V=9$ it loses only 10%. Mixing over $V$ lets a large observation put more posterior weight on large variances. That is the intuition behind Figure 2c. In the cubes above the cells have to balance, so they cannot each shrink in isolation.</p>
       <h3>Replace one part of the prior</h3>
       <p>Suppose a baseline population model induces a law on contrasts $q$ at scales $\theta$. Choose a proper replacement $G$ that gives zero mass to each set of zero mass under the original law. Define the new joint prior by</p>
       $$p(du,dq\mid\theta)=p_0(du\mid q,\theta)\,G(dq\mid\theta).$$
@@ -351,7 +364,7 @@ export const lessons = [
       <p>Start with the pure interaction $\gamma$. Add a random row effect, then subtract the same row effect from the lower-order part of the model. Do the same for columns. The new interaction entries now have uncertain margins.</p>
       <p>Only a common logit shift survives in the total. It cancels when probabilities are normalized. This defines a matching population prior whose cells can be dependent even when the extra draws are independent.</p>`,
     title: 'A matching population model',
-    source: 'Paper 2 · Fig. 2c–e, Online Methods and Note 1.9',
+    source: 'Paper 2 · Fig. 2d–e, Online Methods and Note 1.9',
     question: 'How can every population cell move while the probabilities stay fixed?',
     intro: 'Start with a constrained interaction. Add random margins to free its cells. If the lower-order effects compensate, the only change to the logits is a common shift. This miniature 2 × 2 table uses the same construction as the paper’s 432 cells.',
     tryIt: 'Change the auxiliary row coordinate, then the auxiliary constant. Compare the interaction entries, total logits and final probabilities.',
@@ -370,8 +383,10 @@ export const lessons = [
       $$q=U^\top b,\quad h=L^\top b/s,\quad c=e^\top b/s,$$
       $$a=a_{\rm pop}+L^\top b.$$
       <p>In the full table there are 151 lower-order contrasts plus one constant. Scaling these auxiliary directions gives absolute determinant $s^{152}$. The rotation and the shear that subtracts the margins both preserve volume. With $W=[L,e]$ and $\phi$ denoting Normal densities, the resulting population density is</p>
-      $$\frac{\phi_\sigma(a_{\rm pop}+L^\top b)\,\phi(W^\top b/s)}{Z_U s^{432}}
-           \prod_{i=1}^{432}g((UU^\top b)_i/s).$$
+      $$\begin{gathered}
+        \frac{\phi_\sigma(a_{\rm pop}+L^\top b)\,\phi(W^\top b/s)}{Z_U s^{432}}\\
+        {}\times\prod_{i=1}^{432}g((UU^\top b)_i/s).
+      \end{gathered}$$
       <p>The exponent is now $280+152$. Changing back integrates the auxiliary Normal densities to one, even after multiplying by the likelihood. This proves equality of the posteriors for $a,q$ and all scales under these matched priors.</p>
       <h3>Which uncertainty is a modeling choice?</h3>
       <p>The diagonal of $UU^\top$ equals $280/432$ by symmetry and rank. Thus $b_i$ given $\gamma=Uq,s$ and the data is Normal with mean $\gamma_i$ and variance $(152/432)s^2$. The miniature example uses $3s^2/4$. Different auxiliary variances could change this uncertainty without changing a fitted probability. Adding another level requires additional modeling since old margins may cease to sum to zero.</p>
@@ -431,8 +446,8 @@ export const lessons = [
       <details><summary>Integrate out the local scales instead</summary>
       <p>Another POP fit retains 432 cells while integrating out 864 mixture variables. For standard logistic $z$, let $a=2$ and set</p>
       $$x=\operatorname{sign}(z)\,a\left[
-        \left(\frac{1+\exp|z|}{2}\right)^{1/a}-1\right],\; b=sx.$$
-      <p>Since $\Pr(|z|>u)=2/(1+e^u)$, the transformed survival is $(1+t/a)^{-a}$ for $|x|>t$. Recover the local rate $\lambda$ from a gamma with shape $a+1$ and rate $a+|x|$. The other auxiliary variable $e>0$ has density proportional to $e^{-1/2}\exp[-e-(\lambda x)^2/(4e)]$, a reciprocal inverse Gaussian with a gamma limit at zero.</p>
+        \left(\frac{1+\exp|z|}{2}\right)^{1/a}-1\right].$$
+      <p>Scale the result to get $b=sx$. Since $\Pr(|z|>u)=2/(1+e^u)$, the transformed survival is $(1+t/a)^{-a}$ for $|x|>t$. Recover the local rate $\lambda$ from a gamma with shape $a+1$ and rate $a+|x|$. The other auxiliary variable $e>0$ has density proportional to $e^{-1/2}\exp[-e-(\lambda x)^2/(4e)]$, a reciprocal inverse Gaussian with a gamma limit at zero.</p>
       <p>For large positive $z$, holding $b$ fixed suggests $dz/d\log s\approx-a$. The paper used $z_i=u_i-a w_i(\log s-g_0)$, with $g_0$ the prior mean log scale. The weight ramps linearly from zero to one as the following residual goes from 3 to 6, clipping outside that range,</p>
       $$r_i=\sqrt{y_i+1/2}\log\frac{y_i+1/2}{\mu_i+1/2},$$
       <p>where $\mu_i$ is the count expected under independence from one-way margins. The triangular shift has unit determinant, so evaluate the logistic density at $z_i$. After development divergences the authors used target acceptance 0.95 with fresh seeds. In a balanced comparison of 24 fits per method at five counts per cell on average, 5 mixture, 18 unshifted and 20 shifted fits passed. Across ten passing 96-signal pairs the geometric mean shifted-to-unshifted ratio of minimum bulk effective sample size per chain-second was 1.99, falling to 0.98 over population cells alone. The global log scale limited all ten unshifted fits. All three methods used the same independent-cell model. Comparison to restricted GDP also changes the prior.</p></details>`,

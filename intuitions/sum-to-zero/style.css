@@ -115,7 +115,7 @@ summary { cursor: pointer; }
 .text details:not(#answer) { padding: 0.8rem 0; border-block: 1px solid var(--border); }
 .text details + details { border-block-start: 0; }
 .text summary, .key summary { color: var(--primary); font: 550 0.98rem/1.5 var(--sans); }
-.formula { margin: 1.15rem 0; overflow-x: auto; scrollbar-width: thin; padding-block: 0.18rem; }
+.formula { margin: 0.83rem 0; overflow-x: auto; scrollbar-width: thin; padding-block: 0.5rem; }
 .formula .katex { display: block; width: max-content; min-width: 100%; }
 .katex math { font-size: 1em; }
 .katex annotation { display: none; }
@@ -237,6 +237,14 @@ summary { cursor: pointer; }
   #arrows { width: 100%; }
   .versions { margin-right: auto; font-size: 0.8rem; }
   .versions > * { padding-inline: 0.55rem; }
+}
+@media (max-width: 31rem) {
+  .experiment { margin-inline: -0.625rem; }
+  .formula { margin-inline: -0.5rem; }
+  #diagram { padding-inline: 0.25rem; }
+  .sum-diagram text[font-size="14"] { font-size: 16px; }
+  .sum-diagram text[font-size="13"] { font-size: 14.5px; }
+  .sum-diagram text[font-size="12"] { font-size: 13.5px; }
 }
 @media (max-width: 22.5rem) {
   .formula { font-size: 0.96rem; }

@@ -106,16 +106,21 @@ export function rates(p, r) {
     marks += line(x(tick), 32, x(tick), bottom - 22, tick === 1 ? muted : 'var(--grid)', tick === 1 ? 1.5 : 1) +
       text(x(tick), bottom, tick === 0.5 ? '½' : tick, 'middle', muted);
   }
-  r.rows.forEach(({ label, ratio, both, total }, i) => {
+  r.rows.forEach(({ label, ratio, both, total, ratePairs }, i) => {
     const y = 52 + 62 * i;
-    const color = ratio > 1 ? blue : orange;
+    const color = ratio !== null && ratio > 1 ? blue : orange;
+    const summary = ratePairs === both ? both.toLocaleString('en-US') + ' / ' + total.toLocaleString('en-US') + ' pairs' : ratePairs.toLocaleString('en-US') + ' timed pairs';
+    const estimate = ratio === null
+      ? rect(216, y - 14, 257, 36, 'var(--surface-2)', 4) + heading(344, y + 9, 'No paired rate', 'middle')
+      : line(x(1), y + 4, x(ratio), y + 4, color, 4) + dot(x(ratio), y + 4, 6, color) +
+        heading(472, y + 10, fmt(ratio), 'end');
     marks += pick('unit', p.unit === 'time' ? 'work' : 'time', rect(0, y - 20, 480, 50, 'transparent') +
-      text(3, y, label) + text(3, y + 19, both + ' / ' + total + ' pairs', 'start', muted) +
-      line(x(1), y + 4, x(ratio), y + 4, color, 4) + dot(x(ratio), y + 4, 6, color) +
-      heading(472, y + 10, fmt(ratio), 'end'));
+      text(3, y, label) + text(3, y + 19, summary, 'start', muted) + estimate);
   });
-  return svg(bottom + 42, 'Paired geometric mean S2Z to POP efficiency ratios, ' +
-    r.rows.map(row => row.label + ' ' + row.ratio).join(', '), marks +
+  const unit = p.unit === 'time' ? 'chain-second' : 'leapfrog';
+  return svg(bottom + 42, 'Geometric mean S2Z to POP ratios of minimum bulk ESS per ' + unit + '. ' +
+    r.rows.map(row => row.label + ', ' + (row.ratio ?? 'no paired rate') + ', ' + row.ratePairs +
+      ' pairs used out of ' + row.total).join('. '), marks +
     text(18, bottom + 32, '← POP leads') + text(x(1), bottom + 32, 'Equal at 1', 'middle', muted) +
     text(463, bottom + 32, 'S2Z leads →', 'end'));
 }

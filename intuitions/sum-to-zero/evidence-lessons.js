@@ -223,7 +223,7 @@ export const lessons = [
       <p>The shared and local scales have independent half-Cauchy priors with scales $0.1\delta$ and 1. The factor approaches $c=10\delta$ for large local scales. These cells enter lower orders too. Projecting them for the same comparison gave 39.0% signed power.</p></details>
       <details><summary>What if there are no labelled training tables?</summary>
       <p>With 12 observations per cell and Student $t_5$ errors on a $6^3$ grid, GDP at 5% per-cell sign risk had 42.1% power and 6.6% mean FDP. Likelihood-matched Wald tests with Benjamini–Hochberg at 10% gave 39.9% and 15.6%. That procedure sorts the 216 two-sided p-values and retains ranks through the largest $k$ with $p_{(k)}\le0.1k/216$. The paper also used least-squares tests with pooled error variance. The GDP cutoff and likelihood-matched tests were chosen post hoc.</p>
-      <p>A separate calibration sorted $Z$ training scores for exact zeros from largest to smallest and used rank $\lfloor 0.1Z\rfloor+1$ as the cutoff. A 10% false-positive rate means about 20 false calls among 200 nulls, already more than all 16 signals. Mean FDPs were 60.7% and 65.0%.</p>
+      <p>A separate calibration sorted $Z$ training scores for exact zeros from largest to smallest and used rank $\lfloor 0.1Z\rfloor+1$ as the cutoff. A 10% false-positive rate means about 20 false calls among 200 nulls, already more than all 16 signals. The mean FDP was 60.7% for the GDP rule and 65.0% for the Student $t_5$ cell-means Wald tests under this calibration.</p>
       <p>On $18\times24$ tables, a balanced $4\times4$ signal had magnitude $4\delta$, with $\delta$ recomputed at each count. At 2.5% per-cell risk and one count per cell, GDP found 786 of 1,600 signals and horseshoe found 842. At five counts only 11 of 100 partially centered GDP fits passed initially. Longer retries increased correct calls from 105 to 1,004, versus 1,114 for horseshoe.</p></details>`,
     prediction: {
       options: ['They must have equal observed counts', 'They have the same sign in the contrast'], correct: 1,
@@ -240,10 +240,11 @@ export const lessons = [
     ],
     brief: String.raw`
       <p>Signed power asks how often the method found a real signal in the right direction. The false discovery proportion (FDP) asks what fraction of its calls were errors. The two fractions have different denominators.</p>
+      <p>At the $10\%$ target, restricted GDP gained 15.6 percentage points of signed power over mixed-model empirical Bayes here. That was the largest gain across six settings. With more signals and 25 observations per cell, the gain was 0.7 points.</p>
       <p>The mean FDP gives each table a vote and counts zero calls as zero errors. Pooling gives each call a vote. For mixture empirical Bayes (Mixture EB) at the $10\%$ target, a few tables with many wrong calls drive the pooled fraction far above the mean.</p>`,
     title: 'Power and false discoveries',
     question: 'Which procedure found the most signals with the right sign?',
-    source: 'Paper 2 · Fig. 5a, Note 4.3, Table S7, Extended Data Fig. 7a',
+    source: 'Paper 2 · Fig. 5a, Note 4.3, Tables S7 and S9, Extended Data Fig. 7a',
     intro: 'In each of 100 simulated tables, 16 of 432 interactions were active. The authors trained each decision rule on other tables with known truth. These are the reported results on held-out tables, at five observations per cell on average.',
     tryIt: 'Lower the target from 10% to 5%. Compare the power each method gives up. At 10%, inspect Mixture EB and compare the two ways to count errors.',
     gesture: 'Tap a row to inspect that method’s discoveries.',
@@ -256,16 +257,16 @@ export const lessons = [
         const highlight = i === r.selected ? rect(2, y - 17, 476, 34, 'var(--surface-2)', 4) + rect(1, y - 17, 4, 34, ink, 2) : '';
         marks += pick('method', row.name, rect(1, y - 18, 478, 37, 'transparent') + highlight
           + text(10, y + 5, row.name, 'start', ink, 14, i === r.selected ? 700 : 500)
-          + rect(143, y - 6, 2 * row.power, 12, blue, 2)
+          + rect(160, y - 6, 1.6 * row.power, 12, blue, 2)
           + text(308, y + 5, fmt(row.power, 1) + '%', 'end')
           + rect(327, y - 6, 9 * row.meanFDP, 12, orange, 2)
           + text(472, y + 5, fmt(row.meanFDP, 1) + '%', 'end'));
       }
       const target = 327 + 9 * r.limit;
       marks += '<g pointer-events="none">' + line(target, 30, target, end - 10, ink, 1.5, '4 4') + '</g>'
-        + text(143, end + 9, '0', 'middle', muted) + text(263, end + 9, '60%', 'middle', muted)
+        + text(160, end + 9, '0', 'middle', muted) + text(256, end + 9, '60%', 'middle', muted)
         + text(327, end + 9, '0', 'middle', muted) + text(417, end + 9, '10%', 'middle', muted)
-        + line(143, end - 8, 263, end - 8, muted) + line(327, end - 8, 417, end - 8, muted);
+        + line(160, end - 8, 256, end - 8, muted) + line(327, end - 8, 417, end - 8, muted);
       return svg(end + 23, 'Reported percent power and mean false discovery proportion at a ' + r.limit
         + '% target. ' + r.rows.map((/** @type {any} */ row) => row.name + ' ' + row.power + ' and ' + row.meanFDP).join('. '), marks);
     },
@@ -284,6 +285,7 @@ export const lessons = [
     body: String.raw`
       <h3>Two questions, two denominators</h3>
       <p>Start with restricted generalized double Pareto (GDP) at the 10% target. Each table has eight weak and eight strong effects. Correctly calling 90 weak and 740 strong effects out of 1,600 gives signed power $(90+740)/1600$, or 51.9%. An error is a wrong sign or a call on an effect smaller than half the reference standard error in magnitude.</p>
+      <p>This is the setting with the largest advantage for full Bayes. Among 800 strong effects it recovered the correct sign for 740 (92.5%), compared with 508 (63.5%) for mixed-model empirical Bayes. The signed power advantage persisted across six combinations of sample size and signal density, narrowing to 0.7 percentage points in the closest comparison. More observations make the task easier for both methods.</p>
       <p>Write $F_t$ for false calls and $R_t$ for all calls on table $t$. The paper <a href="#calls">calibrates the cutoff</a> using an average over tables. A table with no calls contributes zero.</p>
       $$\begin{aligned}
         \text{Mean FDP}&=\frac{1}{100}\sum_t\frac{F_t}{\max(1,R_t)},\\
@@ -295,6 +297,7 @@ export const lessons = [
       <details><summary>What differs between the seven rows?</summary>
         <p>Restricted GDP directly shrinks cells subject to zero margins. The Normal model shares one scale among population cells. The horseshoe permits some effects to escape strong global shrinkage through local scales. Mixed-model EB estimates variance components in a Poisson regression. Joint EB uses the sampling covariance of estimated log contrasts. Mixture EB fits a mixture to individual contrasts. Screened LR uses <a href="#screening">cell-wise likelihood ratios</a> after a global test.</p>
         <p>These are different models and decision rules. A change in detection power here cannot be attributed to a change of sampling coordinates. The matched-prior comparison in the <a href="#calls">preceding decision example</a> holds the lower-order priors fixed.</p>
+        <p>For the regularized horseshoe, adding checks on sampled coordinates and individual effects left 96 of 100 tables eligible for calls. Recalibrating and scoring all 100 changed power from 39.0% to 38.9% and mean false discovery proportion from 7.0% to 7.1%. The four ineligible tables contributed no calls.</p>
       </details>
       <p>Power concerns direction. Even a procedure that finds a strong effect can shrink its size too far. The next experiment checks whether intervals cover the true magnitudes.</p>`,
     prediction: {
@@ -349,7 +352,7 @@ export const lessons = [
       $$\Pr(A)
       =E_Y[\Pr(A\mid Y)]=0.95.$$
       <p>Conditioning on an unusually large <em>true</em> magnitude changes the inner probability. Selecting by observed data alone leaves it intact under the exact model. In 200 restricted GDP simulations, 95% intervals covered 94.9% overall, 61.1% for the eight largest true effects per table, and 94.6% for eight selected using fitted endpoints. Those rankings pick different cells.</p>
-      <p>In a separate experiment the paper generated independent Normal population effects given scales, projected their logits, and sampled counts without the additive gradient. On 182 passing tables, full Bayes covered 74,388 of 78,624 interactions (94.6%), compared with 86.7% for mixed-model empirical Bayes. Among the 15,532 strong effects, full Bayes covered 13,561 (87.3%). Stricter checks left 179 tables with similar overall coverage.</p>
+      <p>In a separate experiment the paper generated independent Normal population effects given scales, projected their logits, and sampled counts without the additive gradient. On 182 passing tables, full Bayes covered 74,388 of 78,624 interactions (94.6%), compared with 86.7% for mixed-model empirical Bayes. Among the 15,532 strong effects, full Bayes covered 13,561 (87.3%) and mixed-model empirical Bayes covered 13,080 (84.2%). Stricter checks left 179 tables with similar overall coverage.</p>
       <details><summary>How failed fits and uncertainty enter the comparison</summary>
       <p>The median generating scale was 0.197 on the 18 failed tables and 0.607 on the passes. Mixed-model coverage fell to 83.5% including them. Full Bayes coverage is unknown there. For detection the paper instead kept all 200 tables in calibration and assigned zero discoveries to failed fits. Of 131 tables with strong signals, six therefore contributed zero power for full Bayes. Its signed power was 22.7% versus 19.3%, with a paired gain of 3.39 points (95% interval 1.67 to 5.68).</p>
       <p>The original planted comparison checked reported interactions and scales. Checking sampled coordinates too left S2Z GDP fits on all 600 tables and matched POP on 40. At 16 active cells and five counts, POP used 47.5 chain-hours versus 6.4 for S2Z, with zero POP passes. This measures total cost, so it cannot estimate the rate per successful POP fit. In a separate prior comparison at 96 active cells and 25 counts, restricted minus independent GDP power went from −8.67 points on all tables to +9.65 on the 41 jointly scored. Both eligibility and calibration changed.</p>
@@ -369,7 +372,7 @@ export const lessons = [
     ],
     brief: String.raw`
       <p>The observed contrast averages over the labs in this study. Recover the population contrast by allowing for the average lab effect. For a new lab, add a fresh effect with variance $v_L$. This is the same step we used to <a href="#recover">predict a sixth school</a>.</p>
-      <p>In the full Bayesian analysis, the probability of a positive average in the observed labs exceeded 99.9%. For a new lab it was 77%. The sliders illustrate the mechanism at fixed scales. The study averaged over uncertain scales.</p>`,
+      <p>In the full Bayesian analysis, the probability of a positive average in the observed labs exceeded 99.9%. For the population mean it was 91.3% and for a new lab it was 77%. The sliders illustrate the mechanism at fixed scales. The study averaged over uncertain scales.</p>`,
     title: 'A fourth laboratory',
     question: 'Will a strain difference travel to another laboratory?',
     source: 'Paper 2 · Fig. 6a–c, Note 5.1, Tables S10–11, Supplementary Fig. 9',
@@ -405,9 +408,10 @@ export const lessons = [
         marks + label(240, 318, 'Knockout minus wild type in SD units', 'middle'));
     },
     caption(p, r, brief) {
+      const contrast = ' The sliders hold the scales fixed. The paper’s 77% for a new lab averages over their uncertainty and over the fitted contrast.';
       if (brief) return 'The SD is <strong>' + fmt(r.populationMean.sd) + '</strong> for the population contrast and <strong>'
-        + fmt(r.newLab.sd) + '</strong> for a fresh lab. The dashed line marks zero.';
-      return `Both centers are ${fmt(r.mean)}, or ${percent(r.weight)} of the observed average. The bars span <strong>${fmt(r.populationMean.lower)} to ${fmt(r.populationMean.upper)}</strong> for the population mean and <strong>${fmt(r.newLab.lower)} to ${fmt(r.newLab.upper)}</strong> for another lab. Curves use equal peak heights. The dashed line marks zero.`;
+        + fmt(r.newLab.sd) + '</strong> for a fresh lab. The dashed line marks zero.' + contrast;
+      return `Both centers are ${fmt(r.mean)}, or ${percent(r.weight)} of the observed average. The bars span <strong>${fmt(r.populationMean.lower)} to ${fmt(r.populationMean.upper)}</strong> for the population mean and <strong>${fmt(r.newLab.lower)} to ${fmt(r.newLab.upper)}</strong> for another lab. Curves use equal peak heights. The dashed line marks zero.` + contrast;
     },
     body: String.raw`
       <h3>Decide which mean you want</h3>
@@ -424,11 +428,11 @@ export const lessons = [
       <details><summary>What if one laboratory behaves differently?</summary>
       <p>A positive average also differs from a positive contrast in <em>every</em> lab. The within-draw minimum was nonpositive in 1,225 of 10,000 FB draws and 1,669 of 20,000 EB Gibbs draws. Leaving out Albany, Edmonton or Portland gave FB probabilities of a positive underlying difference of 86.3%, 67.8% and 59.5%. To predict a measured difference the paper also added individual mouse errors before averaging. Both methods missed the sign in Edmonton but covered all three measured differences. Three labs offer little evidence about long-run calibration.</p></details>
       <details><summary>Predicting another mouse in a familiar cell</summary>
-      <p>For mice and <a href="#prism">PRISM</a>, each test observation had a training replicate in its cell. The ten folds used training means and standard deviations to avoid letting test outcomes affect standardized priors. A factorial model with Student $t_5$ errors allows individual outliers. FB averages predictions over effects and scales. EB fixes the intercept and scales by Laplace marginal likelihood and approximates the cell predictor by $N(m,v)$ around the conditional mode. For residual scale $s$ and Student CDF $F_5$, it uses 40-point Gauss–Hermite quadrature for</p>
-      $$\Pr(Y\le y)=E_{Z\sim N(0,1)}
+      <p>For mice and <a href="#prism">PRISM</a>, each test observation had a training replicate in its cell. The ten folds used training means and standard deviations to avoid letting test outcomes affect standardized priors. A factorial model with Student $t_5$ errors allows individual outliers. FB averages predictions over effects and scales. EB fixes the intercept and scales by Laplace marginal likelihood and approximates the cell predictor by $N(m,v)$ around the conditional mode. Let $Z$ be a standard normal draw, $s$ the residual scale and $F_5$ the Student CDF. The 40-point Gauss–Hermite rule averages over the uncertainty in the predictor.</p>
+      $$\Pr(Y\le y)=E_Z
         F_5\!\left(\frac{y-m-\sqrt v Z}{s}\right).$$
-      <p>EB mode sets $v=0$, retaining the mean while narrowing intervals. FB and EB each covered 340 mice with nominal 95% intervals, 335 in common. Root mean squared errors were 0.623 and 0.654 in log distance. Removing eight locally bred 129/SvEvTac mice in Albany from scoring reversed the comparison to 0.556 and 0.549. The subgroup was identified after examining errors. One EB fold retained an outer Hessian warning.</p>
-      <p>The four applications were chosen after exploration. Prediction intervals for score differences in Table S10 use 5,000 paired resamples with predictions fixed. Repeated timing fits on the full data answer a separate question. No short POP fit passed in 180 attempts. Comparing short S2Z to long POP in ten matched blocks gave 12.97 times the minimum bulk ESS per chain-second. A separate equal-length experiment gave 18.58 on different hardware, with longer runs spreading warmup costs over more draws.</p></details>`,
+      <p>EB mode sets $v=0$, retaining the mean while narrowing intervals. FB and EB each covered 340 mice with nominal 95% intervals, 335 in common. Root mean squared errors were 0.623 and 0.654 in log distance. Removing eight locally bred 129/SvEvTac mice in Albany from scoring reversed the comparison to 0.556 and 0.549. The log score also reversed. FB led by 9.46 nats for all mice, while EB led by 6.55 nats among the remaining 371. The subgroup was identified after examining errors. One EB fold retained an outer Hessian warning.</p>
+      <p>The four applications were chosen after exploration. Table S10 gives the central 95% of score differences across 5,000 paired bootstrap resamples with the fitted predictions held fixed. Repeated timing fits on the full data answer a separate question. No short POP fit passed in 180 attempts. Comparing short S2Z to long POP in ten matched blocks gave 12.97 times the minimum bulk ESS per chain-second. A separate equal-length experiment gave 18.58 on different hardware, with longer runs spreading warmup costs over more draws.</p></details>`,
     prediction: {
       options: ['Yes, the three means would be known', 'No, a new lab adds its own variation'], correct: 1,
       hint: 'Try reducing measurement error without collecting data from another lab.',
@@ -447,7 +451,7 @@ export const lessons = [
       <p>A test replicate from a known line benefits from previous measurements of that line. To evaluate predictions for an unseen line, leave all its measurements out together.</p>`,
     title: 'Predicting drug response',
     question: 'How much should a noisy cell line borrow from its neighbors?',
-    source: 'Paper 2 · Fig. 6d–f, Notes 5.2 and 5.5, Table S10',
+    source: 'Paper 2 · Fig. 6d–f, Notes 5.2 and 5.6, Tables S10 and S12, Extended Data Fig. 9d–e',
     intro: 'For one drug and dose, imagine four cell lines with different average responses. Repeating the experiment can help distinguish measurement noise from real differences between lines.',
     tryIt: 'Increase measurement noise and then add replicates. Watch which line changes sign when the estimates pool.',
     gesture: 'Choose a replicate count to move the pooled estimates.',
@@ -490,8 +494,10 @@ export const lessons = [
       <p>Project training estimates onto the three-way interaction. For each call with at most 5% posterior sign risk and a test measurement, subtract a training regression prediction using only main effects and pairs from that measurement. Does the residual agree in sign with the call? Of 3,560 FB calls only 567 were checkable. Matching FB and EB within fold by sign certainty, sharing tied places fractionally, gave <strong>77.59% and 76.27%</strong> agreement on 531 calls each. Even a correct call can disagree with a noisy residual. The unpooled alternative used pooled-error t tests with Benjamini–Hochberg at 10%.</p>
       <details><summary>Separate prediction gains from timing gains</summary>
       <p>Full-data timing gave S2Z 17.4 times the minimum effective sample size per chain-second and 32.4 times per leapfrog in five passing PRISM pairs. Rerunning and checking individual effects left two pairs with gains of 16.81 and 35.09.</p>
-      <p>In another comparison the paper replaced Normal interactions of order three and above with restricted GDP, matching expected log norms. This changes five mouse terms and one genotype by location by year term for 1,544 Iowa oat plots in 510 cells. Higher-order variance still contributes to each lower-order scale. The <a href="#shed">conditional recovery argument</a> still applies.</p>
-      <p>For these ten-fold comparisons only, whole-sample standardization let test observations influence the scale. Under Student errors the changes in total held-out log score were +1.98 (SE 2.88) for mice and +1.18 (SE 1.40) for oats. Under Gaussian errors they were −0.16 (SE 1.66) and +0.72 (SE 0.80). The SE is the standard deviation of fold differences times $\sqrt{10}$. Under the same sparse prior on both sides, S2Z gains per leapfrog were 4.71 and 1.66 for Student errors, 4.79 and 2.23 for Gaussian errors. Faster sampling alone says little about prediction.</p></details>`,
+      <p>In another comparison the paper replaced Normal interactions of order three and above with restricted GDP, matching expected log norms. This changes five mouse terms and one genotype by location by year term for 1,544 Iowa oat plots in 510 cells. The rapeseed trial contributes 288 yields in 72 cells. Six genotypes were grown in four locations over three years with four replicates per cell. Only the three-way interaction receives the sparse prior in each crop. Higher-order variance still contributes to each lower-order scale. The <a href="#shed">conditional recovery argument</a> still applies.</p>
+      <p>Changing just the interaction prior from Normal to restricted GDP gave small gains in held-out log score under Student errors. The gains were +1.98 (SE 2.88) for mice, +1.18 (SE 1.40) for oats and +0.74 (SE 0.90) for rapeseed. Each gain was smaller than its estimated standard error. In these comparisons test observations contributed to standardization. Keeping the interaction model fixed and switching from Gaussian to Student errors improved log score on all three datasets, drug response and <a href="#nhanes">blood pressure</a>.</p>
+      <p>The comparison model matters. For oat yields with Student errors, sparse full Bayes gained 65.37 log score units (SE 10.64) over the best fixed-effects alternative scored in every fold, but just 2.22 (SE 2.07) over empirical Bayes. For mice these differences were −1.31 (SE 11.80) and +11.26 (SE 8.57).</p>
+      <p>Now hold the model fixed and change coordinates. With the same restricted GDP prior and Student errors, minimum bulk ESS per retained leapfrog improved by factors of 4.71, 1.66 and 52.75 for mice, oats and rapeseed. Against POP with independent GDP cells the corresponding ratios were 3.84, 1.61 and 29.64. That second comparison changes the model. Faster sampling alone says little about prediction.</p></details>`,
     prediction: {
       options: ['Hold out one well from each line', 'Repeat measurements in every line', 'Hold out every measurement of the test line'], correct: 2,
       hint: 'Would a training replicate tell the model something about the supposedly unseen line?',
@@ -555,7 +561,7 @@ export const lessons = [
       <p>Among graduate degree holders living rent-free, observed gaps averaged −18.1 points across 96 splits, versus predictive medians averaging +17.8 for FB and +12.1 for EB. FB covered 82 gaps and EB 45. Excluding this subgroup post hoc changed the overall FB minus EB score difference from −4.47 to +6.81. These unweighted, exploratory comparisons describe respondents. Resampling overlapping splits measures variation from splitting one survey.</p></details>
       <details><summary>Check sensitivity and computational cost</summary>
       <p>At 6,000 training respondents, 1,384 gaps were defined. GDP FB and EB coverage rose to 95.01% and 92.85%. Gaussian priors with lognormal scales performed similarly to GDP, while half-Normal scales with the same median narrowed intervals. Across four gap families and two training sizes the paper also compared raw proportions and logistic alternatives. Requiring near-nominal coverage and improved score relative to split Monte Carlo error favored GDP in nine of 24 comparisons, including one of eight against EB.</p>
-      <p>Matched GDP timing used the first five splits per size. S2Z and POP passed on five and three splits at 3,000, then three and two at 6,000. Minimum ESS per chain-second favored S2Z by 10.01 and 5.74 on the paired splits. One empty cell differed by −4.11 combined Monte Carlo standard errors, then +0.71 on longer independent runs. Original timings were retained. A separate comparison changed the prior to independent GDP population cells on the POP side. At least one implementation passed on only two of ten splits, versus nine for restricted GDP in S2Z. These fit counts mix a change of model with a change of coordinates.</p></details>`,
+      <p>Matched GDP timing used the first five splits per size. S2Z and POP passed on five and three splits at 3,000, then three and two at 6,000. Minimum ESS per chain-second favored S2Z by 10.01 and 5.74 on the paired splits. One empty cell differed by −4.11 combined Monte Carlo standard errors, then +0.71 on longer independent runs. Original timings were retained. In a separate rerun both Stan programs wrote all population effects. After one S2Z fit diverged, the ratios were 9.49 at 3,000 and 7.08 at 6,000 on two remaining pairs per size. A separate comparison changed the prior to independent GDP population cells on the POP side. At least one implementation passed on only two of ten splits, versus nine for restricted GDP in S2Z. On one pair per training size, the ratios per chain-second were 6.77 and 7.70. These comparisons change both the model and the coordinates. The <a href="#benchmarks">six-factor survey</a> shows what happens when no matched pair passes.</p></details>`,
     prediction: {
       options: ['No, the common factor cancels', 'Yes, changing income shares must change both odds'], correct: 0,
       hint: 'Move both low-income logits together and inspect the conditional bars.',
@@ -574,7 +580,7 @@ export const lessons = [
       <p>Compute the difference within each joint draw to keep the dependence among estimates. Individual prediction also includes person-to-person noise, which can mask uncertainty in this group contrast. As in the <a href="#sweep">five schools</a>, decide whose average you want first.</p>`,
     title: 'Comparing blood pressure gradients',
     question: 'What can an accurate prediction for one adult miss?',
-    source: 'Paper 2 · Fig. 6j–l, Note 5.4, Table S10, Extended Data Fig. 9',
+    source: 'Paper 2 · Fig. 6j–l, Note 5.5, Table S10, Extended Data Fig. 9',
     intro: 'Consider a difference of differences. Within each sex, subtract mean blood pressure at less than high school from the college mean. Then compare those two education gradients. These illustrative means use two age strata and one survey cycle.',
     tryIt: 'Move from an entirely younger to an entirely older reference population. Find the mix where the two gradients agree.',
     gesture: 'Drag the blue dot for older women or tap an age group to give it all the weight.',
@@ -602,24 +608,32 @@ export const lessons = [
     body: String.raw`
       <h3>Use the same weights on both sides</h3>
       <p>For each sex $s$ and race and ethnicity group $g$, take the difference between college and less than high school cell means within age $a$ and cycle $c$. Average those differences using a common distribution with $\sum_{a,c}w_{ac}=1$.</p>
-      $$D_{sg}=\sum_{a,c}w_{ac}
-        (\mu_{asg,\mathrm{college},c}-\mu_{asg,\mathrm{low},c}).$$
+      $$\begin{gathered}
+        \Delta_{asgc}=\mu_{asg,\mathrm{college},c}-\mu_{asg,\mathrm{low},c},\\
+        D_{sg}=\sum_{a,c}w_{ac}\Delta_{asgc}.
+      \end{gathered}$$
       <p>Compute $D_{\mathrm{women},g}-D_{\mathrm{men},g}$ within each posterior draw. At the default settings, the younger difference is $(-2)-(-3)=1$ and the older difference is $(-6)-(-2)=-4$. The common mix gives $0.4(1)+0.6(-4)=-2$ mmHg. Terms without both sex and education cancel. For a linear contrast $a^\top\mu$, uncertainty depends on $a^\top\Sigma a$, including covariance among cell means. Separate intervals for the cells cannot tell you that covariance.</p>
       <h3>Prediction for survey participants</h3>
       <p>NHANES 2011–2018 supplied one to four readings per adult, averaged for 20,762 adults. Splitting each of 512 cells across two halves gave each training sample 10,381 people. To ensure direct means and representation in both halves, the analysis pooled non-Hispanic Asian adults with other or multiracial adults, losing the distinction between those gradients. The model itself permits empty cells.</p>
-      <p>The Gaussian full factorial model used training-half standardization. Full Bayes (FB) inverted the average predictive CDF over draws. Empirical Bayes (EB) fixed variance components at restricted maximum likelihood (REML) estimates and added cell mean prediction variance to residual variance. Both had root mean squared error 16.42 mmHg rounded, with predictive coverage of 94.75% and 94.74%. Both missed more observations above than below their limits. Resampling adults ignored the survey design.</p>
+      <p>The main analysis used Student $t_5$ errors to allow unusually high or low pressures. Full Bayes (FB) and plug-in empirical Bayes (EB) both had root mean squared error 16.48 mmHg. Their 95% predictive intervals covered 94.90% and 94.89% of adults. That apparent agreement hides an asymmetry. For FB, 891 adults were above the upper limit and only 167 were below the lower limit.</p>
+      <details><summary>How can a model with larger squared errors predict better?</summary>
+      <p>Squared error scores the center of a prediction. Log score rewards putting probability density where the measurements land. With Gaussian errors the root mean squared error fell to 16.42 mmHg for both approaches. But the heavier Student tails helped FB gain 389 and 362 log units on the two held-out halves, holding the interaction model fixed.</p>
+      <p>Each training half supplied the center and scale. FB averaged the $t_5$ CDF over 4,000 posterior draws before inverting it. Plug-in EB estimated scales by Laplace-approximated marginal likelihood. It held those scales fixed and integrated the CDF over a Normal approximation to the cell means with 48-point Gauss–Hermite quadrature. The optimizer warned about the scale Hessians, which these conditional intervals do not use. The separate Gaussian analysis used restricted maximum likelihood (REML) for EB.</p></details>
       <h3>Inference about groups</h3>
       <p>Similar predictions for individuals can mask differences in uncertainty about groups. In two of four groups, the 95% interval for the education gradient in women minus the gradient in men lay entirely below zero. Interpreting these unweighted fits beyond the sample requires assumptions about who participates and whose measurements are missing.</p>
       <details><summary>Compare the fitted gradients with a direct survey analysis</summary>
-      <p>In 5,000 draws, unweighted fitted means were standardized to examination-weighted age and cycle frequencies for 21,622 adults with recorded education. FB estimated the difference in gradients at −2.90 mmHg (95% interval −4.96 to −0.94) for Hispanic adults and −3.17 (−5.26 to −1.26) for non-Hispanic White adults. The other two intervals narrowly included zero.</p>
+      <p>The authors pooled 20,000 draws across five Student $t_5$ fits. They fitted cell means without weights, then used the examination-weighted age and cycle frequencies of 21,622 adults with recorded education. FB estimated the difference in gradients at −2.18 mmHg (95% interval −4.18 to −0.34) for Hispanic adults and −2.80 (−4.75 to −1.02) for non-Hispanic White adults. The other two intervals included zero.</p>
       <p>A direct survey analysis used weighted cell means and estimated variance from contributions grouped by sampling unit and centered within strata. Its corresponding estimates were −4.19 and −3.67. Both approaches hold standardizing weights fixed and assume ignorable nonresponse within cells. Generalizing the unweighted fits also requires ignorable selection for mean pressure within cells. These gradients describe exploratory associations.</p></details>
       <h3>Check coverage where the answer is known</h3>
-      <p>The paper simulated 200 Gaussian datasets per scale setting using observed cell sizes. At each cell, simulate the mean and within-cell sum of squares independently.</p>
-      $$\bar Y_c\sim N(\eta_c,\sigma^2/n_c),\qquad
-      \mathrm{SS}_c\sim\sigma^2\chi^2_{n_c-1}.$$
+      <p>For this separate experiment, the authors used Gaussian errors and simulated 200 datasets per scale setting using observed cell sizes. At each cell, simulate the mean and within-cell sum of squares independently.</p>
+      $$\begin{aligned}
+        \bar Y_c&\sim N(\eta_c,\sigma^2/n_c),\\
+        \mathrm{SS}_c&\sim\sigma^2\chi^2_{n_c-1}.
+      \end{aligned}$$
       <p>Standardize and refit each dataset, then average the fraction of four group intervals containing their true contrasts. At REML generating scales FB covered 96.88% versus 91.38% for plug-in REML. At posterior median scales coverage was 95.75% versus 88.75%. In one replicate per setting REML set every variance involving both sex and education to zero. All four intervals collapsed to zero width and missed. The simulations assess parameter coverage under the Gaussian model, a different question from predicting observed adults.</p>
       <details><summary>Which fits entered timing?</summary>
-      <p>On the full dataset, S2Z passed in five seed blocks and POP in four. The four matched pairs gave S2Z gains of 176.43 per chain-second and 136.01 per leapfrog for minimum bulk effective sample size. Reruns adding all 1,875 population coefficients to the checks retained all four pairs with gains of 175.03 and 150.99. These computational comparisons keep the model fixed.</p></details>
+      <p>With Student errors, S2Z passed in all five seed blocks and POP in two. On those <a href="#benchmarks">two qualifying pairs</a>, S2Z yielded 55.76 times the minimum bulk ESS per chain-second and 68.42 times as much per leapfrog. Adding the 1,875 population effects and the four differences in gradients to the checks left the minimum unchanged.</p>
+      <p><a href="#refresh">Refreshing</a> all POP attempts before selection admitted a third pair. The ratios rose to 60.14 and 69.96 entirely because the set of pairs changed. With Gaussian errors four pairs passed, giving ratios of 176.43 and 136.01. Only compare coordinates within a given error model.</p></details>
       <h3>From five schools to 512 cells</h3>
       <p>In the <a href="#sweep">first experiment</a>, changing the number of pupils changed the pupil average while the fitted school means stayed put. Here the age weights play the same role. You can change the answer simply by changing whom the question is about.</p>
       <p>For a contrast of fitted cells, apply the chosen weights to each joint draw. For a <a href="#laboratory">new laboratory</a> or a <a href="#recover">new school</a>, go one step further. Recover the shared population effects conditional on the fit, then draw the variation unique to the new setting. The zero-sum constraint gives us convenient coordinates. The target of prediction tells us which uncertainty to put back.</p>`,
