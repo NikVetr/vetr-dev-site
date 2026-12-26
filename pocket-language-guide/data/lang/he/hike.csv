@@ -29,24 +29,24 @@ weather.flood,הצפה,הֲצָפָה,hatsafa,hatsafˈa,flooding,,2,he-agent-v1;
 weather.avalanche-risk,סכנת מפולת,סַכָּנַת מַפּוֹלֶת,sakanat mapólet,sakanˈat mapˈolet,danger of a landslide,,2,he-agent-v1;ipa=bgn
 hiking-parks.is-this-the-way-to,זו הדרך אל {}?,זוֹ הַדֶּרֶךְ אֶל {}?,zo hadérekh el {}?,zˈo hadˈeʁex ˈel {},is this the way to {}?,,2,he-agent-v1;fix=he.wikipedia כינוי רמז rev 35946285 (כינוי רמז ... מצביע על: מין (זכר/נקבה) -- ריבוי ... נקבה: זו / זאת -- זכר: זה ... כאשר כינוי הרמז בא לפני השם שהוא רומז עליו ... משמש כנושא במשפט: זה הבית ... / אלה החוקרים ...);fix=Academy of the Hebrew Language זאת וזו -- אלה ואלו (25/03/2010 -- read at web.archive.org 20250330031416 since the site answers a plain fetch with a Cloudflare challenge: כינויי הרמז זאת וזו (בחולם -- כלומר בתנועת o) נרדפים);fix=he.wikipedia דרך rev 44013220 (דֶרֶךְ היא רצועת ארץ ...) and זו הדרך rev 42694051 (the weekly's title -- זו הדרך הוא שבועון) -- in-pack trail-conditions.can-we-return-the-same-way (באותה דרך -- the feminine אותה);was=text זה הדרך אל {}? -- text_alt זֶה הַדֶּרֶךְ אֶל {}? -- ze hadérekh el {}? (the masculine demonstrative as the subject pointing at the feminine דרך);rule=a demonstrative before the noun it points at agrees with it in gender -- זו (holam male -- BGN zo as in the pack's איזו éyzo);row-corrections-v17;ipa=bgn
 hiking-parks.where-is-the-trailhead,איפה תחילת השביל?,אֵיפֹה תְּחִילַת הַשְּׁבִיל?,éyfo teẖilat hashvil?,ˈejfo texilˈat haʃvˈil,where does the trail start?,,2,he-agent-v1;ipa=bgn
-hiking-parks.how-long-to-the-summit,כמה זמן לפסגה?,כַּמָּה זְמַן לַפִּסְגָּה?,káma zeman lapisga?,kˈama zemˈan lapisɡˈa,how much time to the summit?,,2,he-agent-v1;ipa=bgn
-hiking-parks.how-long-to-the-viewpoint,כמה זמן לתצפית?,כַּמָּה זְמַן לַתַּצְפִּית?,káma zeman latatspit?,kˈama zemˈan latatspˈit,how much time to the viewpoint?,,2,he-agent-v1;ipa=bgn
+hiking-parks.how-long-to-the-summit,כמה זמן לפסגה?,כַּמָּה זְמַן לַפִּסְגָּה?,káma zman lapisga?,kˈama zmˈan lapisɡˈa,how much time to the summit?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
+hiking-parks.how-long-to-the-viewpoint,כמה זמן לתצפית?,כַּמָּה זְמַן לַתַּצְפִּית?,káma zman latatspit?,kˈama zmˈan latatspˈit,how much time to the viewpoint?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
 hiking-parks.which-route-is-easier,איזה מסלול יותר קל?,אֵיזֶה מַסְלוּל יוֹתֵר קַל?,éyze maslul yoter qal?,ˈejze maslˈul jotˈeʁ kˈal,which route is easier?,,2,he-agent-v1;ipa=bgn
 hiking-parks.is-this-trail-suitable-for-beginners,השביל הזה מתאים למתחילים?,הַשְּׁבִיל הַזֶּה מַתְאִים לְמַתְחִילִים?,hashvil haze mat’im lematẖilim?,haʃvˈil hazˈe matˈim lematxilˈim,is this trail suitable for beginners?,,2,he-agent-v1;ipa=bgn
-trail-conditions.how-long-is-the-full-route,כמה זמן כל המסלול?,כַּמָּה זְמַן כׇּל הַמַּסְלוּל?,káma zeman kol hamaslul?,kˈama zemˈan kˈol hamaslˈul,how much time is the whole route?,,2,he-agent-v1;ipa=bgn
+trail-conditions.how-long-is-the-full-route,כמה זמן כל המסלול?,כַּמָּה זְמַן כׇּל הַמַּסְלוּל?,káma zman kol hamaslul?,kˈama zmˈan kˈol hamaslˈul,how much time is the whole route?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
 trail-conditions.can-we-return-the-same-way,אפשר לחזור באותה דרך?,אֶפְשָׁר לַחֲזוֹר בְּאוֹתָהּ דֶּרֶךְ?,efshar laẖazor beotah dérekh?,efʃˈaʁ laxazˈoʁ beotˈah dˈeʁex,can one return by the same way?,,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (ברוב המקרים תנועת o תסומן באות ו' כולל אות המנוקדת בחולם חסר למשל: בוקר ישמור);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
 trail-conditions.can-we-return-before-dark,אפשר לחזור לפני החשכה?,אֶפְשָׁר לַחֲזוֹר לִפְנֵי הַחֲשֵׁכָה?,efshar laẖazor lifney haẖashekha?,efʃˈaʁ laxazˈoʁ lifnˈej haxaʃexˈa,can one return before the dark?,,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (ברוב המקרים תנועת o תסומן באות ו' כולל אות המנוקדת בחולם חסר למשל: בוקר ישמור);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
 trail-conditions.is-the-trail-open,השביל פתוח?,הַשְּׁבִיל פָּתוּחַ?,hashvil patúaẖ?,haʃvˈil patˈuax,is the trail open?,,2,he-agent-v1;ipa=bgn
 trail-conditions.is-the-route-steep,המסלול תלול?,הַמַּסְלוּל תָּלוּל?,hamaslul talul?,hamaslˈul talˈul,is the route steep?,,2,he-agent-v1;ipa=bgn
 trail-conditions.is-the-path-slippery,השביל חלקלק?,הַשְּׁבִיל חֲלַקְלַק?,hashvil ẖalaqlaq?,haʃvˈil xalaklˈak,is the trail slippery?,,2,he-agent-v1;ipa=bgn
-trail-transport.how-long-is-the-queue,כמה זמן התור?,כַּמָּה זְמַן הַתּוֹר?,káma zeman hator?,kˈama zemˈan hatˈoʁ,how long is the queue?,,2,he-agent-v1;ipa=bgn
+trail-transport.how-long-is-the-queue,כמה זמן התור?,כַּמָּה זְמַן הַתּוֹר?,káma zman hator?,kˈama zmˈan hatˈoʁ,how long is the queue?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
 trail-transport.what-time-is-the-last-shuttle,באיזו שעה ההיסע האחרון?,בְּאֵיזוֹ שָׁעָה הַהֶיסֵּעַ הָאַחֲרוֹן?,be’éyzo sha‘a haheyséa‘ ha’aẖaron?,beˈejzo ʃaˈa hahejsˈea haaxaʁˈon,at what hour is the last shuttle?,,2,he-agent-v1;ipa=bgn
 trail-transport.when-does-the-cableway-stop,מתי הרכבל מפסיק?,מָתַי הָרַכֶּבֶל מַפְסִיק?,matay harakével mafsiq?,matˈaj haʁakˈevel mafsˈik,when does the cable car stop?,,2,he-agent-v1;ipa=bgn
 trail-transport.where-can-we-buy-water,איפה אפשר לקנות מים?,אֵיפֹה אֶפְשָׁר לִקְנוֹת מַיִם?,éyfo efshar liqnot máyim?,ˈejfo efʃˈaʁ liknˈot mˈajim,where is it possible to buy water?,,2,he-agent-v1;ipa=bgn
 trail-transport.where-can-we-refill-water,איפה אפשר למלא מים?,אֵיפֹה אֶפְשָׁר לְמַלֵּא מַיִם?,éyfo efshar lemale máyim?,ˈejfo efʃˈaʁ lemalˈe mˈajim,where is it possible to fill water?,,2,he-agent-v1;ipa=bgn
 trail-transport.is-there-cell-signal-here,יש כאן קליטה?,יֵשׁ כָּאן קְלִיטָה?,yesh kan qelita?,jˈeʃ kˈan kelitˈa,is there reception here?,"qelita, the reception of a signal; the old row's qélet is ""input""",2,he-agent-v1;fix=Academy terms DB טלפונאות 1957 / רדיו 1938 / קשר ואלקטרוניקה 1970 (קְלִיטָה קליטה reception);fix=Academy terms DB טכנולוגיית המידע 2002 (קֶלֶט קלט input);roman=tmp/lang/he/bgn.py;rule=word-for-the-concept;row-corrections-v7;ipa=bgn
 trail-transport.do-you-have-a-map,יש מפה?,יֵשׁ מַפָּה?,yesh mapa?,jˈeʃ mapˈa,is there a map?,,2,he-agent-v1;ipa=bgn
-trail-transport.how-long-is-the-wait,כמה זמן מחכים?,כַּמָּה זְמַן מְחַכִּים?,káma zeman meẖakim?,kˈama zemˈan mexakˈim,how long does one wait?,,2,he-agent-v1;ipa=bgn
+trail-transport.how-long-is-the-wait,כמה זמן מחכים?,כַּמָּה זְמַן מְחַכִּים?,káma zman meẖakim?,kˈama zmˈan mexakˈim,how long does one wait?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
 trail-warnings.open,פתוח,פָּתוּחַ,patúaẖ,patˈuax,,,2,he-agent-v1;ipa=bgn
 trail-warnings.closed,סגור,סָגוּר,sagur,saɡˈuʁ,,,2,he-agent-v1;ipa=bgn
 trail-warnings.maintenance,תחזוקה,תַּחֲזוּקָה,taẖazuqa,taxazukˈa,maintenance,,2,he-agent-v1;ipa=bgn
@@ -55,7 +55,7 @@ trail-warnings.caution-slippery,"זהירות, מחליק","זְהִירוּת, 
 trail-warnings.danger,סכנה,סַכָּנָה,sakana,sakanˈa,,,2,he-agent-v1;ipa=bgn
 trail-warnings.beware-falling-rocks,"זהירות, נפילת אבנים","זְהִירוּת, נְפִילַת אֲבָנִים","zehirut, nefilat avanim","zehiʁˈut, nefilˈat avanˈim","caution, falling stones",,2,he-agent-v1;ipa=bgn
 trail-warnings.first-aid-station,תחנת עזרה ראשונה,תַּחֲנַת עֶזְרָה רִאשׁוֹנָה,taẖanat ‘ezra rishona,taxanˈat ezʁˈa ʁiʃonˈa,first-aid station,,2,he-agent-v1;ipa=bgn
-trail-warnings.service-suspended,השירות מופסק,הַשֵּׁירוּת מוּפְסָק,hasheyrut mufsaq,haʃejʁˈut mufsˈak,the service is suspended,,2,he-agent-v1;ipa=bgn
+trail-warnings.service-suspended,השירות מופסק,הַשֵּׁירוּת מוּפְסָק,hasherut mufsaq,haʃeʁˈut mufsˈak,the service is suspended,,2,he-agent-v1;roman=https://www.pealim.com/dict/6200-sherut/;ipa=bgn
 trail-landmarks.trail-marker,סימון שביל,סִימּוּן שְׁבִיל,simun shevil,simˈun ʃevˈil,trail marking,coloured stripes here,2,he-agent-v1;ipa=bgn
 trail-landmarks.fork-junction,צומת,צוֹמֶת,tsómet,tsˈomet,junction,,2,he-agent-v1;ipa=bgn
 trail-landmarks.boardwalk-cliff-path,שביל תלוי,שְׁבִיל תָּלוּי,shevil taluy,ʃevˈil talˈuj,hanging path,,2,he-agent-v1;ipa=bgn
@@ -65,5 +65,5 @@ trail-landmarks.elevation,גובה,גּוֹבַה,góva,ɡˈova,height,,2,he-age
 trail-landmarks.sunset,שקיעה,שְׁקִיעָה,sheqi‘a,ʃekiˈa,sunset,,2,he-agent-v1;ipa=bgn
 trail-landmarks.water-point,נקודת מים,נְקוּדַּת מַיִם,nequdat máyim,nekudˈat mˈajim,water point,,2,he-agent-v1;ipa=bgn
 outdoors.can-we-camp-here,אפשר להקים כאן אוהל?,אֶפְשָׁר לְהָקִים כָּאן אוֹהֶל?,efshar lehaqim kan ohel?,efʃˈaʁ lehakˈim kˈan ohˈel,,,2,he-agent-v1;ipa=bgn
-outdoors.is-it-safe-to-swim-here,בטוח לשחות כאן?,בָּטוּח לִשְׂחוֹת כָּאן?,batuakh lisẖot kan?,batuˈax lisxˈot kˈan,,,2,he-agent-v1;ipa=bgn
+outdoors.is-it-safe-to-swim-here,בטוח לשחות כאן?,בָּטוּחַ לִשְׂחוֹת כָּאן?,batúaẖ lisẖot kan?,batˈuax lisxˈot kˈan,,,2,he-agent-v1;roman=https://www.pealim.com/dict/3599-batuach/;ipa=bgn
 outdoors.are-there-dangerous-animals-here,יש כאן חיות מסוכנות?,יֵשׁ כָּאן חַיּוֹת מְסוּכָּנוֹת?,yesh kan khayot mesukanot?,jˈeʃ kˈan xajˈot mesukanˈot,,,2,he-agent-v1;ipa=bgn

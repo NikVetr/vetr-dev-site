@@ -40,43 +40,43 @@ atm-cash.bank,בנק,בַּנְק,banq,bˈank,,,2,he-agent-v1;ipa=bgn
 atm-cash.money-exchange,המרת מטבע,הַמְרַת מַטְבֵּעַ,hamrat matbéa‘,hamʁˈat matbˈea,currency conversion,,2,he-agent-v1;ipa=bgn
 atm-cash.pin,קוד סודי,קוֹד סוֹדִי,qod sodi,kˈod sodˈi,secret code,,2,he-agent-v1;ipa=bgn
 numbers-money.shekel,שקל,שֶׁקֶל,shéqel,ʃˈekel,shekel,"₪, formally the new shekel",2,he-agent-v1;ipa=bgn
-numbers-money.shekel-symbol,₪,₪,sheqel,ʃekˈel,the symbol on a price tag,,2,he-agent-v1;ipa=bgn
+numbers-money.shekel-symbol,₪,₪,shéqel,ʃˈekel,the symbol on a price tag,,2,he-agent-v1;roman=https://www.pealim.com/dict/6087-shekel/;ipa=bgn
 numbers-money.li-ng,שתיים + מילת מניין,שְׁתַּיִים + מִילַּת מִנְיָין,shetáyim + milat minyan,ʃetˈajim,two + a counting word,,2,he-gloss-v1;ipa=bgn
 numbers-money.yu-n,יואן,יוּאָן,yu’an,juˈan,,,2,he-gloss-v1;ipa=bgn
 numbers-money.ku-i,יואן בדיבור,יוּאָן בַּדִּיבּוּר,yu’an badibur,juˈan badibˈuʁ,yuan in speech,,2,he-gloss-v1;ipa=bgn
 numbers-money.2-items,שני פריטים,שְׁנֵי פְּרִיטִים,sheney peritim,ʃenˈej peʁitˈim,two items,,2,he-gloss-v1;ipa=bgn
 numbers-money.yen,ין,יֵן,yen,jˈen,,,2,he-gloss-v1;ipa=bgn
-numbers-money.yen-symbol,סמל הין,סֵמֶל הַיֵּן,semel hayen,semˈel hajˈen,the yen symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.yen-symbol,סמל הין,סֵמֶל הַיֵּן,sémel hayen,sˈemel hajˈen,the yen symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.won,וון,ווֹן,on,ˈon,,,2,he-gloss-v1;ipa=bgn
-numbers-money.won-symbol,סמל הוון,סֵמֶל הַווֹן,semel havon,semˈel havˈon,the won symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.won-symbol,סמל הוון,סֵמֶל הַווֹן,sémel havon,sˈemel havˈon,the won symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.euro,יורו,יוּרוֹ,yuro,juʁˈo,,,2,he-gloss-v1;ipa=bgn
-numbers-money.euro-symbol,סמל היורו,סֵמֶל הַיּוּרוֹ,semel hayuro,semˈel hajuʁˈo,the euro symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.euro-symbol,סמל היורו,סֵמֶל הַיּוּרוֹ,sémel hayuro,sˈemel hajuʁˈo,the euro symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.lira,לירה,לִירָה,lira,liʁˈa,,,2,he-gloss-v1;ipa=bgn
-numbers-money.lira-symbol,סמל הלירה,סֵמֶל הַלִּירָה,semel halira,semˈel haliʁˈa,the lira symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.lira-symbol,סמל הלירה,סֵמֶל הַלִּירָה,sémel halira,sˈemel haliʁˈa,the lira symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.dong,דונג,דוֹנְג,dong,dˈonɡ,,,2,he-gloss-v1;ipa=bgn
-numbers-money.dong-symbol,סמל הדונג,סֵמֶל הַדּוֹנְג,semel hadong,semˈel hadˈonɡ,the dong symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.dong-symbol,סמל הדונג,סֵמֶל הַדּוֹנְג,sémel hadong,sˈemel hadˈonɡ,the dong symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.ruble,רובל,רוּבְּל,rubl,ʁˈubl,,,2,he-gloss-v1;ipa=bgn
-numbers-money.ruble-symbol,סמל הרובל,סֵמֶל הָרוּבְּל,semel harubl,semˈel haʁˈubl,the ruble symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.ruble-symbol,סמל הרובל,סֵמֶל הָרוּבְּל,sémel harubl,sˈemel haʁˈubl,the ruble symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.rupiah,רופיה,רוּפִּיָּה,rupiya,ʁupijˈa,,,2,he-gloss-v1;ipa=bgn
-numbers-money.rupiah-symbol,סמל הרופיה,סֵמֶל הָרוּפִּיָּה,semel harupiya,semˈel haʁupijˈa,the rupiah symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.rupiah-symbol,סמל הרופיה,סֵמֶל הָרוּפִּיָּה,sémel harupiya,sˈemel haʁupijˈa,the rupiah symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.shilling,שילינג,שִׁילִינְג,shiling,ʃilˈinɡ,,,2,he-gloss-v1;ipa=bgn
-numbers-money.shilling-symbol,סמל השילינג,סֵמֶל הַשִּׁילִינְג,semel hashiling,semˈel haʃilˈinɡ,the shilling symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.shilling-symbol,סמל השילינג,סֵמֶל הַשִּׁילִינְג,sémel hashiling,sˈemel haʃilˈinɡ,the shilling symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.baht,באט,בָּאט,bat,bˈat,,,2,he-gloss-v1;ipa=bgn
-numbers-money.baht-symbol,סמל הבאט,סֵמֶל הַבָּאט,semel habat,semˈel habˈat,the baht symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.baht-symbol,סמל הבאט,סֵמֶל הַבָּאט,sémel habat,sˈemel habˈat,the baht symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.forint,פורינט,פוֹרִינְט,forint,foʁˈint,,,2,he-gloss-v1;ipa=bgn
-numbers-money.forint-symbol,סמל הפורינט,סֵמֶל הַפּוֹרִינְט,semel haporint,semˈel hapoʁˈint,the forint symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.forint-symbol,סמל הפורינט,סֵמֶל הַפּוֹרִינְט,sémel haporint,sˈemel hapoʁˈint,the forint symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.rupee,רופי,רוּפִּי,rupi,ʁupˈi,,,2,he-gloss-v1;ipa=bgn
-numbers-money.rupee-symbol,סמל הרופי,סֵמֶל הָרוּפִּי,semel harupi,semˈel haʁupˈi,the rupee symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.rupee-symbol,סמל הרופי,סֵמֶל הָרוּפִּי,sémel harupi,sˈemel haʁupˈi,the rupee symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.dollar,דולר,דוֹלָר,dolar,dolˈaʁ,,,2,he-gloss-v1;ipa=bgn
-numbers-money.dollar-symbol,סמל הדולר,סֵמֶל הַדּוֹלָר,semel hadolar,semˈel hadolˈaʁ,the dollar symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.dollar-symbol,סמל הדולר,סֵמֶל הַדּוֹלָר,sémel hadolar,sˈemel hadolˈaʁ,the dollar symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.pound,פאונד,פָּאונְד,pavnd,pˈavnd,,,2,he-gloss-v1;ipa=bgn
-numbers-money.pound-symbol,סמל הפאונד,סֵמֶל הַפָּאונְד,semel hapavnd,semˈel hapˈavnd,the pound symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.pound-symbol,סמל הפאונד,סֵמֶל הַפָּאונְד,sémel hapavnd,sˈemel hapˈavnd,the pound symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.franc,פרנק,פְרַנְק,feranq,feʁˈank,,,2,he-gloss-v1;ipa=bgn
-numbers-money.franc-symbol,סמל הפרנק,סֵמֶל הַפְרַנְק,semel hafranq,semˈel hafʁˈank,the franc symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.franc-symbol,סמל הפרנק,סֵמֶל הַפְרַנְק,sémel hafranq,sˈemel hafʁˈank,the franc symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.peso,פסו,פֶּסוֹ,peso,pesˈo,,,2,he-gloss-v1;ipa=bgn
-numbers-money.peso-symbol,סמל הפסו,סֵמֶל הַפֶּסוֹ,semel hapeso,semˈel hapesˈo,the peso symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.peso-symbol,סמל הפסו,סֵמֶל הַפֶּסוֹ,sémel hapeso,sˈemel hapesˈo,the peso symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.real,ריאל,רֵיאָל,rey’al,ʁejˈal,,,2,he-gloss-v1;ipa=bgn
-numbers-money.real-symbol,סמל הריאל,סֵמֶל הָרֵיאָל,semel harey’al,semˈel haʁejˈal,the real symbol,,2,he-gloss-v1;ipa=bgn
+numbers-money.real-symbol,סמל הריאל,סֵמֶל הָרֵיאָל,sémel harey’al,sˈemel haʁejˈal,the real symbol,,2,he-gloss-v1;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.local-currency,מטבע מקומי,מַטְבֵּעַ מְקוֹמִי,matbéa‘ meqomi,matbˈea mekomˈi,local currency,,2,he-gloss-v1;ipa=bgn
 numbers-money.lakh,מאה אלף,מֵאָה אֶלֶף,me’a élef,meˈa ˈelef,a hundred thousand,,2,he-gloss-v1;ipa=bgn
 numbers-money.crore,עשרה מיליון,עֲשָׂרָה מִילְיוֹן,‘asara milyon,asaʁˈa miljˈon,ten million,,2,he-gloss-v1;ipa=bgn
@@ -104,13 +104,13 @@ numbers-money.naira-symbol,נאירה ניגרי (סמל),,naira nigeri,naiʁˈa
 numbers-money.riel,ריל,,ril,ʁˈil,,,2,gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
 numbers-money.riel-symbol,ריל (סמל),,ril,ʁˈil,,,2,gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
 numbers-money.dram,דראם,,dram,dʁˈam,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
-numbers-money.dram-symbol,דראם (סמל),,dram (semel),dʁˈam,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
+numbers-money.dram-symbol,דראם (סמל),,dram (sémel),dʁˈam,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.lari,לארי,,lari,laʁˈi,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
-numbers-money.lari-symbol,לארי (סמל),,lari (semel),laʁˈi,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
+numbers-money.lari-symbol,לארי (סמל),,lari (sémel),laʁˈi,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.kip,קיפ,,kip,kˈip,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
-numbers-money.kip-symbol,קיפ (סמל),,kip (semel),kˈip,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
+numbers-money.kip-symbol,קיפ (סמל),,kip (sémel),kˈip,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.taka,טאקה,,takah,takˈah,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
-numbers-money.taka-symbol,טאקה (סמל),,takah (semel),takˈah,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
+numbers-money.taka-symbol,טאקה (סמל),,takah (sémel),takˈah,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.pakistani-rupee,רופי פקיסטני,,rupi paqistani,ʁupˈi pakistanˈi,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
-numbers-money.pakistani-rupee-symbol,רופי פקיסטני (סמל),,rupi paqistani (semel),ʁupˈi pakistanˈi,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn
+numbers-money.pakistani-rupee-symbol,רופי פקיסטני (סמל),,rupi paqistani (sémel),ʁupˈi pakistanˈi,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;roman=https://www.pealim.com/dict/6101-semel/;ipa=bgn
 numbers-money.som,סום,,sum,sˈum,,,2,currency-gap-v1;gloss-only;scoped-away;name of the currency in this language;cldr;ipa=bgn

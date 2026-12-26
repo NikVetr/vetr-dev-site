@@ -2,12 +2,12 @@ concept_id,text,text_alt,romanization_bgn,ipa,literal,note,confidence,provenance
 directions.where-is,איפה {}?,אֵיפֹה {}?,éyfo {}?,ˈejfo {},where is {}?,,2,he-agent-v1;ipa=bgn
 directions.how-do-i-get-to,איך מגיעים אל {}?,אֵיךְ מַגִּיעִים אֶל {}?,eykh magi‘im el {}?,ˈejx maɡiˈim ˈel {},how does one get to {}?,,2,he-agent-v1;ipa=bgn
 directions.is-it-far,זה רחוק?,זֶה רָחוֹק?,ze raẖoq?,zˈe ʁaxˈok,is it far?,,2,he-agent-v1;ipa=bgn
-directions.how-long-on-foot,כמה זמן ברגל?,כַּמָּה זְמַן בְּרֶגֶל?,káma zeman beregel?,kˈama zemˈan beʁeɡˈel,how much time on foot?,,2,he-agent-v1;ipa=bgn
+directions.how-long-on-foot,כמה זמן ברגל?,כַּמָּה זְמַן בְּרֶגֶל?,káma zman berégel?,kˈama zmˈan beʁˈeɡel,how much time on foot?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3055-zman/;roman=https://www.pealim.com/dict/3168-regel/;ipa=bgn
 directions.please-show-me-on-the-map,אפשר להראות לי במפה?,אֶפְשָׁר לְהַרְאוֹת לִי בַּמַּפָּה?,efshar leharot li bamapa?,efʃˈaʁ lehaʁˈot lˈi bamapˈa,can you show me on the map?,,2,he-agent-v1;ipa=bgn
 directions.where-is-the-nearest,איפה יש {} בסביבה?,אֵיפֹה יֵשׁ {} בַּסְּבִיבָה?,éyfo yesh {} basviva?,ˈejfo jˈeʃ {} basvivˈa,where is there {} in the vicinity?,,2,he-agent-v1;ipa=bgn
 directions.where-am-i,איפה אני נמצא?,אֵיפֹה אֲנִי נִמְצָא?,éyfo ani nimtsa?,ˈejfo anˈi nimtsˈa,where am I located?,,2,he-agent-v1;ipa=bgn
 directions.which-way,לאיזה כיוון?,לְאֵיזֶה כִּיווּן?,le’éyze kiun?,leˈejze kiˈun,in which direction?,,2,he-agent-v1;ipa=bgn
-directions.can-i-walk-there,אפשר להגיע לשם ברגל?,אֶפְשָׁר לְהַגִּיעַ לְשָׁם בְּרֶגֶל?,efshar lehagía‘ lesham beregel?,efʃˈaʁ lehaɡˈia leʃˈam beʁeɡˈel,is it possible to get there on foot?,,2,he-agent-v1;ipa=bgn
+directions.can-i-walk-there,אפשר להגיע לשם ברגל?,אֶפְשָׁר לְהַגִּיעַ לְשָׁם בְּרֶגֶל?,efshar lehagía‘ lesham berégel?,efʃˈaʁ lehaɡˈia leʃˈam beʁˈeɡel,is it possible to get there on foot?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3168-regel/;ipa=bgn
 directions.how-far-is-it,כמה רחוק זה?,כַּמָּה רָחוֹק זֶה?,káma raẖoq ze?,kˈama ʁaxˈok zˈe,how far is it?,,2,he-agent-v1;ipa=bgn
 directions.which-exit,איזו יציאה?,אֵיזוֹ יְצִיאָה?,éyzo yetsi’a?,ˈejzo jetsiˈa,which exit?,,2,he-agent-v1;ipa=bgn
 directions.can-you-show-me-the-way,אפשר להראות לי את הדרך?,אֶפְשָׁר לְהַרְאוֹת לִי אֶת הַדֶּרֶךְ?,efshar leharot li et hadérekh?,efʃˈaʁ lehaʁˈot lˈi ˈet hadˈeʁex,can you show me the way?,,2,he-agent-v1;ipa=bgn
@@ -50,7 +50,7 @@ transit-rides.do-i-need-to-validate,צריך להעביר את הכרטיס במ
 place-words.visitor-center,מרכז מבקרים,מֶרְכַּז מְבַקְּרִים,merkaz mevaqrim,meʁkˈaz mevakʁˈim,visitors' centre,,2,he-agent-v1;ipa=bgn
 place-words.railway-station,תחנת רכבת,תַּחֲנַת רַכֶּבֶת,taẖanat rakévet,taxanˈat ʁakˈevet,train station,,2,he-agent-v1;ipa=bgn
 place-words.airport,נמל תעופה,נְמַל תְּעוּפָה,nemal te‘ufa,nemˈal teufˈa,airport,,2,he-agent-v1;ipa=bgn
-place-words.service-desk,דלפק שירות,דֶּלְפַּק שֵׁירוּת,delpaq sheyrut,delpˈak ʃejʁˈut,service counter,,2,he-agent-v1;ipa=bgn
+place-words.service-desk,דלפק שירות,דֶּלְפַּק שֵׁירוּת,delpaq sherut,delpˈak ʃeʁˈut,service counter,,2,he-agent-v1;roman=https://www.pealim.com/dict/6200-sherut/;ipa=bgn
 place-words.bus-stop,תחנת אוטובוס,תַּחֲנַת אוֹטוֹבּוּס,taẖanat ótobus,taxanˈat ˈotobus,bus stop,,2,he-agent-v1;ipa=bgn
 place-words.luggage-storage,שמירת מזוודות,שְׁמִירַת מִזְוָודוֹת,shemirat mizvadot,ʃemiʁˈat mizvadˈot,keeping of suitcases,,2,he-agent-v1;ipa=bgn
 place-words.tourist-spot-sightseeing-area,אתר תיירות,אֲתַר תַּיָּירוּת,atar tayarut,atˈaʁ tajaʁˈut,tourism site,,2,he-agent-v1;ipa=bgn
@@ -67,7 +67,7 @@ border-customs.i-am-in-transit,אני במעבר,אֲנִי בְּמַעֲבָר
 border-customs.i-have-in-cash,יש לי {} במזומן,יֵשׁ לִי {} בִּמְזוּמָּן,yesh li {} bimzuman,jˈeʃ lˈi {} bimzumˈan,I have {} in cash,,2,he-agent-v1;ipa=bgn
 border-customs.this-is-a-gift,זה מתנה,זֶה מַתָּנָה,ze matana,zˈe matanˈa,this is a gift,,2,he-agent-v1;ipa=bgn
 border-customs.where-do-i-collect-my-baggage,איפה אוספים את המזוודות?,אֵיפֹה אוֹסְפִים אֶת הַמִּזְוָודוֹת?,éyfo osfim et hamizvadot?,ˈejfo osfˈim ˈet hamizvadˈot,where does one collect the suitcases?,,2,he-agent-v1;ipa=bgn
-border-customs.how-long-may-i-stay,כמה זמן מותר לי להישאר?,כַּמָּה זְמַן מוּתָּר לִי לְהִישָּׁאֵר?,káma zeman mutar li lehisha’er?,kˈama zemˈan mutˈaʁ lˈi lehiʃaˈeʁ,how long am I permitted to stay?,,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (כל תנועת u תסומן באות ו' כולל אות המנוקדת בקובוץ);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
+border-customs.how-long-may-i-stay,כמה זמן מותר לי להישאר?,כַּמָּה זְמַן מוּתָּר לִי לְהִישָּׁאֵר?,káma zman mutar li lehisha’er?,kˈama zmˈan mutˈaʁ lˈi lehiʃaˈeʁ,how long am I permitted to stay?,,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (כל תנועת u תסומן באות ו' כולל אות המנוקדת בקובוץ);rule=academy-full-spelling;row-corrections-v7;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
 border-customs.i-have-a-connecting-flight,יש לי טיסת המשך,יֵשׁ לִי טִיסַת הֶמְשֵׁךְ,yesh li tisat hemshekh,jˈeʃ lˈi tisˈat hemʃˈex,I have a continuing flight,,2,he-agent-v1;ipa=bgn
 border-customs.may-i-have-an-entry-stamp,אפשר לקבל חותמת כניסה?,אֶפְשָׁר לְקַבֵּל חוֹתֶמֶת כְּנִיסָה?,efshar leqabel ẖotémet kenisa?,efʃˈaʁ lekabˈel xotˈemet kenisˈa,may I have an entry stamp?,,2,he-agent-v1;ipa=bgn
 border-customs.visa,ויזה,וִיזָה,víza,vˈiza,,,2,he-agent-v1;ipa=bgn
@@ -112,24 +112,24 @@ common-signs.open-operating,פתוח,פָּתוּחַ,patúaẖ,patˈuax,open,,2
 common-signs.closed,סגור,סָגוּר,sagur,saɡˈuʁ,closed,,2,he-agent-v1;ipa=bgn
 common-signs.stopped-stop,עצור,עֲצוֹר,‘atsor,atsˈoʁ,stop,,2,he-agent-v1;ipa=bgn
 rail-station-words.fare,דמי נסיעה,דְּמֵי נְסִיעָה,demey nesi‘a,demˈej nesiˈa,travel fee,,2,he-agent-v1;ipa=bgn
-taxi.please-get-me-there-in-time-for-the-shinkansen,צריך להגיע בזמן לרכבת השינקנסן,צָרִיךְ לְהַגִּיעַ בִּזְמַן לְרַכֶּבֶת הַשִּׁינְקַנְסֶן,tsarikh lehagía‘ bizman lerakevet hashinqansen,tsaʁˈix lehaɡˈia bizmˈan leʁakevˈet haʃinkansˈen,in time for the Shinkansen,,2,he-gloss-v1;ipa=bgn
+taxi.please-get-me-there-in-time-for-the-shinkansen,צריך להגיע בזמן לרכבת השינקנסן,צָרִיךְ לְהַגִּיעַ בִּזְמַן לְרַכֶּבֶת הַשִּׁינְקַנְסֶן,tsarikh lehagía‘ bizman lerakévet hashinqansen,tsaʁˈix lehaɡˈia bizmˈan leʁakˈevet haʃinkansˈen,in time for the Shinkansen,,2,he-gloss-v1;roman=https://www.pealim.com/dict/3300-rakevet/;ipa=bgn
 taxi.could-you-make-it-colder,אפשר להעלות את המזגן?,אֶפְשָׁר לְהַעֲלוֹת אֶת הַמַּזְגָּן?,efshar leha‘alot et hamazgan?,efʃˈaʁ lehaalˈot ˈet hamazɡˈan,turn up the air conditioning,,2,he-agent-v1;ipa=bgn
 taxi.could-you-make-it-warmer,אפשר להוריד את המזגן?,אֶפְשָׁר לְהוֹרִיד אֶת הַמַּזְגָּן?,efshar lehorid et hamazgan?,efʃˈaʁ lehoʁˈid ˈet hamazɡˈan,turn down the air conditioning,,2,he-agent-v1;ipa=bgn
 taxi.may-i-open-the-window,אפשר לפתוח את החלון?,אֶפְשָׁר לִפְתּוֹחַ אֶת הַחַלּוֹן?,efshar liftóaẖ et haẖalon?,efʃˈaʁ liftˈoax ˈet haxalˈon,may I open the window?,,2,he-agent-v1;ipa=bgn
 place-words.scenic-area,אתר נוף,אֲתַר נוֹף,atar nof,atˈaʁ nˈof,scenic site,,2,he-gloss-v1;ipa=bgn
-rail-station-words.maglev,רכבת מרחפת,רַכֶּבֶת מְרַחֶפֶת,rakévet meraẖefet,ʁakˈevet meʁaxefˈet,levitating train,,2,he-gloss-v1;ipa=bgn
+rail-station-words.maglev,רכבת מרחפת,רַכֶּבֶת מְרַחֶפֶת,rakévet meraẖéfet,ʁakˈevet meʁaxˈefet,levitating train,,2,he-gloss-v1;roman=https://www.pealim.com/dict/2020-lerachef/;ipa=bgn
 common-signs.pork-code,קודים לחזיר על שלטים,קוֹדִים לְחֲזִיר עַל שְׁלָטִים,qodim leẖazir ‘al shelatim,kodˈim lexazˈiʁ ˈal ʃelatˈim,pork codes on signs,,2,he-gloss-v1;ipa=bgn
 transit-rides.where-do-i-pay-the-fare,איפה משלמים את דמי הנסיעה?,אֵיפֹה מְשַׁלְּמִים אֶת דְּמֵי הַנְּסִיעָה?,éyfo meshalmim et demey hanesi‘a?,ˈejfo meʃalmˈim ˈet demˈej hanesiˈa,where does one pay the travel fee?,,2,translator-requests-v1;in-pack-neighbour;ipa=bgn
 air-travel.where-is-check-in,איפה הצ׳ק-אין?,אֵיפֹה הַצֶ׳ק-אִין?,éyfo ha-čeq-in?,ˈejfo hatʃekˈin,,,2,he-agent-v1;fix=he.wikipedia גרש rev 41899439 (גרש (׳) הוא סימן פיסוק בעברית ... הגרש דומה במראהו למירכה בודדת ולאפוסטרוף);in-pack-neighbour=hotel-requests.what-time-is-check-out (הַצֶ׳ק-אַאוּט);rule=geresh-not-apostrophe;row-corrections-v7;ipa=bgn
-air-travel.which-gate,איזה שער?,אֵיזֶה שַׁעַר?,éyze sha‘ar?,ˈejze ʃaˈaʁ,,,2,he-agent-v1;ipa=bgn
+air-travel.which-gate,איזה שער?,אֵיזֶה שַׁעַר?,éyze shá‘ar?,ˈejze ʃˈaaʁ,,,2,he-agent-v1;roman=https://www.pealim.com/dict/2683-shaar/;ipa=bgn
 air-travel.where-is-the-security-check,איפה הביקורת הביטחונית?,אֵיפֹה הַבִּיקוֹרֶת הַבִּיטְחוֹנִית?,éyfo habiqoret habitẖonit?,ˈejfo habikoʁˈet habitxonˈit,,,2,he-agent-v1;ipa=bgn
 air-travel.my-luggage-did-not-arrive,המזוודה שלי לא הגיעה,הַמִּזְוָודָה שֶׁלִּי לֹא הִגִּיעָה,hamizvada sheli lo higi‘a,hamizvadˈa ʃelˈi lˈo hiɡiˈa,,,2,he-agent-v1;ipa=bgn
 air-travel.i-would-like-a-window-seat,אפשר מקום ליד החלון?,אֶפְשָׁר מָקוֹם לְיַד הַחַלּוֹן?,efshar maqom leyad hakhalon?,efʃˈaʁ makˈom lejˈad haxalˈon,,,2,he-agent-v1;ipa=bgn
 air-travel.i-would-like-an-aisle-seat,אפשר מקום ליד המעבר?,אֶפְשָׁר מָקוֹם לְיַד הַמַּעֲבָר?,efshar maqom leyad hama‘avar?,efʃˈaʁ makˈom lejˈad hamaavˈaʁ,,,2,he-agent-v1;ipa=bgn
 hitchhiking.can-you-give-me-a-ride,אפשר לקבל טרמפ?,אֶפְשָׁר לְקַבֵּל טְרֶמְפּ?,efshar leqabel trempa?,efʃˈaʁ lekabˈel tʁempˈa,is it possible to get a ride?,"trempa (loanword) is the ordinary Hebrew word for a hitchhiked ride; phrased impersonally (may [one] receive), so it does not address the driver directly and carries no speaker gender",2,he-agent-v1;ipa=bgn
 hitchhiking.where-are-you-going,לאן נוסעים?,לְאָן נוֹסְעִים?,le’an nos‘im?,leˈan nosˈim,where is [one] going?,"the impersonal present plural, which addresses nobody, as board-answers.pay-on-board's meshalmim and directions.how-do-i-get-to's magi‘im do",2,he-agent-v1;fix=he.wikipedia תחביר עברי rev 42985368 (נושא סתמי – הפועל הבינוני הכללי: כְּלָלִי (אנחנו אתם והם וכל אחת ואחד));fix=he.wikipedia גוף (בלשנות) rev 42255256 (גוף רביעי נקרא סתמי);fix=Pealim לנסוע 1215 present m.pl. נוֹסְעִים nos'im;in-pack-frame=board-answers.pay-on-board;rule=impersonal-plural-invariant-for-gender;row-corrections-v2;ipa=bgn
-hitchhiking.i-only-need-to-go-to-the-next-town,אני צריך להגיע רק לעיר הבאה,אֲנִי צָרִיךְ לְהַגִּיעַ רַק לָעִיר הַבָּאָה,ani tsarikh lehagi‘a raq la‘ir haba’a,anˈi tsaʁˈix lehaɡiˈa ʁˈak laˈiʁ habaˈa,,,2,he-agent-v1;ipa=bgn
-hitchhiking.is-there-room-for-two,יש מקום לשניים?,יֵשׁ מָקוֹם לִשְׁנַיִים?,yesh maqom lishnayim?,jˈeʃ makˈom liʃnajˈim,,,2,he-agent-v1;ipa=bgn
-hitchhiking.i-can-pay-for-fuel,אני יכול לשלם על הדלק,אֲנִי יָכוֹל לְשַׁלֵּם עַל הַדֶּלֶק,ani yakhol leshalem al hadeleq,anˈi jaxˈol leʃalˈem ˈal hadelˈek,I can pay for the fuel,"deleq = fuel, the everyday word (also on every gas-station sign, תחנת דלק)",2,he-agent-v1;ipa=bgn
+hitchhiking.i-only-need-to-go-to-the-next-town,אני צריך להגיע רק לעיר הבאה,אֲנִי צָרִיךְ לְהַגִּיעַ רַק לָעִיר הַבָּאָה,ani tsarikh lehagía‘ raq la‘ir haba’a,anˈi tsaʁˈix lehaɡˈia ʁˈak laˈiʁ habaˈa,,,2,he-agent-v1;roman=https://www.pealim.com/dict/1141-lehagia/;ipa=bgn
+hitchhiking.is-there-room-for-two,יש מקום לשניים?,יֵשׁ מָקוֹם לִשְׁנַיִים?,yesh maqom lishnáyim?,jˈeʃ makˈom liʃnˈajim,,,2,he-agent-v1;roman=https://www.pealim.com/dict/7131-shnayim/;ipa=bgn
+hitchhiking.i-can-pay-for-fuel,אני יכול לשלם על הדלק,אֲנִי יָכוֹל לְשַׁלֵּם עַל הַדֶּלֶק,ani yakhol leshalem al hadéleq,anˈi jaxˈol leʃalˈem ˈal hadˈelek,I can pay for the fuel,"deleq = fuel, the everyday word (also on every gas-station sign, תחנת דלק)",2,he-agent-v1;roman=https://www.pealim.com/dict/3111-delek/;ipa=bgn
 hitchhiking.thank-you-for-the-ride,תודה על הטרמפ,תּוֹדָה עַל הַטְּרֶמְפּ,toda al hatrempa,todˈa ˈal hatʁempˈa,,,2,he-agent-v1;ipa=bgn
 taxi.please-turn-around,אפשר לעשות פרסה?,אֶפְשָׁר לַעֲשׂוֹת פַּרְסָה?,efshar la‘asot parsa?,efʃˈaʁ laasˈot paʁsˈa,is it possible to make a U-turn?,,2,he-agent-v1;src=Milog פרסה;in-pack-frame=taxi.please-use-the-meter;answers-audit-v1;ipa=bgn

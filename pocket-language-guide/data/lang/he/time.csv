@@ -8,7 +8,7 @@ time-scheduling.what-is-today-s-date,מה התאריך היום?,מָה הַתַ
 time-scheduling.what-day-is-it-today,איזה יום היום?,אֵיזֶה יוֹם הַיּוֹם?,éyze yom hayom?,ˈejze jˈom hajˈom,which day is it today?,,2,he-agent-v1;ipa=bgn
 time-scheduling.what-time-does-it-open,באיזו שעה פותחים?,בְּאֵיזוֹ שָׁעָה פּוֹתְחִים?,be’éyzo sha‘a potẖim?,beˈejzo ʃaˈa potxˈim,at what hour do they open?,,2,he-agent-v1;ipa=bgn
 time-scheduling.what-time-does-it-close,באיזו שעה סוגרים?,בְּאֵיזוֹ שָׁעָה סוֹגְרִים?,be’éyzo sha‘a sogrim?,beˈejzo ʃaˈa soɡʁˈim,at what hour do they close?,,2,he-agent-v1;ipa=bgn
-time-scheduling.how-long-does-it-take,כמה זמן זה לוקח?,כַּמָּה זְמַן זֶה לוֹקֵחַ?,káma zeman ze loqéaẖ?,kˈama zemˈan zˈe lokˈeax,how much time does it take?,,2,he-agent-v1;ipa=bgn
+time-scheduling.how-long-does-it-take,כמה זמן זה לוקח?,כַּמָּה זְמַן זֶה לוֹקֵחַ?,káma zman ze loqéaẖ?,kˈama zmˈan zˈe lokˈeax,how much time does it take?,,2,he-agent-v1;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
 time-words.today,היום,הַיּוֹם,hayom,hajˈom,,,2,he-agent-v1;ipa=bgn
 time-words.tomorrow,מחר,מָחָר,maẖar,maxˈaʁ,,,2,he-agent-v1;ipa=bgn
 time-words.yesterday,אתמול,אֶתְמוֹל,etmol,etmˈol,,,2,he-agent-v1;ipa=bgn

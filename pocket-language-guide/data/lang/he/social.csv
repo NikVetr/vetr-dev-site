@@ -54,7 +54,7 @@ sim-data.i-would-like-a-tourist-sim,אני רוצה כרטיס סים לתייר
 sim-data.may-i-use-your-wifi,אפשר להשתמש ב-Wi-Fi?,אֶפְשָׁר לְהִשְׁתַּמֵּשׁ בַּ-Wi-Fi?,efshar lehishtamesh ba-Wi-Fi?,efʃˈaʁ lehiʃtamˈeʃ bˈa vajˈfaj,,,2,he-agent-v1;ipa=bgn+loan
 sim-data.how-much-data-is-included,כמה ג׳יגה כלול?,כַּמָּה גִ׳יגָה כָּלוּל?,káma ǧíga kalul?,kˈama dʒˈiɡa kalˈul,how many giga are included?,,2,"he-agent-v1;fix=Academy terms DB מתמטיקה 1985 (הָיָה כָּלוּל בְּ be included in -- qamats gadol: kalul);in-pack=payment-receipt.is-tax-included (מַע״ם כָּלוּל? ma‘am kalul?);rule=qal passive participle כָּלוּל, not qamats katan;row-corrections-v8;ipa=bgn"
 sim-data.do-you-need-my-passport,צריך את הדרכון שלי?,צָרִיךְ אֶת הַדַּרְכּוֹן שֶׁלִּי?,tsarikh et hadarkon sheli?,tsaʁˈix ˈet hadaʁkˈon ʃelˈi,is my passport needed?,,2,he-agent-v1;ipa=bgn
-sim-data.how-long-is-it-valid,לכמה זמן זה בתוקף?,לְכַמָּה זְמַן זֶה בְּתוֹקֶף?,lekháma zeman ze betóqef?,lexˈama zemˈan zˈe betˈokef,for how long is it valid?,,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (ברוב המקרים תנועת o תסומן באות ו' כולל אות המנוקדת בחולם חסר למשל: בוקר ישמור);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
+sim-data.how-long-is-it-valid,לכמה זמן זה בתוקף?,לְכַמָּה זְמַן זֶה בְּתוֹקֶף?,lekháma zman ze betóqef?,lexˈama zmˈan zˈe betˈokef,for how long is it valid?,,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (ברוב המקרים תנועת o תסומן באות ו' כולל אות המנוקדת בחולם חסר למשל: בוקר ישמור);rule=academy-full-spelling;row-corrections-v7;roman=https://www.pealim.com/dict/3055-zman/;ipa=bgn
 sim-data.please-activate-it,אפשר להפעיל את זה?,אֶפְשָׁר לְהַפְעִיל אֶת זֶה?,efshar lehaf‘il et ze?,efʃˈaʁ lehafˈil ˈet zˈe,can it be activated?,,2,he-agent-v1;ipa=bgn
 sim-data.do-you-have-an-esim,יש eSIM?,יֵשׁ eSIM?,yesh eSIM?,jˈeʃ iˈsim,,,2,he-agent-v1;ipa=bgn+loan
 sim-data.my-data-is-not-working,הגלישה שלי לא עובדת,הַגְּלִישָׁה שֶׁלִּי לֹא עוֹבֶדֶת,haglisha sheli lo ‘ovédet,haɡliʃˈa ʃelˈi lˈo ovˈedet,my browsing does not work,,2,he-agent-v1;ipa=bgn
@@ -99,32 +99,32 @@ children.stroller,עגלת תינוק,עֲגָלַת תִּינוֹק,‘agalat 
 children.playground,יש גן שעשועים?,יֵשׁ גַּן שַׁעֲשׁוּעִים?,yesh gan sha‘ashu‘im?,jˈeʃ ɡˈan ʃaaʃuˈim,,,2,he-agent-v1;ipa=bgn
 communication.please-write-it-in-roman-letters,אפשר לכתוב את זה באותיות לטיניות?,אֶפְשָׁר לִכְתּוֹב אֶת זֶה בְּאוֹתִיּוֹת לָטִינִיּוֹת?,efshar likhtov et ze beotiyot latiniyot?,efʃˈaʁ lixtˈov ˈet zˈe beotijˈot latinijˈot,in Latin letters,,2,he-scope-v1;fix=he.wikipedia כתיב מלא rev 43545233 (ברוב המקרים תנועת o תסומן באות ו' כולל אות המנוקדת בחולם חסר למשל: בוקר ישמור);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
 social-basics.politeness-particles,"נימוס בתאית נשען על מילית בסוף המשפט: גבר מוסיף khrap ואישה kha. בשאלה הגבר נשאר עם khrap והאישה אומרת kha בטון עולה. השורות בכרטיס הזה נכתבו בלי המילית, כי הצורה הנכונה תלויה במי שמדבר; הוסיפו אותה בעצמכם.",,,,,,2,he-notes-v1
-board-answers.can-you-walk,אפשר ללכת ברגל?,אֶפְשָׁר לָלֶכֶת בָּרֶגֶל?,efshar lalekhet baregel?,efʃˈaʁ lalexˈet baʁeɡˈel,is it possible to walk on foot?,,2,he-agent-v1;ipa=bgn
+board-answers.can-you-walk,אפשר ללכת ברגל?,אֶפְשָׁר לָלֶכֶת בָּרֶגֶל?,efshar lalékhet barégel?,efʃˈaʁ lalˈexet baʁˈeɡel,is it possible to walk on foot?,,2,he-agent-v1;roman=https://www.pealim.com/dict/7-lalechet/;roman=https://www.pealim.com/dict/3168-regel/;ipa=bgn
 board-answers.card-or-cash,כרטיס או מזומן?,כַּרְטִיס אוֹ מְזוּמָּן?,kartis o mezuman?,kaʁtˈis ˈo mezumˈan,,,2,he-agent-v1;ipa=bgn
 board-answers.help-is-coming,העזרה בדרך,הָעֶזְרָה בַּדֶּרֶךְ,ha‘ezra baderekh,haezʁˈa badeʁˈex,the help is on the way,,2,he-agent-v1;ipa=bgn
-board-answers.how-many,כמה?,כַּמָּה?,kama?,kamˈa,,,2,he-agent-v1;ipa=bgn
+board-answers.how-many,כמה?,כַּמָּה?,káma?,kˈama,,,2,he-agent-v1;roman=https://www.pealim.com/dict/4784-kama/;ipa=bgn
 board-answers.i-am-calling-an-ambulance,אני אתקשר לאמבולנס,אֲנִי אֶתְקַשֵּׁר לְאַמְבּוּלַנְס,ani etkasher le’ambulans,anˈi etkaʃˈeʁ leambulˈans,,,2,he-agent-v1;ipa=bgn
 board-answers.i-am-calling-the-police,אני אתקשר למשטרה,אֲנִי אֶתְקַשֵּׁר לַמִּשְׁטָרָה,ani etkasher lamishtara,anˈi etkaʃˈeʁ lamiʃtaʁˈa,,,2,he-agent-v1;ipa=bgn
 board-answers.i-do-not-have-a-phone,אין לי טלפון,אֵין לִי טֶלֶפוֹן,eyn li telefon,ˈejn lˈi telefˈon,,,2,he-agent-v1;ipa=bgn
-board-answers.i-will-find-someone,אני אמצא מישהו שיכול לעזור,אֲנִי אֶמְצָא מִישֶׁהוּ שֶׁיָּכוֹל לַעֲזוֹר,ani emtsa mishehu she-yakhol la‘azor,anˈi emtsˈa miʃehˈu ʃejaxˈol laazˈoʁ,,,2,he-agent-v1;ipa=bgn
-board-answers.i-will-show-you,אני אראה את הדרך,אֲנִי אַרְאֶה אֶת הַדֶּרֶךְ,ani ar’e et haderekh,anˈi aʁˈe ˈet hadeʁˈex,,,2,he-agent-v1;ipa=bgn
+board-answers.i-will-find-someone,אני אמצא מישהו שיכול לעזור,אֲנִי אֶמְצָא מִישֶׁהוּ שֶׁיָּכוֹל לַעֲזוֹר,ani emtsa míshehu she-yakhol la‘azor,anˈi emtsˈa mˈiʃehu ʃejaxˈol laazˈoʁ,,,2,he-agent-v1;roman=https://www.pealim.com/dict/5399-mishehu/;ipa=bgn
+board-answers.i-will-show-you,אני אראה את הדרך,אֲנִי אַרְאֶה אֶת הַדֶּרֶךְ,ani ar’e et hadérekh,anˈi aʁˈe ˈet hadˈeʁex,,,2,he-agent-v1;roman=https://www.pealim.com/dict/6077-derech/;ipa=bgn
 board-answers.i-will-write-it-down,אני אכתוב את זה,אֲנִי אֶכְתּוֹב אֶת זֶה,ani ekhtov et ze,anˈi extˈov ˈet zˈe,,,2,he-agent-v1;ipa=bgn
 board-answers.it-is-closed,סגור,סָגוּר,sagur,saɡˈuʁ,,,2,he-agent-v1;ipa=bgn
 board-answers.it-is-over-there,זה שם,זֶה שָׁם,ze sham,zˈe ʃˈam,,,2,he-agent-v1;ipa=bgn
 board-answers.none-of-these,אין כאן את מה שרציתי לומר,אֵין כָּאן אֶת מָה שֶׁרָצִיתִי לוֹמַר,eyn kan et ma she-ratsiti lomar,ˈejn kˈan ˈet mˈa ʃeʁatsitˈi lomˈaʁ,,,2,he-agent-v1;ipa=bgn
 board-answers.not-possible,זה אי אפשר,זֶה אִי אֶפְשָׁר,ze i efshar,zˈe ˈi efʃˈaʁ,,,2,he-agent-v1;ipa=bgn
 board-answers.please-wait,"רגע, בבקשה","רֶגַע, בְּבַקָּשָׁה","réga‘, bevaqasha","ʁˈeɡa, bevakaʃˈa","a moment, please",,2,he-agent-v1;ipa=bgn
-board-answers.say-it-again,"עוד פעם, בבקשה?","עוֹד פַּעַם, בְּבַקָּשָׁה?","od pa‘am, bevaqasha?","ˈod paˈam, bevakaʃˈa",,,2,he-agent-v1;ipa=bgn
+board-answers.say-it-again,"עוד פעם, בבקשה?","עוֹד פַּעַם, בְּבַקָּשָׁה?","od pá‘am, bevaqasha?","ˈod pˈaam, bevakaʃˈa",,,2,he-agent-v1;roman=https://www.pealim.com/dict/6082-paam/;ipa=bgn
 board-answers.stay-here,להישאר כאן זה הכי טוב,לְהִישָּׁאֵר כָּאן זֶה הֲכִי טוֹב,lehisha’er kan ze hakhi tov,lehiʃaˈeʁ kˈan zˈe haxˈi tˈov,,,2,he-agent-v1;ipa=bgn
 board-answers.the-hospital-is-close,בית החולים קרוב,בֵּית הַחוֹלִים קָרוֹב,beyt ha-ẖolim qarov,bˈejt haxolˈim kaʁˈov,,,2,he-agent-v1;ipa=bgn
 board-answers.there-is-no-wait,"אין תור, אפשר להיכנס עכשיו","אֵין תּוֹר, אֶפְשָׁר לְהִיכָּנֵס עַכְשָׁיו","eyn tor, efshar lehikanes akhshav","ˈejn tˈoʁ, efʃˈaʁ lehikanˈes axʃˈav","there is no line, it is possible to enter now",,2,he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (ברוב המקרים תנועת i תסומן באות י' -- לא לפני שווא נח);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
 board-answers.we-do-not-have-it,אין לנו את זה,אֵין לָנוּ אֶת זֶה,eyn lanu et ze,ˈejn lanˈu ˈet zˈe,,,2,he-agent-v1;ipa=bgn
 board-answers.what-is-your-name,מה השם?,מָה הַשֵּׁם?,ma hashem?,mˈa haʃˈem,,,2,he-agent-v1;ipa=bgn
-board-answers.where-does-it-hurt,איפה כואב?,אֵיפֹה כּוֹאֵב?,eyfo ko’ev?,ejfˈo koˈev,,,2,he-agent-v1;ipa=bgn
+board-answers.where-does-it-hurt,איפה כואב?,אֵיפֹה כּוֹאֵב?,éyfo ko’ev?,ˈejfo koˈev,,,2,he-agent-v1;roman=https://www.pealim.com/dict/5805-eifo/;ipa=bgn
 kind-words.you-are-very-kind,זה אדיב מאוד!,,ze adiv meod!,zˈe adˈiv meˈod,that [is] very kind!,"'ze' (that) is the grammatically fixed neuter subject describing the act, not the addressee, so nothing here conjugates for who it is said to; the earlier draft 'kaze adiv' still read as agreeing with an implied masculine referent rather than avoiding one",2,he-agent-v1;ipa=bgn
 kind-words.thank-you-for-your-help,תודה על העזרה,,toda al ha‘ezra,todˈa ˈal haezʁˈa,thanks for the help,,2,he-agent-v1;ipa=bgn
 kind-words.this-is-delicious,זה טעים,,ze ta‘im,zˈe taˈim,this [is] tasty,,2,he-agent-v1;ipa=bgn
-kind-words.it-is-beautiful-here,כאן יפה מאוד,,kan yafeh meod,kˈan jafˈeh meˈod,here [is] very beautiful,"impersonal, about the place",2,he-agent-v1;ipa=bgn
+kind-words.it-is-beautiful-here,כאן יפה מאוד,,kan yafe meod,kˈan jafˈe meˈod,here [is] very beautiful,"impersonal, about the place",2,he-agent-v1;roman=https://www.pealim.com/dict/5168-yafe/;ipa=bgn
 kind-words.i-like-it-very-much,מצא חן בעיניי מאוד,,matsa ẖen be‘einai meod,matsˈa xˈen beeinaˈi meˈod,[it] found favour in my eyes very much,"the idiom for 'I like it', and it agrees with the impersonal subject rather than the speaker, so it needs no speaker_gender variant",2,"he-agent-v1;fix=he.wikipedia כתיב מלא rev 43545233 (י' עיצורית נכפלת כשהיא באמצע מילה או בסופה למשל: בניין הייתה בניי ... היו""ד נכפלת במילה שמיים);rule=academy-full-spelling;row-corrections-v7;ipa=bgn"
 kind-words.i-had-a-wonderful-time,היה לי זמן נהדר,,haya li zman nehedar,hajˈa lˈi zmˈan nehedˈaʁ,there was to-me a wonderful time,"existential dative, agrees with 'time' (masc.) rather than the speaker, so no speaker_gender variant either",2,he-agent-v1;ipa=bgn
 kind-words.thank-you-for-everything,תודה על הכול,,toda al ha-kol,todˈa ˈal hakˈol,thanks for everything,,2,he-agent-v1;fix=Academy כל או כול? (hebrew-academy.org.il: כשהמילה עומדת לעצמה היא תיכתב ב־ו' -- הכול);rule=academy-full-spelling;row-corrections-v7;ipa=bgn
