@@ -13,7 +13,7 @@
     "hi": 1011,
     "th": 1012,
     "ru": 1011,
-    "id": 1011,
+    "id": 1012,
     "sw": 1009,
     "tr": 1012,
     "vi": 1011,
@@ -43,14 +43,14 @@
     "am": 1005,
     "kn": 1010,
     "ha": 1011,
-    "ml": 1010,
+    "ml": 1011,
     "yo": 1003,
     "lo": 1010,
     "km": 1009,
     "hr": 1012,
     "ka": 1010,
     "fi": 1012,
-    "hy": 1010,
+    "hy": 1011,
     "uz": 1010,
     "jv": 1011,
     "or": 1010,
@@ -599,9 +599,6 @@
     ],
     "ru": [
       "profanity.strong-expletive"
-    ],
-    "id": [
-      "profanity.intensifier"
     ],
     "sw": [
       "profanity.intensifier",
@@ -1275,9 +1272,6 @@
     "kn": [
       "profanity.strong-expletive"
     ],
-    "ml": [
-      "profanity.strong-expletive"
-    ],
     "yo": [
       "profanity.damn",
       "profanity.expletive",
@@ -1295,7 +1289,6 @@
       "profanity.strong-expletive"
     ],
     "hy": [
-      "profanity.intensifier",
       "profanity.strong-expletive"
     ],
     "uz": [

@@ -3,6 +3,7 @@ profanity.oh-my-god,Ya ampun!,,jˈa ˈampun,oh mercy,mild,1,profanity-v1;src=KBB
 profanity.damn,Sialan!,,siˈalan,cursed,mild oath,1,profanity-v1;src=KBBI;ipa=espeak
 profanity.expletive,Tai!,,tˈaɪ,shit,coarse,1,profanity-v1;src=KBBI;ipa=espeak
 profanity.strong-expletive,Anjing!,,ˈandʒiŋ,dog,strong; an insult if aimed at anyone,1,profanity-v1;src=KBBI;ipa=espeak
+profanity.intensifier,sialan,,siˈalan,damned,"coarse, after a noun, e.g. artikel sialan",1,profanity-v1;src=Azura et al. 2019 p. 47 example (1);text-source=https://e-journal.usd.ac.id/index.php/JOLL/article/download/2119/1620#page=5;ipa=espeak
 profanity.frustration,Ini kacau,,ˈini kˈatʃaʊ,this is a mess,mild,1,profanity-v1;src=KBBI;ipa=espeak
 profanity.thats-rude,Itu kasar,,ˈitu kˈasar,that is coarse,,1,profanity-v1;src=KBBI;ipa=espeak
 profanity.excuse-my-language,"Maaf, bahasa saya kasar",,"mˈaaf, bahˈasa sˈaja kˈasar","sorry, my language was coarse",,1,profanity-v1;src=KBBI;ipa=espeak
