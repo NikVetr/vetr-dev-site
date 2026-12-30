@@ -135,7 +135,7 @@ export function comparison(data,inspect,openTiming,field,release){
     field('chart-caption').textContent=matrix?
       (adjusted()?'Shared people divided by the geometric mean of both recorded rosters.':
         fraction()?'Shared people as a share of each row’s roster.':'Each cell counts people recorded at both organizations.')+
-      ' '+ids.length+' organizations grouped by field. Select a cell to compare.' :
+      (filters.commonDay?' Common day. ':' ')+ids.length+' organizations grouped by field. Select a cell to compare.' :
       grid?'Each circle groups people with the same two first years. Only observed years are shown.':
       'Bars start at the first recorded affiliation. A strand appears when both records and the selected role are documented.';
     field('all-peers').hidden=field('swap').hidden=!grid;
@@ -143,7 +143,7 @@ export function comparison(data,inspect,openTiming,field,release){
     field('page-count').textContent=(page*pageSize+1)+'–'+Math.min(rows.length,(page+1)*pageSize)+' of '+rows.length;
     button('prev-page').disabled=page===0;
     button('next-page').disabled=(page+1)*pageSize>=rows.length;
-    field('pair-timing').hidden=grid;
+    field('pair-timing').hidden=grid || !!filters.commonDay;
     field('pair-timing').textContent=matrix?'See timing →':'Year grid →';
     legend.classList.toggle('dots',grid);
     if(overview()){

@@ -11,11 +11,12 @@ const names=['Élodie Example','Sam Sample','No Roster','Peripheral Only'];
 const roles=data.nodes.map(()=>[]);
 for(const org of [10,11,27,60])roles[org].push([0,0,2025,false,'Program associate','https://example.org/source']);
 roles[27][0][2]=2024;
-roles[10].push([1,1,2020,false,'Director','']);
+roles[10][0].push(null,['2025-02-15','2025-02-15']);
+roles[10].push([1,1,2020,false,'Director','',null,['2020-01-01','2025-02-15']]);
 roles[35].push([1,0,2020,false,'Staff','']);
 roles[52].push([3,0,2020,false,'Staff','']);
 roles[60].push([0,0,2017,false,'Early position','']);
-const records={dataset:data.dataset,names,roles,ties:[[0,1,'friends','historical',false,'https://example.org/link',[],[['a_describes_b',true]]]],
+const records={dataset:data.dataset,daySupport:true,names,roles,ties:[[0,1,'friends','historical',false,'https://example.org/link',[],[['a_describes_b',true]]]],
   paths:[[10,35,0,0,'friends',1],[10,27,0,0,'friends',1]],
   leadership:{10:{roles:'Director · Fictional Leader',checked:'2026-12-22'}},
   reports:{items:[{table:'findings',decision:'amend',packet:'V01',person:'0',role_title:'Example reviewer',
@@ -146,12 +147,28 @@ try {
   assert.equal(await page.locator('#people-nodes').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('#totals').textContent(),'3 people · 1 pair');
   assert.ok(await page.locator('#personal-only').isHidden());
+  await page.locator('#minimum').press('ArrowRight');
+  assert.equal(await page.locator('#totals').textContent(),'3 people · 0 pairs');
+  assert.equal(await page.locator('#records .peer').count(),0);
+  await page.locator('#minimum').press('Home');
   await page.locator('.peer-search').fill('Sam');
   await page.locator('#records .peer').click();
   assert.match(await page.locator('#name').textContent(),/Élodie Example ↔ Sam Sample/);
   const pair=page.locator('#records .professional');
   assert.match(await pair.textContent(),/Centre for Effective Altruism.*Program associate.*Director/);
   assert.equal(await pair.locator('a').first().getAttribute('href'),'https://example.org/source');
+  await page.locator('#date-rule').selectOption('day');
+  assert.equal(await page.locator('#totals').textContent(),'2 people · 1 pair');
+  assert.match(await pair.textContent(),/Shared evidence · 2025-02-15/);
+  await page.locator('#minimum').press('ArrowRight');
+  assert.equal(await pair.count(),0);
+  await page.locator('#full-record').click();
+  await page.locator('#omit-pin').click();
+  assert.equal(await page.locator('#totals').textContent(),'2 people · 0 pairs');
+  assert.equal(await page.locator('#removed button').count(),1);
+  await page.locator('#restore').click();
+  assert.equal(await page.locator('#totals').textContent(),'3 people · 1 pair');
+  await page.locator('#experiment summary').click();
   await page.keyboard.press('Escape');
   await find('Sam Sample');
   assert.equal(await page.locator('#name').textContent(),names[1]);

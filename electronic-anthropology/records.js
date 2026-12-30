@@ -357,7 +357,7 @@ export function showPeers(box,data,graph,id,peer,choosePerson,choosePair,chooseO
   for(const [org,rows] of node.affiliations)orgs.append(evidence(data.nodes[org][0],rows));
   list.append(el('p',{class:'note'},['Grouped by '+data.nodes[node.anchor][0]+' across all years.']),orgs);
   if(!node.degree){
-    list.append(el('p',{class:'note'},['No shared organizations under these filters.']));
+    list.append(el('p',{class:'note'},[graph.minimum>1?'No connections meet the minimum of '+graph.minimum+' shared organizations.':'No shared organizations under these filters.']));
     return;
   }
   /** @type {{other:number,weight:number,name:string,names:string[],key:string}[]} */ const peers=[];

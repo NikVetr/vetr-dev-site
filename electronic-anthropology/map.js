@@ -8,7 +8,7 @@ import {spatialLayout} from './core/network.js';
 /** @typedef {import('./core/network.js').Link} Link */
 /** @typedef {{id:number,x:number,y:number,r:number,u:number,v:number,z:number,lastX:number,lastY:number,lastR:number,baseRadius:number,inside:boolean,phase:number}} Point */
 /** @typedef {{id:number,x:number,y:number,r:number,reach:number}} Anchor */
-/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, labels:boolean, moveNames:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number, gradient:boolean, boundary:boolean, radius:number, warp:number, zoom:number}} Style */
+/** @typedef {{size:'people'|'degree'|'strength'|'katz'|'equal', color:string, fills?:string[], labels:boolean, moveNames:boolean, animate:boolean, lens:boolean, colored:boolean, pull:boolean, pan:boolean, nodeLaw:string, edgeLaw:string, nodeScale:number,edgeScale:number, gradient:boolean, boundary:boolean, radius:number, warp:number, zoom:number}} Style */
 export const sizeNames = {people:'Recorded people',degree:'Connections',strength:'Weighted links',katz:'Katz centrality',equal:'Equal circles'};
 const shortNames = ['80,000 Hours','AI Impacts','ARC','Ambitious Impact','Animal Advocacy Careers',
   'Animal Alliance Asia','ACE','Anthropic','BERI','CFAR','CEA','Coefficient Giving','Effective Ventures',
@@ -110,6 +110,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
     if (!graph) return;
     const groups=palette(), age=agePalette(),levels=Object.keys(tiers);
     colors=graph.nodes.map((node,i)=>{
+      if(style.fills)return style.fills[i];
       if (style.color==='plain') return groups[0];
       if (style.color==='tier') return groups[levels.indexOf(node.tier)];
       if (style.color==='age') return age[first[i]<=2015?0:first[i]<=2020?1:first[i]<=2026?2:3];
@@ -217,6 +218,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       points=next.nodes.map(({id})=>({id,x:0,y:0,r:0,u:0,v:0,z:0,lastX:0,lastY:0,lastR:0,baseRadius:0,inside:false,phase:0}));
     }
     const prior=from===undefined?(reset?null:graph):from;
+    if(style?.fills!==settings.fills)stamp='';
     style=settings;
     oldRadius=transition?transition.old.map(p=>p.r):prior?(from?prior.nodes.map(radius):target):next.nodes.map(()=>0);
     oldEdges=new Map();
@@ -974,7 +976,7 @@ export function networkMap(canvas,tip,onSelect,edgePeople) {
       ctx.lineWidth=Math.max(1.5,3.5*style.edgeScale);ctx.beginPath();segment(points[a],points[b]);ctx.stroke();ctx.setLineDash([]);
     }
     // Batch small context dots, separating the far hemisphere on the sphere.
-    const batch=graph.layout!=='people' && (isWide() || transition?.wide) && style.color!=='age' && style.color!=='tier' &&
+    const batch=!style.fills && graph.layout!=='people' && (isWide() || transition?.wide) && style.color!=='age' && style.color!=='tier' &&
       style.size!=='degree' && style.size!=='strength';
     if(batch) {
       // Keep paths short. Appending thousands of arcs to one Path2D can

@@ -122,7 +122,7 @@ dd { margin: 1px 0; font-size: 21px; line-height: 1.25; font-weight: 580; font-v
 #spark { height: 58px; }
 #spark i,#bars i { flex: 1; background: var(--border); border-radius: 2px 2px 0 0; }
 #spark i.active,#bars i.active { background: var(--primary); }
-#spark i:last-child,#bars i:last-child { background-image: repeating-linear-gradient(-45deg, transparent,transparent 3px,var(--surface) 3px,var(--surface) 4px); }
+:is(#spark,#bars):not(.yearly) i:last-child { background-image: repeating-linear-gradient(-45deg, transparent,transparent 3px,var(--surface) 3px,var(--surface) 4px); }
 .ends { display: flex; justify-content: space-between; }
 footer { border-top: 1px solid var(--border); gap: clamp(12px,2vw,30px); padding-block: 13px max(14px, env(safe-area-inset-bottom)); }
 #play { background: var(--primary); color: var(--surface); border: none; border-radius: 50%; width: 46px; height: 46px; flex: none; }
@@ -153,6 +153,7 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
   #summary p, #filter-note {margin: 0; font-size:12px;}
   #key {font-size:11px; line-height:1.6; max-width:calc(100% - 75px); bottom:5px;}
   #groups {display:flex; flex-wrap:wrap; gap:0 12px; margin-bottom:4px;}
+  #groups strong { flex-basis:100%; }
   #groups div {gap:5px;} #groups i {width:8px; height:8px;}
   .line-key:not([hidden]),#size-key {display:inline-flex; margin-right:10px; gap:5px;}
   #zoom {bottom:8px;right:9px;} #zoom button {width:42px;}
@@ -243,12 +244,12 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
 #options label { min-width:0; font-size:13px; margin-bottom:11px; }
 #options h3 { margin:12px 0 6px; }
 #options hr { margin:14px 0; }
-:is(#roles,#org-filters) { margin-bottom:12px; border:1px solid var(--border); border-radius:6px; font-size:13px; }
-:is(#roles,#org-filters) summary { position:relative; padding:8px 30px 8px 10px; list-style:none; cursor:pointer; font-weight:600; }
-:is(#roles,#org-filters) summary::-webkit-details-marker { display:none; }
-:is(#roles,#org-filters) summary::after { content:""; position:absolute; top:calc(50% - 6px); right:12px; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
-:is(#roles,#org-filters)[open] summary::after { transform:translateY(4px) rotate(225deg); }
-#role-summary,#org-summary { display:block; margin-top:2px; font-weight:450; color:var(--muted); }
+:is(#roles,#org-filters,#experiment) { margin-bottom:12px; border:1px solid var(--border); border-radius:6px; font-size:13px; }
+:is(#roles,#org-filters,#experiment) summary { position:relative; padding:8px 30px 8px 10px; list-style:none; cursor:pointer; font-weight:600; }
+:is(#roles,#org-filters,#experiment) summary::-webkit-details-marker { display:none; }
+:is(#roles,#org-filters,#experiment) summary::after { content:""; position:absolute; top:calc(50% - 6px); right:12px; width:7px; height:7px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+:is(#roles,#org-filters,#experiment)[open] summary::after { transform:translateY(4px) rotate(225deg); }
+#role-summary,#org-summary,#experiment-status { display:block; margin-top:2px; font-weight:450; color:var(--muted); }
 #roles fieldset { border:none; border-top:1px solid var(--border); padding:6px 10px 0; min-width:0; margin:0; }
 #options #roles label { min-height:28px; margin:0; cursor:pointer; overflow-wrap:anywhere; }
 #roles fieldset > label { font-weight:600; }
@@ -439,3 +440,40 @@ output { font-size: 22px; letter-spacing: -.03em; font-weight: 620; font-variant
   .actions { gap:0; }
 }
 #views { width:100%; justify-self:stretch; }
+
+/* Date evidence and removal experiments */
+#day-note,#coverage-description,.experiment-body .note { font-size:12px; line-height:1.45; }
+#day-note,#coverage-description { margin-top:-5px; }
+#minimum-control { margin-bottom:12px; }
+#minimum-control label { margin:0; }
+#minimum-control div,.coverage-row { display:flex; align-items:center; gap:9px; }
+#minimum { min-width:0; flex:1; margin:0; }
+#minimum-value { font-size:15px; color:var(--primary); }
+.experiment-body { padding:9px; border-top:1px solid var(--border); }
+.experiment-body :is(input,button) { font-size:12px; min-width:0; }
+.experiment-body input { width:100%; margin-top:7px; }
+.experiment-body button,#omit-pin { padding:5px 7px; min-height:28px; color:var(--primary); }
+.experiment-body .filter-actions { padding:0; }
+.experiment-body .note:last-child { margin:8px 0 0; }
+#impact { font-size:12px; font-variant-numeric:tabular-nums; }
+#impact table { width:100%; margin-bottom:8px; border-collapse:collapse; }
+#impact :is(th,td) { text-align:right; padding:4px 0; }
+#impact th:first-child { text-align:left; font-weight:500; }
+#impact tr { border-bottom:1px solid var(--border); }
+#impact td:last-child { font-weight:650; }
+#impact td:nth-child(2),#impact thead { color:var(--muted); }
+.loss-track { height:5px; background:var(--border); overflow:hidden; border-radius:2px; margin:6px 0 10px; }
+.loss-track div { height:100%; background:var(--primary); }
+#omit-results,#removed { overflow:auto; max-height:155px; scrollbar-width:thin; }
+#removed { max-height:220px; }
+:is(#removed,#omit-results) button { background:none; display:flex; justify-content:space-between; text-align:left; width:100%; border:none; gap:6px; padding-inline:1px; }
+:is(#removed,#omit-results) span { color:var(--text); overflow-wrap:anywhere; }
+:is(#removed,#omit-results) b { white-space:nowrap; font-weight:550; }
+:is(#removed,#omit-results) button:hover { background:var(--primary-soft); }
+#omit-pin { margin-bottom:10px; font-size:13px; }
+#coverage-detail { margin-bottom:12px; }
+#coverage-detail summary { font-weight:600; font-size:13px; color:var(--primary); cursor:pointer; }
+.coverage-row { flex-wrap:wrap; justify-content:space-between; margin:10px 0; font-size:12px; gap:1px; font-variant-numeric:tabular-nums; }
+.coverage-row meter { width:100%; height:9px; }
+.coverage-row meter::-webkit-meter-optimum-value { background:var(--primary); }
+#coverage-detail p { font-size:12px; margin:8px 0; }

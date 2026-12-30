@@ -12,11 +12,11 @@
   <link rel="stylesheet" href="../shared/base.css">
   <link rel="stylesheet" href="../shared/tool-nav.css">
   <link rel="stylesheet" href="../shared/light-switch.css">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <link rel="stylesheet" href="stories.css">
   <script src="../shared/theme.js"></script>
   <script src="../shared/tool-nav.js" defer></script>
-  <script type="module" src="app.js?v=18"></script>
+  <script type="module" src="app.js?v=19"></script>
 </head>
 <body>
 <header>
@@ -111,8 +111,34 @@
         <button value="timing" aria-pressed="false">Timing</button>
       </div>
       <div class="map-controls">
-        <p class="note" id="people-note" hidden>Each line counts shared organizations, possibly in different years. Each cluster groups people by their largest recorded roster in this scope across all years. Cause and tier refer to that organization.</p>
+        <p class="note" id="people-note" hidden>Each line counts shared organizations. People cluster by their largest recorded roster across all years. Cause and tier refer to that organization.</p>
       </div>
+      <label>Connection dates
+        <select id="date-rule">
+          <option value="lifetime">Cumulative · any time</option>
+          <option value="day">Common day</option>
+        </select>
+      </label>
+      <p class="note" id="day-note" hidden>Both roles need evidence on a shared day in the selected year. All years combines those matches. Roster snapshots count for one day. Personal paths, index-only evidence and the Timing chart need cumulative mode.</p>
+      <div id="minimum-control" hidden>
+        <label for="minimum">Minimum shared organizations</label>
+        <div><input type="range" id="minimum" min="1" max="2" value="1"><output id="minimum-value" for="minimum">1</output></div>
+      </div>
+      <details id="experiment">
+        <summary>Remove nodes<span id="experiment-status">Compare network connectivity</span></summary>
+        <div class="experiment-body">
+          <p class="note" id="omission-note"></p>
+          <div id="impact" aria-live="polite"></div>
+          <div class="filter-actions">
+            <button id="largest">Remove top 5 rosters</button>
+            <button id="restore" hidden>Restore all</button>
+          </div>
+          <div id="removed"></div>
+          <input type="search" id="omit-query" placeholder="Find organization to remove" aria-label="Find organization to remove" autocomplete="off">
+          <div id="omit-results"></div>
+          <p class="note">Reachable pairs can connect through any number of links. Each isolated node counts as one group. The comparison uses the same year and filters on both sides.</p>
+        </div>
+      </details>
       <details id="org-filters">
         <summary>Organizations<span id="org-summary"></span></summary>
         <p class="note">Counts cover the selected scope across all years. Match any checked option in each section. Only qualifying organizations contribute to links.</p>
@@ -201,12 +227,26 @@
           <option value="group">Main cause</option>
           <option value="tier">Tier</option>
           <option value="age">First evidence</option>
+          <option id="coverage-option" value="coverage">Coverage</option>
           <option value="plain">Single color</option>
         </select>
       </label>
       <label>Names
         <select id="labels"><option value="auto">Fit to space</option><option value="hover">In lens only</option></select>
       </label>
+      </div>
+      <div id="coverage-control" hidden>
+        <label>Evidence coverage
+          <select id="coverage-measure">
+            <option value="days">Supported day</option>
+            <option value="dated">Year recorded</option>
+            <option value="beyond">Beyond search index</option>
+            <option value="last">Latest supported year</option>
+            <option value="total">Recorded roster size</option>
+            <option value="audit">Dated roster checks</option>
+          </select>
+        </label>
+        <p class="note" id="coverage-description"></p>
       </div>
       <label class="check"><input type="checkbox" id="move-names">Let names move around nodes</label>
       <label class="check"><input type="checkbox" checked id="colored">Match names to node colors</label>
@@ -240,6 +280,7 @@
     <div class="panel-title"><h2 id="name"></h2><button data-close aria-label="Close details">×</button></div>
     <div class="panel-body">
       <p id="category"></p>
+      <button id="omit-pin" hidden>Remove from map</button>
       <button id="person-map" hidden>View on map</button>
       <button id="swap-nodes" hidden>Show people map</button>
       <button id="person-return" hidden></button>
@@ -247,6 +288,7 @@
       <div id="organization">
         <details class="records" id="classification"></details>
         <details class="records" id="org-profile" hidden></details>
+        <details class="records" id="coverage-detail"></details>
         <dl id="stats"></dl>
         <p id="mean-links" class="note"></p>
         <button id="plot-toggle" aria-controls="org-plots" aria-expanded="false">Network plots</button>
@@ -308,9 +350,13 @@
     <p class="caution"><strong>Provisional research data.</strong> This map records what sources appear to report. Identities, roles, dates and relationships may be incomplete, mistaken or outdated. Inclusion makes no claim about anyone’s current relationships, motives or conduct. Check the evidence before drawing conclusions.</p>
     <p>On the organization map, each circle is an organization family. A solid line means at least one person has a recorded professional affiliation at both ends. Thicker lines mean more shared people. A link alone cannot establish a direct move, simultaneous service, influence or favoritism.</p>
     <h3>How the network grows</h3>
-    <p>Play builds a cumulative history. Organizations appear with their first dated evidence. Connections appear once the same person has evidence on both sides. Earlier affiliations stay visible. A date can be a roster observation, the start of a supported interval or the end of a reporting window. It need not be a hiring date.</p>
+    <p>By default, Play builds a cumulative history. Organizations appear with their first dated evidence. Connections appear once the same person has evidence on both sides. Earlier affiliations stay visible. A date can be a roster observation, the start of a supported interval or the end of a reporting window. It need not be a hiring date.</p>
     <p>The year and totals describe the frame being revealed. Circles grow at first evidence, which may come after founding. Lines meet in the middle as links form. Moving highlights also mark increases in overlap. Within-year animation order is illustrative.</p>
     <p>The first step includes everything through 2010. Many rosters were captured in 2026, so that year's increase reflects coverage. The final <b>All years</b> step adds undated affiliations separately. The bars show cumulative linked pairs. A gap can mean missing evidence.</p>
+    <h3>Checking how much the evidence matters</h3>
+    <p>Choose <b>Common day</b> under Connection dates to step through individual years. A link requires at least one calendar day supported by records at both ends. Each snapshot supports only the day observed. All years combines qualifying matches across years. A missed match can reflect imprecise dates, and a match cannot establish contact.</p>
+    <p>On the organization map, choose <b>Color → Coverage</b>. Pin a circle for the counts behind the percentages. They describe the full archive, even when you filter the map. Dated roster checks use separately published lists. Gray means no check is available.</p>
+    <p>Open <b>Remove nodes</b> to see how many professional links and paths remain without a roster or a pinned person. The top five are ranked by recorded roster size under your filters. Restore any removal to undo it. On the People map, raise <b>Minimum shared organizations</b> to keep only repeated connections. People can remain visible without a qualifying link.</p>
     <h3>Overlap and Timing</h3>
     <p>Choose a view in Settings. Both use professional records under the current filters. Overlap compares a row organization with a column organization. Switch to roster share to divide the count by the row’s recorded people. Small or incomplete rosters can produce large percentages. Colored strips identify groups. The two axes have the same order.</p>
     <p>Timing shows a bar from each organization’s first qualifying record to the playhead. Strands join it to the central organization when both affiliations and a matching role are first documented. Each person counts once per pair. Thicker strands represent more people. Within a year, positions separate the strands. The shaded ? column holds undated records. These dates cannot establish tenure, founding dates or career moves.</p>
