@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make SVGs for laser cutting and engraving. Fit names to a tray, assemble a layered wood and metal logo in 3D, or draw a DNA helix or braid along a curve.">
+  <link rel="canonical" href="https://vetr.dev/lasercutter/">
+  <title>Laser Cutter | Name tags, logo sculptures and braids</title>
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../shared/theme.js"></script>
+  <link rel="stylesheet" href="../shared/tool-nav.css">
+  <script src="../shared/tool-nav.js" defer></script>
+  <script type="module" src="../assets/card-playback.js"></script>
+  <script type="module" src="tutorial.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row tool-header-row">
+      <nav class="site-path" aria-label="Breadcrumb" data-native="none"><a href="/">vetr.dev</a></nav>
+      <div class="tool-header-actions">
+        <button id="theme-toggle" type="button" class="quiet" aria-pressed="false"></button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <h1>Laser Cutter</h1>
+    <p class="lede">Choose a project to design in your browser and export as SVG.</p>
+    <div class="gallery">
+      <a class="card project-card" href="/name-tags/">
+        <div class="card-art" data-art="name-tags" aria-hidden="true"></div>
+        <h2>Name Tags</h2>
+        <p>Fit a list of names to a tray of tags. Add angled corners or a DNA helix, then fine-tune individual names before engraving.</p>
+      </a>
+      <a class="card project-card studio" href="/lasercutter/logo/">
+        <div class="card-art" data-art="lasercutter" data-view-box="0 0 288 288" aria-hidden="true"></div>
+        <h2>Logo Sculpture Studio</h2>
+        <p>Build a Rethink Priorities or MoTrPAC logo in wood and metal. Pull the layers apart in 3D, adjust the fit and arrange the pieces on your boards.</p>
+      </a>
+      <a class="card project-card" href="/helix/">
+        <div class="card-art" data-art="helix" aria-hidden="true"></div>
+        <h2>Helix and Braid</h2>
+        <p>Draw a DNA double helix or weave coloured strands along a curve. Adjust the twists, strand widths and gaps at each crossing.</p>
+      </a>
+    </div>
+    <details id="tool-help" class="tool-help">
+      <summary>Before cutting</summary>
+      <p>Check the imported size against a known dimension. Assign the engraved areas and cut outlines to the right operations in your cutter software. For fitted parts, test a joint on a scrap of the same board first.</p>
+    </details>
+  </main>
+</body>
+</html>

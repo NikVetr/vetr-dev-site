@@ -1,0 +1,142 @@
+/* Keep the working dimensions and material colours independent of the page theme. */
+.app-header .tool-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.app-header h1 {
+  margin: 0;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.app-header .site-path a {
+  color: var(--ink);
+}
+.header-actions {
+  justify-content: flex-end;
+}
+.header-actions #theme-toggle {
+  color: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+:root[data-theme='dark'] {
+  --ink: #f1f3ee;
+  --muted: #b5c3ba;
+  --paper: #161b1a;
+  --panel: #1e2623;
+  --line: #3a4943;
+  --green: #346652;
+  --pale: #2b4238;
+  --warning: #ffd9a9;
+}
+[data-theme='dark'] :is(.edit-toolbar, .edit-instructions, .edit-status, .aa-heading) {
+  background: var(--panel);
+  color: var(--ink);
+}
+[data-theme='dark'] .stage {
+  background: #161b1d;
+}
+@media (max-width: 1020px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .app-header .header-actions {
+    flex: auto;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 680px) {
+  .header-actions button {
+    flex: auto;
+    padding-inline: 6px;
+    min-height: 34px;
+  }
+  .app-header .tool-title {
+    gap: 3px;
+  }
+}
+
+.sidebar {
+  position: relative;
+}
+.panel-jumps {
+  display: none;
+}
+@media (min-width: 1101px) {
+  html {
+    height: 100%;
+    overflow: clip;
+  }
+}
+@media (max-width: 1100px) {
+  body:not(.focus-view, .stability-mode) .work-area {
+    height: 52dvh;
+    min-height: 335px;
+  }
+}
+@media (max-width: 680px) {
+  body:not(.focus-view) .app-layout {
+    grid-template-areas: 'view' 'jumps' 'design' 'dimensions';
+  }
+  body:not(.focus-view) .panel-jumps {
+    grid-area: jumps;
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    display: flex;
+    justify-content: space-evenly;
+    border-block: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .panel-jumps a {
+    font-size: 0.85rem;
+    padding: 0.65rem 0.35rem;
+    color: var(--primary);
+  }
+  .sidebar {
+    scroll-margin-top: 3rem;
+  }
+}
+
+/* Let people see what each edit does while they scroll through the controls. */
+@media (max-width: 1100px) and (min-height: 680px) {
+  html:has(body:not(.focus-view, .stability-mode)) {
+    --model-height: min(40dvh, 32rem);
+    scroll-padding-top: var(--model-height);
+  }
+  body:not(.focus-view, .stability-mode) .work-area {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    height: var(--model-height);
+    min-height: 0;
+  }
+  body:not(.focus-view, .stability-mode) .panel-jumps {
+    top: var(--model-height);
+  }
+  body:not(.focus-view, .stability-mode) .edit-status:not(:has(output:not([hidden]))) {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .shim-stage-legend {
+    inset: auto 8px 5px auto;
+    padding: 3px 7px;
+    width: auto;
+    max-width: calc(100% - 16px);
+  }
+  .shim-stage-legend strong {
+    display: inline;
+    font-size: 12px;
+    margin-right: 0.5rem;
+  }
+  .shim-stage-legend small {
+    display: none;
+  }
+}

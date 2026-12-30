@@ -7,7 +7,7 @@ const sheet = {
 };
 
 tutorial({
-  app: 'name-tags', guided: true,
+  app: 'lasercutter', page: 'name-tags', guided: true,
   steps: [
     { target: '#names', title: 'One line per tag',
       text: '<p>Keep the sample names or add your own. The first word goes on top. A vertical bar sets the break, as in <b>Mary Ann|Evans</b>.</p>' },

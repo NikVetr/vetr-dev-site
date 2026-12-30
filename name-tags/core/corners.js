@@ -96,23 +96,22 @@ export function tagCorners(tag, adj, o) {
     return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), xs, ys };
   };
   const [bx0, by0, bx1, box1] = dec.bbox.map((v, i) => v + adj[i % 2]);
-  // the box stops short of any top-line letter that hangs into it (a lowered Q's tail)
-  let by1 = box1;
-  const lowerQ = tag.lines[0].lowerQ;
-  for (const g of tag.lines[0].glyphs) for (const r of g) for (let k = 0; k < r.length; k += 2) {
-    const x = r[k] + adj[0];
-    if (x > bx0 - MIN_GAP && x < bx1 + MIN_GAP) by1 = Math.min(by1, r[k + 1] + adj[1] + lowerQ - MIN_GAP);
-  }
+  // Use the glyphs' printed baseline, including the lowered Q, for the white
+  // space above the points and between each pair of parallel sloping edges.
+  const top = lineBounds(0);
+  const letterBottom = top.y0 + tag.lines[0].lowerQ;
+  const by1 = Math.min(box1, letterBottom - MIN_GAP);
+  const triangleGap = letterBottom - by1;
   const [, margin, , innerTop] = tag.inner_box;
   /** @type {Frame} */
-  const f = { top: lineBounds(0), bottom: lineBounds(1), box: [bx0, by0, bx1, by1], cellTop: innerTop + margin, margin };
+  const f = { top, triangleGap, bottom: lineBounds(1), box: [bx0, by0, bx1, by1], cellTop: innerTop + margin, margin };
   const polygons = o.style === 'lines' ? linesDesign(f, o) : solidDesign(f, o, o.style === 'rails');
   return union(polygons.flat(), 'nonzero');
 }
 
 /**
  * @typedef {{ x0: number, y0: number, x1: number, y1: number, xs: number[], ys: number[] }} LineBox
- * @typedef {{ top: LineBox, bottom: LineBox, box: number[], cellTop: number, margin: number }} Frame
+ * @typedef {{ top: LineBox, bottom: LineBox, triangleGap: number, box: number[], cellTop: number, margin: number }} Frame
  *   the lines' bounds, the helix's box, the tag's top and its margin, all in the tag's frame
  */
 
@@ -149,11 +148,9 @@ function linesDesign(f, o) {
   const start = bx0 + tip; // the corner's point reaches the box's side
   const reach = (/** @type {number} */ k, /** @type {number} */ g) => start + (k - 1) * step(g) + triLeft(g) + triSpan + tip;
   let count = 0;
-  let g = space;
+  const g = f.triangleGap;
   if (o.triangle && triH > 3 * lw) {
     while (reach(count + 1, g) <= bx1) count++;
-    // spread what is left over the level gaps, up to three times the gap
-    if (count > 0) g = Math.min(3 * space, g + (bx1 - reach(count, g)) * Math.sin(th) / (2 * count - 1));
   }
   const peaks = rise > 2 * lw ? Math.max(count, 1) : 0; // no room for a peak under very wide bands
   const right = bottom.x1; // the underline ends where the bottom line does, as the helix's
@@ -234,17 +231,15 @@ function solidDesign(f, o, framed) {
   const railY = top.y1 + Math.min(Math.max(top.y0 - bottom.y1, gap), 2 * gap) + u / 2;
   if (framed && railY + u / 2 <= f.cellTop - MIN_GAP) rail(top.x0 + lean, right, railY, []); // unless the top line reaches the tag's edge
 
-  // the triangles, up first; what the box leaves over widens the gaps, to at most three times
+  // Measure the white space perpendicular to the edges, then project onto x.
   const y0 = by0 + u / 2 + gap;
   const width = bx1 - bx0;
   let height = by1 - y0;
   if (2 * height / tan > width) height = width * tan / 2; // a narrow box takes one smaller triangle
   if (height <= 3 * gap) return shapes;
   const side = 2 * height / tan;
-  const slant = Math.sin(th);
-  const n = Math.max(1, Math.floor((width - side) / (side / 2 + gap / slant)) + 1);
-  const g = n > 1 ? Math.min(3 * gap, ((width - side) / (n - 1) - side / 2) * slant) : gap;
-  const step = side / 2 + g / slant;
+  const step = side / 2 + f.triangleGap / Math.sin(th);
+  const n = Math.max(1, Math.floor((width - side) / step) + 1);
   const y1 = y0 + height;
   for (let i = 0; i < n; i++) {
     const x = bx0 + i * step;

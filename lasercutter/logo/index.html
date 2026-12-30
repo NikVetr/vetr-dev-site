@@ -1,0 +1,3607 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Logo Sculpture Studio · Laser Cutter · vetr.dev</title>
+    <meta
+      name="description"
+      content="Build a Rethink Priorities or MoTrPAC logo in wood and metal. Inspect the 3D assembly, estimate balance, and arrange parts on stock for SVG cutting plans."
+    />
+    <link rel="canonical" href="https://vetr.dev/lasercutter/logo/" />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="../../shared/tool-nav.css" />
+    <link rel="stylesheet" href="site.css" />
+    <script src="../../shared/theme.js"></script>
+    <script src="../../shared/tool-nav.js" defer></script>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="tutorial.js"></script>
+  </head>
+  <body>
+    <svg class="mini-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="mini-narrow" viewBox="0 0 28 22">
+          <rect x="9" y="6" width="10" height="10" rx="2" />
+          <path d="M9 3h10M9 1v4m10-4v4" />
+        </symbol>
+        <symbol id="mini-wide" viewBox="0 0 28 22">
+          <rect x="2" y="6" width="24" height="10" rx="2" />
+          <path d="M2 3h24M2 1v4m24-4v4" />
+        </symbol>
+        <symbol id="mini-logo-small" viewBox="0 0 28 22"><path d="M8 17l6-10 6 10m-9-2h6" /></symbol>
+        <symbol id="mini-logo-large" viewBox="0 0 28 22"><path d="M2 20L14 1l12 19m-19-4h14" /></symbol>
+        <symbol id="mini-post-short" viewBox="0 0 28 22">
+          <rect x="2" y="17" width="24" height="4" rx="1" />
+          <path d="M12 17v-6h4v6M7 8h14" />
+        </symbol>
+        <symbol id="mini-post-tall" viewBox="0 0 28 22">
+          <rect x="2" y="17" width="24" height="4" rx="1" />
+          <path d="M12 17V4h4v13M7 1h14" />
+        </symbol>
+        <symbol id="mini-slab-thin" viewBox="0 0 28 22">
+          <path d="M3 9l17-3 5 4-17 3zm0 0v3l5 4 17-3v-3M8 13v3" />
+        </symbol>
+        <symbol id="mini-slab-thick" viewBox="0 0 28 22">
+          <path d="M3 7l17-3 5 4-17 3zm0 0v9l5 4 17-3V8M8 11v9" />
+        </symbol>
+        <symbol id="mini-metal-thin" viewBox="0 0 28 22"><path d="M3 10l18-4 4 4-18 4zm0 0v2l4 4 18-4v-2" /></symbol>
+        <symbol id="mini-metal-thick" viewBox="0 0 28 22">
+          <path d="M3 6l18-4 4 4-18 4zm0 0v10l4 4 18-4V6M7 10v10" />
+        </symbol>
+        <symbol id="mini-web-thin" viewBox="0 0 28 22">
+          <rect x="12" y="2" width="4" height="18" rx="1" />
+          <path d="M6 6h3m10 0h3" />
+        </symbol>
+        <symbol id="mini-web-thick" viewBox="0 0 28 22">
+          <rect x="7" y="2" width="14" height="18" rx="1" />
+          <path d="M2 6h2m20 0h2" />
+        </symbol>
+        <symbol id="mini-depth-small" viewBox="0 0 28 22"><path d="M3 11l19-3 3 3-19 3z" /></symbol>
+        <symbol id="mini-depth-large" viewBox="0 0 28 22"><path d="M3 15l13-12 10 4-13 12z" /></symbol>
+        <symbol id="mini-rail-low" viewBox="0 0 28 22">
+          <rect x="2" y="8" width="24" height="7" rx="1" />
+          <path d="M2 12h24" />
+        </symbol>
+        <symbol id="mini-rail-high" viewBox="0 0 28 22">
+          <rect x="2" y="2" width="24" height="18" rx="1" />
+          <path d="M2 12h24" />
+        </symbol>
+        <symbol id="mini-inset-small" viewBox="0 0 28 22">
+          <rect x="2" y="4" width="24" height="14" rx="2" />
+          <path d="M5 10h18M23 7v6" />
+        </symbol>
+        <symbol id="mini-inset-large" viewBox="0 0 28 22">
+          <rect x="2" y="4" width="24" height="14" rx="2" />
+          <path d="M5 10h9m0-3v6" />
+        </symbol>
+        <symbol id="mini-gap-small" viewBox="0 0 28 22"><path d="M2 4h10v14H2m24-14H16v14h10M13 11h2" /></symbol>
+        <symbol id="mini-gap-large" viewBox="0 0 28 22"><path d="M2 4h5v14H2m24-14h-5v14h5M10 11h8" /></symbol>
+        <symbol id="mini-hex-small" viewBox="0 0 28 22"><path d="M10 5h8l4 7-4 7h-8l-4-7z" /></symbol>
+        <symbol id="mini-hex-large" viewBox="0 0 28 22"><path d="M8 1h12l6 10-6 10H8L2 11z" /></symbol>
+        <symbol id="mini-grain-left" viewBox="0 0 28 22">
+          <rect x="2" y="3" width="24" height="16" rx="2" />
+          <path d="M3 7h22M3 11h22M3 15h22" />
+        </symbol>
+        <symbol id="mini-grain-right" viewBox="0 0 28 22">
+          <rect x="2" y="3" width="24" height="16" rx="2" />
+          <path d="M4 17L17 4M10 18L24 4M16 18l9-9" />
+        </symbol>
+        <symbol id="mini-text-small" viewBox="0 0 28 22"><path d="M10 17l4-10 4 10m-6-4h4" /></symbol>
+        <symbol id="mini-text-large" viewBox="0 0 28 22"><path d="M4 20L14 1l10 19M8 13h12" /></symbol>
+        <symbol id="mini-light-low" viewBox="0 0 28 22">
+          <circle cx="14" cy="11" r="5" />
+          <path d="M14 1v2m0 16v2M2 11h2m20 0h2" />
+        </symbol>
+        <symbol id="mini-light-high" viewBox="0 0 28 22">
+          <circle cx="14" cy="11" r="5" />
+          <path d="M14 0v4m0 14v4M1 11h5m16 0h5M5 2l3 3m12 12l3 3M5 20l3-3M20 5l3-3" />
+        </symbol>
+        <symbol id="mini-entry-left" viewBox="0 0 28 22"><path d="M2 7h24v13H2zM7 1v12m-3-3 3 3 3-3" /></symbol>
+        <symbol id="mini-entry-right" viewBox="0 0 28 22"><path d="M2 7h24v13H2zM21 1v12m-3-3 3 3 3-3" /></symbol>
+      </defs>
+    </svg>
+    <header class="app-header" id="workshop">
+      <div class="tool-title">
+        <nav class="site-path" aria-label="Breadcrumb" data-fold="wide"><a href="/">vetr.dev</a></nav>
+        <h1>Logo Sculpture Studio</h1>
+      </div>
+      <div class="header-actions">
+        <button
+          id="focus-view"
+          aria-pressed="false"
+          aria-controls="design-panel dimension-panel"
+          title="Hide both sidebars"
+        >
+          Focus view</button
+        ><button id="save-image">Save image</button><button id="load-setup">Load setup</button
+        ><button id="save-setup">Save setup</button
+        ><button id="make-svgs" class="primary" aria-haspopup="dialog">Make SVGs</button
+        ><input type="file" id="setup-file" accept="application/json,.json" hidden /><button
+          id="theme-toggle"
+          class="quiet"
+          aria-pressed="false"
+        ></button>
+      </div>
+    </header>
+    <main class="app-layout">
+      <nav class="panel-jumps" aria-label="Workshop panels">
+        <a href="#workshop">Model</a>
+        <a href="#design-panel">Design &amp; view</a>
+        <a href="#dimension-panel">Dimensions</a>
+      </nav>
+      <aside id="design-panel" class="sidebar left-sidebar" aria-label="Design, materials and view">
+        <div class="panel-heading"><h2>Design &amp; view</h2></div>
+        <section class="logo-section">
+          <div class="model-switch" aria-label="Logo">
+            <button data-logo="rp" aria-pressed="true">Rethink Priorities</button
+            ><button data-logo="motrpac" aria-pressed="false">MoTrPAC</button>
+          </div>
+          <div id="source-note" class="source-note">Matched to the original SVG</div>
+          <div class="model-caption">
+            <strong id="model-title">Floating arch</strong><span id="model-subtitle">Walnut · beech · steel</span>
+          </div>
+        </section>
+        <div class="warnings" id="warnings" hidden role="status"></div>
+        <div id="warning-fix-feedback" class="warning-fix-feedback" hidden>
+          <p id="warning-fix-status" role="status"></p>
+          <button type="button" id="warning-fix-undo">Undo last fix</button>
+        </div>
+        <details class="panel-section" open>
+          <summary>Wood</summary>
+          <div class="panel-content">
+            <div class="wood-palette" aria-label="Wood choices">
+              <div class="wood-choice-row">
+                <span class="wood-row-label"><i id="top-swatch" class="swatch" aria-hidden="true"></i>Logo</span>
+                <div id="logo-wood-buttons" class="wood-buttons" role="group" aria-label="Logo wood species"></div>
+                <div id="logo-wood-info" class="wood-info" aria-live="polite"></div>
+              </div>
+              <div class="wood-choice-row rp-only">
+                <span class="wood-row-label"><i id="base-swatch" class="swatch" aria-hidden="true"></i>Base</span>
+                <div id="base-wood-buttons" class="wood-buttons" role="group" aria-label="Base wood species"></div>
+                <div id="base-wood-info" class="wood-info" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="panel-section" id="advanced-woods">
+          <summary>Advanced wood mix</summary>
+          <div class="panel-content">
+            <label class="check-row"
+              ><input id="link-part-woods" type="checkbox" checked />Link matching front/back halves</label
+            >
+            <div class="wood-mix-actions">
+              <button id="wood-mix-preset" type="button">Contrasting woods</button
+              ><button id="wood-mix-reset" type="button">Clear overrides</button>
+            </div>
+            <div id="part-wood-rows" class="part-wood-rows"></div>
+            <p id="wood-mix-note" class="inline-note"></p>
+            <p class="inline-note">
+              The main swatches above set the whole logo or base. Per-part choices are saved with your setup.
+            </p>
+          </div>
+        </details>
+        <details class="panel-section" open>
+          <summary>Assembly view</summary>
+          <div class="panel-content">
+            <div class="view-buttons" aria-label="Assembly view">
+              <button data-view="assembled" aria-pressed="true">Assembled</button
+              ><button
+                data-view="stability"
+                class="rp-only"
+                aria-pressed="false"
+                title="Assembled model with tipping angle and familiar-object comparisons"
+              >
+                Stability</button
+              ><button data-view="exploded" aria-pressed="false">Exploded</button
+              ><button data-view="layout" aria-pressed="false">Laid out</button
+              ><button data-view="pockets" aria-pressed="false">Pockets</button
+              ><button data-view="metal" aria-pressed="false">Metal only</button>
+            </div>
+            <label class="explode-control"
+              ><span><span id="separation-label">Separation</span> <output id="explode-value">0%</output></span
+              ><input id="explode" type="range" min="0" max="100" step="1" value="0" aria-label="Exploded separation"
+            /></label>
+            <div class="compact-control xray-control">
+              <label class="control-label" for="translucency">Wood translucency</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thick" /></svg
+                ><input
+                  id="translucency"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="0"
+                  aria-label="Wood translucency percentage"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thin" /></svg
+                ><label class="number-entry"
+                  ><input
+                    id="translucency-value"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="any"
+                    value="0"
+                    aria-label="Exact wood translucency percentage"
+                  /><span class="unit">%</span></label
+                >
+              </div>
+              <p class="inline-note">Fade the wood to see the metal and hidden base screws.</p>
+            </div>
+            <p id="layout-key" class="inline-note" hidden></p>
+          </div>
+        </details>
+        <details class="panel-section" open>
+          <summary>Camera</summary>
+          <div class="panel-content">
+            <div class="camera-buttons" aria-label="Camera view">
+              <button data-camera="perspective" aria-pressed="true">3D</button
+              ><button data-camera="front" aria-pressed="false">Front</button
+              ><button data-camera="side" aria-pressed="false">Side</button
+              ><button data-camera="rear" aria-pressed="false">Rear</button
+              ><button data-camera="top" aria-pressed="false">Top</button
+              ><button id="joint-view" class="rp-only">Joint</button><button id="fit-view">Fit</button
+              ><button id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button
+              ><button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button
+              ><button id="auto-spin" aria-pressed="false">Rotate</button>
+            </div>
+            <div class="mouse-hint">Drag to orbit · scroll to zoom<br />Shift-drag to pan · pinch on touch</div>
+          </div>
+        </details>
+        <details class="panel-section rp-only" id="optimizer-panel" open>
+          <summary>Stability optimizer</summary>
+          <div class="panel-content">
+            <div class="opt-controls">
+              <p class="opt-note">
+                Find a more stable RP design close to your current dimensions. Only the checked dimensions can change.
+              </p>
+              <p class="opt-note opt-stock" id="opt-stock-note"></p>
+              <div class="choice-buttons" role="group" aria-label="Optimization goal">
+                <button type="button" data-opt-goal="target" aria-pressed="true">Smallest change to target</button
+                ><button type="button" data-opt-goal="maximize" aria-pressed="false">Maximum within limits</button>
+              </div>
+              <p class="opt-note" id="opt-target-note"></p>
+              <div class="compact-control">
+                <label class="control-label" for="opt-change-range">Default change limit · each dimension</label>
+                <div class="dimension-slider">
+                  <svg class="endpoint" aria-hidden="true"><use href="#mini-gap-small" /></svg
+                  ><input
+                    id="opt-change-range"
+                    type="range"
+                    min="0"
+                    max="60"
+                    step="1"
+                    value="30"
+                    aria-label="Default normalized dimension change limit"
+                  /><svg class="endpoint" aria-hidden="true"><use href="#mini-gap-large" /></svg
+                  ><label class="number-entry"
+                    ><span class="sr-only">Exact default change limit</span
+                    ><input
+                      id="opt-change-value"
+                      type="number"
+                      min="0"
+                      max="300"
+                      step="any"
+                      value="30"
+                      aria-label="Default change limit percentage"
+                    /><span class="unit">%</span></label
+                  >
+                </div>
+              </div>
+              <div class="opt-toolbar">
+                <span class="opt-exact-unit" id="opt-bound-unit">Limits in mm</span
+                ><button id="opt-reset-bounds" type="button">Reset limits</button>
+              </div>
+              <div id="opt-variables"></div>
+              <label class="check-row"
+                ><input id="opt-preserve-tilt" type="checkbox" checked />Do not reduce tilt tolerance</label
+              >
+              <div class="choice-buttons" role="group" aria-label="Search budget">
+                <button type="button" data-opt-budget="80" aria-pressed="true">80 evaluations</button
+                ><button type="button" data-opt-budget="180" aria-pressed="false">180 · more thorough</button>
+              </div>
+              <div class="opt-toolbar">
+                <button id="opt-run" type="button" class="primary">Search current design</button
+                ><button id="opt-stop" type="button" hidden>Stop</button>
+              </div>
+              <progress
+                id="opt-progress"
+                class="opt-progress"
+                max="80"
+                value="0"
+                aria-label="Optimization progress"
+                hidden
+              ></progress>
+              <p id="opt-status" class="opt-status" role="status" aria-live="polite"></p>
+            </div>
+            <div class="opt-results" id="opt-results" hidden>
+              <p id="opt-stale" class="opt-warning" hidden></p>
+              <p id="opt-result-summary" class="opt-note"></p>
+              <div
+                id="opt-choice-buttons"
+                class="opt-result-choices"
+                role="group"
+                aria-label="Suggested proposals"
+              ></div>
+              <svg id="opt-chart" class="opt-chart" xmlns="http://www.w3.org/2000/svg"></svg>
+              <label id="opt-selected-label" class="opt-selected" for="opt-proposal-range"></label
+              ><input
+                type="range"
+                id="opt-proposal-range"
+                class="opt-proposal-control"
+                min="0"
+                max="0"
+                step="1"
+                value="0"
+                aria-label="Select a tradeoff proposal"
+              />
+              <p class="opt-note" id="opt-selected-target"></p>
+              <table class="opt-comparison">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Starting</th>
+                    <th>Selected</th>
+                  </tr>
+                </thead>
+                <tbody id="opt-changes"></tbody>
+              </table>
+              <table class="opt-comparison">
+                <thead>
+                  <tr>
+                    <th>Estimate</th>
+                    <th>Starting</th>
+                    <th>Selected</th>
+                  </tr>
+                </thead>
+                <tbody id="opt-metrics"></tbody>
+              </table>
+              <p id="opt-gain" class="opt-gain"></p>
+              <div class="opt-toolbar">
+                <button id="opt-apply" type="button" class="primary">Apply selected proposal</button
+                ><button id="opt-restore" type="button" disabled>Restore starting design</button>
+              </div>
+              <p id="opt-search-detail" class="opt-note"></p>
+              <p id="opt-rejections" class="opt-note" hidden></p>
+              <p id="opt-constraints" class="opt-note"></p>
+              <button id="opt-export" type="button">Save comparison report</button>
+            </div>
+            <details class="opt-fineprint">
+              <summary>What is locked, and how the search works</summary>
+              <p>
+                All wood and metal sheet thicknesses, species, per-part materials, logo dimensions, connector details,
+                fit allowances and hardware stay fixed. Uncheck any search dimension to lock it too. Hidden rail height
+                is optional and starts locked; it is an in-plane dimension, not sheet thickness.
+              </p>
+              <p>
+                The target uses the reference push and reserve target in Balance &amp; stability. The objective is
+                always the weakest-direction tipping force at the same percentage of overall height, regardless of the
+                direction selected in the viewer.
+              </p>
+              <p>
+                The default ± limit uses each starting dimension, with a 10 mm minimum scale for very short or zero
+                dimensions. The editable limits above are exact. Changing the default limit resets those limits. Changed
+                values use 0.1 mm steps; unchanged values retain their original precision.
+              </p>
+              <p>
+                The combined change score is 100 × the root-sum-square of normalized dimension changes. It measures
+                departure across the selected parameters; it is not an overall size percentage. The chart contains the
+                best tradeoffs found: improving force beyond one point requires more change among the sampled proposals.
+              </p>
+              <p>
+                The search checks the full model and rejects conflicts instead of silently changing locked dimensions.
+                It runs locally, usually in a background worker. More evaluations can improve the result, but do not
+                prove a global optimum or that an unreached target is impossible. The model does not predict joint
+                wobble, breakage or impacts.
+              </p>
+            </details>
+          </div>
+        </details>
+        <details class="panel-section" id="balance-panel" open>
+          <summary>Balance &amp; tipping</summary>
+          <div class="panel-content">
+            <div class="m-only placement-controls">
+              <span class="choice-label">MoTrPAC placement</span>
+              <div class="choice-buttons" role="group" aria-label="MoTrPAC placement">
+                <button type="button" data-motrpac-display="flat" aria-pressed="true">Lying flat</button
+                ><button type="button" data-motrpac-display="wall" aria-pressed="false">On a wall</button>
+              </div>
+              <p id="m-display-note" class="inline-note"></p>
+            </div>
+            <div class="balance-toggles">
+              <label class="check-row"><input id="show-balance" type="checkbox" checked />Center of mass</label
+              ><label id="show-stability-row" class="check-row rp-only"
+                ><input id="show-stability" type="checkbox" />Tipping overlay</label
+              >
+            </div>
+            <div class="balance-actions">
+              <button id="balance-assemble" type="button">Assembled analysis</button
+              ><button id="balance-top" type="button">Top view</button
+              ><button id="save-balance-report" type="button">Save report</button>
+            </div>
+            <p id="balance-mode-note" class="inline-note"></p>
+            <aside id="assembled-analysis" class="assembled-analysis" hidden aria-labelledby="aa-title">
+              <div class="aa-heading">
+                <span class="aa-eyebrow">Assembled · stability</span>
+                <h2 id="aa-title">How far can it lean?</h2>
+              </div>
+              <div class="aa-hero">
+                <strong id="aa-angle">—</strong><span>weakest ideal tipping angle</span>
+                <p id="aa-status" role="status"></p>
+              </div>
+              <div class="aa-sketch-card">
+                <svg
+                  id="aa-sketch"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 300 236"
+                  role="img"
+                  aria-labelledby="aa-sketch-title aa-sketch-desc"
+                >
+                  <title id="aa-sketch-title">Side view at the tipping threshold</title>
+                  <desc id="aa-sketch-desc">
+                    The center of mass reaches directly above the supporting edge at the ideal tipping angle.
+                  </desc>
+                </svg>
+                <div class="aa-sketch-key" aria-hidden="true">
+                  <span><i class="aa-key-upright"></i>Upright</span><span><i class="aa-key-lean"></i>Lean preview</span
+                  ><span><i class="aa-key-com"></i>CoM</span>
+                </div>
+                <label class="aa-slider-label" for="aa-lean"
+                  ><span>Preview lean</span><output id="aa-lean-value" for="aa-lean">—</output></label
+                >
+                <input
+                  id="aa-lean"
+                  type="range"
+                  min="0"
+                  max="30"
+                  step="any"
+                  value="30"
+                  aria-describedby="aa-preview-note"
+                />
+                <div class="aa-preview-actions">
+                  <button type="button" id="aa-upright">Upright</button
+                  ><button type="button" id="aa-critical">At tipping point</button>
+                </div>
+                <p id="aa-preview-note" class="aa-note">
+                  The 3D model stays upright. This side sketch previews rocking about its weakest support edge. Part
+                  silhouettes omit internal cutouts.
+                </p>
+              </div>
+              <section class="aa-comparisons" aria-labelledby="aa-comparison-title">
+                <h3 id="aa-comparison-title">Compared with familiar objects</h3>
+                <p class="aa-note">More angle = more lean before tipping.</p>
+                <div id="aa-comparison-bars" class="aa-bars"></div>
+                <div class="aa-axis" aria-hidden="true"><span>0°</span><span id="aa-axis-max">45°</span></div>
+                <p id="aa-comparison-summary" class="aa-comparison-summary"></p>
+                <p class="aa-note">
+                  Illustrative reference models, not measured product tests. Real bases, fill level, liquid movement and
+                  friction vary.
+                </p>
+                <details class="aa-reference-details">
+                  <summary>Reference assumptions &amp; sources</summary>
+                  <p>
+                    Each reference assumes a centered, fixed center of mass halfway up the container. Angle =
+                    atan(support radius / CoM height).
+                  </p>
+                  <p>
+                    <strong>500 mL water bottle:</strong> 210 mm tall and 64 mm wide; assume a 64 mm circular support
+                    and a CoM at 105 mm. Approx. 16.9°.
+                    <a href="https://ckpetpackaging.co.za/pet-bottles/" target="_blank" rel="noopener noreferrer"
+                      >Manufacturer dimensions</a
+                    >.
+                  </p>
+                  <p>
+                    <strong>Soda can, Coke-size:</strong> 122.22 mm tall with a 47.24 mm supporting foot; assume a CoM
+                    at 61.11 mm. Approx. 21.1°. A standard 355 mL can reference; no Coca-Cola product test is claimed.
+                    <a
+                      href="https://www.cnshining.com/product/355ml-standard-can"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      >Manufacturer dimensions</a
+                    >.
+                  </p>
+                </details>
+              </section>
+              <section class="aa-mechanics" aria-labelledby="aa-mechanics-title">
+                <h3 id="aa-mechanics-title">What this means for the sculpture</h3>
+                <div class="aa-force">
+                  <span>Weakest-direction tipping force</span><strong id="aa-force">—</strong
+                  ><small id="aa-push-height"></small>
+                </div>
+                <dl class="aa-metrics">
+                  <div>
+                    <dt>Estimated mass</dt>
+                    <dd id="aa-mass">—</dd>
+                  </div>
+                  <div>
+                    <dt>CoM height</dt>
+                    <dd id="aa-height">—</dd>
+                  </div>
+                  <div>
+                    <dt>Nearest support edge</dt>
+                    <dd id="aa-margin">—</dd>
+                  </div>
+                  <div>
+                    <dt>Weakest direction</dt>
+                    <dd id="aa-direction">—</dd>
+                  </div>
+                </dl>
+                <p id="aa-friction-note" class="aa-note"></p>
+                <p class="aa-note">
+                  Angle measures resistance to leaning. Resistance to a push also depends on mass and push height. These
+                  estimates assume a rigid assembly and fixed support contact.
+                </p>
+              </section>
+            </aside>
+            <div class="balance-readouts">
+              <div><span>Estimated mass</span><strong id="balance-mass">—</strong></div>
+              <div id="balance-height-row">
+                <span id="balance-height-label">CoM height</span><strong id="balance-height">—</strong>
+              </div>
+              <div id="balance-margin-row" class="balance-wide rp-only">
+                <span>Nearest support edge</span><strong id="balance-margin">—</strong>
+              </div>
+            </div>
+            <p id="balance-offset" class="inline-note"></p>
+            <p id="balance-status" class="balance-status" role="status"></p>
+            <p id="balance-support" class="inline-note"></p>
+            <details id="stability-guidance" class="balance-details rp-only" open>
+              <summary>Tipping reserve · project guidance</summary>
+              <div id="guidance-card" class="guidance-card" data-tone="muted" role="status">
+                <strong id="guidance-label">—</strong><span id="guidance-ratio">—</span>
+                <p id="guidance-detail"></p>
+              </div>
+              <p id="guidance-at-rest" class="inline-note"></p>
+              <div class="compact-control">
+                <label class="control-label" for="reference-force">Compare against a horizontal push</label>
+                <div class="dimension-slider">
+                  <span class="endpoint angle-end" aria-hidden="true">−</span
+                  ><input id="reference-force" type="range" min="0.01" max="5" step="any" value="1" /><span
+                    class="endpoint angle-end"
+                    aria-hidden="true"
+                    >+</span
+                  ><label class="number-entry"
+                    ><input
+                      id="reference-force-value"
+                      type="number"
+                      min="0.0001"
+                      step="any"
+                      value="1"
+                      aria-label="Reference horizontal force"
+                    /><span id="reference-force-unit" class="unit">N</span></label
+                  >
+                </div>
+              </div>
+              <div
+                class="choice-buttons reference-push-buttons"
+                role="group"
+                aria-label="Example reference push forces"
+              >
+                <button type="button" data-reference-force="1">1 N</button
+                ><button type="button" data-reference-force="2">2 N</button
+                ><button type="button" data-reference-force="5">5 N</button>
+              </div>
+              <p class="inline-note">1 N is an illustrative starting push, not a standardized test load.</p>
+              <div class="choice-buttons" role="group" aria-label="Direction used for reserve rating">
+                <button type="button" data-reserve-scope="weakest" aria-pressed="true">Weakest direction</button
+                ><button type="button" data-reserve-scope="selected" aria-pressed="false">Selected direction</button>
+              </div>
+              <div class="compact-control">
+                <label class="control-label" for="reserve-target">Desired reserve above that push</label>
+                <div class="dimension-slider">
+                  <span class="endpoint angle-end" aria-hidden="true">1×</span
+                  ><input id="reserve-target" type="range" min="1" max="5" step="any" value="2" /><span
+                    class="endpoint angle-end"
+                    aria-hidden="true"
+                    >+</span
+                  ><label class="number-entry"
+                    ><input
+                      id="reserve-target-value"
+                      type="number"
+                      min="1"
+                      step="any"
+                      value="2"
+                      aria-label="Desired tipping reserve ratio"
+                    /><span class="unit">×</span></label
+                  >
+                </div>
+              </div>
+              <p id="guidance-target" class="inline-note"></p>
+              <p id="guidance-sliding" class="inline-note"></p>
+              <details class="guidance-explanation">
+                <summary>What the labels mean</summary>
+                <p class="inline-note">
+                  Reserve = estimated tipping force ÷ reference push, at the chosen push height. These bands are
+                  workshop conventions. The default 2× target is a project starting point; it is not a sculpture
+                  standard.
+                </p>
+                <table class="mass-table guidance-table">
+                  <thead>
+                    <tr>
+                      <th>Reserve</th>
+                      <th>Interpretation</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>&lt; 1×</td>
+                      <td>Below chosen push</td>
+                    </tr>
+                    <tr>
+                      <td>= 1×</td>
+                      <td>At tipping threshold</td>
+                    </tr>
+                    <tr>
+                      <td>&gt; 1 to &lt; 1.5×</td>
+                      <td>Low reserve</td>
+                    </tr>
+                    <tr>
+                      <td>1.5 to &lt; 2×</td>
+                      <td>Moderate reserve</td>
+                    </tr>
+                    <tr>
+                      <td>2 to &lt; 3×</td>
+                      <td>Good reserve</td>
+                    </tr>
+                    <tr>
+                      <td>≥ 3×</td>
+                      <td>High reserve</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p class="inline-note">
+                  Stable at rest means the projected center of mass is inside the support footprint. A below-target push
+                  rating can still be stable at rest. Friction and joint stiffness are separate.
+                </p>
+                <p class="inline-note">
+                  <a
+                    href="https://help.risa.com/risahelp/risafoot/Content/Stabilty%20and%20Overturning.htm"
+                    target="_blank"
+                    rel="noopener"
+                    >Engineering basis: resisting / overturning moments</a
+                  >
+                </p>
+              </details>
+              <details class="guidance-explanation">
+                <summary>Related standard: incline tests</summary>
+                <p class="inline-note">
+                  IEC 60598-2-4:2017 §4.7.3 uses 6° indoors and 15° outdoors for portable lamps, with sliding prevented
+                  and the least favorable normal-use configuration. These lamp tests provide context; they do not
+                  certify this sculpture.
+                </p>
+                <p id="guidance-benchmarks" class="inline-note"></p>
+                <p class="inline-note">
+                  <a href="https://webstore.iec.ch/en/publication/32500" target="_blank" rel="noopener">IEC scope</a> ·
+                  <a
+                    href="https://preview.sist.si/sist-preview/22010/5df45c62db6e441bb2afe939a597d258/IEC-60598-2-4-2017.pdf"
+                    target="_blank"
+                    rel="noopener"
+                    >Clause preview</a
+                  >
+                </p>
+              </details>
+            </details>
+            <details id="horizontal-push" class="balance-details rp-only" open>
+              <summary>Push height, direction &amp; friction</summary>
+              <div class="compact-control">
+                <label class="control-label" for="push-percent">Push height · 100% is the top</label>
+                <div class="dimension-slider">
+                  <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                  ><input id="push-percent" type="range" min="1" max="100" step="any" value="100" /><svg
+                    class="endpoint"
+                    aria-hidden="true"
+                  >
+                    <use href="#mini-post-tall" /></svg
+                  ><label class="number-entry"
+                    ><input
+                      id="push-percent-value"
+                      type="number"
+                      min="1"
+                      max="100"
+                      step="any"
+                      value="100"
+                      aria-label="Push height as percent of full height"
+                    /><span class="unit">%</span></label
+                  >
+                </div>
+              </div>
+              <p id="push-height-readout" class="inline-note"></p>
+              <div class="compact-control">
+                <label class="control-label" for="push-angle">Push direction · 0° front / 90° right</label>
+                <div class="dimension-slider">
+                  <span class="endpoint angle-end" aria-hidden="true">0</span
+                  ><input id="push-angle" type="range" min="0" max="360" step="any" value="0" /><span
+                    class="endpoint angle-end"
+                    aria-hidden="true"
+                    >360</span
+                  ><label class="number-entry"
+                    ><input
+                      id="push-angle-value"
+                      type="number"
+                      min="0"
+                      max="360"
+                      step="any"
+                      value="0"
+                      aria-label="Horizontal push direction in degrees"
+                    /><span class="unit">°</span></label
+                  >
+                </div>
+              </div>
+              <div class="tip-result">
+                <span>Estimated tipping force · selected direction</span><strong id="tip-force">—</strong>
+              </div>
+              <div class="push-directions" role="group" aria-label="Push directions and tipping forces">
+                <button type="button" data-push-direction="0" aria-pressed="true">
+                  Front<strong id="push-force-0">—</strong></button
+                ><button type="button" data-push-direction="90" aria-pressed="false">
+                  Right<strong id="push-force-90">—</strong></button
+                ><button type="button" data-push-direction="180" aria-pressed="false">
+                  Rear<strong id="push-force-180">—</strong></button
+                ><button type="button" data-push-direction="270" aria-pressed="false">
+                  Left<strong id="push-force-270">—</strong>
+                </button>
+              </div>
+              <p id="weakest-tip-force" class="inline-note"></p>
+              <p id="tilt-angle" class="inline-note"></p>
+              <label class="check-row"><input id="friction-enabled" type="checkbox" />Also estimate sliding</label>
+              <div class="compact-control">
+                <label class="control-label" for="friction">Assumed static friction coefficient μ</label>
+                <div class="dimension-slider">
+                  <span class="endpoint angle-end" aria-hidden="true">0</span
+                  ><input id="friction" type="range" min="0" max="1.5" step="any" value="0.4" /><span
+                    class="endpoint angle-end"
+                    aria-hidden="true"
+                    >1.5</span
+                  ><label class="number-entry"
+                    ><input
+                      id="friction-value"
+                      type="number"
+                      min="0"
+                      step="any"
+                      value="0.4"
+                      aria-label="Assumed static friction coefficient"
+                    /><span class="unit">μ</span></label
+                  >
+                </div>
+              </div>
+              <p id="sliding-readout" class="inline-note"></p>
+              <p class="inline-note">
+                Level surface, slow horizontal push, and a rigid assembly with fixed contacts. This estimates tipping
+                and sliding; it does not rate impacts, bending, or joint strength.
+              </p>
+            </details>
+            <details class="balance-details">
+              <summary>Mass by part</summary>
+              <div class="mass-table-wrap">
+                <table class="mass-table">
+                  <thead>
+                    <tr>
+                      <th>Part</th>
+                      <th>Material</th>
+                      <th>Mass</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mass-parts"></tbody>
+                </table>
+              </div>
+            </details>
+            <details class="balance-details">
+              <summary>Density estimates &amp; calibration</summary>
+              <p class="inline-note">
+                Reference densities are editable. Actual wood species, moisture, and boards vary. A dark metal finish
+                uses the same density as steel.
+              </p>
+              <div id="density-rows"></div>
+              <button id="reset-densities" type="button">Reset density estimates</button>
+              <p class="inline-note">
+                For a rectangular offcut: density (kg/m³) = mass (g) × 1,000,000 ÷ volume (mm³).
+              </p>
+            </details>
+            <p id="balance-notes" class="inline-note"></p>
+          </div>
+        </details>
+        <details class="panel-section">
+          <summary>Dimensions &amp; details</summary>
+          <div class="panel-content">
+            <div class="dimensions" aria-live="polite">
+              <div class="dimension">
+                <span class="label">LOGO WIDTH</span><strong class="value" id="dim-width">140 mm</strong
+                ><small id="dim-inch">5.51 inches</small>
+              </div>
+              <div class="dimension">
+                <span class="label">ASSEMBLED HEIGHT</span><strong class="value" id="dim-height">164 mm</strong
+                ><small id="dim-base">Includes the base</small>
+              </div>
+              <div class="dimension">
+                <span class="label">WOOD / METAL</span><strong class="value" id="dim-parts">8 + 1 pieces</strong
+                ><small id="dim-pocket">3.25 mm face recesses</small>
+              </div>
+            </div>
+            <p class="readout" id="readout">
+              The upright faces separate front-to-back; the base layers separate vertically and forward.
+            </p>
+          </div>
+        </details>
+        <details class="panel-section">
+          <summary>Design presets</summary>
+          <div class="panel-content">
+            <div class="concepts" id="concepts" aria-label="Design concepts">
+              <button class="concept" data-concept="plinth" aria-pressed="true">
+                <svg viewBox="0 0 160 70" aria-hidden="true">
+                  <g stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round">
+                    <path d="M48 51V43L79 5 110 43V51M79 17L101 43M58 43L79 17" />
+                    <path d="M68 6L37 42" />
+                    <rect x="23" y="54" width="116" height="11" rx="4" />
+                  </g></svg
+                ><strong>Floating arch</strong><span>Upper short face · one post<br />Walnut on beech</span>
+              </button>
+              <button class="concept" data-concept="beam" aria-pressed="false">
+                <svg viewBox="0 0 160 70" aria-hidden="true">
+                  <g stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round">
+                    <path d="M48 54V46L79 8 110 46V54M79 20L101 46 110 51M58 46L79 20" />
+                    <path d="M68 9L37 45" />
+                    <path d="M18 55H142L146 59V65H14V59Z" />
+                  </g></svg
+                ><strong>Low beam</strong><span>Lower bridge · short posts<br />Limba on walnut</span>
+              </button>
+              <button class="concept" data-concept="cantilever" aria-pressed="false">
+                <svg viewBox="0 0 160 70" aria-hidden="true">
+                  <g stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round">
+                    <path d="M48 52V40L79 3 110 40M79 16L101 40 110 45M58 40L79 16" />
+                    <path d="M68 4L37 39M89 28L100 24" />
+                    <path d="M28 54H134Q147 65 81 66Q15 65 28 54Z" />
+                  </g></svg
+                ><strong>Asymmetric perch</strong><span>Both bridges · one post<br />Purpleheart on beech</span>
+              </button>
+            </div>
+          </div>
+        </details>
+        <details class="construction" id="construction-details">
+          <summary>How the parts fit together</summary>
+          <div id="rp-construction">
+            <h3>Upright: front and back faces</h3>
+            <p>
+              The uploaded SVG stays unchanged. Three separate logo shapes become six wooden faces. Matching recesses in
+              their inner faces enclose a continuous flat metal frame. A short narrow neck enters each wooden component,
+              then angled shoulders widen the frame into a continuous internal run toward the end of the wood. Matching
+              shoulders in the pockets prevent the wood from sliding along the narrow stems. Sheet thickness remains
+              constant. The short metal bridges across the logo's gaps remain visible. Each short-end connector has its
+              own angle choice: perpendicular to the face or following the wooden segment. Its entry can also slide
+              along that short face. The optional side bridge crosses its gap perpendicularly in both modes. Angled
+              entries need extra room inside the receiving feet; the dimension controls preserve the minimum pocket-side
+              wood allowance.
+            </p>
+            <h3>Base: upper and lower slabs</h3>
+            <p>
+              The base uses one upper slab and one lower slab, both horizontal and perpendicular to the upright faces.
+              The steel sits halfway through the base depth. Its hidden rail fits into matching recesses between the
+              slabs. With end entry, the upper slot reaches only from the post to the nearby short end; solid upper wood
+              covers the rail beyond the post. The twin-post option uses narrow entry slots from the rear edge so the
+              top can remain one piece; these rear slots are open channels, not extra metal strips. Matched pairs of
+              screws enter upward through the lower slab, with flat heads recessed flush to its underside. Threaded
+              inserts fit in blind bores opening from the upper slab’s mating face; the top surface remains closed.
+            </p>
+            <ol>
+              <li>Check the fit of the metal in a small engraved test pocket.</li>
+              <li>Fit the rear wood faces to the frame, then close with the front faces.</li>
+              <li>Install the threaded inserts from the underside of the upper slab before closing the base.</li>
+              <li>
+                Slide the upper base into position through its end or rear entry slot, seat its recess over the rail,
+                then fit the lower slab underneath.
+              </li>
+              <li>
+                Drive the countersunk screws upward from below. Glue the logo faces as needed; the screw-clamped base
+                can stay removable. Dry-fit the rail and remove any play with firm side shims and shims above/below the
+                rail as needed. Balance the shims to keep the frame centered and its near-edge strip flush. The rail
+                should slide in by hand; the slabs should close flush with gentle screw tightening. The screws alone do
+                not remove an unfilled rail clearance. Keep adhesive out of the insert threads.
+              </li>
+            </ol>
+            <p>
+              Exploded separates pieces along their assembly directions. Laid out turns every part toward the camera;
+              Pockets puts all wooden recesses on view. Hardware dimensions are nominal: match the pilot bores, screw
+              lengths and countersinks to your selected inserts and screws.
+            </p>
+          </div>
+          <div id="m-construction" hidden>
+            <p>
+              This model uses the matched V2 MoTrPAC source files recovered from your Drive folder: five original outer
+              profiles, the continuous steel insert, and the eight matching middle-layer regions. The original middle
+              regions become the walls of recesses in the inner faces; each solid outer skin keeps its face together.
+            </p>
+            <p>
+              The result has ten physical wooden faces and one metal insert. It adapts the earlier three-layer layout to
+              the two-face recessed sandwich. At the original <span data-length="167.894">167.894 mm</span> width, the
+              wood stems are <span data-length="18.0975">18.0975 mm</span> and the metal webs are
+              <span data-length="6.35">6.35 mm</span>: a ratio of 2.85, because the wood was reduced to 95%. Changing
+              logo width scales the complete matched planar geometry, including keys and clearances. The disabled
+              geometry fields show those derived values.
+            </p>
+          </div>
+          <h3>Editing directly in the viewer</h3>
+          <p>
+            In Edit mode, hover over a drag target to reveal its translucent handle and cursor cue. Drag an exposed
+            connector to move its entry along the short wood face, or select a part and hover near its edges for size
+            handles. Only the active handle and its guide appear on mouse hover; touch selections retain faint handles
+            and keyboard focus reveals them too. Wood, metal and base handles control the same dimensions as the
+            sidebar. Linked dimensions stay linked. Drag the background to rotate, or switch to Rotate mode. Escape
+            cancels a drag; Undo and Redo apply to completed canvas edits. Exact values remain available in the sidebar.
+          </p>
+          <h3>What the model can and cannot tell you</h3>
+          <p>
+            Recesses are actual openings in the model, and update with metal dimensions. Pocket depths are geometric
+            targets; a laser's power, speed and pass count do not guarantee those depths. Wood appearances are
+            procedural approximations. This is a design study, without kerf compensation, glue fillets, machining
+            tolerances or structural certification.
+          </p>
+          <p>
+            Lab64 workflow references:
+            <a
+              href="https://lab64.stanford.edu/tools-equipment/trotec-sp500-laser-cutter"
+              target="_blank"
+              rel="noopener"
+              >Trotec SP500 guide</a
+            >
+            ·
+            <a
+              href="https://lab64.stanford.edu/tools-equipment/fablight-fl4500-laser-cutter"
+              target="_blank"
+              rel="noopener"
+              >FabLight FL4500 guide</a
+            >.
+          </p>
+          <p class="inline-note">
+            A standalone, offline design model. Display and enter dimensions in mm or inches, or show both. Saved design
+            geometry uses millimetres. RP contours come directly from the supplied SVG. MoTrPAC contours and fit regions
+            come from the matched V2 files recovered from Drive. Recess depths, text and joints need a material test
+            before fabrication. No cut files or automatic laser settings are generated.
+          </p>
+        </details>
+      </aside>
+      <section class="work-area" aria-label="Interactive sculpture model">
+        <div class="stage">
+          <div class="canvas-wrap">
+            <canvas
+              id="scene"
+              tabindex="0"
+              role="img"
+              aria-label="Interactive three-dimensional wood and metal sculpture. Drag to orbit; scroll to zoom. Camera buttons provide alternate views."
+            ></canvas
+            ><svg id="balance-overlay" xmlns="http://www.w3.org/2000/svg" aria-label="Balance overlay"></svg>
+            <div id="stage-error" class="stage-error" hidden role="alert"></div>
+            <div id="edit-overlay" class="edit-overlay" aria-label="Direct manipulation handles"></div>
+            <div class="edit-toolbar" role="group" aria-label="Model interaction">
+              <button id="mode-rotate" aria-pressed="false" title="Drag the model to rotate the view">Rotate</button
+              ><button id="mode-edit" aria-pressed="true" title="Drag parts and their size handles">Edit</button
+              ><span class="edit-history"
+                ><button id="edit-undo" disabled title="Undo last canvas edit">Undo</button
+                ><button id="edit-redo" disabled title="Redo canvas edit">Redo</button></span
+              >
+            </div>
+            <div id="edit-status" class="edit-status">
+              <div class="edit-status-top">
+                <strong id="edit-selection">Edit the sculpture</strong><output id="edit-value" hidden></output
+                ><span id="edit-limit" class="edit-limit" hidden>At limit</span>
+              </div>
+              <p id="edit-hint">
+                Drag a connector to move its entry. Select a part for size handles; drag the background to rotate.
+              </p>
+            </div>
+            <div id="edit-announcement" class="sr-only" aria-live="polite"></div>
+            <div
+              id="stability-toolbar"
+              class="stability-toolbar"
+              hidden
+              role="group"
+              aria-label="Assembled analysis views"
+            >
+              <button type="button" id="stability-return">Edit model</button
+              ><button type="button" id="stability-edge-camera">View tipping edge</button
+              ><button type="button" id="stability-to-shims">Exploded + shims</button
+              ><span class="stability-badge">Complete assembly</span>
+            </div>
+            <div id="shim-stage-legend" class="shim-stage-legend" hidden>
+              <strong><i class="shim-key" aria-hidden="true"></i>Optional base shims</strong
+              ><span id="shim-stage-count"></span><small id="shim-stage-note"></small>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside id="dimension-panel" class="sidebar right-sidebar" aria-label="Model settings">
+        <div class="settings-heading">
+          <h2>Dimensions &amp; details</h2>
+          <button id="reset-dimensions" class="quiet" title="Restore your attached saved setup">Reset</button>
+        </div>
+        <div class="choice-buttons units-buttons" role="group" aria-label="Dimension units">
+          <button type="button" data-unit-choice="mm" aria-pressed="true" title="Display and enter millimetres">
+            mm</button
+          ><button type="button" data-unit-choice="in" aria-pressed="false" title="Display and enter inches">
+            Inches</button
+          ><button
+            type="button"
+            data-unit-choice="both"
+            aria-pressed="false"
+            title="Enter millimetres and show both units"
+          >
+            Both
+          </button>
+        </div>
+        <p class="settings-hint" id="units-hint">Type a value for an exact dimension in mm.</p>
+        <details class="control-section" open>
+          <summary>Logo &amp; connections</summary>
+          <div class="section-content">
+            <div class="compact-control" data-control="width">
+              <label class="control-label" id="width-label" for="width-range">Logo width</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-logo-small" /></svg
+                ><input
+                  id="width-range"
+                  type="range"
+                  data-bind="width"
+                  min="50"
+                  max="400"
+                  step=".1"
+                  value="140"
+                  aria-labelledby="width-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-logo-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact logo width</span
+                  ><input
+                    id="width-value"
+                    type="number"
+                    data-bind="width"
+                    step="any"
+                    value="140"
+                    aria-label="Exact logo width"
+                  /><span class="unit" data-unit-for="width">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="width" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="width" hidden></span>
+            </div>
+            <div class="rp-only">
+              <div class="compact-control" data-control="stem">
+                <label class="control-label" id="stem-label" for="stem-range">Exposed post height</label>
+                <div class="dimension-slider">
+                  <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                  ><input
+                    id="stem-range"
+                    type="range"
+                    data-bind="stem"
+                    min="0"
+                    max="100"
+                    step=".5"
+                    value="24"
+                    aria-labelledby="stem-label"
+                  /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                  ><label class="number-entry"
+                    ><span class="sr-only">Exact exposed post height</span
+                    ><input
+                      id="stem-value"
+                      type="number"
+                      data-bind="stem"
+                      step="any"
+                      value="24"
+                      aria-label="Exact exposed post height"
+                    /><span class="unit" data-unit-for="stem">mm</span></label
+                  ><small class="unit-secondary" data-secondary-unit="stem" hidden></small>
+                </div>
+                <span class="limit-note" data-limit-note="stem" hidden></span>
+              </div>
+              <div class="choice-field" data-angle-control="leftConnectorStyle">
+                <span
+                  class="choice-label"
+                  id="leftConnectorStyle-select-label"
+                  title="Independent end-connector direction"
+                  >Left end · angle</span
+                >
+                <div
+                  id="leftConnectorStyle-select"
+                  class="choice-buttons"
+                  role="group"
+                  aria-labelledby="leftConnectorStyle-select-label"
+                >
+                  <button
+                    type="button"
+                    data-choice="leftConnectorStyle"
+                    data-value="perpendicular"
+                    aria-pressed="false"
+                    title="Leave this attachment face at a right angle"
+                  >
+                    Perpendicular</button
+                  ><button
+                    type="button"
+                    data-choice="leftConnectorStyle"
+                    data-value="segment"
+                    aria-pressed="false"
+                    title="Continue this wooden segment’s long direction"
+                  >
+                    Follow segment
+                  </button>
+                </div>
+              </div>
+              <div class="choice-field" data-angle-control="smallUpperConnectorStyle">
+                <span
+                  class="choice-label"
+                  id="smallUpperConnectorStyle-select-label"
+                  title="Independent end-connector direction"
+                  >Small upper end · angle</span
+                >
+                <div
+                  id="smallUpperConnectorStyle-select"
+                  class="choice-buttons"
+                  role="group"
+                  aria-labelledby="smallUpperConnectorStyle-select-label"
+                >
+                  <button
+                    type="button"
+                    data-choice="smallUpperConnectorStyle"
+                    data-value="perpendicular"
+                    aria-pressed="false"
+                    title="Leave this attachment face at a right angle"
+                  >
+                    Perpendicular</button
+                  ><button
+                    type="button"
+                    data-choice="smallUpperConnectorStyle"
+                    data-value="segment"
+                    aria-pressed="false"
+                    title="Continue this wooden segment’s long direction"
+                  >
+                    Follow segment
+                  </button>
+                </div>
+              </div>
+              <div class="choice-field" data-angle-control="smallLowerConnectorStyle">
+                <span
+                  class="choice-label"
+                  id="smallLowerConnectorStyle-select-label"
+                  title="Independent end-connector direction"
+                  >Small lower end · angle</span
+                >
+                <div
+                  id="smallLowerConnectorStyle-select"
+                  class="choice-buttons"
+                  role="group"
+                  aria-labelledby="smallLowerConnectorStyle-select-label"
+                >
+                  <button
+                    type="button"
+                    data-choice="smallLowerConnectorStyle"
+                    data-value="perpendicular"
+                    aria-pressed="false"
+                    title="Leave this attachment face at a right angle"
+                  >
+                    Perpendicular</button
+                  ><button
+                    type="button"
+                    data-choice="smallLowerConnectorStyle"
+                    data-value="segment"
+                    aria-pressed="false"
+                    title="Continue this wooden segment’s long direction"
+                  >
+                    Follow segment
+                  </button>
+                </div>
+              </div>
+              <p id="connector-style-note" class="inline-note" hidden>
+                The left side bridge crosses its long face perpendicularly; the three short-end angles are independent.
+              </p>
+              <div class="choice-field">
+                <span class="choice-label" id="bridge-select-label" title="Small parallelogram connects at"
+                  >Small parallelogram</span
+                >
+                <div id="bridge-select" class="choice-buttons" role="group" aria-labelledby="bridge-select-label">
+                  <button
+                    type="button"
+                    data-choice="bridge"
+                    data-value="upper"
+                    aria-pressed="false"
+                    title="Upper short face"
+                  >
+                    Upper</button
+                  ><button
+                    type="button"
+                    data-choice="bridge"
+                    data-value="lower"
+                    aria-pressed="false"
+                    title="Lower short face"
+                  >
+                    Lower</button
+                  ><button
+                    type="button"
+                    data-choice="bridge"
+                    data-value="both"
+                    aria-pressed="false"
+                    title="Both short faces"
+                  >
+                    Both
+                  </button>
+                </div>
+              </div>
+              <div class="choice-field">
+                <span class="choice-label" id="leftBridge-select-label" title="Left ribbon connects at"
+                  >Left ribbon</span
+                >
+                <div
+                  id="leftBridge-select"
+                  class="choice-buttons"
+                  role="group"
+                  aria-labelledby="leftBridge-select-label"
+                >
+                  <button
+                    type="button"
+                    data-choice="leftBridge"
+                    data-value="lower"
+                    aria-pressed="false"
+                    title="Bottom short-face midpoint"
+                  >
+                    End</button
+                  ><button
+                    type="button"
+                    data-choice="leftBridge"
+                    data-value="upper"
+                    aria-pressed="false"
+                    title="Facing long-face midpoint"
+                  >
+                    Side</button
+                  ><button
+                    type="button"
+                    data-choice="leftBridge"
+                    data-value="both"
+                    aria-pressed="false"
+                    title="Both attachment faces"
+                  >
+                    Both
+                  </button>
+                </div>
+              </div>
+              <div class="choice-field">
+                <span class="choice-label" id="support-select-label" title="Posts into the base">Base posts</span>
+                <div id="support-select" class="choice-buttons" role="group" aria-labelledby="support-select-label">
+                  <button
+                    type="button"
+                    data-choice="support"
+                    data-value="left"
+                    aria-pressed="false"
+                    title="Left foot only"
+                  >
+                    Left</button
+                  ><button
+                    type="button"
+                    data-choice="support"
+                    data-value="right"
+                    aria-pressed="false"
+                    title="Right foot only"
+                  >
+                    Right</button
+                  ><button
+                    type="button"
+                    data-choice="support"
+                    data-value="twin"
+                    aria-pressed="false"
+                    title="Both outer feet"
+                  >
+                    Both
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="compact-control m-only" data-control="hexSize">
+              <label class="control-label" id="hexSize-label" for="hexSize-range">Hex key across flats</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-hex-small" /></svg
+                ><input
+                  id="hexSize-range"
+                  type="range"
+                  data-bind="hexSize"
+                  min="8"
+                  max="40"
+                  step=".1"
+                  value="18.0975"
+                  aria-labelledby="hexSize-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-hex-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact hex key across flats</span
+                  ><input
+                    id="hexSize-value"
+                    type="number"
+                    data-bind="hexSize"
+                    step="any"
+                    value="18.0975"
+                    aria-label="Exact hex key across flats"
+                  /><span class="unit" data-unit-for="hexSize">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="hexSize" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="hexSize" hidden></span>
+            </div>
+          </div>
+        </details>
+        <details class="control-section rp-only" open>
+          <summary>Entry positions</summary>
+          <div class="section-content">
+            <div class="compact-control" data-control="leftEntry" data-entry-control="leftEntry">
+              <label class="control-label" id="leftEntry-label" for="leftEntry-range">Left ribbon entry</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-entry-left" /></svg
+                ><input
+                  id="leftEntry-range"
+                  type="range"
+                  data-bind="leftEntry"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="50"
+                  aria-labelledby="leftEntry-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-entry-right" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact left ribbon entry</span
+                  ><input
+                    id="leftEntry-value"
+                    type="number"
+                    data-bind="leftEntry"
+                    min="0"
+                    max="100"
+                    step="any"
+                    value="50"
+                    aria-label="Exact left ribbon entry"
+                  /><span class="unit">%</span></label
+                >
+              </div>
+              <span class="limit-note" data-limit-note="leftEntry" hidden></span>
+            </div>
+            <div class="compact-control" data-control="smallUpperEntry" data-entry-control="smallUpperEntry">
+              <label class="control-label" id="smallUpperEntry-label" for="smallUpperEntry-range"
+                >Small piece · upper entry</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-entry-left" /></svg
+                ><input
+                  id="smallUpperEntry-range"
+                  type="range"
+                  data-bind="smallUpperEntry"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="50"
+                  aria-labelledby="smallUpperEntry-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-entry-right" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact small piece · upper entry</span
+                  ><input
+                    id="smallUpperEntry-value"
+                    type="number"
+                    data-bind="smallUpperEntry"
+                    min="0"
+                    max="100"
+                    step="any"
+                    value="50"
+                    aria-label="Exact small piece · upper entry"
+                  /><span class="unit">%</span></label
+                >
+              </div>
+              <span class="limit-note" data-limit-note="smallUpperEntry" hidden></span>
+            </div>
+            <div class="compact-control" data-control="smallLowerEntry" data-entry-control="smallLowerEntry">
+              <label class="control-label" id="smallLowerEntry-label" for="smallLowerEntry-range"
+                >Small piece · lower entry</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-entry-left" /></svg
+                ><input
+                  id="smallLowerEntry-range"
+                  type="range"
+                  data-bind="smallLowerEntry"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="50"
+                  aria-labelledby="smallLowerEntry-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-entry-right" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact small piece · lower entry</span
+                  ><input
+                    id="smallLowerEntry-value"
+                    type="number"
+                    data-bind="smallLowerEntry"
+                    min="0"
+                    max="100"
+                    step="any"
+                    value="50"
+                    aria-label="Exact small piece · lower entry"
+                  /><span class="unit">%</span></label
+                >
+              </div>
+              <span class="limit-note" data-limit-note="smallLowerEntry" hidden></span>
+            </div>
+            <p class="inline-note">
+              50% is centered. Slide left → right along each short face, as seen from the front.
+            </p>
+          </div>
+        </details>
+        <details class="control-section rp-only" open>
+          <summary>Base</summary>
+          <div class="section-content">
+            <div class="compact-control" data-control="baseWidth">
+              <label class="control-label" id="baseWidth-label" for="baseWidth-range">Base width</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-narrow" /></svg
+                ><input
+                  id="baseWidth-range"
+                  type="range"
+                  data-bind="baseWidth"
+                  min="50"
+                  max="500"
+                  step="1"
+                  value="164"
+                  aria-labelledby="baseWidth-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-wide" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact base width</span
+                  ><input
+                    id="baseWidth-value"
+                    type="number"
+                    data-bind="baseWidth"
+                    step="any"
+                    value="164"
+                    aria-label="Exact base width"
+                  /><span class="unit" data-unit-for="baseWidth">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="baseWidth" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="baseWidth" hidden></span>
+            </div>
+            <div class="compact-control" data-control="baseDepth">
+              <label class="control-label" id="baseDepth-label" for="baseDepth-range">Base depth · front to back</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-depth-small" /></svg
+                ><input
+                  id="baseDepth-range"
+                  type="range"
+                  data-bind="baseDepth"
+                  min="15"
+                  max="160"
+                  step="1"
+                  value="57.15"
+                  aria-labelledby="baseDepth-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-depth-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact base depth · front to back</span
+                  ><input
+                    id="baseDepth-value"
+                    type="number"
+                    data-bind="baseDepth"
+                    step="any"
+                    value="57.15"
+                    aria-label="Exact base depth · front to back"
+                  /><span class="unit" data-unit-for="baseDepth">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="baseDepth" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="baseDepth" hidden></span>
+            </div>
+            <div class="base-ratio-shortcut rp-only">
+              <button type="button" id="base-depth-ratio">3 × logo thickness: 57.15 mm</button>
+              <p>Uses the finished front/back sandwich thickness. Base depth remains independently adjustable.</p>
+            </div>
+            <div class="choice-field">
+              <span class="choice-label" id="baseShape-select-label" title="Base outline">Base outline</span>
+              <div id="baseShape-select" class="choice-buttons" role="group" aria-labelledby="baseShape-select-label">
+                <button
+                  type="button"
+                  data-choice="baseShape"
+                  data-value="rounded"
+                  aria-pressed="false"
+                  title="Rounded rectangle"
+                >
+                  Rounded</button
+                ><button
+                  type="button"
+                  data-choice="baseShape"
+                  data-value="chamfered"
+                  aria-pressed="false"
+                  title="Chamfered beam"
+                >
+                  Chamfered</button
+                ><button
+                  type="button"
+                  data-choice="baseShape"
+                  data-value="oval"
+                  aria-pressed="false"
+                  title="Curved front, straight rear"
+                >
+                  Curved
+                </button>
+              </div>
+            </div>
+            <div class="compact-control" data-control="baseWood">
+              <label class="control-label" id="baseWood-label" for="baseWood-range">Lower base thickness</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thin" /></svg
+                ><input
+                  id="baseWood-range"
+                  type="range"
+                  data-bind="baseWood"
+                  min="3"
+                  max="30"
+                  step=".025"
+                  value="12.7"
+                  aria-labelledby="baseWood-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact lower base thickness</span
+                  ><input
+                    id="baseWood-value"
+                    type="number"
+                    data-bind="baseWood"
+                    step="any"
+                    value="12.7"
+                    aria-label="Exact lower base thickness"
+                  /><span class="unit" data-unit-for="baseWood">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="baseWood" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="baseWood" hidden></span>
+            </div>
+            <label class="check-row"
+              ><input type="checkbox" data-bind="matchBase" checked />Match upper and lower thickness</label
+            >
+            <div class="compact-control" data-control="upperWood">
+              <label class="control-label" id="upperWood-label" for="upperWood-range">Upper base thickness</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thin" /></svg
+                ><input
+                  id="upperWood-range"
+                  type="range"
+                  data-bind="upperWood"
+                  min="3"
+                  max="30"
+                  step=".025"
+                  value="12.7"
+                  aria-labelledby="upperWood-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact upper base thickness</span
+                  ><input
+                    id="upperWood-value"
+                    type="number"
+                    data-bind="upperWood"
+                    step="any"
+                    value="12.7"
+                    aria-label="Exact upper base thickness"
+                  /><span class="unit" data-unit-for="upperWood">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="upperWood" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="upperWood" hidden></span>
+            </div>
+            <div class="choice-field">
+              <span class="choice-label" id="baseJoint-select-label" title="Upper slab stays in one piece"
+                >One-piece top · entry</span
+              >
+              <div id="baseJoint-select" class="choice-buttons" role="group" aria-labelledby="baseJoint-select-label">
+                <button
+                  type="button"
+                  data-choice="baseJoint"
+                  data-value="end"
+                  aria-pressed="false"
+                  title="One-piece upper slab with a slot from the post to the near short end"
+                >
+                  End entry</button
+                ><button
+                  type="button"
+                  data-choice="baseJoint"
+                  data-value="slots"
+                  aria-pressed="false"
+                  title="Rear access around posts"
+                >
+                  Rear slots
+                </button>
+              </div>
+            </div>
+            <div class="compact-control" data-control="railHeight">
+              <label class="control-label" id="railHeight-label" for="railHeight-range">Hidden rail height</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-rail-low" /></svg
+                ><input
+                  id="railHeight-range"
+                  type="range"
+                  data-bind="railHeight"
+                  min="3"
+                  max="30"
+                  step=".1"
+                  value="12.7"
+                  aria-labelledby="railHeight-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-rail-high" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact hidden rail height</span
+                  ><input
+                    id="railHeight-value"
+                    type="number"
+                    data-bind="railHeight"
+                    step="any"
+                    value="12.7"
+                    aria-label="Exact hidden rail height"
+                  /><span class="unit" data-unit-for="railHeight">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="railHeight" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="railHeight" hidden></span>
+            </div>
+            <div class="compact-control" data-control="railInset">
+              <label class="control-label" id="railInset-label" for="railInset-range"
+                >Hidden rail setback from far end</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-inset-small" /></svg
+                ><input
+                  id="railInset-range"
+                  type="range"
+                  data-bind="railInset"
+                  min="0"
+                  max="150"
+                  step=".5"
+                  value="8"
+                  aria-labelledby="railInset-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-inset-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact hidden rail setback from far end</span
+                  ><input
+                    id="railInset-value"
+                    type="number"
+                    data-bind="railInset"
+                    step="any"
+                    value="8"
+                    aria-label="Exact hidden rail setback from far end"
+                  /><span class="unit" data-unit-for="railInset">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="railInset" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="railInset" hidden></span>
+            </div>
+            <label class="check-row"
+              ><input type="checkbox" data-bind="slotFill" checked />Flush metal in the near-end slot</label
+            >
+          </div>
+        </details>
+        <details class="control-section" open>
+          <summary>Wood thickness</summary>
+          <div class="section-content">
+            <div class="compact-control" data-control="wood">
+              <label class="control-label" id="wood-label" for="wood-range">Front logo-face thickness</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thin" /></svg
+                ><input
+                  id="wood-range"
+                  type="range"
+                  data-bind="wood"
+                  min="3"
+                  max="30"
+                  step=".025"
+                  value="9.525"
+                  aria-labelledby="wood-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact front logo-face thickness</span
+                  ><input
+                    id="wood-value"
+                    type="number"
+                    data-bind="wood"
+                    step="any"
+                    value="9.525"
+                    aria-label="Exact front logo-face thickness"
+                  /><span class="unit" data-unit-for="wood">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="wood" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="wood" hidden></span>
+            </div>
+            <div class="stock-shortcuts">
+              <button data-set="wood" data-value="6.35">¼″</button><button data-set="wood" data-value="9.525">⅜″</button
+              ><button data-set="wood" data-value="12.7">½″</button>
+            </div>
+            <label class="check-row"
+              ><input type="checkbox" data-bind="matchFaces" checked />Match front and back thickness</label
+            >
+            <div class="compact-control" data-control="backWood">
+              <label class="control-label" id="backWood-label" for="backWood-range">Back logo-face thickness</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thin" /></svg
+                ><input
+                  id="backWood-range"
+                  type="range"
+                  data-bind="backWood"
+                  min="3"
+                  max="30"
+                  step=".025"
+                  value="9.525"
+                  aria-labelledby="backWood-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-slab-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact back logo-face thickness</span
+                  ><input
+                    id="backWood-value"
+                    type="number"
+                    data-bind="backWood"
+                    step="any"
+                    value="9.525"
+                    aria-label="Exact back logo-face thickness"
+                  /><span class="unit" data-unit-for="backWood">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="backWood" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="backWood" hidden></span>
+            </div>
+            <label class="check-row"
+              ><input type="checkbox" data-bind="mixedWoods" />Mix woods across logo pieces</label
+            >
+            <div class="compact-control" data-control="grain">
+              <label class="control-label" id="grain-label" for="grain-range">Grain direction</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-grain-left" /></svg
+                ><input
+                  id="grain-range"
+                  type="range"
+                  data-bind="grain"
+                  min="-90"
+                  max="90"
+                  step="1"
+                  value="0"
+                  aria-labelledby="grain-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-grain-right" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact grain direction</span
+                  ><input
+                    id="grain-value"
+                    type="number"
+                    data-bind="grain"
+                    step="any"
+                    value="0"
+                    aria-label="Exact grain direction"
+                  /><span class="unit">°</span></label
+                >
+              </div>
+              <span class="limit-note" data-limit-note="grain" hidden></span>
+            </div>
+          </div>
+        </details>
+        <details class="control-section" open>
+          <summary>Metal</summary>
+          <div class="section-content">
+            <div class="compact-control" data-control="metal">
+              <label class="control-label" id="metal-label" for="metal-range">Metal sheet thickness</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-metal-thin" /></svg
+                ><input
+                  id="metal-range"
+                  type="range"
+                  data-bind="metal"
+                  min="0.5"
+                  max="15"
+                  step=".025"
+                  value="6.35"
+                  aria-labelledby="metal-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-metal-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact metal sheet thickness</span
+                  ><input
+                    id="metal-value"
+                    type="number"
+                    data-bind="metal"
+                    step="any"
+                    value="6.35"
+                    aria-label="Exact metal sheet thickness"
+                  /><span class="unit" data-unit-for="metal">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="metal" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="metal" hidden></span>
+            </div>
+            <div class="stock-shortcuts">
+              <button data-set="metal" data-value="1.5875">1⁄16″</button
+              ><button data-set="metal" data-value="3.175">⅛″</button
+              ><button data-set="metal" data-value="6.35">¼″</button>
+            </div>
+            <div class="compact-control" data-control="web">
+              <label class="control-label" id="web-label" for="web-range">Exposed metal-web width</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                ><input
+                  id="web-range"
+                  type="range"
+                  data-bind="web"
+                  min="1"
+                  max="16"
+                  step=".05"
+                  value="6.35"
+                  aria-labelledby="web-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact exposed metal-web width</span
+                  ><input
+                    id="web-value"
+                    type="number"
+                    data-bind="web"
+                    step="any"
+                    value="6.35"
+                    aria-label="Exact exposed metal-web width"
+                  /><span class="unit" data-unit-for="web">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="web" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="web" hidden></span>
+            </div>
+            <div class="core-editor rp-only">
+              <div class="choice-field">
+                <span class="choice-label" id="core-part-label">Concealed interior</span>
+                <div class="choice-buttons" role="group" aria-labelledby="core-part-label">
+                  <button
+                    type="button"
+                    data-core-choice="left"
+                    aria-pressed="false"
+                    title="Edit the left ribbon interior"
+                  >
+                    Left</button
+                  ><button
+                    type="button"
+                    data-core-choice="main"
+                    aria-pressed="false"
+                    title="Edit the main ribbon interior"
+                  >
+                    Main</button
+                  ><button
+                    type="button"
+                    data-core-choice="small"
+                    aria-pressed="false"
+                    title="Edit the small ribbon interior"
+                  >
+                    Small
+                  </button>
+                </div>
+              </div>
+              <div data-core-controls="left" role="group" aria-label="Left ribbon interior">
+                <h4 class="parameter-subhead">Narrow interior</h4>
+                <div class="compact-control" data-control="leftWebLength">
+                  <label
+                    class="control-label"
+                    id="leftWebLength-label"
+                    for="leftWebLength-range"
+                    title="Adjustable narrow centerline run; required connections remain joined"
+                    >Narrow spine length</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                    ><input
+                      id="leftWebLength-range"
+                      type="range"
+                      data-bind="leftWebLength"
+                      min="1"
+                      max="240"
+                      step="any"
+                      value="50"
+                      aria-labelledby="leftWebLength-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact narrow spine length</span
+                      ><input
+                        id="leftWebLength-value"
+                        type="number"
+                        data-bind="leftWebLength"
+                        step="any"
+                        value="50"
+                        aria-label="Exact narrow spine length"
+                      /><span class="unit" data-unit-for="leftWebLength">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="leftWebLength" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="leftWebLength" hidden></span>
+                </div>
+                <div class="compact-control" data-control="leftWebWidth">
+                  <label
+                    class="control-label"
+                    id="leftWebWidth-label"
+                    for="leftWebWidth-range"
+                    title="Width of the narrow run concealed in this wood component"
+                    >Narrow spine width</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                    ><input
+                      id="leftWebWidth-range"
+                      type="range"
+                      data-bind="leftWebWidth"
+                      min="0.3"
+                      max="16"
+                      step="any"
+                      value="6.35"
+                      aria-labelledby="leftWebWidth-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact narrow spine width</span
+                      ><input
+                        id="leftWebWidth-value"
+                        type="number"
+                        data-bind="leftWebWidth"
+                        step="any"
+                        value="6.35"
+                        aria-label="Exact narrow spine width"
+                      /><span class="unit" data-unit-for="leftWebWidth">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="leftWebWidth" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="leftWebWidth" hidden></span>
+                </div>
+                <h4 class="parameter-subhead">Widened interior</h4>
+                <div class="compact-control" data-control="leftCoreLength">
+                  <label
+                    class="control-label"
+                    id="leftCoreLength-label"
+                    for="leftCoreLength-range"
+                    title="Length along the widened interior path; the main ribbon follows its bends"
+                    >Widened length</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                    ><input
+                      id="leftCoreLength-range"
+                      type="range"
+                      data-bind="leftCoreLength"
+                      min="1"
+                      max="200"
+                      step="any"
+                      value="60"
+                      aria-labelledby="leftCoreLength-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact internal length</span
+                      ><input
+                        id="leftCoreLength-value"
+                        type="number"
+                        data-bind="leftCoreLength"
+                        step="any"
+                        value="60"
+                        aria-label="Exact internal length"
+                      /><span class="unit" data-unit-for="leftCoreLength">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="leftCoreLength" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="leftCoreLength" hidden></span>
+                </div>
+                <div class="compact-control" data-control="leftCoreWidth">
+                  <label
+                    class="control-label"
+                    id="leftCoreWidth-label"
+                    for="leftCoreWidth-range"
+                    title="Width after the short neck expands into the concealed run"
+                    >Widened width</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                    ><input
+                      id="leftCoreWidth-range"
+                      type="range"
+                      data-bind="leftCoreWidth"
+                      min="1"
+                      max="35"
+                      step="any"
+                      value="12.7"
+                      aria-labelledby="leftCoreWidth-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact internal width</span
+                      ><input
+                        id="leftCoreWidth-value"
+                        type="number"
+                        data-bind="leftCoreWidth"
+                        step="any"
+                        value="12.7"
+                        aria-label="Exact internal width"
+                      /><span class="unit" data-unit-for="leftCoreWidth">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="leftCoreWidth" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="leftCoreWidth" hidden></span>
+                </div>
+                <div class="compact-control" data-control="leftCoreAngle">
+                  <label
+                    class="control-label"
+                    id="leftCoreAngle-label"
+                    for="leftCoreAngle-range"
+                    title="Angle of the widening shoulder relative to the local metal run; this does not rotate the interior body"
+                    >Flare angle</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-grain-left" /></svg
+                    ><input
+                      id="leftCoreAngle-range"
+                      type="range"
+                      data-bind="leftCoreAngle"
+                      min="15"
+                      max="85"
+                      step="any"
+                      value="60"
+                      aria-labelledby="leftCoreAngle-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-grain-right" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact flare angle</span
+                      ><input
+                        id="leftCoreAngle-value"
+                        type="number"
+                        data-bind="leftCoreAngle"
+                        step="any"
+                        value="60"
+                        aria-label="Exact flare angle"
+                      /><span class="unit">°</span></label
+                    >
+                  </div>
+                  <span class="limit-note" data-limit-note="leftCoreAngle" hidden></span>
+                </div>
+              </div>
+              <div data-core-controls="main" role="group" aria-label="Main ribbon interior" hidden>
+                <h4 class="parameter-subhead">Narrow interior</h4>
+                <div class="compact-control" data-control="mainWebLength">
+                  <label
+                    class="control-label"
+                    id="mainWebLength-label"
+                    for="mainWebLength-range"
+                    title="Adjustable narrow centerline run; required connections remain joined"
+                    >Narrow spine length</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                    ><input
+                      id="mainWebLength-range"
+                      type="range"
+                      data-bind="mainWebLength"
+                      min="1"
+                      max="240"
+                      step="any"
+                      value="50"
+                      aria-labelledby="mainWebLength-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact narrow spine length</span
+                      ><input
+                        id="mainWebLength-value"
+                        type="number"
+                        data-bind="mainWebLength"
+                        step="any"
+                        value="50"
+                        aria-label="Exact narrow spine length"
+                      /><span class="unit" data-unit-for="mainWebLength">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="mainWebLength" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="mainWebLength" hidden></span>
+                </div>
+                <div class="compact-control" data-control="mainWebWidth">
+                  <label
+                    class="control-label"
+                    id="mainWebWidth-label"
+                    for="mainWebWidth-range"
+                    title="Width of the narrow run concealed in this wood component"
+                    >Narrow spine width</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                    ><input
+                      id="mainWebWidth-range"
+                      type="range"
+                      data-bind="mainWebWidth"
+                      min="0.3"
+                      max="16"
+                      step="any"
+                      value="6.35"
+                      aria-labelledby="mainWebWidth-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact narrow spine width</span
+                      ><input
+                        id="mainWebWidth-value"
+                        type="number"
+                        data-bind="mainWebWidth"
+                        step="any"
+                        value="6.35"
+                        aria-label="Exact narrow spine width"
+                      /><span class="unit" data-unit-for="mainWebWidth">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="mainWebWidth" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="mainWebWidth" hidden></span>
+                </div>
+                <h4 class="parameter-subhead">Widened interior</h4>
+                <div class="compact-control" data-control="mainCoreLength">
+                  <label
+                    class="control-label"
+                    id="mainCoreLength-label"
+                    for="mainCoreLength-range"
+                    title="Length along the widened interior path; the main ribbon follows its bends"
+                    >Widened length</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                    ><input
+                      id="mainCoreLength-range"
+                      type="range"
+                      data-bind="mainCoreLength"
+                      min="1"
+                      max="200"
+                      step="any"
+                      value="60"
+                      aria-labelledby="mainCoreLength-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact internal length</span
+                      ><input
+                        id="mainCoreLength-value"
+                        type="number"
+                        data-bind="mainCoreLength"
+                        step="any"
+                        value="60"
+                        aria-label="Exact internal length"
+                      /><span class="unit" data-unit-for="mainCoreLength">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="mainCoreLength" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="mainCoreLength" hidden></span>
+                </div>
+                <div class="compact-control" data-control="mainCoreWidth">
+                  <label
+                    class="control-label"
+                    id="mainCoreWidth-label"
+                    for="mainCoreWidth-range"
+                    title="Width after the short neck expands into the concealed run"
+                    >Widened width</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                    ><input
+                      id="mainCoreWidth-range"
+                      type="range"
+                      data-bind="mainCoreWidth"
+                      min="1"
+                      max="35"
+                      step="any"
+                      value="12.7"
+                      aria-labelledby="mainCoreWidth-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact internal width</span
+                      ><input
+                        id="mainCoreWidth-value"
+                        type="number"
+                        data-bind="mainCoreWidth"
+                        step="any"
+                        value="12.7"
+                        aria-label="Exact internal width"
+                      /><span class="unit" data-unit-for="mainCoreWidth">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="mainCoreWidth" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="mainCoreWidth" hidden></span>
+                </div>
+                <div class="compact-control" data-control="mainCoreAngle">
+                  <label
+                    class="control-label"
+                    id="mainCoreAngle-label"
+                    for="mainCoreAngle-range"
+                    title="Angle of the widening shoulder relative to the local metal run; this does not rotate the interior body"
+                    >Flare angle</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-grain-left" /></svg
+                    ><input
+                      id="mainCoreAngle-range"
+                      type="range"
+                      data-bind="mainCoreAngle"
+                      min="15"
+                      max="85"
+                      step="any"
+                      value="60"
+                      aria-labelledby="mainCoreAngle-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-grain-right" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact flare angle</span
+                      ><input
+                        id="mainCoreAngle-value"
+                        type="number"
+                        data-bind="mainCoreAngle"
+                        step="any"
+                        value="60"
+                        aria-label="Exact flare angle"
+                      /><span class="unit">°</span></label
+                    >
+                  </div>
+                  <span class="limit-note" data-limit-note="mainCoreAngle" hidden></span>
+                </div>
+              </div>
+              <div data-core-controls="small" role="group" aria-label="Small ribbon interior" hidden>
+                <h4 class="parameter-subhead">Narrow interior</h4>
+                <div class="compact-control" data-control="smallWebLength">
+                  <label
+                    class="control-label"
+                    id="smallWebLength-label"
+                    for="smallWebLength-range"
+                    title="Adjustable narrow centerline run; required connections remain joined"
+                    >Narrow spine length</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                    ><input
+                      id="smallWebLength-range"
+                      type="range"
+                      data-bind="smallWebLength"
+                      min="1"
+                      max="240"
+                      step="any"
+                      value="50"
+                      aria-labelledby="smallWebLength-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact narrow spine length</span
+                      ><input
+                        id="smallWebLength-value"
+                        type="number"
+                        data-bind="smallWebLength"
+                        step="any"
+                        value="50"
+                        aria-label="Exact narrow spine length"
+                      /><span class="unit" data-unit-for="smallWebLength">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="smallWebLength" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="smallWebLength" hidden></span>
+                </div>
+                <div class="compact-control" data-control="smallWebWidth">
+                  <label
+                    class="control-label"
+                    id="smallWebWidth-label"
+                    for="smallWebWidth-range"
+                    title="Width of the narrow run concealed in this wood component"
+                    >Narrow spine width</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                    ><input
+                      id="smallWebWidth-range"
+                      type="range"
+                      data-bind="smallWebWidth"
+                      min="0.3"
+                      max="16"
+                      step="any"
+                      value="6.35"
+                      aria-labelledby="smallWebWidth-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact narrow spine width</span
+                      ><input
+                        id="smallWebWidth-value"
+                        type="number"
+                        data-bind="smallWebWidth"
+                        step="any"
+                        value="6.35"
+                        aria-label="Exact narrow spine width"
+                      /><span class="unit" data-unit-for="smallWebWidth">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="smallWebWidth" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="smallWebWidth" hidden></span>
+                </div>
+                <h4 class="parameter-subhead">Widened interior</h4>
+                <div class="compact-control" data-control="smallCoreLength">
+                  <label
+                    class="control-label"
+                    id="smallCoreLength-label"
+                    for="smallCoreLength-range"
+                    title="Length along the widened interior path; the main ribbon follows its bends"
+                    >Widened length</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                    ><input
+                      id="smallCoreLength-range"
+                      type="range"
+                      data-bind="smallCoreLength"
+                      min="1"
+                      max="200"
+                      step="any"
+                      value="60"
+                      aria-labelledby="smallCoreLength-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact internal length</span
+                      ><input
+                        id="smallCoreLength-value"
+                        type="number"
+                        data-bind="smallCoreLength"
+                        step="any"
+                        value="60"
+                        aria-label="Exact internal length"
+                      /><span class="unit" data-unit-for="smallCoreLength">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="smallCoreLength" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="smallCoreLength" hidden></span>
+                </div>
+                <div class="compact-control" data-control="smallCoreWidth">
+                  <label
+                    class="control-label"
+                    id="smallCoreWidth-label"
+                    for="smallCoreWidth-range"
+                    title="Width after the short neck expands into the concealed run"
+                    >Widened width</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                    ><input
+                      id="smallCoreWidth-range"
+                      type="range"
+                      data-bind="smallCoreWidth"
+                      min="1"
+                      max="35"
+                      step="any"
+                      value="12.7"
+                      aria-labelledby="smallCoreWidth-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact internal width</span
+                      ><input
+                        id="smallCoreWidth-value"
+                        type="number"
+                        data-bind="smallCoreWidth"
+                        step="any"
+                        value="12.7"
+                        aria-label="Exact internal width"
+                      /><span class="unit" data-unit-for="smallCoreWidth">mm</span></label
+                    ><small class="unit-secondary" data-secondary-unit="smallCoreWidth" hidden></small>
+                  </div>
+                  <span class="limit-note" data-limit-note="smallCoreWidth" hidden></span>
+                </div>
+                <div class="compact-control" data-control="smallCoreAngle">
+                  <label
+                    class="control-label"
+                    id="smallCoreAngle-label"
+                    for="smallCoreAngle-range"
+                    title="Angle of the widening shoulder relative to the local metal run; this does not rotate the interior body"
+                    >Flare angle</label
+                  >
+                  <div class="dimension-slider">
+                    <svg class="endpoint" aria-hidden="true"><use href="#mini-grain-left" /></svg
+                    ><input
+                      id="smallCoreAngle-range"
+                      type="range"
+                      data-bind="smallCoreAngle"
+                      min="15"
+                      max="85"
+                      step="any"
+                      value="60"
+                      aria-labelledby="smallCoreAngle-label"
+                    /><svg class="endpoint" aria-hidden="true"><use href="#mini-grain-right" /></svg
+                    ><label class="number-entry"
+                      ><span class="sr-only">Exact flare angle</span
+                      ><input
+                        id="smallCoreAngle-value"
+                        type="number"
+                        data-bind="smallCoreAngle"
+                        step="any"
+                        value="60"
+                        aria-label="Exact flare angle"
+                      /><span class="unit">°</span></label
+                    >
+                  </div>
+                  <span class="limit-note" data-limit-note="smallCoreAngle" hidden></span>
+                </div>
+              </div>
+              <p class="inline-note">
+                The narrow spine and widened body have separate controls for each wooden piece. Required connections
+                stay joined. Metal hidden beneath a wider section may change without altering the outside outline. The
+                flare angle changes the shoulder slope.
+              </p>
+            </div>
+            <div class="rp-only">
+              <label class="check-row"
+                ><input type="checkbox" data-bind="matchPost" checked />Match post and internal web width</label
+              >
+              <div class="compact-control" data-control="postWidth">
+                <label class="control-label" id="postWidth-label" for="postWidth-range">Post width</label>
+                <div class="dimension-slider">
+                  <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                  ><input
+                    id="postWidth-range"
+                    type="range"
+                    data-bind="postWidth"
+                    min="1"
+                    max="20"
+                    step=".05"
+                    value="6.35"
+                    aria-labelledby="postWidth-label"
+                  /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                  ><label class="number-entry"
+                    ><span class="sr-only">Exact post width</span
+                    ><input
+                      id="postWidth-value"
+                      type="number"
+                      data-bind="postWidth"
+                      step="any"
+                      value="6.35"
+                      aria-label="Exact post width"
+                    /><span class="unit" data-unit-for="postWidth">mm</span></label
+                  ><small class="unit-secondary" data-secondary-unit="postWidth" hidden></small>
+                </div>
+                <span class="limit-note" data-limit-note="postWidth" hidden></span>
+              </div>
+            </div>
+            <div class="choice-field">
+              <span class="choice-label" id="metalType-select-label" title="Metal finish">Metal finish</span>
+              <div id="metalType-select" class="choice-buttons" role="group" aria-labelledby="metalType-select-label">
+                <button
+                  type="button"
+                  data-choice="metalType"
+                  data-value="steel"
+                  aria-pressed="false"
+                  title="Brushed steel"
+                >
+                  Steel</button
+                ><button
+                  type="button"
+                  data-choice="metalType"
+                  data-value="aluminum"
+                  aria-pressed="false"
+                  title="Aluminum"
+                >
+                  Aluminum</button
+                ><button
+                  type="button"
+                  data-choice="metalType"
+                  data-value="dark"
+                  aria-pressed="false"
+                  title="Darkened steel"
+                >
+                  Dark
+                </button>
+              </div>
+            </div>
+          </div>
+        </details>
+        <details class="control-section rp-only" open>
+          <summary>Hidden base screws</summary>
+          <div class="section-content">
+            <label class="check-row"
+              ><input type="checkbox" data-bind="baseScrews" checked />Countersunk screws + inserts</label
+            >
+            <p class="inline-note" id="hardware-readout"></p>
+            <div class="compact-control" data-control="screwPairs">
+              <label class="control-label" id="screwPairs-label" for="screwPairs-range">Screws per side</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-gap-small" /></svg
+                ><input
+                  id="screwPairs-range"
+                  type="range"
+                  data-bind="screwPairs"
+                  min="1"
+                  max="6"
+                  step="1"
+                  value="3"
+                  aria-labelledby="screwPairs-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-gap-large" /></svg
+                ><label class="number-entry"
+                  ><input
+                    id="screwPairs-value"
+                    type="number"
+                    data-bind="screwPairs"
+                    min="1"
+                    step="1"
+                    value="3"
+                    aria-label="Exact screws per side"
+                  /><span class="unit">/ side</span></label
+                >
+              </div>
+              <span class="limit-note" data-limit-note="screwPairs" hidden></span>
+            </div>
+            <label class="check-row"
+              ><input type="checkbox" data-bind="matchHardwareInsets" checked />Equal end and side offsets</label
+            >
+            <div class="compact-control" data-control="hardwareEndInset">
+              <label
+                class="control-label"
+                id="hardwareEndInset-label"
+                for="hardwareEndInset-range"
+                title="End offset · hole center"
+                >End offset · hole center</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-inset-small" /></svg
+                ><input
+                  id="hardwareEndInset-range"
+                  type="range"
+                  data-bind="hardwareEndInset"
+                  min="6"
+                  max="40"
+                  step="any"
+                  value="12"
+                  aria-labelledby="hardwareEndInset-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-inset-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact end offset</span
+                  ><input
+                    id="hardwareEndInset-value"
+                    type="number"
+                    data-bind="hardwareEndInset"
+                    step="any"
+                    value="12"
+                    aria-label="Exact end offset"
+                  /><span class="unit" data-unit-for="hardwareEndInset">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="hardwareEndInset" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="hardwareEndInset" hidden></span>
+            </div>
+            <div class="compact-control" data-control="hardwareSideInset">
+              <label
+                class="control-label"
+                id="hardwareSideInset-label"
+                for="hardwareSideInset-range"
+                title="Side offset · hole center"
+                >Side offset · hole center</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-inset-small" /></svg
+                ><input
+                  id="hardwareSideInset-range"
+                  type="range"
+                  data-bind="hardwareSideInset"
+                  min="6"
+                  max="40"
+                  step="any"
+                  value="12"
+                  aria-labelledby="hardwareSideInset-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-inset-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact side offset</span
+                  ><input
+                    id="hardwareSideInset-value"
+                    type="number"
+                    data-bind="hardwareSideInset"
+                    step="any"
+                    value="12"
+                    aria-label="Exact side offset"
+                  /><span class="unit" data-unit-for="hardwareSideInset">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="hardwareSideInset" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="hardwareSideInset" hidden></span>
+            </div>
+            <p class="inline-note" id="hardware-position-readout"></p>
+            <p class="inline-note">
+              Offsets are measured to hole centers. Both rows always mirror across the pocket; changing the count also
+              updates the screws, inserts and holes in both slabs.
+            </p>
+            <div class="compact-control" data-control="screwDiameter">
+              <label
+                class="control-label"
+                id="screwDiameter-label"
+                for="screwDiameter-range"
+                title="Screw shaft diameter"
+                >Screw shaft diameter</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                ><input
+                  id="screwDiameter-range"
+                  type="range"
+                  data-bind="screwDiameter"
+                  min="1"
+                  max="8"
+                  step="any"
+                  value="3"
+                  aria-labelledby="screwDiameter-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact screw shaft diameter</span
+                  ><input
+                    id="screwDiameter-value"
+                    type="number"
+                    data-bind="screwDiameter"
+                    step="any"
+                    value="3"
+                    aria-label="Exact screw shaft diameter"
+                  /><span class="unit" data-unit-for="screwDiameter">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="screwDiameter" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="screwDiameter" hidden></span>
+            </div>
+            <div class="compact-control" data-control="screwClearance">
+              <label
+                class="control-label"
+                id="screwClearance-label"
+                for="screwClearance-range"
+                title="Through-hole diameter"
+                >Through-hole diameter</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-gap-small" /></svg
+                ><input
+                  id="screwClearance-range"
+                  type="range"
+                  data-bind="screwClearance"
+                  min="1"
+                  max="10"
+                  step="any"
+                  value="3.4"
+                  aria-labelledby="screwClearance-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-gap-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact through-hole diameter</span
+                  ><input
+                    id="screwClearance-value"
+                    type="number"
+                    data-bind="screwClearance"
+                    step="any"
+                    value="3.4"
+                    aria-label="Exact through-hole diameter"
+                  /><span class="unit" data-unit-for="screwClearance">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="screwClearance" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="screwClearance" hidden></span>
+            </div>
+            <div class="compact-control" data-control="screwHeadDiameter">
+              <label
+                class="control-label"
+                id="screwHeadDiameter-label"
+                for="screwHeadDiameter-range"
+                title="Countersunk head diameter"
+                >Countersunk head diameter</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                ><input
+                  id="screwHeadDiameter-range"
+                  type="range"
+                  data-bind="screwHeadDiameter"
+                  min="2"
+                  max="16"
+                  step="any"
+                  value="6"
+                  aria-labelledby="screwHeadDiameter-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact countersunk head diameter</span
+                  ><input
+                    id="screwHeadDiameter-value"
+                    type="number"
+                    data-bind="screwHeadDiameter"
+                    step="any"
+                    value="6"
+                    aria-label="Exact countersunk head diameter"
+                  /><span class="unit" data-unit-for="screwHeadDiameter">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="screwHeadDiameter" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="screwHeadDiameter" hidden></span>
+            </div>
+            <div class="compact-control" data-control="screwHeadAngle">
+              <label
+                class="control-label"
+                id="screwHeadAngle-label"
+                for="screwHeadAngle-range"
+                title="Countersink included angle"
+                >Countersink included angle</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-grain-left" /></svg
+                ><input
+                  id="screwHeadAngle-range"
+                  type="range"
+                  data-bind="screwHeadAngle"
+                  min="60"
+                  max="120"
+                  step="any"
+                  value="90"
+                  aria-labelledby="screwHeadAngle-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-grain-right" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact countersink included angle</span
+                  ><input
+                    id="screwHeadAngle-value"
+                    type="number"
+                    data-bind="screwHeadAngle"
+                    step="any"
+                    value="90"
+                    aria-label="Exact countersink included angle"
+                  /><span class="unit">°</span></label
+                >
+              </div>
+              <span class="limit-note" data-limit-note="screwHeadAngle" hidden></span>
+            </div>
+            <div class="compact-control" data-control="screwLength">
+              <label class="control-label" id="screwLength-label" for="screwLength-range" title="Screw overall length"
+                >Screw overall length</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                ><input
+                  id="screwLength-range"
+                  type="range"
+                  data-bind="screwLength"
+                  min="4"
+                  max="40"
+                  step="any"
+                  value="18"
+                  aria-labelledby="screwLength-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact screw overall length</span
+                  ><input
+                    id="screwLength-value"
+                    type="number"
+                    data-bind="screwLength"
+                    step="any"
+                    value="18"
+                    aria-label="Exact screw overall length"
+                  /><span class="unit" data-unit-for="screwLength">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="screwLength" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="screwLength" hidden></span>
+            </div>
+            <div class="compact-control" data-control="insertOuterDiameter">
+              <label
+                class="control-label"
+                id="insertOuterDiameter-label"
+                for="insertOuterDiameter-range"
+                title="Insert outside diameter"
+                >Insert outside diameter</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                ><input
+                  id="insertOuterDiameter-range"
+                  type="range"
+                  data-bind="insertOuterDiameter"
+                  min="2"
+                  max="12"
+                  step="any"
+                  value="5"
+                  aria-labelledby="insertOuterDiameter-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact insert outside diameter</span
+                  ><input
+                    id="insertOuterDiameter-value"
+                    type="number"
+                    data-bind="insertOuterDiameter"
+                    step="any"
+                    value="5"
+                    aria-label="Exact insert outside diameter"
+                  /><span class="unit" data-unit-for="insertOuterDiameter">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="insertOuterDiameter" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="insertOuterDiameter" hidden></span>
+            </div>
+            <div class="compact-control" data-control="insertBoreDiameter">
+              <label
+                class="control-label"
+                id="insertBoreDiameter-label"
+                for="insertBoreDiameter-range"
+                title="Insert pilot-bore diameter"
+                >Insert pilot-bore diameter</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-web-thin" /></svg
+                ><input
+                  id="insertBoreDiameter-range"
+                  type="range"
+                  data-bind="insertBoreDiameter"
+                  min="2"
+                  max="12"
+                  step="any"
+                  value="5"
+                  aria-labelledby="insertBoreDiameter-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-web-thick" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact insert pilot-bore diameter</span
+                  ><input
+                    id="insertBoreDiameter-value"
+                    type="number"
+                    data-bind="insertBoreDiameter"
+                    step="any"
+                    value="5"
+                    aria-label="Exact insert pilot-bore diameter"
+                  /><span class="unit" data-unit-for="insertBoreDiameter">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="insertBoreDiameter" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="insertBoreDiameter" hidden></span>
+            </div>
+            <div class="compact-control" data-control="insertLength">
+              <label
+                class="control-label"
+                id="insertLength-label"
+                for="insertLength-range"
+                title="Insert length / blind bore"
+                >Insert length / blind bore</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-post-short" /></svg
+                ><input
+                  id="insertLength-range"
+                  type="range"
+                  data-bind="insertLength"
+                  min="2"
+                  max="16"
+                  step="any"
+                  value="6"
+                  aria-labelledby="insertLength-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-post-tall" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact insert length / blind bore</span
+                  ><input
+                    id="insertLength-value"
+                    type="number"
+                    data-bind="insertLength"
+                    step="any"
+                    value="6"
+                    aria-label="Exact insert length / blind bore"
+                  /><span class="unit" data-unit-for="insertLength">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="insertLength" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="insertLength" hidden></span>
+            </div>
+            <p class="inline-note">
+              Nominal hardware study. Match the dimensions and insert pilot-bore requirement to the hardware you use.
+              Countersinks and blind insert bores need depth-controlled machining.
+            </p>
+          </div>
+        </details>
+        <details class="control-section rp-only" id="joint-section" open>
+          <summary>Base shims &amp; fit</summary>
+          <div class="section-content">
+            <p class="inline-note">
+              Optional fitting pads for the removable base rail. Dry-fit first; a snug fit needs no shims. Glued logo
+              pieces are excluded.
+            </p>
+            <div class="choice-buttons shim-plan-choice" role="group" aria-label="Base shim planning">
+              <button type="button" data-shim-enabled="true" aria-pressed="true">Estimate shims</button
+              ><button type="button" data-shim-enabled="false" aria-pressed="false">No shims planned</button>
+            </div>
+            <div id="shim-stock-controls" class="shim-stock-controls">
+              <label class="choice-label" for="shim-stock">Shim sheet thickness</label>
+              <select id="shim-stock" aria-label="Shim stock thickness preset"></select>
+              <div class="shim-exact-row">
+                <label for="shim-thickness">Exact thickness</label
+                ><label class="number-entry"
+                  ><input
+                    id="shim-thickness"
+                    type="number"
+                    min="0.001"
+                    step="any"
+                    value="0.05"
+                    aria-label="Exact shim sheet thickness"
+                  /><span id="shim-thickness-unit" class="unit">mm</span></label
+                >
+              </div>
+              <p id="shim-thickness-equivalent" class="inline-note"></p>
+              <p class="inline-note">
+                Use the supplier’s thickness. Gauge numbers depend on the metal and gauge system.
+              </p>
+            </div>
+            <div class="shim-total"><strong id="shim-count">—</strong><span id="shim-summary"></span></div>
+            <div class="shim-table-wrap">
+              <table class="mass-table shim-table">
+                <caption>
+                  Nominal cutting estimate
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Pad / cut size</th>
+                    <th scope="col">Layers × pads</th>
+                    <th scope="col">Pieces</th>
+                  </tr>
+                </thead>
+                <tbody id="shim-cuts"></tbody>
+              </table>
+            </div>
+            <p id="shim-residual" class="inline-note"></p>
+            <p id="shim-status" class="inline-note" role="status"></p>
+            <div class="shim-actions">
+              <button type="button" id="shim-explode">Show exploded</button
+              ><button type="button" id="shim-export">Save cut list</button>
+            </div>
+            <label class="check-row"
+              ><input id="show-shims" type="checkbox" checked />Show shims in exploded view &amp; section</label
+            >
+            <details class="shim-section-details">
+              <summary>Rail section &amp; fitting notes</summary>
+              <svg id="joint-section-svg" class="joint-section-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+              <p id="joint-shim-readout" class="inline-note"></p>
+              <p class="inline-note">
+                Pads sit on covered rail, away from the post slots and exposed end strip. Keep opposite stacks balanced
+                to center the frame. Deburr cut edges; the rail should enter by hand and the wood seam should close
+                without forcing it.
+              </p>
+              <p class="inline-note">
+                The logo faces are bonded to the insert, so no logo shims are planned. Use an adhesive suited to wood
+                and metal and to the actual bond gap; keep the faces registered while it cures.
+              </p>
+              <p class="inline-note">
+                Counts use design clearances, not measured cut accuracy. A full layer is added only if it fits. Optional
+                shim mass is excluded from the balance estimate.
+              </p>
+              <p class="inline-note">
+                <a
+                  href="https://www.precisionbrand.com/product-category/stainless-steel-shim/"
+                  target="_blank"
+                  rel="noopener"
+                  >Metric shim stock examples</a
+                >
+                ·
+                <a
+                  href="https://www.precisionbrand.com/product/8-piece-stainless-steel-shim-stock-asst-6-x-12-sheets/"
+                  target="_blank"
+                  rel="noopener"
+                  >Inch stock examples</a
+                >
+                ·
+                <a
+                  href="https://www.westsystem.com/eu/instruction/epoxy-basics/bonding-and-clamping/"
+                  target="_blank"
+                  rel="noopener"
+                  >Epoxy bonding guidance</a
+                >
+              </p>
+            </details>
+          </div>
+        </details>
+        <details class="control-section rp-only" open>
+          <summary>Engraving</summary>
+          <div class="section-content">
+            <label class="check-row"><input type="checkbox" data-bind="wordmark" checked />RETHINK PRIORITIES</label>
+            <div class="compact-control" data-control="textHeight">
+              <label class="control-label" id="textHeight-label" for="textHeight-range">Capital letter height</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-text-small" /></svg
+                ><input
+                  id="textHeight-range"
+                  type="range"
+                  data-bind="textHeight"
+                  min="1"
+                  max="12"
+                  step=".1"
+                  value="3.2"
+                  aria-labelledby="textHeight-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-text-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact capital letter height</span
+                  ><input
+                    id="textHeight-value"
+                    type="number"
+                    data-bind="textHeight"
+                    step="any"
+                    value="3.2"
+                    aria-label="Exact capital letter height"
+                  /><span class="unit" data-unit-for="textHeight">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="textHeight" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="textHeight" hidden></span>
+            </div>
+            <div class="field-row">
+              <div class="choice-field">
+                <span class="choice-label" id="textLayout-select-label" title="Layout">Layout</span>
+                <div
+                  id="textLayout-select"
+                  class="choice-buttons"
+                  role="group"
+                  aria-labelledby="textLayout-select-label"
+                >
+                  <button
+                    type="button"
+                    data-choice="textLayout"
+                    data-value="single"
+                    aria-pressed="false"
+                    title="Single line"
+                  >
+                    Single</button
+                  ><button
+                    type="button"
+                    data-choice="textLayout"
+                    data-value="stacked"
+                    aria-pressed="false"
+                    title="Two lines"
+                  >
+                    Two lines
+                  </button>
+                </div>
+              </div>
+              <div class="choice-field">
+                <span class="choice-label" id="textCorner-select-label" title="Front placement">Front placement</span>
+                <div
+                  id="textCorner-select"
+                  class="choice-buttons"
+                  role="group"
+                  aria-labelledby="textCorner-select-label"
+                >
+                  <button
+                    type="button"
+                    data-choice="textCorner"
+                    data-value="right"
+                    aria-pressed="false"
+                    title="Right corner"
+                  >
+                    Right</button
+                  ><button
+                    type="button"
+                    data-choice="textCorner"
+                    data-value="left"
+                    aria-pressed="false"
+                    title="Left corner"
+                  >
+                    Left</button
+                  ><button
+                    type="button"
+                    data-choice="textCorner"
+                    data-value="center"
+                    aria-pressed="false"
+                    title="Center"
+                  >
+                    Center
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="compact-control" data-control="textInset">
+              <label class="control-label" id="textInset-label" for="textInset-range">Margin from front edge</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-inset-small" /></svg
+                ><input
+                  id="textInset-range"
+                  type="range"
+                  data-bind="textInset"
+                  min="0"
+                  max="40"
+                  step=".5"
+                  value="7"
+                  aria-labelledby="textInset-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-inset-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact margin from front edge</span
+                  ><input
+                    id="textInset-value"
+                    type="number"
+                    data-bind="textInset"
+                    step="any"
+                    value="7"
+                    aria-label="Exact margin from front edge"
+                  /><span class="unit" data-unit-for="textInset">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="textInset" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="textInset" hidden></span>
+            </div>
+          </div>
+        </details>
+        <details class="control-section" open>
+          <summary>Pockets &amp; inspection</summary>
+          <div class="section-content">
+            <div class="compact-control" data-control="clearance">
+              <label class="control-label" id="clearance-label" for="clearance-range"
+                >Pocket clearance · each side</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-gap-small" /></svg
+                ><input
+                  id="clearance-range"
+                  type="range"
+                  data-bind="clearance"
+                  min="0"
+                  max="1"
+                  step=".025"
+                  value="0.15"
+                  aria-labelledby="clearance-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-gap-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact pocket clearance · each side</span
+                  ><input
+                    id="clearance-value"
+                    type="number"
+                    data-bind="clearance"
+                    step="any"
+                    value="0.15"
+                    aria-label="Exact pocket clearance · each side"
+                  /><span class="unit" data-unit-for="clearance">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="clearance" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="clearance" hidden></span>
+            </div>
+            <div class="compact-control" data-control="depthAllowance">
+              <label class="control-label" id="depthAllowance-label" for="depthAllowance-range"
+                >Total pocket-depth allowance</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-gap-small" /></svg
+                ><input
+                  id="depthAllowance-range"
+                  type="range"
+                  data-bind="depthAllowance"
+                  min="0"
+                  max="2"
+                  step=".025"
+                  value="0.15"
+                  aria-labelledby="depthAllowance-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-gap-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact total pocket-depth allowance</span
+                  ><input
+                    id="depthAllowance-value"
+                    type="number"
+                    data-bind="depthAllowance"
+                    step="any"
+                    value="0.15"
+                    aria-label="Exact total pocket-depth allowance"
+                  /><span class="unit" data-unit-for="depthAllowance">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="depthAllowance" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="depthAllowance" hidden></span>
+            </div>
+            <div class="choice-field">
+              <span class="choice-label" id="pocketTone-select-label" title="Laser-cut pocket interior"
+                >Pocket interior</span
+              >
+              <div id="pocketTone-select" class="choice-buttons" role="group" aria-labelledby="pocketTone-select-label">
+                <button
+                  type="button"
+                  data-choice="pocketTone"
+                  data-value="charcoal"
+                  aria-pressed="false"
+                  title="Charcoal"
+                >
+                  Charcoal</button
+                ><button
+                  type="button"
+                  data-choice="pocketTone"
+                  data-value="brown"
+                  aria-pressed="false"
+                  title="Dark brown"
+                >
+                  Brown</button
+                ><button type="button" data-choice="pocketTone" data-value="black" aria-pressed="false" title="Black">
+                  Black
+                </button>
+              </div>
+            </div>
+            <div class="part-toggles">
+              <label class="check-row"><input type="checkbox" data-bind="showFront" checked />Front faces</label
+              ><label class="check-row"><input type="checkbox" data-bind="showBack" checked />Back faces</label
+              ><label class="check-row"><input type="checkbox" data-bind="showMetal" checked />Metal insert</label
+              ><label class="check-row rp-only"
+                ><input type="checkbox" data-bind="showBase" checked />Base layers</label
+              >
+            </div>
+          </div>
+        </details>
+        <details class="control-section edge-check" open>
+          <summary>Wood around pockets</summary>
+          <div class="section-content">
+            <p class="inline-note edge-measure" id="edge-clearance-readout">
+              Measuring the retained wood around the pockets…
+            </p>
+            <div class="compact-control" data-control="edgeWarn">
+              <label
+                class="control-label"
+                id="edgeWarn-label"
+                for="edgeWarn-range"
+                title="Warning threshold for the retained wood between a pocket and an outside edge; this only changes reporting"
+                >Warn below</label
+              >
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-gap-small" /></svg
+                ><input
+                  id="edgeWarn-range"
+                  type="range"
+                  data-bind="edgeWarn"
+                  min="0"
+                  max="8"
+                  step="any"
+                  value="2"
+                  aria-labelledby="edgeWarn-label"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-gap-large" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact pocket-edge warning threshold</span
+                  ><input
+                    id="edgeWarn-value"
+                    type="number"
+                    data-bind="edgeWarn"
+                    min="0"
+                    step="any"
+                    value="2"
+                    aria-label="Exact pocket-edge warning threshold"
+                  /><span class="unit" data-unit-for="edgeWarn">mm</span></label
+                ><small class="unit-secondary" data-secondary-unit="edgeWarn" hidden></small>
+              </div>
+              <span class="limit-note" data-limit-note="edgeWarn" hidden></span>
+            </div>
+            <p class="edge-risk" id="edge-risk-status" hidden></p>
+            <p class="inline-note">
+              Measured from the finished pocket, including its fit allowance. The threshold is a configurable check, not
+              a guaranteed safe cutting width. Fastener clearances are checked separately.
+            </p>
+          </div>
+        </details>
+        <details class="control-section" open>
+          <summary>Lighting</summary>
+          <div class="section-content">
+            <div class="choice-field">
+              <span class="choice-label" id="lighting-label" title="Lighting">Lighting</span>
+              <div id="lighting" class="choice-buttons" role="group" aria-labelledby="lighting-label">
+                <button
+                  type="button"
+                  data-appearance-choice="lighting"
+                  data-value="daylight"
+                  aria-pressed="false"
+                  title="Soft daylight"
+                >
+                  Daylight</button
+                ><button
+                  type="button"
+                  data-appearance-choice="lighting"
+                  data-value="warm"
+                  aria-pressed="false"
+                  title="Warm gallery"
+                >
+                  Warm</button
+                ><button
+                  type="button"
+                  data-appearance-choice="lighting"
+                  data-value="dark"
+                  aria-pressed="false"
+                  title="Dark studio"
+                >
+                  Studio
+                </button>
+              </div>
+            </div>
+            <div class="compact-control" data-control="exposure">
+              <label class="control-label" for="exposure">Brightness</label>
+              <div class="dimension-slider">
+                <svg class="endpoint" aria-hidden="true"><use href="#mini-light-low" /></svg
+                ><input
+                  id="exposure"
+                  type="range"
+                  min="65"
+                  max="145"
+                  step="1"
+                  value="105"
+                  aria-label="Light exposure percentage"
+                /><svg class="endpoint" aria-hidden="true"><use href="#mini-light-high" /></svg
+                ><label class="number-entry"
+                  ><span class="sr-only">Exact light exposure</span
+                  ><input
+                    id="exposure-value"
+                    type="number"
+                    min="10"
+                    step="any"
+                    value="105"
+                    aria-label="Exact light exposure percentage"
+                  /><span class="unit">%</span></label
+                >
+              </div>
+            </div>
+            <label class="check-row"
+              ><input id="ground" type="checkbox" checked aria-describedby="ground-note" />Ground and soft contact
+              shadow</label
+            >
+            <p class="inline-note" id="ground-note" hidden>
+              Ground is hidden for inspection and wall-mounted displays. Your assembly-view preference is kept.
+            </p>
+          </div>
+        </details>
+        <details class="control-help">
+          <summary>Fit notes</summary>
+          <p class="inline-note rp-only" id="stock-fit-note"></p>
+          <p class="inline-note">
+            One upper slab and one lower slab. Steel is centered front to back. End entry opens only toward the nearby
+            short end; twin posts use rear entry slots.
+          </p>
+          <p class="inline-note" id="material-note"></p>
+          <p class="inline-note" id="engraving-size"></p>
+          <p class="inline-note" id="pocket-info"></p>
+          <p class="inline-note rp-only" id="base-fit-readout"></p>
+        </details>
+      </aside>
+    </main>
+    <div id="toast" class="toast" hidden role="status"></div>
+    <dialog id="fabrication-dialog" class="fabrication-dialog" aria-labelledby="fab-title">
+      <header class="fab-header">
+        <div>
+          <div class="fab-eyebrow">MAKE</div>
+          <h2 id="fab-title">Batch layout &amp; Lab64 export</h2>
+          <p>
+            Check the sample stock against your boards before packing. A partial layout lists missing parts separately.
+          </p>
+        </div>
+        <div class="fab-header-actions">
+          <button id="fab-save-setup" class="btn">Save setup</button
+          ><button id="fab-close" class="btn">Back to model ×</button>
+        </div>
+      </header>
+      <div class="fab-body">
+        <div class="fab-controls">
+          <section class="fab-section">
+            <h3>1. Designs to make</h3>
+            <p class="fab-help">
+              Add a snapshot of the current design, then change the model and add another for a mixed batch. Copies
+              share board space.
+            </p>
+            <div class="fab-add-row">
+              <label>Design name<input id="fab-design-name" type="text" value="RP study" maxlength="70" /></label
+              ><label>Copies<input id="fab-design-copies" type="number" value="1" min="1" max="100" step="1" /></label
+              ><button id="fab-add-design" class="btn">Add current design</button>
+            </div>
+            <div id="fab-batch" class="fab-batch"></div>
+            <p id="fab-batch-note" class="fab-help">No designs added yet.</p>
+          </section>
+
+          <details id="fab-stock-planner" class="fab-section fab-planner">
+            <summary>Find a design that fits this stock</summary>
+            <p class="fab-help">
+              Explore the current model as a separate study. Candidates keep species, sheet thickness and joint
+              allowances, and must pack every selected part. Applying a candidate changes the model only; add a fresh
+              snapshot to your batch afterward.
+            </p>
+            <div class="fab-plan-controls">
+              <label
+                >Copies to check<input id="fab-plan-copies" type="number" min="1" max="25" step="1" value="1" /></label
+              ><label
+                >Minimum ideal tipping angle · °<input
+                  id="fab-plan-tilt"
+                  type="number"
+                  min="0"
+                  max="80"
+                  step="1"
+                  value="0"
+              /></label>
+            </div>
+            <div class="fab-plan-options">
+              <label class="fab-check"
+                ><input id="fab-plan-grain" type="checkbox" checked /><span
+                  >Explore other assembled grain directions</span
+                ></label
+              ><label class="fab-check"
+                ><input id="fab-plan-base" type="checkbox" /><span>Allow base footprint changes</span></label
+              ><label class="fab-check"
+                ><input id="fab-plan-metal" type="checkbox" /><span>Require metal stock as well as wood</span></label
+              >
+            </div>
+            <p class="fab-help">
+              Logo outlines and their internal connector dimensions may shrink together. Wood-only results still need
+              the metal insert. This is a bounded search for feasible alternatives, not a guarantee of the largest
+              possible design.
+            </p>
+            <div class="fab-actions">
+              <button id="fab-plan-search" class="btn" type="button">Find fitting designs</button
+              ><button id="fab-plan-cancel" class="btn" type="button" hidden>Cancel</button
+              ><button id="fab-plan-undo" class="btn" type="button" hidden>Undo applied design</button>
+            </div>
+            <p id="fab-plan-status" class="fab-status" role="status" aria-live="polite">
+              Search uses your current model and the stock below.
+            </p>
+            <div id="fab-plan-results"></div>
+          </details>
+          <section class="fab-section">
+            <h3>2. Grain &amp; spacing</h3>
+            <label class="fab-check"
+              ><input id="fab-grain" type="checkbox" checked /><span
+                >Keep grain aligned in the assembled design</span
+              ></label
+            >
+            <p id="fab-grain-note" class="fab-help">
+              Uses each part’s assembled grain direction. Parts may turn 180°. This aligns direction, not a continuous
+              grain pattern across pieces.
+            </p>
+            <div class="fab-spacing-profiles">
+              <fieldset class="fab-spacing-profile">
+                <legend>Wood · mm</legend>
+                <div class="fab-spacing-values">
+                  <label
+                    >Between parts<input id="fab-gap" type="number" value="6" min="0.1" max="30" step="0.1" /></label
+                  ><label
+                    >Board edge margin<input id="fab-margin" type="number" value="10" min="0.1" max="50" step="0.1"
+                  /></label>
+                </div>
+              </fieldset>
+              <fieldset class="fab-spacing-profile">
+                <legend>Metal &amp; shim stock · mm</legend>
+                <div class="fab-spacing-values">
+                  <label
+                    >Between parts<input
+                      id="fab-metal-gap"
+                      type="number"
+                      value="3"
+                      min="0.1"
+                      max="30"
+                      step="0.1" /></label
+                  ><label
+                    >Sheet edge margin<input
+                      id="fab-metal-margin"
+                      type="number"
+                      value="5"
+                      min="0.1"
+                      max="50"
+                      step="0.1"
+                  /></label>
+                </div>
+              </fieldset>
+            </div>
+            <p class="fab-help">
+              Minimum space between nominal part outlines and the stock edge. Wood starts with more room around each
+              piece; metal uses its own clearances.
+            </p>
+            <div id="fab-spacing-legacy" class="fab-spacing-notice" hidden>
+              <span id="fab-spacing-legacy-text"></span
+              ><button id="fab-spacing-defaults" class="btn" type="button">Use roomier defaults</button>
+            </div>
+            <label class="fab-check fab-offcuts-toggle"
+              ><input id="fab-offcuts" type="checkbox" checked /><span
+                >Preserve reusable rectangular offcuts</span
+              ></label
+            >
+            <p class="fab-help">
+              Concentrate parts and prefer useful rectangles after placing complete sets. Green remnant guides appear in
+              previews only. Measure recovered wood before adding it to inventory.
+            </p>
+            <details class="fab-cut-details">
+              <summary>Offcut preferences</summary>
+              <div class="fab-offcut-controls">
+                <label
+                  >Minimum long side · mm<input
+                    id="fab-offcut-length"
+                    type="number"
+                    min="5"
+                    max="1000"
+                    value="50.8"
+                    step="any" /></label
+                ><label
+                  >Minimum short side · mm<input
+                    id="fab-offcut-width"
+                    type="number"
+                    min="5"
+                    max="1000"
+                    value="25.4"
+                    step="any" /></label
+                ><label
+                  >Trim reserve · mm<input id="fab-offcut-trim" type="number" min="0" max="50" value="3" step="any"
+                /></label>
+              </div>
+              <p class="fab-help">
+                The reserve from cut parts is at least the board edge margin. Separation cuts, defects and actual usable
+                dimensions still need checking.
+              </p>
+            </details>
+            <div class="fab-search-field">
+              <label
+                >Layout search<select id="fab-effort">
+                  <option value="3">Quick · 3 trials</option>
+                  <option value="6" selected>Standard · 6 trials</option>
+                  <option value="8">Thorough · 8 trials</option>
+                </select></label
+              >
+            </div>
+            <div class="fab-inline-checks">
+              <label class="fab-check"
+                ><input id="fab-metal" type="checkbox" checked /><span>Include metal insert</span></label
+              ><label class="fab-check"
+                ><input id="fab-shims" type="checkbox" /><span>Include optional shim stock</span></label
+              >
+            </div>
+            <p id="fab-kerf-note" class="fab-help">
+              Exported contours keep the design dimensions. Apply calibrated kerf compensation once in the machine
+              preparation workflow; spacing and fit allowances are separate settings.
+            </p>
+          </section>
+          <div id="fab-kerf-panel"></div>
+          <section class="fab-section">
+            <h3>3. Available stock <span id="fab-stock-count" class="fab-count"></span></h3>
+            <p class="fab-help">
+              Your order is preloaded: 48 dimensioned boards. The two boxes of exotic seconds need measured sizes and
+              identified species before adding. Edit nominal sizes to the usable sizes you measure.
+            </p>
+            <div class="fab-stock-toolbar">
+              <div class="fab-unit-switch" role="group" aria-label="Inventory dimensions">
+                <button type="button" data-fab-units="in" aria-pressed="true">Inches</button
+                ><button type="button" data-fab-units="mm" aria-pressed="false">mm</button>
+              </div>
+              <button id="fab-stock-add" class="btn">Add stock</button
+              ><button
+                id="fab-stock-reset"
+                class="btn fab-subtle"
+                title="Replace stock with the original order and clear local cut history"
+              >
+                Restore order
+              </button>
+            </div>
+            <div class="fab-stock-scroll">
+              <table class="fab-stock-table">
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th>Thick.</th>
+                    <th>Width</th>
+                    <th>Length</th>
+                    <th>Qty</th>
+                    <th>Grain</th>
+                    <th><span class="fab-sr-only">Remove</span></th>
+                  </tr>
+                </thead>
+                <tbody id="fab-stock-rows"></tbody>
+              </table>
+            </div>
+            <p class="fab-help">
+              Species and thickness must match the design. Shortages are reported explicitly. Packing does not consume
+              stock. Record completed boards after cutting to subtract stock and save measured offcuts.
+            </p>
+            <div class="fab-history">
+              <button id="fab-stock-undo" class="btn" type="button" disabled>Undo last stock update</button
+              ><small id="fab-stock-history">No cuts recorded.</small>
+            </div>
+          </section>
+        </div>
+        <div class="fab-results">
+          <section class="fab-section">
+            <div class="fab-actions">
+              <button id="fab-pack" class="btn primary">Pack batch</button
+              ><button id="fab-cancel" class="btn" hidden>Cancel search</button
+              ><button id="fab-download" class="btn" disabled>Download Lab64 ZIP</button>
+            </div>
+            <p id="fab-status" class="fab-status" role="status" aria-live="polite">Add a design to build a layout.</p>
+            <progress id="fab-progress" max="6" value="0" hidden aria-label="Nesting search progress"></progress>
+            <div id="fab-summary" class="fab-summary" hidden></div>
+            <div id="fab-readiness" class="fab-readiness" hidden></div>
+          </section>
+          <div id="fab-empty" class="fab-empty">
+            <div class="fab-empty-glyph" aria-hidden="true">↗</div>
+            <h3>See every board before cutting</h3>
+            <p>
+              Layouts show the parts, grain and copy numbers. The export includes machine geometry, a numbered assembly
+              map and a list of anything missing.
+            </p>
+          </div>
+          <section id="fab-board-panel" class="fab-section" hidden>
+            <div class="fab-board-heading">
+              <h3>Board preview</h3>
+              <select id="fab-board-select" aria-label="Preview stock board"></select>
+            </div>
+            <div id="fab-board-preview" class="fab-board-preview"></div>
+            <p id="fab-board-meta" class="fab-help"></p>
+            <div id="fab-remnant-list" class="fab-remnant-list" hidden></div>
+            <div id="fab-part-key" class="fab-part-key"></div>
+            <p class="fab-help">
+              Labels, stock borders and grain arrows are preview guides. They are excluded from machine cut files.
+            </p>
+          </section>
+          <section id="fab-cut-panel" class="fab-section" hidden>
+            <h3>After cutting · update stock</h3>
+            <p class="fab-help">
+              Select only boards you have physically cut. Offcut estimates are not inventory until you enter measured
+              usable dimensions. This local stock update is reversible.
+            </p>
+            <div id="fab-cut-boards"></div>
+            <p id="fab-cut-summary" class="fab-cut-summary"></p>
+            <div class="fab-cut-actions">
+              <button id="fab-record-cuts" class="btn" type="button" disabled>Record completed boards</button>
+            </div>
+            <p id="fab-cut-status" class="fab-status" role="status" aria-live="polite"></p>
+          </section>
+          <section id="fab-unplaced-panel" class="fab-section" hidden>
+            <h3>Parts that still need stock</h3>
+            <div id="fab-unplaced"></div>
+          </section>
+          <section id="fab-warnings-panel" class="fab-section" hidden>
+            <h3>Fabrication notes</h3>
+            <ul id="fab-warnings" class="fab-notes"></ul>
+          </section>
+          <section class="fab-section fab-workflow">
+            <h3>What the ZIP contains</h3>
+            <p>
+              Wood SVGs use exact-size cut contours and separate colors for pocket depths. Pocket depths are targets to
+              calibrate on your material; the file cannot set laser power or pass count. Metal also gets a DXF R12
+              companion for FabCreator.
+            </p>
+            <p>
+              The upper base wordmark uses a separate, registered board flip. Blind insert holes and countersinks have a
+              drilling guide and stay out of laser cut paths.
+            </p>
+            <p>
+              Open wood SVGs in Inkscape and assign the processes in JobControl. Review the
+              <a
+                href="https://lab64.stanford.edu/tools-equipment/trotec-sp500-laser-cutter"
+                target="_blank"
+                rel="noopener"
+                >Lab64 wood workflow</a
+              >
+              and
+              <a
+                href="https://lab64.stanford.edu/tools-equipment/fablight-fl4500-laser-cutter"
+                target="_blank"
+                rel="noopener"
+                >metal workflow</a
+              >
+              before machining.
+            </p>
+          </section>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

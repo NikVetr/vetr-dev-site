@@ -11,7 +11,7 @@ const twist = () => Number(/** @type {HTMLInputElement} */ (document.querySelect
 let direction;
 
 if (window.parent === window) tutorial({
-  app: 'name-tags', page: 'helix', guided: true,
+  app: 'lasercutter', page: 'helix', guided: true,
   steps: [
     { target: 'label:has([name="mode"][value="braid"])', title: 'Weave a braid', prepare: () => { direction = undefined; },
       text: '<p>Choose <b>Braid</b> to twist coloured strands around one another. Switch back to <b>Helix</b> later to add DNA base pairs.</p>',

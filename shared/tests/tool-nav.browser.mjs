@@ -175,7 +175,7 @@ test('each mapped page carries the path element, and Sankey serves current copie
 test('the site map finds a page by address or by declaration', () => {
   const names = (/** @type {ReturnType<typeof sitePath>} */ trail) => trail?.map((segment) => `${segment.name} ${segment.href}`);
   assert.deepEqual(names(sitePath({ pathname: '/helix/index.html' })),
-    ['vetr.dev /', 'Art /#art', 'Name Tags /name-tags/', 'Helix and Braid /helix/']);
+    ['vetr.dev /', 'Art /#art', 'Laser Cutter /lasercutter/', 'Helix and Braid /helix/']);
   assert.deepEqual(names(sitePath({ pathname: '/media-ratings/' })), names(sitePath({ pathname: '/rating-prediction/' })));
   assert.deepEqual(names(sitePath({ pathname: '/cfo-salary-benchmark/', app: 'ceo-salary-benchmark' })),
     ['vetr.dev /', 'Everyday tools /#everyday', 'Nonprofit Salary Benchmark /ceo-salary-benchmark/']);
@@ -229,7 +229,8 @@ const SAMPLE = [
   ['pocket-language-guide/conversation.html', 'pocket-language-guide', 'conversation'],
   ['intuitions/', 'intuitions'], ['intuitions/threshold-model/', 'intuitions', 'threshold-model'],
   ['forecast-calibration/', 'intuitions', 'forecast-calibration'], ['stan2r/', 'stan2r'],
-  ['name-tags/', 'name-tags'], ['helix/', 'name-tags', 'helix'], ['motrpac-alphabet/mattlab/', 'motrpac-alphabet', 'mattlab'],
+  ['lasercutter/', 'lasercutter'], ['lasercutter/logo/', 'lasercutter', 'logo'],
+  ['name-tags/', 'lasercutter', 'name-tags'], ['helix/', 'lasercutter', 'helix'], ['motrpac-alphabet/mattlab/', 'motrpac-alphabet', 'mattlab'],
 ];
 
 test('the path sits top left in headers across the groups, links its trail and fits phones', async () => {

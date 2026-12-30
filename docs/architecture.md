@@ -75,7 +75,13 @@ Stan Studio’s source/specification view shares its LaTeX equation generator wi
 
 `workspace.js` owns panel visibility and dock resizing, independently of model history. CSS stacks the dock on narrow screens; resizing across the touch-control breakpoint remeasures expanded graph cards. Graph and histogram areas share the main pane; the distributions can collapse to reclaim height.
 
-## Shared decoration editor
+## Laser Cutter
+
+The [gallery](../lasercutter/) and homepage share `assets/card-playback.js`. The Laser Cutter preview combines paths exported by Name Tags with a frame sheet rendered by the studio at build time. The gallery crops the same asset to the model. A visitor only needs WebGL to manipulate the 3D view in the studio.
+
+`lasercutter/logo/app.js` manages the active design, saved setups, viewer and panels. The model generates meshes for display and planar contours for fabrication. `core/fabrication.js` uses those contours for nesting and SVG export. The geometry API and CLI call the same extractor. The optimizer worker imports the model and solver used by the page and reports progress and proposed dimensions. Applying a proposal remains an explicit action.
+
+### Shared decoration editor
 
 For optimizer edits, the Name Tags page passes saved rectangle dimensions for unchecked entries in the worker request. The core restores those boxes and advances the seeded generator by their original draw counts. The worker also reuses the rendered SVG for a held cell when the sheet geometry, artwork and saved fit still match. This also lets the CLI replay a sheet containing fits from several rounds of tuning.
 

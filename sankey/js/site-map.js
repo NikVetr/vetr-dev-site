@@ -70,7 +70,9 @@ export const APPS = [
   { key: 'motrpac-alphabet', group: 'art', name: 'm*alphabet', path: '/motrpac-alphabet/', pages: [
     { key: 'mattlab', name: 'Mattlab', path: '/motrpac-alphabet/mattlab/' },
   ] },
-  { key: 'name-tags', group: 'art', name: 'Name Tags', path: '/name-tags/', pages: [
+  { key: 'lasercutter', group: 'art', name: 'Laser Cutter', path: '/lasercutter/', pages: [
+    { key: 'name-tags', name: 'Name Tags', path: '/name-tags/' },
+    { key: 'logo', name: 'Logo Sculpture Studio', path: '/lasercutter/logo/' },
     { key: 'helix', name: 'Helix and Braid', path: '/helix/' },
   ] },
   { key: 'signature', group: 'art', name: 'Signature Correction', path: '/signature/' },

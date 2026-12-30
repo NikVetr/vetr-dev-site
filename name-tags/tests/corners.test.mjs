@@ -43,6 +43,28 @@ test('the corners use the DNA layout and fit unchanged, and keep every glyph', (
   }
 });
 
+test('the gap across sloping edges matches the space under the printed first name', () => {
+  for (const name of ['Nik Vetr', 'Alan Turing', 'Qian Xuesen']) {
+    const { s, tag, adj } = laidOut(name);
+    const line = tag.lines[0];
+    const low = Math.min(...line.glyphs.flat(2).filter((_, i) => i % 2)) + line.lowerQ + adj[1];
+    const rail = tag.decoration.bbox[1] + adj[1];
+    for (const angle of [55, 60, 68]) for (const style of /** @type {const} */ (['lines', 'triangles', 'rails'])) {
+      const pieces = tagCorners(tag, adj, { ...s.corners, angle, style });
+      const row = pieces.map(p => ({
+        p, left: Math.min(...p[0].filter((_, i) => !(i % 2))),
+        top: Math.max(...p[0].filter((_, i) => i % 2)),
+      })).filter(t => t.top < low && t.top > rail + s.corners.line_width).sort((a, b) => a.left - b.left);
+      assert.ok(row.length >= 2, name + ' ' + style);
+      for (const [i, t] of row.slice(1).entries()) {
+        // In Lines, every peak joins the same continuous underline.
+        const gap = polygonDistance(row[style === 'lines' ? 0 : i].p, t.p);
+        assert.ok(Math.abs(gap - (low - t.top)) < 1e-6, `${name} ${style} ${angle}°: ${gap} vs ${low - t.top}`);
+      }
+    }
+  }
+});
+
 test('every style cuts cleanly: pieces and letters a gap apart, inside the tag, no slivers or spikes', () => {
   for (const name of [...names, 'Qian Xuesen', 'Émilie du Châtelet', 'Li Wu']) {
     for (const style of [CORNERS_STYLE, undefined]) {

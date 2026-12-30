@@ -1,0 +1,40 @@
+main { padding-block: 1.1rem; }
+h1 { margin: 0; }
+.lede { color: var(--muted); margin: .3rem 0 1rem; }
+.gallery {
+  display: grid;
+  grid-template-columns: 1.24fr 1fr;
+  gap: 1rem;
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: .8rem;
+  text-decoration: none;
+  color: inherit;
+}
+.project-card:hover, .project-card:focus-visible { border-color: var(--primary); }
+.project-card:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
+.project-card h2 { margin: 0; font-size: 1.22rem; }
+.project-card p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.4; }
+.studio { grid-area: 1 / 2 / 3 / 3; }
+.card-art {
+  --art-ink: var(--text);
+  --art-muted: var(--muted);
+  --art-paper: var(--surface-2);
+  position: relative;
+  flex: 1 0 clamp(10rem, 22vh, 17vw);
+  border-radius: var(--radius-sm);
+  background: var(--art-paper);
+  overflow: hidden;
+}
+.card-art > svg { position: absolute; inset: 4%; width: 92%; height: 92%; }
+.card-art[data-started]:not([data-playing]) * { animation-play-state: paused !important; }
+.studio .lc-tag { display: none; }
+@media (max-width: 47.99rem) {
+  .gallery { grid-template-columns: minmax(0, 1fr); }
+  .studio { grid-area: auto; }
+  .card-art { flex-basis: 32vw; }
+  .studio .card-art { flex-basis: min(76vw, 22rem); }
+}
