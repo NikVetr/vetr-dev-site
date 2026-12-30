@@ -16,8 +16,16 @@ Or call `window.ElectronicAnthropology.submit({scope:"core", through:2025})` aft
 | kinds | Array of `community`, `group`, `research`, `funding`, `careers`, `delivery`, `company`, `program`, `unknown` | All in scope |
 | layout | `smacof` (2D), `smacofSphere` (2.5D), `smacof3`, `tsne2`, `tsne3`, `force2` or `force3` | `smacof` |
 | through | Integer 2010–2026, or `all` to include undated evidence | `all` |
+| commonDay | Boolean. Require a shared day of evidence. Here `through` selects one calendar year, 2010 includes earlier dates, and `all` takes the union across dated windows. | false |
+| omit | Array of organization indices to remove from both endpoints and roster counts | [] |
 | roles | Array of `staff`, `leadership`, `board` or `other`, or a preset from `all`, `teamBoard`, `team`, `leadershipBoard`, `leadership`, `board` | `all` |
 | excludeIndexed | Boolean | false |
+
+For example, `{"commonDay":true,"roles":"board","through":2025}` counts a person once per pair with an overlapping role on a supported day in 2025 and a board role on at least one side of that overlap. Single observations qualify for one day. This mode always excludes index-only roles and undated personal paths. The first-record Timing chart requires cumulative evidence.
+
+Import `connectivity(graph)` and `evidenceCoverage(data)` from `core/experiments.js`. Connectivity returns the represented node count, link count, largest component size, number of components (including isolates), isolates and number of distinct unordered pairs connected by any path. It uses the full professional projection before rendering. Coverage returns all-years roster size, people with a year marker, people with evidence beyond an index, people with a supported day, and latest supported year (zero if absent) by organization index.
+
+In a private script, pass a fresh People projection to `filterPeople(graph, minimum, omittedPersonIndices)` from `core/people.js`. This removes the named people from the graph and drops links below the minimum number of shared organizations, then recalculates degrees and weighted links. It retains the original node indices and underlying records. Keep the returned graph private.
 
 Organization filters intersect. Values inside one array are alternatives and an empty array selects no organizations. Both ends of a link must match. For example, `{"tiers":["explicit","origin","comparison","institutional"]}` includes Core and institutional ties. The older filter `{"tiers":["adjacent"]}` selects the union of `institutional` and `specialist` without Core. The response distinguishes those two values. Only `scope:"all"` includes records outside the criteria, unresolved cases and unassessed records. These have `unknown` as their type and cause.
 

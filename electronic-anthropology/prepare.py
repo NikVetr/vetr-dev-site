@@ -14,6 +14,7 @@ from zipfile import ZipFile
 
 from followup import RESULTS_SHA256, import_results
 from reports import import_reports
+from day_support import day_projection, supported_days
 
 HERE = Path(__file__).resolve().parent
 ROOT = 'ea-network-expansion23/'
@@ -161,11 +162,16 @@ def research_data(read, data, rows, overlay, audit, reviews, sections, flags, re
             role.append(r['evidence'])
         elif r['observation_id'] in flags:
             role.append(dict(flag=', '.join(sorted(set(flags[r['observation_id']])))))
+        interval = supported_days(r)
+        if interval:
+            if len(role) == 6:
+                role.append(None)
+            role.append(interval)
         roles[families[r['org_family']]].append(role)
     ties = [[ids[r['person_a_id']], ids[r['person_b_id']], r['relationship_type'],
              r['relationship_status'], r['indexed_only'] == 'True', r['source_url'], r['sources'],
              r['directions']] for r in rows]
-    return dict(**overlay, **extra, names=list(names.values()), roles=roles, ties=ties,
+    return dict(**overlay, **extra, daySupport=True, names=list(names.values()), roles=roles, ties=ties,
                 reviews={ids[i]: v for i, v in reviews.items()},
                 sections={families[f]: v for f, v in sections.items()})
 
@@ -228,6 +234,7 @@ def main():
             digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode() + RESULTS_SHA256.encode())
             data['dataset'] = digest.hexdigest()
             overlay = local_overlay(rows, people, data['dataset'], baseline=False)
+        data['days'] = day_projection(audit, {node[0]: i for i, node in enumerate(data['nodes'])}, LAYERS)
         if args.private or args.password_file:
             if args.private:
                 with os.fdopen(os.open(args.private, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), 'w') as f:

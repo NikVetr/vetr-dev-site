@@ -1,6 +1,6 @@
 import {causes} from './catalog.js';
 import {ALL,criteria} from './network.js';
-import {firstMatch,personRoles} from './research.js';
+import {firstMatch,personRoles,sharedDay} from './research.js';
 
 /** @typedef {import('./network.js').Dataset} Dataset */
 /** @typedef {import('./network.js').Request} Request */
@@ -89,6 +89,7 @@ export function peopleMap(data,directory,request={},layout=peopleLayout(data,dir
       for(let j=i+1;j<ids.length;j++){
         const b=ids[j];
         if(!match && !nodes[b].matches.has(org))continue;
+        if(filter.commonDay && !sharedDay(nodes[a].affiliations.get(org)??[],nodes[b].affiliations.get(org)??[],filter.layers))continue;
         const key=a*nodes.length+b;
         const edge=pairs.get(key);
         if(edge)edge.weight++;
@@ -100,14 +101,36 @@ export function peopleMap(data,directory,request={},layout=peopleLayout(data,dir
       }
     }
   });
-  return {nodes,edges:[...pairs.values()],count:nodes.filter(n=>n.people).length,
+  return {nodes,edges:[...pairs.values()],count:nodes.filter(n=>n.people).length,minimum:1,
+    commonDay:filter.commonDay,layers:filter.layers,
     layout:'people',wide:true,first:layout.first,through:request.through??'all'};
+}
+
+/** Reuse the projected pairs while moving the threshold. No unfiltered
+ * links survive in the focused neighborhood or in the degree counts.
+ * @param {PeopleMap} graph @param {number} minimum @param {number[]} [omit] */
+export function filterPeople(graph,minimum,omit=[]){
+  if(!Number.isSafeInteger(minimum)||minimum<1)throw new Error('Minimum must be a positive integer.');
+  if(!Array.isArray(omit)||omit.some(i=>!Number.isInteger(i)||!graph.nodes[i]))throw new Error('Invalid person omission.');
+  if(minimum===1 && !omit.length)return graph;
+  const hidden=new Set(omit);
+  const nodes=graph.nodes.map(node=>({...node,people:hidden.has(node.id)?0:node.people,degree:0,strength:0}));
+  const edges=graph.edges.filter(({a,b,weight})=>{
+    if(weight<minimum || !nodes[a].people || !nodes[b].people)return false;
+    nodes[a].degree++;nodes[b].degree++;
+    nodes[a].strength+=weight;nodes[b].strength+=weight;
+    return true;
+  });
+  return {...graph,nodes,edges,minimum,count:nodes.filter(n=>n.people).length};
 }
 
 /** @param {PeopleMap} graph @param {number} a @param {number} b */
 export function sharedOrganizations(graph,a,b){
   const left=graph.nodes[a],right=graph.nodes[b];
   if(!left || !right || a===b)throw new Error('Choose two different people.');
-  return [...left.affiliations.keys()].filter(org=>right.affiliations.has(org) &&
-    (left.matches.has(org)||right.matches.has(org)));
+  if(!left.people || !right.people)return [];
+  const shared=[...left.affiliations.keys()].filter(org=>right.affiliations.has(org) &&
+    (left.matches.has(org)||right.matches.has(org)) &&
+    (!graph.commonDay || sharedDay(left.affiliations.get(org)??[],right.affiliations.get(org)??[],graph.layers)));
+  return shared.length>=graph.minimum?shared:[];
 }

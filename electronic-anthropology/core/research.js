@@ -5,7 +5,7 @@ import {ALL,FIRST,connectionYear,criteria,includesType,validateOverlay} from './
 /** @typedef {{id:string,access:string,locator:string,dates:string,basis:string,support:string,limit:string}} Finding */
 /** @typedef {Finding & {title:string,org:string,url:string,reason:string}} Review */
 /** @typedef {{year:string,section:string,entity:string,basis:string,scope:string,status:string,omissions:string,entries:string[][],sources:string[]}} Roster */
-/** @typedef {[person:number,layer:number,year:number,indexed:boolean,title:string,url:string,evidence?:Finding|{flag:string}]} Role */
+/** @typedef {[person:number,layer:number,year:number,indexed:boolean,title:string,url:string,evidence?:Finding|{flag:string}|null,days?:[string,string]]} Role */
 /** @typedef {[url:string,tier:string,indexed:boolean,locator:string]} Citation */
 /** @typedef {[first:number,second:number,type:string,status:string,indexed:boolean,url:string,sources?:Citation[],directions?:[string,boolean][]]} Disclosure */
 /** @typedef {{items:Record<string,string>[],sources:Record<string,Record<string,string>>,orgs:Record<number,number[]>,people:Record<number,number[]>}} Reports */
@@ -32,8 +32,22 @@ export async function decryptResearch(data,password,file) {
 }
 
 /** @param {Role} row @param {ReturnType<typeof criteria>} filter */
-function qualifies([,,start,indexed],{year,excludeIndexed}) {
+function qualifies([,,start,indexed,,,,days],{year,excludeIndexed,commonDay}) {
+  if(commonDay)return !!days && !indexed && (year===ALL ||
+    (Number(days[0].slice(0,4))<=year && (year===FIRST || Number(days[1].slice(0,4))>=year)));
   return start<=year && !(excludeIndexed && indexed);
+}
+
+/** Both lists have already been restricted to the requested window. An
+ * overlapping pair of intervals must therefore also intersect that window.
+ * Return one supporting pair for inspection, including the matching role.
+ * @param {Role[]} left @param {Role[]} right @param {number[]} layers
+ * @returns {[Role,Role]|undefined} */
+export function sharedDay(left,right,layers){
+  for(const a of left)for(const b of right){
+    const x=a[7],y=b[7];
+    if(x && y && x[0]<=y[1] && y[0]<=x[1] && (layers.includes(a[1])||layers.includes(b[1])))return [a,b];
+  }
 }
 
 /** @param {Role[]} rows @param {number[]} layers */
@@ -90,13 +104,14 @@ export function tracePerson(data,directory,request,id,kind='all') {
   const edges=[];
   for(const [a,left] of all)for(const [b,right] of all){
     if(a>=b || !(matches(left)||matches(right)))continue;
+    if(filter.commonDay && !sharedDay(left,right,filter.layers))continue;
     edges.push({a,b,weight:1});
     roles.set(a,left);roles.set(b,right);
   }
   const nodes=new Set(roles.keys());
   /** @type {Map<number, import('./network.js').Link>} */ const pairs=new Map();
   const disclosures=[];
-  if(filter.year===ALL && kind)for(const tie of ties){
+  if(!filter.commonDay && filter.year===ALL && kind)for(const tie of ties){
     const [x,y,type]=tie;
     if((id!==x && id!==y) || !includesType(kind,type))continue;
     const other=id===x?y:x,otherRoles=affiliations(other);
@@ -145,6 +160,12 @@ export function inspectPeople(data,records,request,a,b=-1,kind='all') {
     if(!right)return true;
     const x=left.get(id)??[],y=right.get(id);
     if(!y)return false;
+    if(filter.commonDay){
+      const match=sharedDay(x,y,filter.layers);
+      if(!match)return false;
+      left.set(id,[match[0]]);right.set(id,[match[1]]);
+      return true;
+    }
     const date=connectionYear(Math.min(...x.map(r=>r[2])),Math.min(...y.map(r=>r[2])),
       firstMatch(x,filter.layers),firstMatch(y,filter.layers));
     if(date>year)return false;
@@ -156,7 +177,7 @@ export function inspectPeople(data,records,request,a,b=-1,kind='all') {
   // A single organization can also have disclosures with no second roster.
   // When filtering those, look for a matching counterpart in this scope.
   const elsewhere=new Set();
-  if(!right && year===ALL && kind && filter.restricted){
+  if(!filter.commonDay && !right && year===ALL && kind && filter.restricted){
     for(let i=0;i<records.roles.length;i++)if(included[i] && i!==a)for(const row of records.roles[i]){
       if(qualifies(row,filter) && filter.layers.includes(row[1]))elsewhere.add(row[0]);
     }
@@ -170,7 +191,7 @@ export function inspectPeople(data,records,request,a,b=-1,kind='all') {
     const target=right.get(to);
     return target && (match || firstMatch(target,filter.layers)<=year);
   }
-  if (year===ALL && kind) for(const tie of records.ties) {
+  if (!filter.commonDay && year===ALL && kind) for(const tie of records.ties) {
     const [x,y,type]=tie;
     if(!includesType(kind,type)) continue;
     const forward=connects(x,y);

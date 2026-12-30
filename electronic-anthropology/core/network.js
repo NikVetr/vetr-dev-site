@@ -9,8 +9,9 @@ export const periodName = (/** @type {number} */ year) =>
 
 /** @typedef {[string,number,number,number,number[],number?,number?]} Family */
 /** @typedef {{dataset:string,all:Record<string,number[][]>}} Layouts */
-/** @typedef {{nodes: Family[], patterns: number[][], organizations:ReturnType<typeof import('./catalog.js').organize>, beta:number, links:number[], groups:string[], dataset:string, version:number, core:number, layoutDataset?:string, layouts?:Layouts}} Dataset */
-/** @typedef {import('./catalog.js').Selection & {scope?:string, roles?:string|string[], excludeIndexed?:boolean, through?:number|'all', layout?:string}} Request */
+/** @typedef {{members:[number,number][],links:[number,number,number,number][]}} DayWindow */
+/** @typedef {{nodes: Family[], patterns: number[][], organizations:ReturnType<typeof import('./catalog.js').organize>, beta:number, links:number[], groups:string[], dataset:string, version:number, core:number, layoutDataset?:string, layouts?:Layouts, days?:{last:number[],windows:DayWindow[]}}} Dataset */
+/** @typedef {import('./catalog.js').Selection & {scope?:string, roles?:string|string[], excludeIndexed?:boolean, through?:number|'all', layout?:string, omit?:number[], commonDay?:boolean}} Request */
 /** @typedef {{a:number,b:number,weight:number}} Link */
 /** @typedef {[number,number,number,number,string,number]} Path */
 /** @typedef {{dataset:string, paths:Path[]}} Overlay */
@@ -41,9 +42,13 @@ export const spatialLayout=layout=>layout.endsWith('3') || layout==='smacofSpher
 export function criteria(data, request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('Expected a request object.');
   const {scope = 'adjacent', roles: role = 'all', excludeIndexed = false, through = 'all'} = request;
-  if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed','layout','tiers','causes','kinds'].includes(k))) throw new Error('Unknown request field.');
+  if (Object.keys(request).some(k => !['scope','roles','through','excludeIndexed','layout','tiers','causes','kinds','omit','commonDay'].includes(k))) throw new Error('Unknown request field.');
+  const {omit=[],commonDay=false}=request;
+  if(typeof commonDay!=='boolean')throw new Error('commonDay must be a boolean.');
+  if(!Array.isArray(omit) || omit.some(i=>!Number.isInteger(i)||!data.nodes[i]))throw new Error('Invalid organization omission.');
   const {entries,fit}=data.organizations;
   const included=membership(entries,scope,request);
+  for(const id of omit)included[id]=false;
   const layers=roleLayers(role);
   if (typeof excludeIndexed !== 'boolean') throw new Error('excludeIndexed must be a boolean.');
   const year = through === 'all' ? ALL : through;
@@ -64,7 +69,8 @@ export function criteria(data, request) {
       (wide && data.layouts?.dataset!==(data.layoutDataset??data.dataset)) ||
       (!(wide && source==='smacof') && coords?.length!==(wide?entries.length:fit.ids.length)))
     throw new Error('Unknown or unavailable layout.');
-  return {year, starts, since, layers, restricted:layers!==roles.all, excludeIndexed, included,wide,coords,layout};
+  if(commonDay && !data.days?.windows[year-FIRST])throw new Error('Missing common-day data.');
+  return {year, starts, since, layers, restricted:layers!==roles.all, excludeIndexed, included,wide,coords,layout,commonDay};
 }
 
 /** Earliest evidence of both affiliations and a matching role on either side.
@@ -94,10 +100,13 @@ function katz(n, edges, beta) {
 
 /** @param {Dataset} data @param {Request} [request] */
 export function submit(data, request = {}) {
-  const {year,starts,since,included,wide,coords,layout} = criteria(data,request);
+  const {year,starts,since,included,wide,coords,layout,commonDay,layers} = criteria(data,request);
+  const window=commonDay?data.days?.windows[year-FIRST]:undefined;
+  const counts=window && new Map(window.members);
   const nodes = data.nodes.map(([name,,x,y,members],id) => {
     let people = 0;
-    if(included[id])for (let i=0;i<members.length;i+=2) {
+    if(included[id] && counts)people=counts.get(id)??0;
+    else if(included[id])for (let i=0;i<members.length;i+=2) {
       if (starts[members[i]] <= year) people += members[i+1];
     }
     const {entries,rows}=data.organizations;
@@ -111,19 +120,26 @@ export function submit(data, request = {}) {
   });
   /** @type {Link[]} */
   const edges = [];
-  const v = data.links;
-  for (let i=0;i<v.length;i+=5) {
-    const a=v[i], b=v[i+1];
-    if (!included[a] || !included[b] || since(v[i+2],v[i+3]) > year) continue;
+  function add(/** @type {number} */ a,/** @type {number} */ b,/** @type {number} */ weight){
     const last = edges.at(-1);
-    if (last && last.a===a && last.b===b) last.weight+=v[i+4];
+    if (last && last.a===a && last.b===b) last.weight+=weight;
     else {
-      edges.push({a,b,weight:v[i+4]});
+      edges.push({a,b,weight});
       nodes[a].degree++;
       nodes[b].degree++;
     }
-    nodes[a].strength+=v[i+4];
-    nodes[b].strength+=v[i+4];
+    nodes[a].strength+=weight;
+    nodes[b].strength+=weight;
+  }
+  if(window){
+    const mask=layers.reduce((m,k)=>m|(1<<k),0);
+    for(const [a,b,roles,count] of window.links)if(included[a] && included[b] && (mask&roles))add(a,b,count);
+  }else{
+    const v=data.links;
+    for(let i=0;i<v.length;i+=5){
+      const a=v[i],b=v[i+1];
+      if(included[a] && included[b] && since(v[i+2],v[i+3])<=year)add(a,b,v[i+4]);
+    }
   }
   const scores = katz(nodes.length,edges,data.beta);
   for (const node of nodes) node.katz = node.people ? scores[node.id] : 0;
@@ -193,7 +209,7 @@ export function personalLinks(data,file,request,kind) {
   const {year,since,included}=criteria(data,request);
   /** @type {Link[]} */
   const edges=[];
-  if (year !== ALL) return edges;
+  if (year !== ALL || request.commonDay) return edges;
   /** @type {Map<number,Link>} */
   const pairs=new Map();
   for (const [a,b,x,y,type,w] of file.paths) {
@@ -212,6 +228,7 @@ export function personalLinks(data,file,request,kind) {
  * Exact years are retained even when the timeline folds them into the first frame.
  * @param {Dataset} data @param {Request} request @param {number} org */
 export function timing(data,request,org){
+  if(request.commonDay)throw new Error('Timing uses cumulative first records. Choose cumulative evidence.');
   const {year,starts,since,included}=criteria(data,request);
   if(!Number.isInteger(org) || !included[org])throw new Error('Choose an organization in this view.');
   /** @type {Map<number,Map<number,Map<number,number>>>} */

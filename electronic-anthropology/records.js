@@ -1,6 +1,6 @@
 import {sharedOrganizations} from './core/people.js';
 import {el} from '../shared/dom.js';
-import {inspectPeople,searchKey,personRoles,firstMatch} from './core/research.js';
+import {inspectPeople,searchKey,personRoles,firstMatch,sharedDay} from './core/research.js';
 import {labelFor,format} from './map.js';
 import {ALL,criteria} from './core/network.js';
 
@@ -28,11 +28,12 @@ function finding(item){
 /** @param {string} org @param {Role[]} rows */
 function evidence(org,rows) {
   const list=el('div',{class:'evidence'},[el('strong',{},[org])]);
-  for (const [,layer,year,indexed,title,url,item] of rows.toSorted((a,b)=>a[2]-b[2])) {
+  for (const [,layer,year,indexed,title,url,item,days] of rows.toSorted((a,b)=>a[2]-b[2])) {
     const when=year===ALL?'Undated':'By '+year;
     const role=['Staff','Leadership','Board','Other'][layer];
     const label=item && 'access' in item && item.access==='secondary'?'Secondary':indexed?'Index only':'Source';
     list.append(el('div',{},[title]),el('small',{},[role+' · '+when+' · ',source(url,label)]));
+    if(days)list.append(el('small',{},[days[0]===days[1]?'Evidence on '+days[0]:'Supported interval '+days.join(' to ')]));
     if(item)list.append('flag' in item?el('small',{class:'tie'},[item.flag+' · See person for review']):finding(item));
   }
   return list;
@@ -94,6 +95,13 @@ function relationship(tie,from,first,second) {
 
 const firstYear=(/** @type {Role[]} */ rows)=>Math.min(...rows.map(row=>row[2]));
 
+/** @param {Role} a @param {Role} b */
+function overlapText(a,b){
+  if(!a[7]||!b[7])throw new Error('Missing dates for a common-day link.');
+  const start=a[7][0]>b[7][0]?a[7][0]:b[7][0],end=a[7][1]<b[7][1]?a[7][1]:b[7][1];
+  return 'Shared evidence · '+start+(start===end?'':' to '+end);
+}
+
 /** @param {string} label @param {Role[]} rows */
 function roleLine(label,rows){
   const seen=new Set(),roles=[];
@@ -122,11 +130,11 @@ export function showEdgePeople(box,data,records,request,a,b,kind,personalOnly=fa
     ]));
   }
   if(personalOnly)return;
-  if(people.length)box.append(el('small',{},['Shared people · arrows show the order of first records. They can’t establish a move.']));
+  if(people.length)box.append(el('small',{},[request.commonDay?'One supported overlap per person':'Shared people · arrows show the order of first records. They can’t establish a move.']));
   for(const id of people){
     const x=left.get(id)??[],y=right.get(id)??[];
     const start=firstYear(x),end=firstYear(y);
-    const order=start===ALL || end===ALL?'Order unknown':start===end?'Same year':
+    const order=request.commonDay?overlapText(x[0],y[0]):start===ALL || end===ALL?'Order unknown':start===end?'Same year':
       start<end?one+' → '+two:two+' → '+one;
     box.append(el('section',{class:'professional'},[
       el('strong',{},[records.names[id]]),' · '+order,roleLine(one,x),roleLine(two,y)
@@ -189,7 +197,7 @@ export function showRecords(box,data,records,request,a,b,kind,personal,select,di
       const roles=left.get(p)??[],otherRoles=right?.get(p);
       const person=personButton(records.names[p],p,select);
       const role=el('details',{},[el('summary',{},otherRoles?
-        [roleLine(org,roles),roleLine(other,otherRoles)]:[roles[0][4]])]);
+        [roleLine(org,roles),roleLine(other,otherRoles),...(request.commonDay?[el('small',{},[overlapText(roles[0],otherRoles[0])])]:[])]:[roles[0][4]])]);
       role.ontoggle=()=>{
         if(!role.hasAttribute('open') || role.children.length>1)return;
         role.append(evidence(org,roles));
@@ -226,7 +234,7 @@ export function showTrace(box,data,directory,trace,choosePerson,chooseOrg,person
   const note=el('p',{class:'note'},[!total?'No recorded affiliation. There are no organization links to draw.':
     !roles.size?'No affiliations match this view.':
     personalOnly?'Only disclosed personal paths are drawn. Rings mark recorded affiliations.':
-    edges.length===0 && !paths.length?'One affiliation is visible. Two distinct organizations are needed for a line.':
+    edges.length===0 && !paths.length?'No pair of affiliations meets the current link criteria.':
     'Rings mark this person’s affiliations. Solid lines join them. Dashed lines show links through another person’s reported relationship with them.']);
   list.append(el('h3',{},[format(roles.size)+' of '+format(total)+(total===1?' organization':' organizations')]),note);
   for(const [id,rows] of [...roles].sort((a,b)=>firstYear(a[1])-firstYear(b[1]))){
@@ -312,8 +320,10 @@ export function findRecords(results,graph,data,directory,query,mode,chooseOrg,ch
 export function sharedRoles(box,data,graph,a,b,select){
   for(const org of sharedOrganizations(graph,a,b)){
     const section=el('section',{class:'professional'},[el('strong',{},[data.nodes[org][0]])]);
+    const match=graph.commonDay?sharedDay(graph.nodes[a].affiliations.get(org)??[],graph.nodes[b].affiliations.get(org)??[],graph.layers):undefined;
+    if(match)section.append(el('small',{},[overlapText(...match)]));
     for(const id of [a,b]){
-      const node=graph.nodes[id],rows=node.affiliations.get(org)??[];
+      const node=graph.nodes[id],rows=match?[match[id===a?0:1]]:node.affiliations.get(org)??[];
       section.append(roleLine(node.name,rows));
       if(select)section.append(el('details',{},[el('summary',{},['Evidence for '+node.name]),evidence(node.name,rows)]));
     }
@@ -335,7 +345,7 @@ export function showPeers(box,data,graph,id,peer,choosePerson,choosePair,chooseO
     const back=el('button',{},['← '+node.name]);
     back.onclick=()=>choosePair(-1);
     list.append(back,personButton(graph.nodes[peer].name,peer,choosePerson),
-      el('p',{class:'note'},['Affiliations can be years apart. The records do not establish personal contact.']));
+      el('p',{class:'note'},[graph.commonDay?'One supported overlap per organization. A common day does not establish personal contact.':'Affiliations can be years apart. The records do not establish personal contact.']));
     sharedRoles(list,data,graph,id,peer,chooseOrg);
     return;
   }

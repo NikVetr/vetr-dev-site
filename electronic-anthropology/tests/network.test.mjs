@@ -1,5 +1,6 @@
 import {organize} from '../core/catalog.js';
-import {peopleMap,sharedOrganizations} from '../core/people.js';
+import {peopleMap,sharedOrganizations,filterPeople} from '../core/people.js';
+import {connectivity,evidenceCoverage} from '../core/experiments.js';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -138,6 +139,14 @@ test('the person projection counts distinct shared organizations and matches eit
   assert.equal(map.nodes[0].strength,3);
   assert.deepEqual(sharedOrganizations(map,1,0),[0,1]);
   assert.deepEqual(map.edges,[{a:0,b:1,weight:2},{a:0,b:2,weight:1},{a:1,b:2,weight:1}]);
+  const repeated=filterPeople(map,2);
+  assert.deepEqual(connectivity(repeated),{count:3,links:1,largest:2,components:2,isolated:1,reachable:1});
+  assert.deepEqual(sharedOrganizations(repeated,0,2),[]);
+  assert.equal(repeated.nodes[1].strength,2);
+  assert.equal(filterPeople(map,2,[0]).edges.length,0);
+  assert.equal(filterPeople(map,1,[1]).count,2);
+  assert.equal(map.nodes[0].degree,2);
+  assert.throws(()=>filterPeople(map,0));
   const board=peopleMap(data,people,{roles:'board'});
   assert.deepEqual(sharedOrganizations(board,1,0),[0]);
   assert.deepEqual(sharedOrganizations(board,0,2),[1]);
@@ -147,6 +156,45 @@ test('the person projection counts distinct shared organizations and matches eit
   assert.equal(peopleMap(data,people,{causes:['animals']}).count,0);
   assert.equal(peopleMap(data,people,{roles:[]}).edges.length,0);
   assert.throws(()=>sharedOrganizations(map,1,1),/different/);
+});
+
+test('common days require overlapping roles and do not bridge separate observations',()=>{
+  const request={commonDay:true,roles:'board'};
+  const records=/** @type {import('../core/research.js').Research} */({
+    dataset:data.dataset,names:['A','B','C'],paths:[],ties:[],roles:[
+      [[0,2,2020,false,'Board','',null,['2020-02-05','2020-02-05']],
+        [0,2,2020,false,'Board','',null,['2020-06-03','2020-06-03']],
+        [0,0,2020,false,'Staff','',null,['2020-03-01','2020-03-31']],
+        [1,0,2019,false,'Staff','',null,['2019-11-01','2020-02-05']],
+        [2,0,2020,false,'Staff','',null,['2020-03-10','2020-03-10']]],
+      [[0,0,2019,false,'Staff','',null,['2019-11-01','2020-02-05']]],
+      [[0,0,2020,false,'Staff','',null,['2020-03-10','2020-03-10']]]
+    ]});
+  const dir=indexPeople(records);
+  const g=peopleMap(data,dir,request);
+  assert.deepEqual(g.edges,[{a:0,b:1,weight:1}]);
+  assert.deepEqual(sharedOrganizations(g,0,2),[]);
+  assert.equal(peopleMap(data,dir,{...request,through:2021}).count,0);
+  assert.deepEqual(inspectPeople(data,records,request,0,1).people,[0]);
+  assert.deepEqual(inspectPeople(data,records,request,0,2).people,[]);
+  assert.deepEqual(tracePerson(data,dir,request,0).edges,[{a:0,b:1,weight:1}]);
+});
+
+test('fixed coverage denominators, calendar windows and reversible omissions',()=>{
+  const baseline=submit(data),coverage=evidenceCoverage(data);
+  assert.equal(baseline.nodes.filter(n=>n.people&&coverage[n.id].total===1).length,256);
+  const g=submit(data,{commonDay:true});
+  assert.equal(g.count,166);
+  assert.equal(g.edges.length,204);
+  for(const n of g.nodes)if(n.included)assert.equal(n.people,coverage[n.id].days);
+  assert.equal(submit(data,{commonDay:true,through:2025}).edges.length,6);
+  const omitted=submit(data,{omit:[10]});
+  assert.equal(omitted.edges.length,baseline.edges.length-baseline.nodes[10].degree);
+  assert.equal(omitted.count,baseline.count-1);
+  assert.equal(omitted.nodes[10].people,0);
+  assert.equal(submit(data).edges.length,baseline.edges.length);
+  assert.throws(()=>submit(data,{omit:[-1]}));
+  assert.throws(()=>timing(data,{commonDay:true},10));
 });
 test('inspection counts shared people once, matches either role and orients personal paths',()=>{
   /** @type {import('../core/research.js').Research} */
